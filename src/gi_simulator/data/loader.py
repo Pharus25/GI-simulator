@@ -2,13 +2,46 @@
 
 import json
 from importlib.resources import files
-from typing import Type, TypeVar
+from typing import Dict, Type, TypeVar
 
-from pydantic import BaseModel
+from enka.enums.gi import Element, FightPropType
+from enka.models.gi import Character, FightProp
+from pydantic import BaseModel, ConfigDict, Field
 
-from gi_simulator.models import CharacterBuild, Skill
+from gi_simulator.models import Skill
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
+
+
+class _CharacterConfig(BaseModel):
+    """Compact local character record, converted to Enka's native model."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: int
+    name: str
+    level: int = Field(ge=1, le=100)
+    element: Element
+    stats: Dict[str, float]
+
+
+_STAT_TYPES = {
+    "base_attack": FightPropType.FIGHT_PROP_BASE_ATTACK,
+    "attack_percent": FightPropType.FIGHT_PROP_ATTACK_PERCENT,
+    "flat_attack": FightPropType.FIGHT_PROP_ATTACK,
+    "base_hp": FightPropType.FIGHT_PROP_BASE_HP,
+    "hp_percent": FightPropType.FIGHT_PROP_HP_PERCENT,
+    "flat_hp": FightPropType.FIGHT_PROP_HP,
+    "base_defense": FightPropType.FIGHT_PROP_BASE_DEFENSE,
+    "defense_percent": FightPropType.FIGHT_PROP_DEFENSE_PERCENT,
+    "flat_defense": FightPropType.FIGHT_PROP_DEFENSE,
+    "elemental_mastery": FightPropType.FIGHT_PROP_ELEMENT_MASTERY,
+    "crit_rate": FightPropType.FIGHT_PROP_CRITICAL,
+    "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
+    "damage_bonus": FightPropType.FIGHT_PROP_ADD_HURT,
+    "physical_damage_bonus": FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT,
+    "pyro_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
+}
 
 
 def _load_record(filename: str, key: str, model: Type[ModelT]) -> ModelT:
@@ -24,9 +57,28 @@ def _load_record(filename: str, key: str, model: Type[ModelT]) -> ModelT:
     return model.model_validate(record)
 
 
-def load_character(key: str) -> CharacterBuild:
-    return _load_record("characters.json", key, CharacterBuild)
-
-
 def load_skill(key: str) -> Skill:
     return _load_record("skills.json", key, Skill)
+
+
+def load_character(key: str) -> Character:
+    """Load a bundled base character record as an Enka Character model."""
+    record = _load_record("characters.json", key, _CharacterConfig)
+    unknown_stats = set(record.stats) - _STAT_TYPES.keys()
+    if unknown_stats:
+        names = ", ".join(sorted(unknown_stats))
+        raise ValueError(f"Unknown character stats in {key!r}: {names}")
+
+    stats = {
+        _STAT_TYPES[name]: FightProp(type=_STAT_TYPES[name], value=value)
+        for name, value in record.stats.items()
+    }
+    # Enka's regular Character validation expects a complete API payload. This
+    # compact bundled record has already been validated and supplies simulator fields.
+    return Character.model_construct(
+        id=record.id,
+        name=record.name,
+        level=record.level,
+        element=record.element,
+        stats=stats,
+    )

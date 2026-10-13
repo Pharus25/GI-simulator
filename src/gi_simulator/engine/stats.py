@@ -1,11 +1,14 @@
 from typing import Dict, Iterable
 
-from gi_simulator.models import Buff, CharacterBuild, StatBonus
+from enka.enums.gi import FightPropType
+from enka.models.gi import Character
+
+from gi_simulator.models import Buff
 
 
 BUFF_FIELDS = (
     "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
-    "flat_defense", "crit_rate", "crit_damage", "damage_bonus",
+    "flat_defense", "elemental_mastery", "crit_rate", "crit_damage", "damage_bonus",
     "elemental_damage_bonus", "physical_damage_bonus", "resistance_shred",
     "defense_shred", "reaction_bonus",
 )
@@ -20,34 +23,53 @@ def sum_buffs(buffs: Iterable[Buff]) -> Dict[str, float]:
     return totals
 
 
-def resolve_stats(character: CharacterBuild, buffs: Dict[str, float]) -> Dict[str, float]:
-    """Resolve build stats after additive percentage and flat modifiers."""
-    gear_stats = {field: 0.0 for field in (
-        "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
-        "flat_defense", "elemental_mastery", "crit_rate", "crit_damage",
-        "damage_bonus", "elemental_damage_bonus", "physical_damage_bonus",
-    )}
-    bonuses = []
-    if character.weapon is not None:
-        bonuses.append(character.weapon.secondary_stats)
-    for artifact in character.artifacts:
-        bonuses.append(artifact.main_stat)
-        bonuses.extend(artifact.substats)
-    for bonus in bonuses:
-        for field in gear_stats:
-            gear_stats[field] += getattr(bonus, field)
-    base_attack = character.base_attack + (character.weapon.base_attack if character.weapon else 0)
+def fight_value(character: Character, prop: FightPropType, default: float = 0.0) -> float:
+    """Read a numeric Enka fight property, returning a default when absent."""
+    fight_prop = character.stats.get(prop)
+    return float(fight_prop.value) if fight_prop is not None else default
+
+
+def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, float]:
+    """Resolve Enka fight properties with simulator team buffs applied."""
+    base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK)
+    if base_attack <= 0:
+        base_attack = fight_value(character, FightPropType.FIGHT_PROP_CUR_ATTACK)
+        attack_percent = flat_attack = 0.0
+    else:
+        attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
+        flat_attack = fight_value(character, FightPropType.FIGHT_PROP_ATTACK)
+
+    base_hp = fight_value(character, FightPropType.FIGHT_PROP_BASE_HP)
+    if base_hp <= 0:
+        base_hp = fight_value(character, FightPropType.FIGHT_PROP_MAX_HP)
+        hp_percent = flat_hp = 0.0
+    else:
+        hp_percent = fight_value(character, FightPropType.FIGHT_PROP_HP_PERCENT)
+        flat_hp = fight_value(character, FightPropType.FIGHT_PROP_HP)
+
+    base_defense = fight_value(character, FightPropType.FIGHT_PROP_BASE_DEFENSE)
+    if base_defense <= 0:
+        base_defense = fight_value(character, FightPropType.FIGHT_PROP_CUR_DEFENSE)
+        defense_percent = flat_defense = 0.0
+    else:
+        defense_percent = fight_value(character, FightPropType.FIGHT_PROP_DEFENSE_PERCENT)
+        flat_defense = fight_value(character, FightPropType.FIGHT_PROP_DEFENSE)
+
     return {
-        "attack": base_attack * (1 + character.attack_percent + gear_stats["attack_percent"] + buffs.get("attack_percent", 0))
-        + character.flat_attack + gear_stats["flat_attack"] + buffs.get("flat_attack", 0),
-        "hp": character.base_hp * (1 + character.hp_percent + gear_stats["hp_percent"] + buffs.get("hp_percent", 0))
-        + character.flat_hp + gear_stats["flat_hp"] + buffs.get("flat_hp", 0),
-        "defense": character.base_defense * (1 + character.defense_percent + gear_stats["defense_percent"] + buffs.get("defense_percent", 0))
-        + character.flat_defense + gear_stats["flat_defense"] + buffs.get("flat_defense", 0),
-        "elemental_mastery": character.elemental_mastery + gear_stats["elemental_mastery"],
-        "crit_rate": max(0.0, character.crit_rate + gear_stats["crit_rate"] + buffs.get("crit_rate", 0)),
-        "crit_damage": max(0.0, character.crit_damage + gear_stats["crit_damage"] + buffs.get("crit_damage", 0)),
-        "damage_bonus": character.damage_bonus + gear_stats["damage_bonus"],
-        "elemental_damage_bonus": character.elemental_damage_bonus + gear_stats["elemental_damage_bonus"],
-        "physical_damage_bonus": character.physical_damage_bonus + gear_stats["physical_damage_bonus"],
+        "attack": base_attack * (1 + attack_percent + buffs.get("attack_percent", 0))
+        + flat_attack + buffs.get("flat_attack", 0),
+        "hp": base_hp * (1 + hp_percent + buffs.get("hp_percent", 0))
+        + flat_hp + buffs.get("flat_hp", 0),
+        "defense": base_defense * (1 + defense_percent + buffs.get("defense_percent", 0))
+        + flat_defense + buffs.get("flat_defense", 0),
+        "elemental_mastery": fight_value(character, FightPropType.FIGHT_PROP_ELEMENT_MASTERY)
+        + buffs.get("elemental_mastery", 0),
+        "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
+                         + buffs.get("crit_rate", 0)),
+        "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)
+                           + buffs.get("crit_damage", 0)),
+        "damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_ADD_HURT)
+        + buffs.get("damage_bonus", 0),
+        "physical_damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT)
+        + buffs.get("physical_damage_bonus", 0),
     }

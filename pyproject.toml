@@ -7,7 +7,7 @@ name = "gi-simulator"
 version = "0.1.0"
 description = "A Pydantic-based Genshin Impact single-hit damage simulator"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.6,<3"]
+dependencies = ["enka>=2.6,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

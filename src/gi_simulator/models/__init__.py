@@ -1,10 +1,11 @@
+from enka.models.gi import Character
+
 from .domain import (
-    Artifact, Buff, CharacterBuild, DamageBreakdown, DamageResult, Element, Enemy,
-    Reaction, ScalingStat, SimulationRequest, Skill, StatBonus, Team, Weapon,
+    Buff, DamageBreakdown, DamageResult, DamageType, Element, Enemy, Reaction,
+    ScalingStat, SimulationRequest, Skill, Team,
 )
 
 __all__ = [
-    "Artifact", "Buff", "CharacterBuild", "DamageBreakdown", "DamageResult",
-    "Element", "Enemy", "Reaction", "ScalingStat", "SimulationRequest", "Skill",
-    "StatBonus", "Team", "Weapon",
+    "Buff", "Character", "DamageBreakdown", "DamageResult", "DamageType", "Element", "Enemy",
+    "Reaction", "ScalingStat", "SimulationRequest", "Skill", "Team",
 ]

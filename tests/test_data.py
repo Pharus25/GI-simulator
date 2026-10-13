@@ -1,16 +1,17 @@
 import pytest
 from pydantic import ValidationError
 
-from gi_simulator import CharacterBuild, load_character, load_skill
+from enka.enums.gi import Element
+from gi_simulator import Skill, load_skill
 
 
-def test_bundled_json_records_load_as_models():
-    assert isinstance(load_character("amber"), CharacterBuild)
-    assert load_skill("amber_charged_shot").multiplier == pytest.approx(1.24)
+def test_bundled_skill_json_loads_as_model():
+    skill = load_skill("amber_charged_shot")
+    assert isinstance(skill, Skill)
+    assert skill.multiplier == pytest.approx(1.24)
+    assert skill.element == Element.PYRO
 
 
-def test_model_validation_reports_invalid_values():
+def test_skill_model_validation_reports_invalid_multiplier():
     with pytest.raises(ValidationError):
-        CharacterBuild.model_validate({
-            "element": "unknown", "base_attack": -1, "base_hp": 100, "base_defense": 100,
-        })
+        Skill(name="Invalid", multiplier=-1, element=Element.PYRO)

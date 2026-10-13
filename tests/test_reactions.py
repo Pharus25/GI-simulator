@@ -1,17 +1,13 @@
 import pytest
 
-from gi_simulator import (
-    CharacterBuild, Element, Enemy, Reaction, SimulationRequest, Skill,
-    calculate_damage,
-)
+from enka.enums.gi import Element
+from gi_simulator import Enemy, Reaction, SimulationRequest, Skill, calculate_damage
+from enka_helpers import make_character
 
 
 def make_request(reaction=None, mastery=0):
     return SimulationRequest(
-        character=CharacterBuild(
-            element=Element.PYRO, base_attack=100, base_hp=1, base_defense=1,
-            elemental_mastery=mastery,
-        ),
+        character=make_character(element=Element.PYRO, elemental_mastery=mastery),
         skill=Skill(name="Hit", multiplier=1, element=Element.PYRO),
         enemy=Enemy(level=1, resistance=0),
         reaction=reaction,

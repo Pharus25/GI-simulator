@@ -1,17 +1,14 @@
 import pytest
 
-from gi_simulator import (
-    Buff, CharacterBuild, Element, Enemy, SimulationRequest, Skill, Team,
-    calculate_damage,
-)
+from enka.enums.gi import Element
+from enka.enums.gi import FightPropType
+from gi_simulator import Buff, Enemy, SimulationRequest, Skill, Team, calculate_damage
+from enka_helpers import make_character
 
 
 def test_attack_skill_damage_and_critical_expectation():
     request = SimulationRequest(
-        character=CharacterBuild(
-            level=90, element=Element.PYRO, base_attack=100, base_hp=1000,
-            base_defense=500, crit_rate=0.5, crit_damage=1.0,
-        ),
+        character=make_character(crit_rate=0.5, crit_damage=1.0),
         skill=Skill(name="Hit", multiplier=2.0, element=Element.PYRO),
         enemy=Enemy(level=90, resistance=0),
     )
@@ -23,8 +20,9 @@ def test_attack_skill_damage_and_critical_expectation():
 
 
 def test_buffs_and_enemy_defenses_affect_damage():
+    character = make_character()
     request = SimulationRequest(
-        character=CharacterBuild(element=Element.PYRO, base_attack=100, base_hp=1, base_defense=1),
+        character=character,
         skill=Skill(name="Hit", multiplier=1, element=Element.PYRO),
         enemy=Enemy(level=90, resistance=0.1),
         team=Team(buffs=[Buff(name="Buff", attack_percent=1, damage_bonus=0.5)]),
@@ -34,9 +32,11 @@ def test_buffs_and_enemy_defenses_affect_damage():
     assert buffed_result.non_critical > calculate_damage(request).non_critical
 
 
-def test_hp_scaling_skill_uses_resolved_hp():
+def test_hp_scaling_skill_uses_enka_hp_properties():
+    character = make_character(base_hp=1000)
+    character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value = 1
     request = SimulationRequest(
-        character=CharacterBuild(element=Element.HYDRO, base_attack=1, base_hp=1000, base_defense=1),
+        character=character,
         skill=Skill(name="HP hit", scaling_stat="hp", multiplier=0.1, element=Element.HYDRO),
         enemy=Enemy(level=1, resistance=0),
     )
