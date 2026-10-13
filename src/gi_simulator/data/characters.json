@@ -1,0 +1,10 @@
+{
+  "amber": {
+    "name": "安柏",
+    "level": 90,
+    "element": "pyro",
+    "base_attack": 223,
+    "base_hp": 9461,
+    "base_defense": 601
+  }
+}

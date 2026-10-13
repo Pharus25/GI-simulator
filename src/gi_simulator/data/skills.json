@@ -1,0 +1,8 @@
+{
+  "amber_charged_shot": {
+    "name": "安柏·蓄力射击",
+    "scaling_stat": "attack",
+    "multiplier": 1.24,
+    "element": "pyro"
+  }
+}
