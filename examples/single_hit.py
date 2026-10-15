@@ -19,7 +19,7 @@ def main() -> None:
         character=character,
         skill=skill,
         team=Team(buffs=[Buff(name="队伍攻击力加成", attack_percent=20)]),
-        enemy=Enemy(level=90, resistance=10),
+        enemy=Enemy(level=100, resistance=10),
         reaction=Reaction.VAPORIZE,
     )
 
