@@ -3,12 +3,12 @@
     "name": "安柏·蓄力射击",
     "scaling_stat": "attack",
     "multiplier": 1.24,
-    "element": "Fire"
+    "element": "fire"
   },
   "sample_pyro_skill": {
     "name": "示例火元素战技",
     "scaling_stat": "attack",
     "multiplier": 2.5,
-    "element": "Fire"
+    "element": "fire"
   }
 }

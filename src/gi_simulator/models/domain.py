@@ -1,21 +1,17 @@
 """Pydantic models for simulator-specific inputs and outputs."""
 
 from enum import Enum
-from typing import List, Optional, Union
+from typing import Dict, List, Optional
 
 from enka.enums.gi import Element
 from enka.models.gi import Character
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ScalingStat(str, Enum):
     ATTACK = "attack"  # 攻击力
     HP = "hp"  # 生命值
     DEFENSE = "defense"  # 防御力
-
-
-class DamageType(str, Enum):
-    PHYSICAL = "physical"  # 物理伤害；Enka 的 Element 枚举不包含物理类型
 
 
 class Reaction(str, Enum):
@@ -28,11 +24,27 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
 
+def _parse_element(value):
+    """Accept readable lower-case names and convert them to Enka Element values."""
+    if isinstance(value, Element) or not isinstance(value, str):
+        return value
+    normalized = value.casefold()
+    for element in Element:
+        if normalized in {element.name.casefold(), element.value.casefold()}:
+            return element
+    return value
+
+
 class Skill(StrictModel):
     name: str  # 技能或伤害段名称
     scaling_stat: ScalingStat = ScalingStat.ATTACK  # 技能倍率所依赖的属性
     multiplier: float = Field(ge=0, description="技能倍率，例如 2.5 表示 250%")  # 技能倍率
-    element: Union[Element, DamageType]  # 伤害元素，直接复用 Enka 元素枚举
+    element: Element  # 伤害元素；Element.NONE 表示物理伤害
+
+    @field_validator("element", mode="before")
+    @classmethod
+    def normalize_element(cls, value):
+        return _parse_element(value)
 
 
 class Buff(StrictModel):
@@ -49,11 +61,18 @@ class Buff(StrictModel):
     crit_rate: float = 0  # 暴击率加成
     crit_damage: float = 0  # 暴击伤害加成
     damage_bonus: float = 0  # 全伤害加成
-    elemental_damage_bonus: float = 0  # 元素伤害加成
-    physical_damage_bonus: float = 0  # 物理伤害加成
+    elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 按元素区分的伤害加成；Element.NONE 表示物理
+    all_elemental_damage_bonus: float = 0  # 对所有元素伤害生效的加成
     resistance_shred: float = 0  # 敌人抗性降低，使用小数表示
     defense_shred: float = Field(default=0, ge=0, le=1)  # 敌人防御降低比例，范围 0 到 1
     reaction_bonus: float = 0  # 增幅反应伤害加成
+
+    @field_validator("elemental_damage_bonus", mode="before")
+    @classmethod
+    def normalize_element_bonus_keys(cls, value):
+        if isinstance(value, dict):
+            return {_parse_element(element): bonus for element, bonus in value.items()}
+        return value
 
 
 class Team(StrictModel):

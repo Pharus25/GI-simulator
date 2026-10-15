@@ -6,7 +6,7 @@ from typing import Dict, Type, TypeVar
 
 from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character, FightProp
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from gi_simulator.models import Skill
 
@@ -24,6 +24,16 @@ class _CharacterConfig(BaseModel):
     element: Element
     stats: Dict[str, float]
 
+    @field_validator("element", mode="before")
+    @classmethod
+    def normalize_element(cls, value):
+        if isinstance(value, str):
+            normalized = value.casefold()
+            for element in Element:
+                if normalized in {element.name.casefold(), element.value.casefold()}:
+                    return element
+        return value
+
 
 _STAT_TYPES = {
     "base_attack": FightPropType.FIGHT_PROP_BASE_ATTACK,
@@ -39,8 +49,7 @@ _STAT_TYPES = {
     "crit_rate": FightPropType.FIGHT_PROP_CRITICAL,
     "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
     "damage_bonus": FightPropType.FIGHT_PROP_ADD_HURT,
-    "physical_damage_bonus": FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT,
-    "pyro_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
+    "fire_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
 }
 
 

@@ -3,7 +3,7 @@
     "id": 10000001,
     "name": "示例火元素角色",
     "level": 90,
-    "element": "Fire",
+    "element": "fire",
     "stats": {
       "base_attack": 800,
       "attack_percent": 0.4,
@@ -13,7 +13,7 @@
       "elemental_mastery": 100,
       "crit_rate": 0.7,
       "crit_damage": 1.4,
-      "pyro_damage_bonus": 0.466
+      "fire_damage_bonus": 0.466
     }
   }
 }

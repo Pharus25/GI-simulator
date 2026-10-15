@@ -19,7 +19,6 @@ STAT_PROPS = {
     "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
     "damage_bonus": FightPropType.FIGHT_PROP_ADD_HURT,
     "pyro_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
-    "physical_bonus": FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT,
 }
 
 

@@ -1,7 +1,7 @@
 from enka.enums.gi import Element, FightPropType
 
 from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
-from gi_simulator.models import DamageBreakdown, DamageResult, DamageType, Reaction, ScalingStat, SimulationRequest
+from gi_simulator.models import DamageBreakdown, DamageResult, Reaction, ScalingStat, SimulationRequest
 
 
 def _resistance_multiplier(resistance: float) -> float:
@@ -33,8 +33,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     scaling_value = scaling_values[request.skill.scaling_stat]
     raw_damage = scaling_value * request.skill.multiplier
 
-    if request.skill.element == DamageType.PHYSICAL:
-        element_bonus = stats["physical_damage_bonus"] + buff_totals.get("physical_damage_bonus", 0)
+    if request.skill.element == Element.NONE:
+        element_bonus = buff_totals.get("elemental_damage_bonus", {}).get(Element.NONE, 0)
     else:
         elemental_bonus_props = {
             Element.PYRO: FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
@@ -46,7 +46,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
             Element.GEO: FightPropType.FIGHT_PROP_ROCK_ADD_HURT,
         }
         element_bonus = fight_value(character, elemental_bonus_props[request.skill.element])
-        element_bonus += buff_totals.get("elemental_damage_bonus", 0)
+        element_bonus += buff_totals.get("all_elemental_damage_bonus", 0)
+        element_bonus += buff_totals.get("elemental_damage_bonus", {}).get(request.skill.element, 0)
     damage_bonus_multiplier = 1 + stats["damage_bonus"] + element_bonus + buff_totals.get("damage_bonus", 0)
     reaction_multiplier = _reaction_multiplier(
         request.reaction, stats["elemental_mastery"], buff_totals.get("reaction_bonus", 0)

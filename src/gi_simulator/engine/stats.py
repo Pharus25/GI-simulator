@@ -1,4 +1,4 @@
-from typing import Dict, Iterable
+from typing import Any, Dict, Iterable
 
 from enka.enums.gi import FightPropType
 from enka.models.gi import Character
@@ -9,17 +9,20 @@ from gi_simulator.models import Buff
 BUFF_FIELDS = (
     "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
     "flat_defense", "elemental_mastery", "crit_rate", "crit_damage", "damage_bonus",
-    "elemental_damage_bonus", "physical_damage_bonus", "resistance_shred",
+    "all_elemental_damage_bonus", "resistance_shred",
     "defense_shred", "reaction_bonus",
 )
 
 
-def sum_buffs(buffs: Iterable[Buff]) -> Dict[str, float]:
+def sum_buffs(buffs: Iterable[Buff]) -> Dict[str, Any]:
     """Add all generic buff modifiers by field."""
-    totals: Dict[str, float] = {}
+    totals: Dict[str, Any] = {"elemental_damage_bonus": {}}
     for buff in buffs:
         for field in BUFF_FIELDS:
             totals[field] = totals.get(field, 0.0) + getattr(buff, field)
+        for element, value in buff.elemental_damage_bonus.items():
+            element_totals = totals["elemental_damage_bonus"]
+            element_totals[element] = element_totals.get(element, 0.0) + value
     return totals
 
 
@@ -70,6 +73,4 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
                            + buffs.get("crit_damage", 0)),
         "damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_ADD_HURT)
         + buffs.get("damage_bonus", 0),
-        "physical_damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT)
-        + buffs.get("physical_damage_bonus", 0),
     }
