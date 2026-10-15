@@ -63,10 +63,10 @@ from gi_simulator import Enemy, SimulationRequest, Skill, calculate_damage
 # enka_character 是本地构造或从已保存数据解析出的 enka.models.gi.Character
 request = SimulationRequest(
     character=enka_character,
-    skill=Skill(name="元素战技", multiplier=2.5, element=enka_character.element),
-    enemy=Enemy(level=90, resistance=0.1),
+    skill=Skill(name="元素战技", multiplier=250, element=enka_character.element),
+    enemy=Enemy(level=90, resistance=10),
 )
 result = calculate_damage(request)
 ```
 
-角色和技能配置分别保存在 `src/gi_simulator/data/characters.json` 和 `src/gi_simulator/data/skills.json`。`load_character("sample_pyro")` 会用 Pydantic 校验角色 JSON，并转换为 Enka 的 `Character` 模型；`load_skill("sample_pyro_skill")` 会校验并加载技能模型。示例从这两个文件加载角色与技能，不会请求 Enka 服务。百分比属性用小数表示，例如 `0.466` 表示 46.6%。当前支持攻击、生命、防御、元素精通、暴击、全伤、物伤和火伤属性。
+角色和技能配置分别保存在 `src/gi_simulator/data/characters.json` 和 `src/gi_simulator/data/skills.json`。`load_character("sample_pyro")` 会用 Pydantic 校验角色 JSON，并转换为 Enka 的 `Character` 模型；`load_skill("sample_pyro_skill")` 会校验并加载技能模型。示例从这两个文件加载角色与技能，不会请求 Enka 服务。角色配置、技能倍率、Buff 和敌人抗性中的百分比都用百分数输入，例如攻击加成 `40` 表示 40%、技能倍率 `250` 表示 250%、敌人抗性 `10` 表示 10%、暴击伤害 `150` 表示 150%。Enka 原生 `Character.stats` 的属性仍遵循 Enka 格式，数值为小数比例。

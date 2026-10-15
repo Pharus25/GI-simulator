@@ -52,6 +52,16 @@ _STAT_TYPES = {
     "fire_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
 }
 
+_PERCENT_STATS = {
+    "attack_percent",
+    "hp_percent",
+    "defense_percent",
+    "crit_rate",
+    "crit_damage",
+    "damage_bonus",
+    "fire_damage_bonus",
+}
+
 
 def _load_record(filename: str, key: str, model: Type[ModelT]) -> ModelT:
     path = files("gi_simulator").joinpath("data", filename)
@@ -79,7 +89,10 @@ def load_character(key: str) -> Character:
         raise ValueError(f"Unknown character stats in {key!r}: {names}")
 
     stats = {
-        _STAT_TYPES[name]: FightProp(type=_STAT_TYPES[name], value=value)
+        _STAT_TYPES[name]: FightProp(
+            type=_STAT_TYPES[name],
+            value=value / 100 if name in _PERCENT_STATS else value,
+        )
         for name, value in record.stats.items()
     }
     # Enka's regular Character validation expects a complete API payload. This

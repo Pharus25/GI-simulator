@@ -6,14 +6,14 @@
     "element": "fire",
     "stats": {
       "base_attack": 800,
-      "attack_percent": 0.4,
+      "attack_percent": 40,
       "flat_attack": 311,
       "base_hp": 9461,
       "base_defense": 601,
       "elemental_mastery": 100,
-      "crit_rate": 0.7,
-      "crit_damage": 1.4,
-      "fire_damage_bonus": 0.466
+      "crit_rate": 70,
+      "crit_damage": 140,
+      "fire_damage_bonus": 46.6
     }
   }
 }

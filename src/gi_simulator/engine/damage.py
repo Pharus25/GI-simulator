@@ -1,10 +1,101 @@
+"""Single-hit damage calculation, split into one helper per damage stage."""
+
+from typing import Any, Mapping, Optional, Tuple
+
 from enka.enums.gi import Element, FightPropType
+from enka.models.gi import Character
 
 from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
-from gi_simulator.models import DamageBreakdown, DamageResult, Reaction, ScalingStat, SimulationRequest
+from gi_simulator.models import (
+    DamageBreakdown,
+    DamageResult,
+    Reaction,
+    ScalingStat,
+    SimulationRequest,
+    Skill,
+)
+
+
+ELEMENT_DAMAGE_PROPS = {
+    Element.PYRO: FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
+    Element.HYDRO: FightPropType.FIGHT_PROP_WATER_ADD_HURT,
+    Element.ANEMO: FightPropType.FIGHT_PROP_WIND_ADD_HURT,
+    Element.ELECTRO: FightPropType.FIGHT_PROP_ELEC_ADD_HURT,
+    Element.DENDRO: FightPropType.FIGHT_PROP_GRASS_ADD_HURT,
+    Element.CRYO: FightPropType.FIGHT_PROP_ICE_ADD_HURT,
+    Element.GEO: FightPropType.FIGHT_PROP_ROCK_ADD_HURT,
+}
+
+
+def _scaling_stat_value(skill: Skill, stats: Mapping[str, float]) -> float:
+    """Pick the resolved stat used by this skill's multiplier."""
+    values = {
+        ScalingStat.ATTACK: stats["attack"],
+        ScalingStat.HP: stats["hp"],
+        ScalingStat.DEFENSE: stats["defense"],
+    }
+    return values[skill.scaling_stat]
+
+
+def _element_damage_bonus(
+    character: Character,
+    element: Element,
+    buff_totals: Mapping[str, Any],
+) -> float:
+    """Resolve physical or matching elemental damage bonuses."""
+    bonuses = buff_totals.get("elemental_damage_bonus", {})
+    if element == Element.NONE:
+        # Physical damage uses Element.NONE; all-elemental bonuses do not apply.
+        return bonuses.get(Element.NONE, 0.0)
+
+    character_bonus = fight_value(character, ELEMENT_DAMAGE_PROPS[element])
+    all_elemental_bonus = buff_totals.get("all_elemental_damage_bonus", 0.0)
+    matching_element_bonus = bonuses.get(element, 0.0)
+    return character_bonus + all_elemental_bonus + matching_element_bonus
+
+
+def _damage_bonus_multiplier(
+    character: Character,
+    skill: Skill,
+    stats: Mapping[str, float],
+    buff_totals: Mapping[str, Any],
+) -> float:
+    """Add applicable damage bonuses into the game's damage-bonus multiplier."""
+    element_bonus = _element_damage_bonus(character, skill.element, buff_totals)
+    # damage_bonus is included here once. resolve_stats only contains the
+    # character's generic Enka bonus, preventing team buffs from being doubled.
+    return (
+        1.0
+        + stats["damage_bonus"]
+        + buff_totals.get("damage_bonus", 0.0)
+        + element_bonus
+    )
+
+
+def _reaction_multiplier(
+    reaction: Optional[Reaction], mastery: float, reaction_bonus: float
+) -> float:
+    """Calculate the explicit Vaporize/Melt multiplier, including EM bonus."""
+    if reaction is None:
+        return 1.0
+
+    base_multiplier = 1.5 if reaction == Reaction.VAPORIZE else 2.0
+    mastery_bonus = 2.78 * mastery / (mastery + 1400) if mastery else 0.0
+    return base_multiplier * (1 + mastery_bonus + reaction_bonus)
+
+
+def _defense_multiplier(
+    character_level: int, enemy_level: int, defense_shred: float
+) -> float:
+    """Calculate the level-based defense multiplier after defense reduction."""
+    effective_shred = min(1.0, defense_shred)
+    attacker_factor = character_level + 100
+    enemy_factor = (enemy_level + 100) * (1 - effective_shred)
+    return attacker_factor / (attacker_factor + enemy_factor)
 
 
 def _resistance_multiplier(resistance: float) -> float:
+    """Convert enemy resistance into its damage multiplier."""
     if resistance < 0:
         return 1 - resistance / 2
     if resistance < 0.75:
@@ -12,74 +103,69 @@ def _resistance_multiplier(resistance: float) -> float:
     return 1 / (4 * resistance + 1)
 
 
-def _reaction_multiplier(reaction, mastery: float, reaction_bonus: float) -> float:
-    if reaction is None:
-        return 1.0
-    base = 1.5 if reaction == Reaction.VAPORIZE else 2.0
-    mastery_bonus = 2.78 * mastery / (mastery + 1400) if mastery else 0.0
-    return base * (1 + mastery_bonus + reaction_bonus)
+def _critical_results(
+    non_critical: float, crit_rate: float, crit_damage: float
+) -> Tuple[float, float, float]:
+    """Return effective crit rate, critical damage, and expected damage."""
+    effective_crit_rate = min(1.0, crit_rate)
+    critical = non_critical * (1 + crit_damage)
+    expected = non_critical * (1 + effective_crit_rate * crit_damage)
+    return effective_crit_rate, critical, expected
 
 
 def calculate_damage(request: SimulationRequest) -> DamageResult:
-    """Calculate a single hit with additive bonuses, reaction, defense, and resistance."""
+    """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
     character = request.character
+
+    # 1. Merge the team's buffs and resolve the attacker's final combat stats.
     buff_totals = sum_buffs(request.team.buffs)
     stats = resolve_stats(character, buff_totals)
-    scaling_values = {
-        ScalingStat.ATTACK: stats["attack"],
-        ScalingStat.HP: stats["hp"],
-        ScalingStat.DEFENSE: stats["defense"],
-    }
-    scaling_value = scaling_values[request.skill.scaling_stat]
+
+    # 2. Calculate the skill's raw damage before damage multipliers.
+    scaling_value = _scaling_stat_value(request.skill, stats)
     raw_damage = scaling_value * request.skill.multiplier
 
-    if request.skill.element == Element.NONE:
-        element_bonus = buff_totals.get("elemental_damage_bonus", {}).get(Element.NONE, 0)
-    else:
-        elemental_bonus_props = {
-            Element.PYRO: FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
-            Element.HYDRO: FightPropType.FIGHT_PROP_WATER_ADD_HURT,
-            Element.ANEMO: FightPropType.FIGHT_PROP_WIND_ADD_HURT,
-            Element.ELECTRO: FightPropType.FIGHT_PROP_ELEC_ADD_HURT,
-            Element.DENDRO: FightPropType.FIGHT_PROP_GRASS_ADD_HURT,
-            Element.CRYO: FightPropType.FIGHT_PROP_ICE_ADD_HURT,
-            Element.GEO: FightPropType.FIGHT_PROP_ROCK_ADD_HURT,
-        }
-        element_bonus = fight_value(character, elemental_bonus_props[request.skill.element])
-        element_bonus += buff_totals.get("all_elemental_damage_bonus", 0)
-        element_bonus += buff_totals.get("elemental_damage_bonus", {}).get(request.skill.element, 0)
-    damage_bonus_multiplier = 1 + stats["damage_bonus"] + element_bonus + buff_totals.get("damage_bonus", 0)
-    reaction_multiplier = _reaction_multiplier(
-        request.reaction, stats["elemental_mastery"], buff_totals.get("reaction_bonus", 0)
+    # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
+    damage_bonus = _damage_bonus_multiplier(
+        character, request.skill, stats, buff_totals
     )
-
-    defense_shred = min(1.0, buff_totals.get("defense_shred", 0))
-    defense_multiplier = (character.level + 100) / (
-        character.level + 100 + (request.enemy.level + 100) * (1 - defense_shred)
+    reaction = _reaction_multiplier(
+        request.reaction,
+        stats["elemental_mastery"],
+        buff_totals.get("reaction_bonus", 0.0),
     )
-    effective_resistance = request.enemy.resistance - buff_totals.get("resistance_shred", 0)
-    resistance_multiplier = _resistance_multiplier(effective_resistance)
-    non_critical = raw_damage * damage_bonus_multiplier * reaction_multiplier * defense_multiplier * resistance_multiplier
+    defense = _defense_multiplier(
+        character.level,
+        request.enemy.level,
+        buff_totals.get("defense_shred", 0.0),
+    )
+    effective_resistance = (
+        request.enemy.resistance - buff_totals.get("resistance_shred", 0.0)
+    )
+    resistance = _resistance_multiplier(effective_resistance)
 
-    crit_rate = min(1.0, stats["crit_rate"])
-    crit_damage = stats["crit_damage"]
-    critical = non_critical * (1 + crit_damage)
-    expected = non_critical * (1 + crit_rate * crit_damage)
+    # 4. Combine the multipliers to obtain the non-critical result.
+    non_critical = raw_damage * damage_bonus * reaction * defense * resistance
+
+    # 5. Derive critical and expected damage from the non-critical result.
+    crit_rate, critical, expected = _critical_results(
+        non_critical, stats["crit_rate"], stats["crit_damage"]
+    )
 
     return DamageResult(
         non_critical=non_critical,
         critical=critical,
         expected=expected,
         effective_crit_rate=crit_rate,
-        effective_crit_damage=crit_damage,
+        effective_crit_damage=stats["crit_damage"],
         breakdown=DamageBreakdown(
             scaling_stat=request.skill.scaling_stat,
             scaling_stat_value=scaling_value,
             skill_multiplier=request.skill.multiplier,
             raw_damage=raw_damage,
-            damage_bonus_multiplier=damage_bonus_multiplier,
-            reaction_multiplier=reaction_multiplier,
-            defense_multiplier=defense_multiplier,
-            resistance_multiplier=resistance_multiplier,
+            damage_bonus_multiplier=damage_bonus,
+            reaction_multiplier=reaction,
+            defense_multiplier=defense,
+            resistance_multiplier=resistance,
         ),
     )

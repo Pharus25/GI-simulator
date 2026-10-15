@@ -9,7 +9,7 @@ from enka_helpers import make_character
 def test_attack_skill_damage_and_critical_expectation():
     request = SimulationRequest(
         character=make_character(crit_rate=0.5, crit_damage=1.0),
-        skill=Skill(name="Hit", multiplier=2.0, element=Element.PYRO),
+        skill=Skill(name="Hit", multiplier=200, element=Element.PYRO),
         enemy=Enemy(level=90, resistance=0),
     )
     result = calculate_damage(request)
@@ -24,8 +24,8 @@ def test_buffs_and_enemy_defenses_affect_damage():
     request = SimulationRequest(
         character=character,
         skill=Skill(name="Hit", multiplier=1, element=Element.PYRO),
-        enemy=Enemy(level=90, resistance=0.1),
-        team=Team(buffs=[Buff(name="Buff", attack_percent=1, damage_bonus=0.5)]),
+        enemy=Enemy(level=90, resistance=10),
+        team=Team(buffs=[Buff(name="Buff", attack_percent=100, damage_bonus=50)]),
     )
     buffed_result = calculate_damage(request)
     request.team.buffs = []
@@ -37,7 +37,7 @@ def test_hp_scaling_skill_uses_enka_hp_properties():
     character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value = 1
     request = SimulationRequest(
         character=character,
-        skill=Skill(name="HP hit", scaling_stat="hp", multiplier=0.1, element=Element.HYDRO),
+        skill=Skill(name="HP hit", scaling_stat="hp", multiplier=10, element=Element.HYDRO),
         enemy=Enemy(level=1, resistance=0),
     )
     assert calculate_damage(request).breakdown.raw_damage == pytest.approx(100)

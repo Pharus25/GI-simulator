@@ -35,11 +35,23 @@ def _parse_element(value):
     return value
 
 
+def _percent_to_ratio(value):
+    """Convert a numeric percentage (for example 150) to a ratio (1.5)."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value / 100
+    return value
+
+
 class Skill(StrictModel):
     name: str  # 技能或伤害段名称
     scaling_stat: ScalingStat = ScalingStat.ATTACK  # 技能倍率所依赖的属性
-    multiplier: float = Field(ge=0, description="技能倍率，例如 2.5 表示 250%")  # 技能倍率
+    multiplier: float = Field(ge=0, description="技能倍率以百分数输入，例如 250 表示 250%")  # 技能倍率
     element: Element  # 伤害元素；Element.NONE 表示物理伤害
+
+    @field_validator("multiplier", mode="before")
+    @classmethod
+    def multiplier_percent_to_ratio(cls, value):
+        return _percent_to_ratio(value)
 
     @field_validator("element", mode="before")
     @classmethod
@@ -48,30 +60,51 @@ class Skill(StrictModel):
 
 
 class Buff(StrictModel):
-    """通用队伍增益；百分比数值使用小数表示，例如 0.2 表示 20%。"""
+    """通用队伍增益；百分比均以百分数输入，例如 20 表示 20%。"""
 
     name: str  # 增益名称，便于识别来源
-    attack_percent: float = 0  # 攻击力百分比加成
+    attack_percent: float = 0  # 攻击力百分比加成，按百分数输入
     flat_attack: float = Field(default=0, ge=0)  # 固定攻击力加成
-    hp_percent: float = 0  # 生命值百分比加成
+    hp_percent: float = 0  # 生命值百分比加成，按百分数输入
     flat_hp: float = Field(default=0, ge=0)  # 固定生命值加成
-    defense_percent: float = 0  # 防御力百分比加成
+    defense_percent: float = 0  # 防御力百分比加成，按百分数输入
     flat_defense: float = Field(default=0, ge=0)  # 固定防御力加成
     elemental_mastery: float = Field(default=0, ge=0)  # 元素精通加成
-    crit_rate: float = 0  # 暴击率加成
-    crit_damage: float = 0  # 暴击伤害加成
-    damage_bonus: float = 0  # 全伤害加成
-    elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 按元素区分的伤害加成；Element.NONE 表示物理
-    all_elemental_damage_bonus: float = 0  # 对所有元素伤害生效的加成
-    resistance_shred: float = 0  # 敌人抗性降低，使用小数表示
-    defense_shred: float = Field(default=0, ge=0, le=1)  # 敌人防御降低比例，范围 0 到 1
-    reaction_bonus: float = 0  # 增幅反应伤害加成
+    crit_rate: float = 0  # 暴击率加成，按百分数输入
+    crit_damage: float = 0  # 暴击伤害加成，按百分数输入
+    damage_bonus: float = 0  # 全伤害加成，按百分数输入
+    elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 各元素伤害加成按百分数输入；Element.NONE 表示物理
+    all_elemental_damage_bonus: float = 0  # 全元素伤害加成，按百分数输入
+    resistance_shred: float = 0  # 敌人抗性降低，按百分数输入
+    defense_shred: float = Field(default=0, ge=0, le=1)  # 敌人防御降低，按百分数输入
+    reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
+
+    @field_validator(
+        "attack_percent",
+        "hp_percent",
+        "defense_percent",
+        "crit_rate",
+        "crit_damage",
+        "damage_bonus",
+        "all_elemental_damage_bonus",
+        "resistance_shred",
+        "defense_shred",
+        "reaction_bonus",
+        mode="before",
+    )
+    @classmethod
+    def percentage_fields_to_ratio(cls, value):
+        """Accept human-readable percentage numbers and store them as ratios."""
+        return _percent_to_ratio(value)
 
     @field_validator("elemental_damage_bonus", mode="before")
     @classmethod
     def normalize_element_bonus_keys(cls, value):
         if isinstance(value, dict):
-            return {_parse_element(element): bonus for element, bonus in value.items()}
+            return {
+                _parse_element(element): _percent_to_ratio(bonus)
+                for element, bonus in value.items()
+            }
         return value
 
 
@@ -81,7 +114,14 @@ class Team(StrictModel):
 
 class Enemy(StrictModel):
     level: int = Field(default=90, ge=1, le=100)  # 敌人等级，用于防御区计算
-    resistance: float = Field(default=0.1, ge=-1, le=10)  # 敌人对应伤害类型的抗性
+    resistance: float = Field(
+        default=10, ge=-1, le=10, validate_default=True
+    )  # 敌人对应伤害类型的抗性，以百分数输入
+
+    @field_validator("resistance", mode="before")
+    @classmethod
+    def resistance_percent_to_ratio(cls, value):
+        return _percent_to_ratio(value)
 
 
 class SimulationRequest(StrictModel):

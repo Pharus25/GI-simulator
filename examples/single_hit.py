@@ -18,8 +18,8 @@ def main() -> None:
     request = SimulationRequest(
         character=character,
         skill=skill,
-        team=Team(buffs=[Buff(name="队伍攻击力加成", attack_percent=0.2)]),
-        enemy=Enemy(level=90, resistance=0.1),
+        team=Team(buffs=[Buff(name="队伍攻击力加成", attack_percent=20)]),
+        enemy=Enemy(level=90, resistance=10),
         reaction=Reaction.VAPORIZE,
     )
 

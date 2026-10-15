@@ -8,7 +8,7 @@ from enka_helpers import make_character
 def make_request(reaction=None, mastery=0):
     return SimulationRequest(
         character=make_character(element=Element.PYRO, elemental_mastery=mastery),
-        skill=Skill(name="Hit", multiplier=1, element=Element.PYRO),
+        skill=Skill(name="Hit", multiplier=100, element=Element.PYRO),
         enemy=Enemy(level=1, resistance=0),
         reaction=reaction,
     )

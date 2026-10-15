@@ -71,6 +71,7 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
                          + buffs.get("crit_rate", 0)),
         "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)
                            + buffs.get("crit_damage", 0)),
-        "damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_ADD_HURT)
-        + buffs.get("damage_bonus", 0),
+        # Team-wide damage buffs are added in the damage stage, not here, so
+        # they are counted exactly once in the damage-bonus multiplier.
+        "damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_ADD_HURT),
     }
