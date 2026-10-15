@@ -1,18 +1,17 @@
 {
-  "sample_pyro": {
+  "ekofi": {
     "id": 10000001,
-    "name": "示例火元素角色",
-    "level": 90,
-    "element": "fire",
+    "name": "爱可菲",
+    "level": 100,
+    "element": "ice",
     "stats": {
-      "base_attack": 800,
-      "attack_percent": 40,
-      "base_hp": 9461,
-      "base_defense": 601,
-      "elemental_mastery": 100,
-      "crit_rate": 70,
-      "crit_damage": 140,
-      "fire_damage_bonus": 46.6
+      "base_attack": 1033,
+      "base_hp": 14297,
+      "base_defense": 784,
+      "elemental_mastery": 0,
+      "crit_rate": 82.5,
+      "crit_damage": 251.4,
+      "ice_damage_bonus": 46.6
     }
   }
 }

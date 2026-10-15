@@ -46,6 +46,12 @@ _STAT_TYPES = {
     "crit_rate": FightPropType.FIGHT_PROP_CRITICAL,
     "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
     "fire_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
+    "water_damage_bonus": FightPropType.FIGHT_PROP_WATER_ADD_HURT,
+    "wind_damage_bonus": FightPropType.FIGHT_PROP_WIND_ADD_HURT,
+    "electro_damage_bonus": FightPropType.FIGHT_PROP_ELEC_ADD_HURT,
+    "grass_damage_bonus": FightPropType.FIGHT_PROP_GRASS_ADD_HURT,
+    "ice_damage_bonus": FightPropType.FIGHT_PROP_ICE_ADD_HURT,
+    "rock_damage_bonus": FightPropType.FIGHT_PROP_ROCK_ADD_HURT,
 }
 
 _PERCENT_STATS = {
@@ -55,6 +61,12 @@ _PERCENT_STATS = {
     "crit_rate",
     "crit_damage",
     "fire_damage_bonus",
+    "water_damage_bonus",
+    "wind_damage_bonus",
+    "electro_damage_bonus",
+    "grass_damage_bonus",
+    "ice_damage_bonus",
+    "rock_damage_bonus",
 }
 
 

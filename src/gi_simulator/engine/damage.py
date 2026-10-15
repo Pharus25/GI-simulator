@@ -71,13 +71,28 @@ def _damage_bonus_multiplier(
 
 
 def _reaction_multiplier(
-    reaction: Optional[Reaction], mastery: float, reaction_bonus: float
+    reaction: Optional[Reaction],
+    element: Element,
+    mastery: float,
+    reaction_bonus: float,
 ) -> float:
-    """Calculate the explicit Vaporize/Melt multiplier, including EM bonus."""
+    """Calculate the Vaporize/Melt multiplier from the hit's damage element."""
     if reaction is None:
         return 1.0
 
-    base_multiplier = 1.5 if reaction == Reaction.VAPORIZE else 2.0
+    base_multipliers = {
+        (Reaction.VAPORIZE, Element.PYRO): 1.5,
+        (Reaction.VAPORIZE, Element.HYDRO): 2.0,
+        (Reaction.MELT, Element.CRYO): 1.5,
+        (Reaction.MELT, Element.PYRO): 2.0,
+    }
+    try:
+        base_multiplier = base_multipliers[(reaction, element)]
+    except KeyError as exc:
+        raise ValueError(
+            f"{reaction.value} cannot be triggered by a {element.name.lower()} hit"
+        ) from exc
+
     mastery_bonus = 2.78 * mastery / (mastery + 1400) if mastery else 0.0
     return base_multiplier * (1 + mastery_bonus + reaction_bonus)
 
@@ -86,7 +101,7 @@ def _defense_multiplier(
     character_level: int, enemy_level: int, defense_shred: float
 ) -> float:
     """Calculate the level-based defense multiplier after defense reduction."""
-    effective_shred = min(1.0, defense_shred)
+    effective_shred = min(0.9, defense_shred)
     attacker_factor = character_level + 100
     enemy_factor = (enemy_level + 100) * (1 - effective_shred)
     return attacker_factor / (attacker_factor + enemy_factor)
@@ -129,6 +144,7 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     )
     reaction = _reaction_multiplier(
         request.reaction,
+        request.skill.element,
         stats["elemental_mastery"],
         buff_totals.get("reaction_bonus", 0.0),
     )

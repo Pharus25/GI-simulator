@@ -1,8 +1,8 @@
 {
-  "sample_pyro_skill": {
-    "name": "示例火元素战技",
+  "ekofi_normal_attack_1": {
+    "name": "普攻第一段",
     "scaling_stat": "attack",
-    "multiplier": 250,
-    "element": "fire"
+    "multiplier": 101.9,
+    "element": "none"
   }
 }

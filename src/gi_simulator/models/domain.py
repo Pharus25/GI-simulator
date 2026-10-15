@@ -76,7 +76,7 @@ class Buff(StrictModel):
     elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 各元素伤害加成按百分数输入；Element.NONE 表示物理
     all_elemental_damage_bonus: float = 0  # 全元素伤害加成，按百分数输入
     resistance_shred: float = 0  # 敌人抗性降低，按百分数输入
-    defense_shred: float = Field(default=0, ge=0, le=1)  # 敌人防御降低，按百分数输入
+    defense_shred: float = Field(default=0, ge=0, le=0.9)  # 敌人防御降低，按百分数输入，最高 90%
     reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
 
     @field_validator(
@@ -113,7 +113,7 @@ class Team(StrictModel):
 
 
 class Enemy(StrictModel):
-    level: int = Field(default=90, ge=1, le=100)  # 敌人等级，用于防御区计算
+    level: int = Field(default=90, ge=1)  # 敌人等级，用于防御区计算
     resistance: float = Field(
         default=10, ge=-1, le=10, validate_default=True
     )  # 敌人对应伤害类型的抗性，以百分数输入
