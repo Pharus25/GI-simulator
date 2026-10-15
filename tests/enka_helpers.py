@@ -17,7 +17,6 @@ STAT_PROPS = {
     "elemental_mastery": FightPropType.FIGHT_PROP_ELEMENT_MASTERY,
     "crit_rate": FightPropType.FIGHT_PROP_CRITICAL,
     "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
-    "damage_bonus": FightPropType.FIGHT_PROP_ADD_HURT,
     "pyro_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
 }
 

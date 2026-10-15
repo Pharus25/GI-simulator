@@ -57,16 +57,14 @@ def _element_damage_bonus(
 def _damage_bonus_multiplier(
     character: Character,
     skill: Skill,
-    stats: Mapping[str, float],
     buff_totals: Mapping[str, Any],
 ) -> float:
     """Add applicable damage bonuses into the game's damage-bonus multiplier."""
     element_bonus = _element_damage_bonus(character, skill.element, buff_totals)
-    # damage_bonus is included here once. resolve_stats only contains the
-    # character's generic Enka bonus, preventing team buffs from being doubled.
+    # Character-specific elemental bonuses and all team damage buffs are
+    # combined in this stage; resolve_stats only returns scaling combat stats.
     return (
         1.0
-        + stats["damage_bonus"]
         + buff_totals.get("damage_bonus", 0.0)
         + element_bonus
     )
@@ -127,7 +125,7 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
 
     # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
     damage_bonus = _damage_bonus_multiplier(
-        character, request.skill, stats, buff_totals
+        character, request.skill, buff_totals
     )
     reaction = _reaction_multiplier(
         request.reaction,
@@ -162,7 +160,6 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
             scaling_stat=request.skill.scaling_stat,
             scaling_stat_value=scaling_value,
             skill_multiplier=request.skill.multiplier,
-            raw_damage=raw_damage,
             damage_bonus_multiplier=damage_bonus,
             reaction_multiplier=reaction,
             defense_multiplier=defense,

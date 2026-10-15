@@ -35,43 +35,25 @@ def fight_value(character: Character, prop: FightPropType, default: float = 0.0)
 def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, float]:
     """Resolve Enka fight properties with simulator team buffs applied."""
     base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK)
-    if base_attack <= 0:
-        base_attack = fight_value(character, FightPropType.FIGHT_PROP_CUR_ATTACK)
-        attack_percent = flat_attack = 0.0
-    else:
-        attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
-        flat_attack = fight_value(character, FightPropType.FIGHT_PROP_ATTACK)
+    attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
 
     base_hp = fight_value(character, FightPropType.FIGHT_PROP_BASE_HP)
-    if base_hp <= 0:
-        base_hp = fight_value(character, FightPropType.FIGHT_PROP_MAX_HP)
-        hp_percent = flat_hp = 0.0
-    else:
-        hp_percent = fight_value(character, FightPropType.FIGHT_PROP_HP_PERCENT)
-        flat_hp = fight_value(character, FightPropType.FIGHT_PROP_HP)
+    hp_percent = fight_value(character, FightPropType.FIGHT_PROP_HP_PERCENT)
 
     base_defense = fight_value(character, FightPropType.FIGHT_PROP_BASE_DEFENSE)
-    if base_defense <= 0:
-        base_defense = fight_value(character, FightPropType.FIGHT_PROP_CUR_DEFENSE)
-        defense_percent = flat_defense = 0.0
-    else:
-        defense_percent = fight_value(character, FightPropType.FIGHT_PROP_DEFENSE_PERCENT)
-        flat_defense = fight_value(character, FightPropType.FIGHT_PROP_DEFENSE)
+    defense_percent = fight_value(character, FightPropType.FIGHT_PROP_DEFENSE_PERCENT)
 
     return {
         "attack": base_attack * (1 + attack_percent + buffs.get("attack_percent", 0))
-        + flat_attack + buffs.get("flat_attack", 0),
+        + buffs.get("flat_attack", 0),
         "hp": base_hp * (1 + hp_percent + buffs.get("hp_percent", 0))
-        + flat_hp + buffs.get("flat_hp", 0),
+        + buffs.get("flat_hp", 0),
         "defense": base_defense * (1 + defense_percent + buffs.get("defense_percent", 0))
-        + flat_defense + buffs.get("flat_defense", 0),
+        + buffs.get("flat_defense", 0),
         "elemental_mastery": fight_value(character, FightPropType.FIGHT_PROP_ELEMENT_MASTERY)
         + buffs.get("elemental_mastery", 0),
         "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
                          + buffs.get("crit_rate", 0)),
         "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)
                            + buffs.get("crit_damage", 0)),
-        # Team-wide damage buffs are added in the damage stage, not here, so
-        # they are counted exactly once in the damage-bonus multiplier.
-        "damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_ADD_HURT),
     }

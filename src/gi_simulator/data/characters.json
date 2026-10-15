@@ -7,7 +7,6 @@
     "stats": {
       "base_attack": 800,
       "attack_percent": 40,
-      "flat_attack": 311,
       "base_hp": 9461,
       "base_defense": 601,
       "elemental_mastery": 100,

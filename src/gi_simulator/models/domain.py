@@ -136,7 +136,6 @@ class DamageBreakdown(StrictModel):
     scaling_stat: ScalingStat  # 技能倍率使用的属性
     scaling_stat_value: float  # 应用队伍增益后的属性值
     skill_multiplier: float  # 技能倍率
-    raw_damage: float  # 属性值乘技能倍率后的基础伤害
     damage_bonus_multiplier: float  # 增伤区最终倍率
     reaction_multiplier: float  # 反应区最终倍率
     defense_multiplier: float  # 敌人防御区最终倍率

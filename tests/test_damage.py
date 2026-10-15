@@ -16,7 +16,6 @@ def test_attack_skill_damage_and_critical_expectation():
     assert result.non_critical == pytest.approx(100)
     assert result.critical == pytest.approx(200)
     assert result.expected == pytest.approx(150)
-    assert result.breakdown.raw_damage == pytest.approx(200)
 
 
 def test_buffs_and_enemy_defenses_affect_damage():
@@ -40,4 +39,6 @@ def test_hp_scaling_skill_uses_enka_hp_properties():
         skill=Skill(name="HP hit", scaling_stat="hp", multiplier=10, element=Element.HYDRO),
         enemy=Enemy(level=1, resistance=0),
     )
-    assert calculate_damage(request).breakdown.raw_damage == pytest.approx(100)
+    result = calculate_damage(request)
+    assert result.breakdown.scaling_stat_value == pytest.approx(1000)
+    assert result.breakdown.skill_multiplier == pytest.approx(0.1)

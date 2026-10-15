@@ -38,17 +38,13 @@ class _CharacterConfig(BaseModel):
 _STAT_TYPES = {
     "base_attack": FightPropType.FIGHT_PROP_BASE_ATTACK,
     "attack_percent": FightPropType.FIGHT_PROP_ATTACK_PERCENT,
-    "flat_attack": FightPropType.FIGHT_PROP_ATTACK,
     "base_hp": FightPropType.FIGHT_PROP_BASE_HP,
     "hp_percent": FightPropType.FIGHT_PROP_HP_PERCENT,
-    "flat_hp": FightPropType.FIGHT_PROP_HP,
     "base_defense": FightPropType.FIGHT_PROP_BASE_DEFENSE,
     "defense_percent": FightPropType.FIGHT_PROP_DEFENSE_PERCENT,
-    "flat_defense": FightPropType.FIGHT_PROP_DEFENSE,
     "elemental_mastery": FightPropType.FIGHT_PROP_ELEMENT_MASTERY,
     "crit_rate": FightPropType.FIGHT_PROP_CRITICAL,
     "crit_damage": FightPropType.FIGHT_PROP_CRITICAL_HURT,
-    "damage_bonus": FightPropType.FIGHT_PROP_ADD_HURT,
     "fire_damage_bonus": FightPropType.FIGHT_PROP_FIRE_ADD_HURT,
 }
 
@@ -58,7 +54,6 @@ _PERCENT_STATS = {
     "defense_percent",
     "crit_rate",
     "crit_damage",
-    "damage_bonus",
     "fire_damage_bonus",
 }
 
