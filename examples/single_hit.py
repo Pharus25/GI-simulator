@@ -12,8 +12,8 @@ from gi_simulator import (
 
 
 def main() -> None:
-    character = load_character("ekofi")
-    skill = load_skill("ekofi_normal_attack_1")
+    character = load_character("escoffier", level=90, ascension=6)
+    skill = load_skill("escoffier_normal_attack_1", level=10)
     request = SimulationRequest(
         character=character,
         skill=skill,

@@ -1,17 +1,11 @@
 {
-  "ekofi": {
-    "id": 10000001,
+  "escoffier": {
+    "id": 10000112,
     "name": "爱可菲",
-    "level": 100,
+    "level": 90,
     "element": "ice",
-    "stats": {
-      "base_attack": 1033,
-      "base_hp": 14297,
-      "base_defense": 784,
-      "elemental_mastery": 0,
-      "crit_rate": 82.5,
-      "crit_damage": 251.4,
-      "ice_damage_bonus": 46.6
-    }
+    "source_key": "10000112",
+    "ascension": 6,
+    "stats": {}
   }
 }

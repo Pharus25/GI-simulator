@@ -46,7 +46,10 @@ def _element_damage_bonus(
     bonuses = buff_totals.get("elemental_damage_bonus", {})
     if element == Element.NONE:
         # Physical damage uses Element.NONE; all-elemental bonuses do not apply.
-        return bonuses.get(Element.NONE, 0.0)
+        return (
+            fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT)
+            + bonuses.get(Element.NONE, 0.0)
+        )
 
     character_bonus = fight_value(character, ELEMENT_DAMAGE_PROPS[element])
     all_elemental_bonus = buff_totals.get("all_elemental_damage_bonus", 0.0)

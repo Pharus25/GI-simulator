@@ -42,3 +42,27 @@ def test_hp_scaling_skill_uses_enka_hp_properties():
     result = calculate_damage(request)
     assert result.breakdown.scaling_stat_value == pytest.approx(1000)
     assert result.breakdown.skill_multiplier == pytest.approx(0.1)
+
+
+@pytest.mark.parametrize("element, expected_bonus", [
+    (Element.NONE, 1.5),
+    (Element.PYRO, 1.4),
+])
+def test_physical_bonus_applies_only_to_physical_hits(element, expected_bonus):
+    from enka.models.gi import FightProp
+
+    character = make_character()
+    prop = FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT
+    character.stats[prop] = FightProp(type=prop, value=0.3)
+    request = SimulationRequest(
+        character=character,
+        skill=Skill(name="Hit", multiplier=100, element=element),
+        enemy=Enemy(level=90, resistance=0),
+        team=Team(buffs=[Buff(
+            name="Bonuses", all_elemental_damage_bonus=40,
+            elemental_damage_bonus={Element.NONE: 20},
+        )]),
+    )
+    result = calculate_damage(request)
+    assert result.breakdown.damage_bonus_multiplier == pytest.approx(expected_bonus)
+    assert result.non_critical == pytest.approx(50 * expected_bonus)

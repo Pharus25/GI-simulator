@@ -52,6 +52,9 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
         + buffs.get("flat_defense", 0),
         "elemental_mastery": fight_value(character, FightPropType.FIGHT_PROP_ELEMENT_MASTERY)
         + buffs.get("elemental_mastery", 0),
+        "energy_recharge": fight_value(character, FightPropType.FIGHT_PROP_CHARGE_EFFICIENCY, 1.0),
+        "healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEAL_ADD),
+        "physical_damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT),
         "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
                          + buffs.get("crit_rate", 0)),
         "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)

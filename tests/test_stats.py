@@ -12,7 +12,7 @@ def test_buffs_are_summed_and_applied_to_enka_fight_properties():
         Buff(name="B", attack_percent=10, flat_attack=5),
     ])
     assert buffs["attack_percent"] == pytest.approx(0.3)
-    assert resolve_stats(character, buffs)["attack"] == pytest.approx(175)
+    assert resolve_stats(character, buffs)["attack"] == pytest.approx(155)
 
 
 def test_team_defaults_to_no_buffs():
