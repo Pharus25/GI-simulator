@@ -10,7 +10,6 @@ from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
     Reaction,
-    ScalingStat,
     SimulationRequest,
     Skill,
 )
@@ -29,12 +28,7 @@ ELEMENT_DAMAGE_PROPS = {
 
 def _scaling_stat_value(skill: Skill, stats: Mapping[str, float]) -> float:
     """Pick the resolved stat used by this skill's multiplier."""
-    values = {
-        ScalingStat.ATTACK: stats["attack"],
-        ScalingStat.HP: stats["hp"],
-        ScalingStat.DEFENSE: stats["defense"],
-    }
-    return values[skill.scaling_stat]
+    return stats[skill.scaling_stat.value]
 
 
 def _element_damage_bonus(

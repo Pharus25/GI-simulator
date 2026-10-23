@@ -1,79 +1,97 @@
-"""Fetch pinned source files and atomically replace the offline data snapshot."""
+"""Download and validate native genshin-db JSON files without merging them."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import urllib.request
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from gi_simulator.data.upstream import (
-    parse_go_arrays, parse_curves, parse_character_curves, validate_skill_arrays,
-)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
 
-ENKA_REF = 'f2dd88afda8aea32858b9f2a648628d61d099dfb'
-GCSIM_REF = '4eda9fc5f818d7a742f2a967f38fbbde6db84303'
+from gi_simulator.data.skill_rules import SKILL_RULES, skill_definition
+
+def resolve_ref(ref=None):
+    """Resolve main once so all downloaded files use the same commit."""
+    if ref is None:
+        request = urllib.request.Request(
+            'https://api.github.com/repos/theBowja/genshin-db/commits/main',
+            headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'GI-simulator'},
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            payload = json.load(response)
+        ref = payload.get('sha') if isinstance(payload, dict) else None
+    if not isinstance(ref, str) or not re.fullmatch(r'[0-9a-fA-F]{40}', ref):
+        raise ValueError('Expected a full 40-character commit SHA')
+    return ref.lower()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--enka-ref', default=ENKA_REF)
-    parser.add_argument('--gcsim-ref', default=GCSIM_REF)
-    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'src/gi_simulator/data/upstream.json')
+    parser.add_argument('--genshindb-ref', help='Pin a full commit SHA; default: latest main commit')
+    parser.add_argument('--output', type=Path, default=ROOT / 'src/gi_simulator/data/genshindb')
     args = parser.parse_args()
-    for ref in (args.enka_ref, args.gcsim_ref):
-        if not re.fullmatch(r'[0-9a-f]{40}', ref):
-            parser.error('Use a full commit SHA for reproducible imports')
+    try:
+        args.genshindb_ref = resolve_ref(args.genshindb_ref)
+    except (OSError, ValueError) as exc:
+        parser.error(f'Cannot resolve genshin-db version: {exc}')
+    print(f'Using genshin-db commit {args.genshindb_ref}')
     sources = []
+    downloads = {}
 
-    def fetch(repo, ref, path):
-        url = f'https://raw.githubusercontent.com/{repo}/{ref}/{path}'
+    def fetch(path):
+        url = f'https://raw.githubusercontent.com/theBowja/genshin-db/{args.genshindb_ref}/src/data/{path}'
         with urllib.request.urlopen(url, timeout=60) as response:
-            data = response.read()
-        sources.append(dict(url=url, sha256=hashlib.sha256(data).hexdigest()))
-        return data.decode('utf-8')
+            raw = response.read()
+        return path, raw, dict(path=path, url=url, sha256=hashlib.sha256(raw).hexdigest())
 
-    enka = 'seriaati/enka-py-assets'
-    gcsim = 'genshinsim/gcsim'
-    characters = json.loads(fetch(enka, args.enka_ref, 'data/characters.json'))
-    text = json.loads(fetch(enka, args.enka_ref, 'data/text_map_zh-cn.json'))
-    for value in characters.values():
-        value['name'] = text[str(value['NameTextMapHash'])]
-    curves = parse_curves(fetch(gcsim, args.gcsim_ref, 'pkg/catalog/curve.dm.go'))
-    char_curves = parse_character_curves(fetch(gcsim, args.gcsim_ref, 'pkg/catalog/character.dm.go'))
-    # Infer Enka numeric curve IDs from overlapping characters, requiring all
-    # observed mappings to agree. Do not confuse them with gcsim enum numbers.
-    curve_types = {}
-    for key, record in characters.items():
-        growth = char_curves.get(key.split('-')[0])
-        if growth:
-            for prop, code in record['PropGrowCurves'].items():
-                code = str(code)
-                name = growth[prop]
-                if code in curve_types and curve_types[code] != name:
-                    raise ValueError(f'Conflicting growth curve mapping for {code}')
-                curve_types[code] = name
-    skills = parse_go_arrays(fetch(gcsim, args.gcsim_ref, 'internal/characters/escoffier/zz_escoffier.dm.go'))
-    if not {'attack', 'charge', 'collision', 'lowPlunge', 'highPlunge', 'arkhe',
-            'skillInital', 'skillDot', 'burst', 'burstHealPer', 'burstHealFlat'} <= skills.keys():
-        raise ValueError('Required Escoffier parameters missing; snapshot was not replaced')
-    validate_skill_arrays(skills)
-    if [len(hits) for hits in skills['attack']] != [1, 1, 2]:
-        raise ValueError('Escoffier normal attack structure changed')
-    snapshot = dict(schema_version=1, sources=sources, characters=characters,
-                    curves=curves, character_curves=char_curves, curve_types=curve_types,
-                    skill_parameters={'escoffier': skills})
-    # Check the integrated data before touching the existing snapshot.
-    from gi_simulator.data.upstream import character_properties
-    for key in characters:
-        character_properties(snapshot, key, 90, 6)
+    def get(path):
+        path, raw, source = fetch(path)
+        sources.append(source)
+        downloads[path] = raw
+        return json.loads(raw)
+
+    stats = get('stats/characters.json')
+    get('curve/characters.json')
+    get('stats/talents.json')
+    for character in SKILL_RULES:
+        get(f'ChineseSimplified/talents/{character}.json')
+    names = sorted(stats)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        metadata = list(pool.map(fetch, [f'ChineseSimplified/characters/{name}.json' for name in names]))
+    for path, raw, source in metadata:
+        downloads[path] = raw
+        sources.append(source)
+    # Download and validate everything before replacing any installed file.
+    args.output = args.output.resolve()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = args.output.with_suffix('.json.tmp')
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
-    temporary.replace(args.output)
-    print(f'Imported {len(characters)} character records and Escoffier skill parameters to {args.output}')
+    with tempfile.TemporaryDirectory(prefix='genshindb-', dir=args.output.parent) as staging:
+        stage = Path(staging)
+        for path, raw in downloads.items():
+            destination = stage / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(raw)
+        (stage / 'manifest.json').write_text(json.dumps(
+            dict(repository='theBowja/genshin-db', ref=args.genshindb_ref, sources=sources),
+            ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        for character, rules in SKILL_RULES.items():
+            for name in rules:
+                skill_definition(stage, character, name)
+        data = read_character_data(stage)
+        validate_skill_arrays(read_skill_parameters('escoffier', stage))
+        for key in data['characters']:
+            for level, ascension in ((1, 0), (20, 0), (20, 1), (40, 2), (90, 6), (100, 6)):
+                character_properties(data, key, level, ascension)
+        for path in [*downloads, 'manifest.json']:
+            destination = args.output / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            (stage / path).replace(destination)
+    print(f'Downloaded {len(downloads)} native JSON files to {args.output}')
 
 
 if __name__ == '__main__':

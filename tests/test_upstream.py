@@ -4,7 +4,7 @@ import pytest
 from gi_simulator import load_character, load_skill_parameters
 from gi_simulator.engine.stats import resolve_stats
 from gi_simulator.data.upstream import (
-    read_snapshot, character_properties, parse_go_arrays, parse_curves,
+    read_character_data, read_skill_parameters, character_properties,
 )
 
 
@@ -32,6 +32,36 @@ def test_other_characters_and_traveler_form():
         load_character('does-not-exist')
 
 
+def test_native_alias_and_enka_types():
+    from enka.models.gi import Character
+    from enka.enums.gi import Element
+    assert isinstance(load_character('kamisatoayaka'), Character)
+    assert load_character('kamisatoayaka').id == 10000002
+    assert load_character('10000005-504').element == Element.ANEMO
+    assert load_character('10000007-703').element == Element.HYDRO
+    with pytest.raises(KeyError):
+        load_character('10000005-999')
+
+
+@pytest.mark.parametrize('key,expected', [('lauma', 315.2), ('nefer', 100)])
+def test_missing_upstream_base_mastery_is_preserved(key, expected):
+    assert resolve_stats(load_character(key), {})['elemental_mastery'] == pytest.approx(expected)
+
+
+def test_native_genshindb_skill_mapping():
+    from gi_simulator.data.upstream import skill_parameters
+    raw = {combat: {f'param{i}': [i + offset] * 15 for i in range(1, 10)}
+           for combat, offset in [('combat1', 0), ('combat2', 100), ('combat3', 200)]}
+    mapped = skill_parameters(raw)
+    assert mapped['attack'][2] == [[3] * 15, [4] * 15]
+    assert mapped['skillDot'] == [102] * 15
+    assert mapped['burstHealPer'] == [202] * 15
+    assert mapped['burstHealFlat'] == [203] * 15
+    del raw['combat3']['param3']
+    with pytest.raises(KeyError):
+        skill_parameters(raw)
+
+
 def test_skill_levels_healing_and_multi_hit():
     assert escoffier.normal_attack_1(level=1).multiplier == pytest.approx(0.51551)
     assert escoffier.normal_attack_1(level=15).multiplier == pytest.approx(1.378689)
@@ -51,44 +81,32 @@ def test_invalid_skill_level(level):
         load_skill_parameters('escoffier', level=level)
 
 
-def test_import_parser_handles_comments_and_rejects_code():
-    assert parse_go_arrays('hit = [][]float64{{1, 2,}, {3, 4,},} // 99') == {'hit': [[1, 2], [3, 4]]}
-    with pytest.raises(ValueError):
-        parse_go_arrays('hit = []float64{execute(),}')
-    with pytest.raises(ValueError):
-        parse_go_arrays('hit = []float64{1,')
-    with pytest.raises(ValueError):
-        parse_curves('unexpected source format')
-
-
 def test_snapshot_curve_coverage_and_provenance():
-    snapshot = read_snapshot()
-    assert len(snapshot['sources']) == 5
-    assert all(len(item['sha256']) == 64 for item in snapshot['sources'])
-    assert snapshot['character_curves']['10000112']['4'] == 'GROW_CURVE_ATTACK_S5'
+    snapshot = read_character_data()
+    assert 'curve_types' not in snapshot and 'character_curves' not in snapshot
+    assert snapshot['characters']['10000112']['curve']['attack'] == 'GROW_CURVE_ATTACK_S5'
     for key in snapshot['characters']:
         _, props = character_properties(snapshot, key, 90, 6)
         assert props['1'] > 0 and props['4'] > 0 and props['7'] > 0
 
 
-def test_manual_skill_and_source_exclusivity(monkeypatch):
-    from gi_simulator.data import loader
-    record = loader._SkillConfig(name='Manual', multiplier=250, element='ice')
-    monkeypatch.setattr(loader, '_load_record', lambda *args: record)
-    assert escoffier.burst().multiplier == pytest.approx(2.5)
-    with pytest.raises(ValueError):
-        escoffier.burst(level=1)
-    with pytest.raises(ValueError):
-        loader._SkillConfig(name='Mixed', element='ice', multiplier=100,
-                            source_parameter='escoffier.burst')
-    with pytest.raises(ValueError):
-        loader._CharacterConfig(id=1, name='Mixed', level=90, element='ice',
-                                source_key='10000112', stats={'base_attack': 1})
+def test_native_files_match_source_hashes():
+    import hashlib
+    import json
+    from importlib.resources import files
+
+    root = files('gi_simulator').joinpath('data', 'genshindb')
+    manifest = json.loads(root.joinpath('manifest.json').read_text(encoding='utf-8'))
+    for source in manifest['sources']:
+        assert '/theBowja/genshin-db/' in source['url']
+        raw = root.joinpath(*source['path'].split('/')).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == source['sha256']
+    assert not files('gi_simulator').joinpath('data', 'upstream.json').is_file()
 
 
 def test_skill_array_validation():
     from gi_simulator.data.upstream import validate_skill_arrays
-    validate_skill_arrays(read_snapshot()['skill_parameters']['escoffier'])
+    validate_skill_arrays(read_skill_parameters('escoffier'))
     for values in ([], [1] * 14, [float('nan')] * 15):
         with pytest.raises(ValueError):
             validate_skill_arrays({'burst': values})

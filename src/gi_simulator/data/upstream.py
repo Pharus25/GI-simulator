@@ -1,48 +1,51 @@
-"""Offline source snapshot readers and strict import helpers (no Go execution)."""
-
+"""Read native genshin-db files and adapt attributes to Enka property IDs."""
 import json
 import math
-import re
 from importlib.resources import files
+from enka.enums.gi import FightPropType
 
 
-def read_snapshot():
-    return json.loads(files('gi_simulator').joinpath('data', 'upstream.json').read_text(encoding='utf-8'))
+ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
+            'CRYO': 'Ice', 'GEO': 'Rock', 'ELECTRO': 'Electric', 'DENDRO': 'Grass'}
 
 
-def parse_go_arrays(source):
-    """Read only numeric Go float64 array literals, including nested hit arrays."""
-    clean = re.sub(r'//[^\n]*', '', source)
-    result = {}
-    for match in re.finditer(r'\b(\w+)\s*=\s*(?:\[\])+float64\s*\{', clean):
-        start = match.end() - 1
-        depth = 0
-        for end in range(start, len(clean)):
-            depth += (clean[end] == '{') - (clean[end] == '}')
-            if depth == 0:
-                break
-        else:
-            raise ValueError('Unclosed Go array')
-        literal = clean[start:end + 1]
-        if re.search(r'[^\s\d.eE+{},\-]', literal):
-            raise ValueError('Non-numeric Go array')
-        literal = re.sub(r',\s*}', '}', literal).replace('{', '[').replace('}', ']')
-        result[match[1]] = json.loads(literal)
-    if not result:
-        raise ValueError('No skill arrays found')
-    return result
+def skill_parameters(talents):
+    """Keep semantic parameter names for callers, without Go parsing."""
+    a, e, q = (talents[key] for key in ('combat1', 'combat2', 'combat3'))
+    return dict(attack=[[a['param1']], [a['param2']], [a['param3'], a['param4']]],
+                charge=a['param5'], collision=a['param7'], lowPlunge=a['param8'],
+                highPlunge=a['param9'], skillInital=e['param1'], skillDot=e['param2'],
+                arkhe=e['param4'], burst=q['param1'], burstHealPer=q['param2'],
+                burstHealFlat=q['param3'])
 
 
-def parse_curves(source):
-    curves = {}
-    for name, body in re.findall(r'model.GrowCurveType_(\w+):\s*\{([^}]+)\}', source):
-        values = [float(x) for x in body.split(',') if x.strip()]
-        if not values or not all(math.isfinite(v) and v > 0 for v in values):
-            raise ValueError(f'Invalid curve {name}')
-        curves[name] = values
-    if not curves:
-        raise ValueError('No growth curves found')
-    return curves
+def read_json(path, directory=None):
+    """Read one upstream file, including from an unpacked validation directory."""
+    root = directory or files('gi_simulator').joinpath('data', 'genshindb')
+    return json.loads(root.joinpath(*path.split('/')).read_text(encoding='utf-8'))
+
+
+def read_skill_parameters(character_key, directory=None):
+    """Return the supported semantic aliases without loading character records."""
+    if character_key != 'escoffier':
+        raise KeyError(f'No semantic skill parameter mapping for {character_key}')
+    return skill_parameters(read_json('stats/talents.json', directory)[character_key])
+
+
+def read_character_data(directory=None):
+    """Read only character attributes, metadata and growth curves."""
+    def read(path):
+        return read_json(path, directory)
+    stats = read('stats/characters.json')
+    characters = {}
+    for name, values in stats.items():
+        meta = read(f'ChineseSimplified/characters/{name}.json')
+        key = str(meta['id'])
+        if key in characters:
+            raise ValueError(f'Duplicate character ID: {key}')
+        characters[key] = dict(id=meta['id'], name=meta['name'], key=name,
+            element=ELEMENTS[meta['elementType'].removeprefix('ELEMENT_')], **values)
+    return dict(characters=characters, curves=read('curve/characters.json'))
 
 
 def validate_skill_arrays(parameters):
@@ -61,23 +64,6 @@ def validate_skill_arrays(parameters):
         check(values)
 
 
-def parse_character_curves(source):
-    result = {}
-    for block in re.split(r'\n\tkeys\.\w+:\s*\{', source)[1:]:
-        avatar_id = re.search(r'\bId:\s*(\d+)', block)
-        names = [re.search(r'\b' + field + r':\s*model.GrowCurveType_(\w+)', block)
-                 for field in ('HpCurve', 'AtkCurve', 'DefCruve')]
-        if avatar_id and all(names):
-            mapping = dict(zip(('1', '4', '7'), (n[1] for n in names)))
-            key = avatar_id[1]
-            if key in result and result[key] != mapping:
-                raise ValueError(f'Conflicting curves for {key}')
-            result[key] = mapping
-    if not result:
-        raise ValueError('No character curve mappings found')
-    return result
-
-
 def character_properties(snapshot, key, level, ascension):
     """Return Enka ratio-valued properties for a naked character."""
     if type(level) is not int or type(ascension) is not int:
@@ -87,15 +73,21 @@ def character_properties(snapshot, key, level, ascension):
     if not 0 <= ascension <= 6 or not minimum[ascension] <= level <= maximum[ascension]:
         raise ValueError('Invalid level/ascension combination')
     record = snapshot['characters'][str(key)]
-    props = {'20': 0.05, '22': 0.5, '23': 1.0}
-    props.update(record['BaseProps'])
-    growth = {prop: snapshot['curve_types'][str(code)]
-              for prop, code in record['PropGrowCurves'].items()}
-    for prop, curve in growth.items():
-        values = snapshot['curves'][curve]
-        if level > len(values):
-            raise ValueError(f'Level {level} not available for {curve}')
-        props[prop] *= values[level - 1]
-    for prop, value in record['PromoteProps'][ascension].items():
-        props[prop] = props.get(prop, 0) + value
+    base, promotion = record['base'], record['promotion'][ascension]
+    props = {'20': base['critrate'], '22': base['critdmg'], '23': 1.0}
+    corrections = json.loads(files('gi_simulator').joinpath('data', 'character_corrections.json').read_text(encoding='utf-8'))
+    for name, value in corrections.get(str(key), {}).get('stats', {}).items():
+        # Only fill attributes absent from genshin-db's base record.
+        if name == 'FIGHT_PROP_ELEMENT_MASTERY':
+            value = base.get('elementalmastery', value)
+        props[str(FightPropType[name].value)] = value
+    for stat, prop in (('hp', '1'), ('attack', '4'), ('defense', '7')):
+        growth = snapshot['curves'][str(level)][record['curve'][stat]]
+        props[prop] = base[stat] * growth + promotion[stat]
+        if not math.isfinite(props[prop]) or props[prop] <= 0:
+            raise ValueError(f'Invalid {stat} for {key}')
+    specialized = str(FightPropType[record['specialized']].value)
+    props[specialized] = props.get(specialized, 0) + promotion['specialized']
+    if not all(math.isfinite(value) for value in props.values()):
+        raise ValueError(f'Non-finite attributes for {key}')
     return record, props

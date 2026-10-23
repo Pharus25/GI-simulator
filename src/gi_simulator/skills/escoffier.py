@@ -6,60 +6,60 @@ __all__ = ['normal_attack_1', 'normal_attack_2', 'normal_attack_3_hit_1', 'norma
 
 
 def normal_attack_1(*, level: int | None = None) -> Skill:
-    '普攻第一段'
-    return _load_skill('escoffier', 'escoffier_normal_attack_1', level=level)
+    '后厨手艺 · 一段伤害'
+    return _load_skill('escoffier', 'normal_attack_1', level=level)
 
 
 def normal_attack_2(*, level: int | None = None) -> Skill:
-    '普攻第二段'
-    return _load_skill('escoffier', 'escoffier_normal_attack_2', level=level)
+    '后厨手艺 · 二段伤害'
+    return _load_skill('escoffier', 'normal_attack_2', level=level)
 
 
 def normal_attack_3_hit_1(*, level: int | None = None) -> Skill:
-    '普攻第三段第一击'
-    return _load_skill('escoffier', 'escoffier_normal_attack_3_hit_1', level=level)
+    '后厨手艺 · 三段伤害 [param3]'
+    return _load_skill('escoffier', 'normal_attack_3_hit_1', level=level)
 
 
 def normal_attack_3_hit_2(*, level: int | None = None) -> Skill:
-    '普攻第三段第二击'
-    return _load_skill('escoffier', 'escoffier_normal_attack_3_hit_2', level=level)
+    '后厨手艺 · 三段伤害 [param4]'
+    return _load_skill('escoffier', 'normal_attack_3_hit_2', level=level)
 
 
 def charged_attack(*, level: int | None = None) -> Skill:
-    '重击'
-    return _load_skill('escoffier', 'escoffier_charged_attack', level=level)
+    '后厨手艺 · 重击伤害'
+    return _load_skill('escoffier', 'charged_attack', level=level)
 
 
 def plunge_collision(*, level: int | None = None) -> Skill:
-    '下落期间伤害'
-    return _load_skill('escoffier', 'escoffier_plunge_collision', level=level)
+    '后厨手艺 · 下坠期间伤害'
+    return _load_skill('escoffier', 'plunge_collision', level=level)
 
 
 def low_plunge(*, level: int | None = None) -> Skill:
-    '低空下落冲击'
-    return _load_skill('escoffier', 'escoffier_low_plunge', level=level)
+    '后厨手艺 · 低空/高空坠地冲击伤害 [param8]'
+    return _load_skill('escoffier', 'low_plunge', level=level)
 
 
 def high_plunge(*, level: int | None = None) -> Skill:
-    '高空下落冲击'
-    return _load_skill('escoffier', 'escoffier_high_plunge', level=level)
+    '后厨手艺 · 低空/高空坠地冲击伤害 [param9]'
+    return _load_skill('escoffier', 'high_plunge', level=level)
 
 
 def skill_initial(*, level: int | None = None) -> Skill:
-    '战技初始伤害'
-    return _load_skill('escoffier', 'escoffier_skill_initial', level=level)
+    '低温烹饪 · 技能伤害'
+    return _load_skill('escoffier', 'skill_initial', level=level)
 
 
 def skill_tick(*, level: int | None = None) -> Skill:
-    '冻霜芭菲单次伤害'
-    return _load_skill('escoffier', 'escoffier_skill_tick', level=level)
+    '低温烹饪 · 冻霜芭菲伤害'
+    return _load_skill('escoffier', 'skill_tick', level=level)
 
 
 def arkhe(*, level: int | None = None) -> Skill:
-    '始基力伤害'
-    return _load_skill('escoffier', 'escoffier_arkhe', level=level)
+    '低温烹饪 · 流涌之刃伤害'
+    return _load_skill('escoffier', 'arkhe', level=level)
 
 
 def burst(*, level: int | None = None) -> Skill:
-    '元素爆发伤害'
-    return _load_skill('escoffier', 'escoffier_burst', level=level)
+    '花刀技法 · 技能伤害'
+    return _load_skill('escoffier', 'burst', level=level)

@@ -17,7 +17,7 @@ where = ["src"]
 include = ["gi_simulator*"]
 
 [tool.setuptools.package-data]
-gi_simulator = ["data/*.json", "data/skills/*.json", "py.typed"]
+gi_simulator = ["data/*.json", "data/genshindb/*.json", "data/genshindb/stats/*.json", "data/genshindb/curve/*.json", "data/genshindb/ChineseSimplified/characters/*.json", "data/genshindb/ChineseSimplified/talents/*.json", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

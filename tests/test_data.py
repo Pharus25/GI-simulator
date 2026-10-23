@@ -28,11 +28,12 @@ def test_character_extended_stats_load_and_resolve(monkeypatch, values, expected
     from gi_simulator.data import loader
     from gi_simulator.engine.stats import resolve_stats
 
-    record = loader._CharacterConfig(
-        id=1, name="Test", level=90, element="ice", stats=values,
-    )
-    monkeypatch.setattr(loader, "_load_record", lambda *args: record)
-    stats = resolve_stats(loader.load_character("test"), {})
+    props = {'23': values.get('energy_recharge', 100) / 100,
+             '26': values.get('healing_bonus', 0) / 100,
+             '30': values.get('physical_damage_bonus', 0) / 100}
+    monkeypatch.setattr(loader, 'character_properties',
+                        lambda *args: ({'id': 10000112, 'name': 'Test'}, props))
+    stats = resolve_stats(loader.load_character('escoffier'), {})
     assert tuple(stats[key] for key in (
         "energy_recharge", "healing_bonus", "physical_damage_bonus"
     )) == pytest.approx(expected)

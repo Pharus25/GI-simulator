@@ -1,0 +1,10 @@
+{
+  "10000119": {
+    "reason": "genshin-db 49a6544 omits the 200 base elemental mastery present in the previous bundled snapshot; retain existing simulator behavior.",
+    "stats": {"FIGHT_PROP_ELEMENT_MASTERY": 200}
+  },
+  "10000122": {
+    "reason": "genshin-db 49a6544 omits the 100 base elemental mastery present in the previous bundled snapshot; retain existing simulator behavior.",
+    "stats": {"FIGHT_PROP_ELEMENT_MASTERY": 100}
+  }
+}

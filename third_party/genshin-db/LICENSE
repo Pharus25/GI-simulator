@@ -1,18 +1,6 @@
-gcsim was licensed under the MIT License through release v2.47.2. Effective
-2026-09-19, the project as a whole is licensed under the GNU Affero General
-Public License v3.0 (see LICENSE).
-
-Because the MIT License is permissive, portions of the code originally
-contributed under it remain available under the MIT terms below, and this
-notice is retained as those terms require. The MIT-licensed releases (<= v2.47.2)
-remain available under this license via the project's git history and release
-tags.
-
---------------------------------------------------------------------------------
-
 MIT License
 
-Copyright (c) 2021 genshinsim
+Copyright (c) 2020 theBowja
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
