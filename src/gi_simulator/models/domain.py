@@ -1,6 +1,7 @@
 """Pydantic models for simulator-specific inputs and outputs."""
 
 from enum import Enum
+import json
 from typing import Dict, List, Optional
 
 from enka.enums.gi import Element
@@ -149,3 +150,22 @@ class DamageResult(StrictModel):
     effective_crit_rate: float  # 计算后采用的暴击率，最高为 100%
     effective_crit_damage: float  # 计算后采用的暴击伤害
     breakdown: DamageBreakdown  # 伤害计算各乘区分解
+
+    def to_display_dict(self) -> dict:
+        """Display crit stats and skill multiplier as percentages (up to four decimals).
+
+        Damage and stat values remain numeric. The model and its standard
+        model_dump/model_dump_json output retain the original numeric ratios.
+        """
+        def percent(value: float) -> str:
+            return f"{value * 100:.4f}".rstrip("0").rstrip(".") + "%"
+
+        output = self.model_dump(mode="json")
+        for field in ("effective_crit_rate", "effective_crit_damage"):
+            output[field] = percent(output[field])
+        output["breakdown"]["skill_multiplier"] = percent(self.breakdown.skill_multiplier)
+        return output
+
+    def to_display_json(self, *, indent: int | None = 2) -> str:
+        """Serialize the percentage-formatted display data as JSON."""
+        return json.dumps(self.to_display_dict(), ensure_ascii=False, indent=indent)

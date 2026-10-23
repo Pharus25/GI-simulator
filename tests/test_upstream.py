@@ -1,6 +1,7 @@
+from gi_simulator.skills import escoffier
 import pytest
 
-from gi_simulator import load_character, load_skill, load_skill_parameters
+from gi_simulator import load_character, load_skill_parameters
 from gi_simulator.engine.stats import resolve_stats
 from gi_simulator.data.upstream import (
     read_snapshot, character_properties, parse_go_arrays, parse_curves,
@@ -32,10 +33,10 @@ def test_other_characters_and_traveler_form():
 
 
 def test_skill_levels_healing_and_multi_hit():
-    assert load_skill('escoffier_normal_attack_1', level=1).multiplier == pytest.approx(0.51551)
-    assert load_skill('escoffier_normal_attack_1', level=15).multiplier == pytest.approx(1.378689)
-    assert load_skill('escoffier_skill_tick', level=10).multiplier == pytest.approx(2.16)
-    assert load_skill('escoffier_burst', level=10).multiplier == pytest.approx(10.6704)
+    assert escoffier.normal_attack_1(level=1).multiplier == pytest.approx(0.51551)
+    assert escoffier.normal_attack_1(level=15).multiplier == pytest.approx(1.378689)
+    assert escoffier.skill_tick(level=10).multiplier == pytest.approx(2.16)
+    assert escoffier.burst(level=10).multiplier == pytest.approx(10.6704)
     params = load_skill_parameters('escoffier', level=10)
     assert params['attack'][2] == pytest.approx([0.652316, 0.797274])
     assert params['burstHealPer'] == pytest.approx(3.096576)
@@ -45,7 +46,7 @@ def test_skill_levels_healing_and_multi_hit():
 @pytest.mark.parametrize('level', [0, 16, 1.5, True])
 def test_invalid_skill_level(level):
     with pytest.raises(ValueError):
-        load_skill('escoffier_burst', level=level)
+        escoffier.burst(level=level)
     with pytest.raises(ValueError):
         load_skill_parameters('escoffier', level=level)
 
@@ -74,9 +75,9 @@ def test_manual_skill_and_source_exclusivity(monkeypatch):
     from gi_simulator.data import loader
     record = loader._SkillConfig(name='Manual', multiplier=250, element='ice')
     monkeypatch.setattr(loader, '_load_record', lambda *args: record)
-    assert load_skill('manual').multiplier == pytest.approx(2.5)
+    assert escoffier.burst().multiplier == pytest.approx(2.5)
     with pytest.raises(ValueError):
-        load_skill('manual', level=1)
+        escoffier.burst(level=1)
     with pytest.raises(ValueError):
         loader._SkillConfig(name='Mixed', element='ice', multiplier=100,
                             source_parameter='escoffier.burst')

@@ -128,8 +128,9 @@ def load_skill_parameters(character_key: str, *, level: int = 10) -> dict:
             read_snapshot()["skill_parameters"][character_key].items()}
 
 
-def load_skill(key: str, *, level: int | None = None) -> Skill:
-    record = _load_record("skills.json", key, _SkillConfig)
+def _load_skill(character: str, key: str, *, level: int | None = None) -> Skill:
+    """Shared implementation for generated character skill functions."""
+    record = _load_record(f"skills/{character}.json", key, _SkillConfig)
     if record.source_parameter:
         selected = record.default_level if level is None else level
         if type(selected) is not int or not 1 <= selected <= 15:

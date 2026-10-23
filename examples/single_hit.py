@@ -7,13 +7,13 @@ from gi_simulator import (
     Team,
     calculate_damage,
     load_character,
-    load_skill,
 )
+from gi_simulator.skills import escoffier
 
 
 def main() -> None:
     character = load_character("escoffier", level=90, ascension=6)
-    skill = load_skill("escoffier_normal_attack_1", level=10)
+    skill = escoffier.normal_attack_1(level=10)
     request = SimulationRequest(
         character=character,
         skill=skill,
@@ -23,12 +23,12 @@ def main() -> None:
             flat_attack=1444,
             flat_defense=16,
         )]),
-        enemy=Enemy(level=110, resistance=-10),
+        enemy=Enemy(level=110, resistance=10),
     )
 
     result = calculate_damage(request)
     print(f"角色：{character.name}({character.element.value})")
-    print(result.model_dump_json(indent=2))
+    print(result.to_display_json())
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from importlib.resources import files
 
 
 def read_snapshot():
-    return json.loads(files('gi_simulator').joinpath('data', 'upstream.json').read_text())
+    return json.loads(files('gi_simulator').joinpath('data', 'upstream.json').read_text(encoding='utf-8'))
 
 
 def parse_go_arrays(source):

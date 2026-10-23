@@ -69,7 +69,34 @@ request = SimulationRequest(
 result = calculate_damage(request)
 ```
 
-角色和技能配置分别保存在 `src/gi_simulator/data/characters.json` 和 `src/gi_simulator/data/skills.json`。`load_character("escoffier")` 会用 Pydantic 校验角色 JSON，并转换为 Enka 的 `Character` 模型；`load_skill("escoffier_normal_attack_1")` 会校验并加载技能模型。示例从这两个文件加载角色与技能，不会请求 Enka 服务。角色配置、技能倍率、Buff 和敌人抗性中的百分比都用百分数输入，例如攻击加成 `40` 表示 40%、技能倍率 `250` 表示 250%、敌人抗性 `10` 表示 10%、暴击伤害 `150` 表示 150%。Enka 原生 `Character.stats` 的属性仍遵循 Enka 格式，数值为小数比例。
+角色和技能配置分别保存在 `src/gi_simulator/data/characters.json` 和 `src/gi_simulator/data/skills/<角色>.json`。`load_character("escoffier")` 会用 Pydantic 校验角色 JSON，并转换为 Enka 的 `Character` 模型；`escoffier.normal_attack_1()` 会校验并加载技能模型。示例从这两个文件加载角色与技能，不会请求 Enka 服务。角色配置、技能倍率、Buff 和敌人抗性中的百分比都用百分数输入，例如攻击加成 `40` 表示 40%、技能倍率 `250` 表示 250%、敌人抗性 `10` 表示 10%、暴击伤害 `150` 表示 150%。Enka 原生 `Character.stats` 的属性仍遵循 Enka 格式，数值为小数比例。
+
+### 技能补全与新增角色
+
+写代码时推荐使用角色模块，输入 `escoffier.` 即可由编辑器补全该角色的技能；函数提示包含技能中文描述和 `level` 参数：
+
+```python
+from gi_simulator.skills import escoffier
+
+normal = escoffier.normal_attack_1(level=10)
+skill_tick = escoffier.skill_tick(level=10)
+burst = escoffier.burst(level=10)
+```
+
+省略 `level` 时采用技能配置的 `default_level`（默认 10）。角色技能函数返回 `Skill` 模型；手填倍率的技能仅支持省略等级。
+
+新增角色的步骤：
+
+1. 在 `src/gi_simulator/data/skills/<角色>.json` 添加技能映射，格式参考 `escoffier.json`。键使用 `<角色>_<技能>`，例如 `escoffier_skill_tick`。角色名和技能名使用小写英文字母开头、仅含小写字母、数字和下划线的 Python 标识符，不能是 Python 关键字。
+2. 填写名称、元素、缩放属性，以及 `source_parameter` 或手填 `multiplier`。使用来源路径时，需先将对应倍率数据导入 `upstream.json`；生成接口不会自动下载新角色的数据。
+3. 运行生成命令，并将 JSON 和生成文件一起提交：
+
+```bash
+python scripts/generate_skill_api.py
+python scripts/generate_skill_api.py --check
+```
+
+生成器维护 `src/gi_simulator/skills/` 下的角色模块和模块导出，不要手动编辑这些生成文件。`--check` 不修改文件，生成结果与配置不一致时返回失败；测试套件也会检查同步状态。生成的真实 Python 函数及包内 `py.typed` 支持源码开发和安装后的静态补全。
 
 ### 角色自身属性
 
@@ -111,23 +138,24 @@ result = calculate_damage(request)
 - 成长曲线数字编号与 gcsim 枚举编号不同。导入器通过两边共有的角色核对映射，并拒绝冲突。
 
 ```python
-from gi_simulator import load_character, load_skill, load_skill_parameters
+from gi_simulator import load_character, load_skill_parameters
+from gi_simulator.skills import escoffier
 
 character = load_character("escoffier", level=90, ascension=6)
 # 也可直接使用 Enka 角色 ID；不同形态必须使用完整键。
 ayaka = load_character("10000002", level=80, ascension=6)
 traveler = load_character("10000005-501", level=90, ascension=6)
 
-normal = load_skill("escoffier_normal_attack_1", level=10)
-skill_tick = load_skill("escoffier_skill_tick", level=10)
-burst = load_skill("escoffier_burst", level=10)
+normal = escoffier.normal_attack_1(level=10)
+skill_tick = escoffier.skill_tick(level=10)
+burst = escoffier.burst(level=10)
 parameters = load_skill_parameters("escoffier", level=10)
 # 原始参数保持小数比例：burstHealPer=3.096576、burstHealFlat=2372.936。
 ```
 
 角色基础三维按 `初始值 × 等级成长倍率 + 该突破阶段累计加成` 计算，保留原始精度。`80, 5` 表示 80/80，`80, 6` 表示 80/90；不合法的等级和突破组合会报错。缺省充能效率为 100%。
 
-`skills.json` 已映射 12 类爱可菲伤害段：普攻第一、二段，第三段的两次命中，重击，下落期间伤害、低空/高空下落冲击，战技初始、持续单次、始基力和爆发伤害。`source_parameter` 指向原始参数路径，自动按技能等级选值并转换单位。手填 `multiplier` 的旧格式仍受支持，但不支持指定技能等级。
+`data/skills/escoffier.json` 已映射 12 类爱可菲伤害段：普攻第一、二段，第三段的两次命中，重击，下落期间伤害、低空/高空下落冲击，战技初始、持续单次、始基力和爆发伤害。`source_parameter` 指向原始参数路径，自动按技能等级选值并转换单位。手填 `multiplier` 的旧格式仍受支持，但不支持指定技能等级。
 
 原始倍率与治疗系数已接入，持续攻击次数、命座、天赋减抗、治疗计算等机制没有自动执行。第三段两次命中分别计算，持续战技技能只代表一次命中；技能等级需显式包含命座等提供的额外等级。其他角色可以加载自身属性，其技能映射尚未导入。
 
