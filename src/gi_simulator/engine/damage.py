@@ -127,8 +127,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
     character = request.character
 
-    # 1. Merge the team's buffs and resolve the attacker's final combat stats.
-    buff_totals = sum_buffs(request.team.buffs)
+    # 1. Merge active buffs and resolve the attacker's final combat stats.
+    buff_totals = sum_buffs(request.buffs)
     stats = resolve_stats(character, buff_totals)
 
     # 2. Calculate the skill's raw damage before damage multipliers.
@@ -152,6 +152,7 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     )
     effective_resistance = (
         request.enemy.resistance - buff_totals.get("resistance_shred", 0.0)
+        - buff_totals.get("elemental_resistance_shred", {}).get(request.skill.element, 0.0)
     )
     resistance = _resistance_multiplier(effective_resistance)
 

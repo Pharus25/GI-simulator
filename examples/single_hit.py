@@ -4,7 +4,6 @@ from gi_simulator import (
     Buff,
     Enemy,
     SimulationRequest,
-    Team,
     calculate_damage,
     load_character,
 )
@@ -17,12 +16,12 @@ def main() -> None:
     request = SimulationRequest(
         character=character,
         skill=skill,
-        team=Team(buffs=[Buff(
+        buffs=[Buff(
             name="固定属性加成",
             flat_hp=4780,
             flat_attack=1444,
             flat_defense=16,
-        )]),
+        )],
         enemy=Enemy(level=110, resistance=10),
     )
 

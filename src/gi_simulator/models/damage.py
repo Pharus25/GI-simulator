@@ -1,0 +1,58 @@
+"""Single-hit damage requests, results and display formatting."""
+import json
+from typing import List, Optional
+
+from enka.models.gi import Character
+from pydantic import Field
+
+from .base import StrictModel
+from .buffs import Buff
+from .enemy import Enemy
+from .enums import Reaction, ScalingStat
+from .skill import Skill
+
+
+class SimulationRequest(StrictModel):
+    character: Character  # 直接使用 Enka 的角色模型，包含装备和战斗属性
+    skill: Skill  # 本次计算的技能或伤害段
+    buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
+    enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
+    reaction: Optional[Reaction] = None  # 显式指定蒸发/融化；不指定则不计算反应
+
+
+class DamageBreakdown(StrictModel):
+    scaling_stat: ScalingStat  # 技能倍率使用的属性
+    scaling_stat_value: float  # 应用队伍增益后的属性值
+    skill_multiplier: float  # 技能倍率
+    damage_bonus_multiplier: float  # 增伤区最终倍率
+    reaction_multiplier: float  # 反应区最终倍率
+    defense_multiplier: float  # 敌人防御区最终倍率
+    resistance_multiplier: float  # 敌人抗性区最终倍率
+
+
+class DamageResult(StrictModel):
+    non_critical: float  # 未暴击伤害
+    critical: float  # 暴击伤害
+    expected: float  # 按有效暴击率加权的期望伤害
+    effective_crit_rate: float  # 计算后采用的暴击率，最高为 100%
+    effective_crit_damage: float  # 计算后采用的暴击伤害
+    breakdown: DamageBreakdown  # 伤害计算各乘区分解
+
+    def to_display_dict(self) -> dict:
+        """Display crit stats and skill multiplier as percentages (up to four decimals).
+
+        Damage and stat values remain numeric. The model and its standard
+        model_dump/model_dump_json output retain the original numeric ratios.
+        """
+        def percent(value: float) -> str:
+            return f"{value * 100:.4f}".rstrip("0").rstrip(".") + "%"
+
+        output = self.model_dump(mode="json")
+        for field in ("effective_crit_rate", "effective_crit_damage"):
+            output[field] = percent(output[field])
+        output["breakdown"]["skill_multiplier"] = percent(self.breakdown.skill_multiplier)
+        return output
+
+    def to_display_json(self, *, indent: int | None = 2) -> str:
+        """Serialize the percentage-formatted display data as JSON."""
+        return json.dumps(self.to_display_dict(), ensure_ascii=False, indent=indent)

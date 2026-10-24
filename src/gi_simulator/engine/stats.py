@@ -10,19 +10,20 @@ BUFF_FIELDS = (
     "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
     "flat_defense", "elemental_mastery", "crit_rate", "crit_damage", "damage_bonus",
     "all_elemental_damage_bonus", "resistance_shred",
-    "defense_shred", "reaction_bonus",
+    "defense_shred", "reaction_bonus", "healing_bonus", "incoming_healing_bonus",
 )
 
 
 def sum_buffs(buffs: Iterable[Buff]) -> Dict[str, Any]:
     """Add all generic buff modifiers by field."""
-    totals: Dict[str, Any] = {"elemental_damage_bonus": {}}
+    totals: Dict[str, Any] = {"elemental_damage_bonus": {}, "elemental_resistance_shred": {}}
     for buff in buffs:
         for field in BUFF_FIELDS:
             totals[field] = totals.get(field, 0.0) + getattr(buff, field)
-        for element, value in buff.elemental_damage_bonus.items():
-            element_totals = totals["elemental_damage_bonus"]
-            element_totals[element] = element_totals.get(element, 0.0) + value
+        for field in ("elemental_damage_bonus", "elemental_resistance_shred"):
+            for element, value in getattr(buff, field).items():
+                element_totals = totals[field]
+                element_totals[element] = element_totals.get(element, 0.0) + value
     return totals
 
 
@@ -33,7 +34,7 @@ def fight_value(character: Character, prop: FightPropType, default: float = 0.0)
 
 
 def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, float]:
-    """Resolve Enka fight properties with simulator team buffs applied."""
+    """Resolve Enka fight properties with simulation buffs applied."""
     base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK)
     attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
 
@@ -53,7 +54,10 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
         "elemental_mastery": fight_value(character, FightPropType.FIGHT_PROP_ELEMENT_MASTERY)
         + buffs.get("elemental_mastery", 0),
         "energy_recharge": fight_value(character, FightPropType.FIGHT_PROP_CHARGE_EFFICIENCY, 1.0),
-        "healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEAL_ADD),
+        "healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEAL_ADD)
+        + buffs.get("healing_bonus", 0),
+        "incoming_healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEALED_ADD)
+        + buffs.get("incoming_healing_bonus", 0),
         "physical_damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT),
         "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
                          + buffs.get("crit_rate", 0)),

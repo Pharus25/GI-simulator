@@ -72,7 +72,7 @@ def main():
             parser.error(f'Cannot update Enka assets; genshin-db files have not been changed: {exc}')
     # Import after pip finishes so validation uses the newly installed Enka.
     from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
-    from gi_simulator.data.skill_rules import SKILL_RULES, skill_definition
+    from gi_simulator.skills import CHARACTER_SKILLS
     from gi_simulator.asset_paths import genshindb_directory
 
     args.output = args.output or genshindb_directory()
@@ -95,7 +95,7 @@ def main():
     stats = get('stats/characters.json')
     get('curve/characters.json')
     get('stats/talents.json')
-    for character in SKILL_RULES:
+    for character in CHARACTER_SKILLS:
         get(f'ChineseSimplified/talents/{character}.json')
     names = sorted(stats)
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -115,9 +115,8 @@ def main():
         (stage / 'manifest.json').write_text(json.dumps(
             dict(repository='theBowja/genshin-db', ref=args.genshindb_ref, sources=sources),
             ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        for character, rules in SKILL_RULES.items():
-            for name in rules:
-                skill_definition(stage, character, name)
+        for module in CHARACTER_SKILLS.values():
+            module.validate_data(stage)
         data = read_character_data(stage)
         validate_skill_arrays(read_skill_parameters('escoffier', stage))
         for key in data['characters']:

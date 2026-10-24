@@ -1,6 +1,6 @@
 # GI Simulator
 
-原神单次伤害计算工具，可计算未暴击伤害、暴击伤害和期望伤害。
+原神伤害与治疗计算工具，可计算未暴击伤害、暴击伤害、期望伤害和理论治疗量。
 
 ## 快速开始
 
@@ -13,6 +13,15 @@ python -m examples.single_hit
 ```
 
 首次使用必须先下载数据。示例使用爱可菲的普通攻击第一段计算伤害。
+
+运行独立治疗和技能施放示例：
+
+```bash
+python -m examples.healing
+python -m examples.skill_action
+```
+
+`healing` 演示一次治疗量计算；`skill_action` 演示爱可菲爆发的伤害、全队治疗、减抗应用，以及后续攻击和单次持续治疗。
 
 ## 更新数据
 
@@ -51,7 +60,7 @@ python scripts/update_game_data.py --skip-enka
 
 ```python
 from gi_simulator import (
-    Buff, Enemy, SimulationRequest, Team,
+    Buff, Enemy, SimulationRequest,
     calculate_damage, load_character,
 )
 from gi_simulator.skills import escoffier
@@ -62,14 +71,24 @@ skill = escoffier.normal_attack_1(level=10)
 result = calculate_damage(SimulationRequest(
     character=character,
     skill=skill,
-    team=Team(buffs=[Buff(name="攻击力加成", flat_attack=1000)]),
+    buffs=[Buff(name="攻击力加成", flat_attack=1000)],
     enemy=Enemy(level=90, resistance=10),
 ))
 
 print(result.to_display_json())
 ```
 
-`resistance=10` 表示敌人抗性为 10%，`flat_attack=1000` 表示增加 1000 点攻击力。无需额外增益时，可省略 `team`。
+`resistance=10` 表示敌人抗性为 10%，`flat_attack=1000` 表示增加 1000 点攻击力。无需额外增益时，可省略 `buffs`。
+
+`buffs` 接收本次伤害生效的所有增益和减益。数量较多时，可按来源分组后合并：
+
+```python
+weapon_buffs = [Buff(name="武器效果", attack_percent=20)]
+talent_buffs = [Buff(name="天赋效果", damage_bonus=15)]
+buffs = [*weapon_buffs, *talent_buffs]
+```
+
+将合并后的列表传给 `SimulationRequest(buffs=buffs, ...)`。请只加入已满足触发条件的效果；列表中的效果会累加，同名 Buff 不会自动去重。
 
 ## 选择角色和技能
 
@@ -91,7 +110,7 @@ skill = escoffier.skill_tick(level=10)       # 战技持续伤害的一段
 skill = escoffier.burst(level=10)            # 元素爆发
 ```
 
-每次计算对应一个伤害段。技能的持续攻击、天赋、命座和 Buff 不会自动触发。
+上述接口每次计算一个伤害段，需要自行提供生效的 Buff。爱可菲的伤害、治疗和突破天赋组合计算见下方“施放技能与治疗”。
 
 也可以手动指定技能，`multiplier=250` 表示 250% 倍率：
 
@@ -110,7 +129,87 @@ parameters = load_skill_parameters("escoffier", level=10)
 print(parameters)
 ```
 
-返回的倍率为小数比例，例如 `1.5` 表示 150%。可以读取治疗系数，目前尚不支持计算治疗量。
+返回的倍率为小数比例，例如 `1.5` 表示 150%。
+
+## 施放技能与治疗
+
+爱可菲的技能施放接口支持零命点按战技、爆发、战技单次持续攻击和天赋单次持续治疗。队伍需包含施放者，最多 4 人，同一角色不能重复。突破天赋按角色的突破阶段启用。
+
+统一从 `gi_simulator.skills` 导入角色：`burst()`、`skill_initial()`、`skill_tick()` 返回单段伤害；`cast_burst()`、`cast_skill()`、`cast_skill_tick()` 返回包含天赋效果的动作，传给 `calculate_action()`。`recovery_tick()` 用于一次持续治疗。
+
+```python
+from gi_simulator import (
+    ActionRequest, Buff, Enemy, PartyMember,
+    apply_effects, calculate_action, load_character,
+)
+from gi_simulator.skills import escoffier
+
+request = ActionRequest(
+    action=escoffier.cast_burst(level=10),
+    party=[
+        PartyMember(
+            character=load_character("escoffier"),
+            buffs=[Buff(name="攻击力加成", flat_attack=1000)],
+        ),
+        PartyMember(character=load_character("barbara")),
+        PartyMember(character=load_character("kaeya")),
+        PartyMember(character=load_character("xingqiu")),
+    ],
+    caster_index=0,  # 爱可菲在列表中的位置
+    active_index=1,  # 当前场上角色为芭芭拉
+    enemy=Enemy(level=90, resistance=10),
+    enemy_buffs=[],
+    hit=True,
+)
+action_result = calculate_action(request)
+print(action_result.damages[0].to_display_json())
+for item in action_result.healings:
+    print(request.party[item.target_index].character.name, item.healing.amount)
+for effect in action_result.applied_effects:
+    print(effect.buff.name, effect.duration)
+```
+
+爆发会计算一次冰伤和全队治疗。突破四后，命中会根据冰水角色总数产生水冰减抗。`hit=False` 时没有伤害和命中减抗，仍有爆发治疗及突破一的持续治疗效果。
+
+`action_result.applied_effects` 是本次新施加的效果，不会计入触发它的这一击。显式应用后，再计算一次战技持续攻击：
+
+```python
+next_request = apply_effects(request, action_result.applied_effects)
+next_request.action = escoffier.cast_skill_tick(level=10)
+next_result = calculate_action(next_request)
+print(next_result.damages[0].to_display_json())
+```
+
+`apply_effects()` 返回独立的新请求，原请求保持不变。同来源、同目标的同一效果再次应用会刷新，不重复叠加。普通 `Buff` 仍按列表累加。效果到期后，请自行从对应成员的 `buffs` 或 `enemy_buffs` 中移除。
+
+计算一次持续治疗：
+
+```python
+next_request.action = escoffier.recovery_tick()
+healing = calculate_action(next_request).healings[0]
+print(healing.target_index, healing.healing.amount)
+```
+
+持续治疗使用这次请求中爱可菲的攻击力，治疗 `active_index` 指定的角色。请在效果有效时调用；程序不会验证此前是否施放了爆发。`action_result.periodic_effects` 提供持续时间、间隔和后续动作，持续治疗为 9 秒、每 1 秒一次，战技持续攻击间隔未提供时为 `None`。程序不自动推进时间或统计整段总伤害、总治疗。
+
+给施放者添加 `Buff(name="治疗加成", healing_bonus=20)` 可提高治疗量；给受治疗者添加 `Buff(name="受治疗加成", incoming_healing_bonus=20)` 可提高该角色收到的治疗量。结果为理论治疗量，不扣除满血或溢出的部分。
+
+已有减抗也可用于其他角色的单段伤害计算：
+
+```python
+from gi_simulator import SimulationRequest, Skill, active_buffs, calculate_damage
+
+member = next_request.party[1]
+damage = calculate_damage(SimulationRequest(
+    character=member.character,
+    skill=Skill(name="水伤", multiplier=100, element="water"),
+    buffs=[*active_buffs(member.buffs), *active_buffs(next_request.enemy_buffs)],
+    enemy=next_request.enemy,
+))
+print(damage.to_display_json())
+```
+
+水冰减抗只影响水伤和冰伤。目前不计算命座、烹饪、自动元素附着和自动反应。
 
 ## 查看结果
 

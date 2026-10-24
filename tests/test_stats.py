@@ -1,6 +1,6 @@
 import pytest
 
-from gi_simulator import Buff, Team
+from gi_simulator import Buff, SimulationRequest, Skill
 from gi_simulator.engine.stats import resolve_stats, sum_buffs
 from enka_helpers import make_character
 
@@ -15,8 +15,12 @@ def test_buffs_are_summed_and_applied_to_enka_fight_properties():
     assert resolve_stats(character, buffs)["attack"] == pytest.approx(155)
 
 
-def test_team_defaults_to_no_buffs():
-    assert Team().buffs == []
+def test_requests_have_independent_empty_buff_lists():
+    inputs = dict(character=make_character(), skill=Skill(name="Hit", multiplier=100, element="ice"))
+    first, second = SimulationRequest(**inputs), SimulationRequest(**inputs)
+    assert first.buffs == []
+    first.buffs.append(Buff(name="Attack", flat_attack=10))
+    assert second.buffs == []
 
 
 def test_enka_character_is_used_directly_without_gear_duplication():

@@ -1,0 +1,61 @@
+"""Attribute modifiers for damage and healing."""
+from typing import Dict
+
+from enka.enums.gi import Element
+from pydantic import Field, field_validator
+
+from .base import StrictModel, _parse_element, _percent_to_ratio
+
+
+class Buff(StrictModel):
+    """本次伤害计算的增益或减益；百分比均以百分数输入，例如 20 表示 20%。"""
+
+    name: str  # 增益名称，便于识别来源
+    attack_percent: float = 0  # 攻击力百分比加成，按百分数输入
+    flat_attack: float = Field(default=0, ge=0)  # 固定攻击力加成
+    hp_percent: float = 0  # 生命值百分比加成，按百分数输入
+    flat_hp: float = Field(default=0, ge=0)  # 固定生命值加成
+    defense_percent: float = 0  # 防御力百分比加成，按百分数输入
+    flat_defense: float = Field(default=0, ge=0)  # 固定防御力加成
+    elemental_mastery: float = Field(default=0, ge=0)  # 元素精通加成
+    crit_rate: float = 0  # 暴击率加成，按百分数输入
+    crit_damage: float = 0  # 暴击伤害加成，按百分数输入
+    damage_bonus: float = 0  # 全伤害加成，按百分数输入
+    elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 各元素伤害加成按百分数输入；Element.NONE 表示物理
+    all_elemental_damage_bonus: float = 0  # 全元素伤害加成，按百分数输入
+    resistance_shred: float = 0  # 敌人抗性降低，按百分数输入
+    elemental_resistance_shred: Dict[Element, float] = Field(default_factory=dict)  # 指定元素减抗
+    healing_bonus: float = 0  # 治疗加成，按百分数输入
+    incoming_healing_bonus: float = 0  # 受治疗加成，按百分数输入
+    defense_shred: float = Field(default=0, ge=0, le=0.9)  # 敌人防御降低，按百分数输入，最高 90%
+    reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
+
+    @field_validator(
+        "attack_percent",
+        "hp_percent",
+        "defense_percent",
+        "crit_rate",
+        "crit_damage",
+        "damage_bonus",
+        "all_elemental_damage_bonus",
+        "resistance_shred",
+        "defense_shred",
+        "reaction_bonus",
+        "healing_bonus",
+        "incoming_healing_bonus",
+        mode="before",
+    )
+    @classmethod
+    def percentage_fields_to_ratio(cls, value):
+        """Accept human-readable percentage numbers and store them as ratios."""
+        return _percent_to_ratio(value)
+
+    @field_validator("elemental_damage_bonus", "elemental_resistance_shred", mode="before")
+    @classmethod
+    def normalize_element_bonus_keys(cls, value):
+        if isinstance(value, dict):
+            return {
+                _parse_element(element): _percent_to_ratio(bonus)
+                for element, bonus in value.items()
+            }
+        return value
