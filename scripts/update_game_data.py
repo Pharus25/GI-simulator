@@ -2,7 +2,6 @@
 
 import argparse
 import asyncio
-from contextlib import chdir
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -31,13 +30,8 @@ async def update_enka_assets():
     from enka import GenshinClient
 
     print('Updating Enka Genshin assets', flush=True)
-    from gi_simulator.asset_paths import assets_directory
-    root = assets_directory() / 'enka'
-    root.mkdir(parents=True, exist_ok=True)
-    # Enka stores resources relative to the working directory.
-    with chdir(root):
-        async with GenshinClient() as client:
-            await client.update_assets()
+    async with GenshinClient() as client:
+        await client.update_assets()
     print('Enka Genshin assets updated', flush=True)
 
 
