@@ -1,10 +1,10 @@
 {
   "10000119": {
-    "reason": "genshin-db 49a6544 omits the 200 base elemental mastery present in the previous bundled snapshot; retain existing simulator behavior.",
+    "reason": "菈乌玛：genshin-db 的基础属性缺少 200 点元素精通，依据迁移前的数据补充。",
     "stats": {"FIGHT_PROP_ELEMENT_MASTERY": 200}
   },
   "10000122": {
-    "reason": "genshin-db 49a6544 omits the 100 base elemental mastery present in the previous bundled snapshot; retain existing simulator behavior.",
+    "reason": "奈芙尔：genshin-db 的基础属性缺少 100 点元素精通，依据迁移前的数据补充。",
     "stats": {"FIGHT_PROP_ELEMENT_MASTERY": 100}
   }
 }

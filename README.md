@@ -25,6 +25,8 @@ python -m pip install .
 
 以上命令会根据 `pyproject.toml` 安装项目及运行依赖，包括 Enka（Enka 自身依赖 Pydantic）。
 
+首次克隆后，先运行 `python scripts/update_game_data.py` 下载资源，再运行示例或测试。下载数据保存在项目根目录的 `assets/`，已加入 `.gitignore`，不随 Git 或安装包分发。
+
 ## 安装开发依赖并运行测试
 
 安装项目和开发依赖（包括 pytest）：
@@ -71,10 +73,10 @@ result = calculate_damage(request)
 
 ### 直接使用上游角色与技能数据
 
-运行时直接读取 `data/genshindb/` 中的原始 JSON，不维护另一份角色或技能资料，不生成合并快照：
+运行时直接读取 `assets/genshindb/` 中的原始 JSON，不维护另一份角色或技能资料，不生成合并快照：
 
 ```text
-src/gi_simulator/data/genshindb/
+assets/genshindb/
 ├── manifest.json                     # 固定版本、来源 URL 和 SHA-256
 ├── stats/characters.json             # 角色初始属性、突破加成、曲线类型
 ├── stats/talents.json                # 全部上游角色的高精度天赋数值
@@ -124,6 +126,12 @@ python scripts/generate_skill_api.py --check
 
 ### 更新上游数据
 
+更新脚本默认也会通过当前 Python 解释器的 pip 升级 Enka，版本范围读取 `pyproject.toml`（目前为 `enka>=2.6,<3`）。请在项目使用的环境中运行。升级成功后才导入 Enka 相关代码并校验数据；Enka 升级失败会停止更新。若后续数据下载失败，已经升级的 Enka 不会回退。
+
+Enka 库升级成功后，脚本会创建 `GenshinClient` 并调用 `await client.update_assets()`，更新 Enka 的原神资源缓存，然后继续更新 genshin-db。资源更新失败会停止流程；已经升级的库或已更新的缓存不会回退。
+
+只更新 genshin-db 数据时使用 `python scripts/update_game_data.py --skip-enka`，同时跳过 Enka 库升级和资源更新。
+
 默认运行 `python scripts/update_game_data.py` 会自动获取 genshin-db 最新 `main` 提交，不需要手动寻找哈希值。每次更新只查询一次版本，所有文件都使用同一提交 SHA 下载；实际版本记录到 `manifest.json`。查询失败时保留现有数据。“最新”指主分支最新提交，不是 release 标签。
 
 需要复现指定版本时，仍可使用完整的 40 位 Git SHA：
@@ -132,7 +140,9 @@ python scripts/generate_skill_api.py --check
 python scripts/update_game_data.py --genshindb-ref <SHA>
 ```
 
-更新先下载到临时目录并验证，再逐文件替换正式文件，最后更新清单；下载或校验失败不会修改正式数据。原始 JSON 按字节保存，运行时以 UTF-8 读取。更新时关闭正在运行的模拟，避免替换期间读取到混合版本。`--output <目录>` 可以另存原始数据；模拟器默认读取包内目录。
+更新先下载到临时目录并验证，再逐文件替换正式文件，最后更新清单；下载或校验失败不会修改正式数据。原始 JSON 按字节保存，运行时以 UTF-8 读取。更新时关闭正在运行的模拟，避免替换期间读取到混合版本。`--output <目录>` 可以另存 genshin-db 原始数据。
+
+Enka 资源缓存保存在 `assets/enka/.enka_py/assets/`（保留 Enka 自身的缓存结构）；Enka 库仍由 pip 安装到 Python 环境。可通过环境变量 `GI_SIMULATOR_ASSETS` 指定整个 assets 目录，更新器和模拟器使用相同设置。源码运行默认使用项目根目录下的 assets；普通安装时默认使用当前工作目录下的 assets。手工维护的 `character_corrections.json` 仍保留在源码中并受 Git 管理。
 
 ### 输出格式
 

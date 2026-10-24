@@ -1,20 +1,45 @@
-"""Download and validate native genshin-db JSON files without merging them."""
+"""Update Enka and download validated native genshin-db JSON files."""
 
 import argparse
+import asyncio
+from contextlib import chdir
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
+import tomllib
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
 
-from gi_simulator.data.skill_rules import SKILL_RULES, skill_definition
+def update_enka():
+    """Upgrade Enka in this interpreter using the project's dependency constraint."""
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+    requirement = next(item for item in project['project']['dependencies']
+                       if re.match(r'^enka\b', item, re.IGNORECASE))
+    print(f'Updating {requirement} using {sys.executable}', flush=True)
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', requirement], check=True)
+
+
+async def update_enka_assets():
+    """Refresh Genshin assets using the upgraded Enka client."""
+    from enka import GenshinClient
+
+    print('Updating Enka Genshin assets', flush=True)
+    from gi_simulator.asset_paths import assets_directory
+    root = assets_directory() / 'enka'
+    root.mkdir(parents=True, exist_ok=True)
+    # Enka stores resources relative to the working directory.
+    with chdir(root):
+        async with GenshinClient() as client:
+            await client.update_assets()
+    print('Enka Genshin assets updated', flush=True)
+
 
 def resolve_ref(ref=None):
     """Resolve main once so all downloaded files use the same commit."""
@@ -34,13 +59,30 @@ def resolve_ref(ref=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--genshindb-ref', help='Pin a full commit SHA; default: latest main commit')
-    parser.add_argument('--output', type=Path, default=ROOT / 'src/gi_simulator/data/genshindb')
+    parser.add_argument('--output', type=Path, default=None)
+    parser.add_argument('--skip-enka', action='store_true', help='Only update genshin-db data')
     args = parser.parse_args()
     try:
         args.genshindb_ref = resolve_ref(args.genshindb_ref)
     except (OSError, ValueError) as exc:
         parser.error(f'Cannot resolve genshin-db version: {exc}')
     print(f'Using genshin-db commit {args.genshindb_ref}')
+    if not args.skip_enka:
+        try:
+            update_enka()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            parser.error(f'Cannot update Enka; genshin-db files have not been changed: {exc}')
+        try:
+            asyncio.run(update_enka_assets())
+        except Exception as exc:
+            parser.error(f'Cannot update Enka assets; genshin-db files have not been changed: {exc}')
+    # Import after pip finishes so validation uses the newly installed Enka.
+    from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
+    from gi_simulator.data.skill_rules import SKILL_RULES, skill_definition
+    from gi_simulator.asset_paths import genshindb_directory
+
+    args.output = args.output or genshindb_directory()
+
     sources = []
     downloads = {}
 

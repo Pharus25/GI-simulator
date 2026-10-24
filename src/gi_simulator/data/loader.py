@@ -1,6 +1,6 @@
 """Load bundled JSON records into validated domain models."""
 
-from importlib.resources import files
+from gi_simulator.asset_paths import genshindb_directory
 
 from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character, FightProp
@@ -53,7 +53,7 @@ def _load_skill(character: str, key: str, *, level: int | None = None) -> Skill:
     selected = 10 if level is None else level
     if type(selected) is not int or not 1 <= selected <= 15:
         raise ValueError("Skill level must be an integer from 1 to 15")
-    root = files('gi_simulator').joinpath('data', 'genshindb')
+    root = genshindb_directory()
     definition = skill_definition(root, character, key)
     values = definition.pop('values')
     validate_skill_arrays({'values': values})

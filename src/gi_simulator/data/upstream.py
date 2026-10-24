@@ -3,6 +3,7 @@ import json
 import math
 from importlib.resources import files
 from enka.enums.gi import FightPropType
+from gi_simulator.asset_paths import genshindb_directory
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
@@ -21,8 +22,13 @@ def skill_parameters(talents):
 
 def read_json(path, directory=None):
     """Read one upstream file, including from an unpacked validation directory."""
-    root = directory or files('gi_simulator').joinpath('data', 'genshindb')
-    return json.loads(root.joinpath(*path.split('/')).read_text(encoding='utf-8'))
+    root = directory or genshindb_directory()
+    try:
+        return json.loads(root.joinpath(*path.split('/')).read_text(encoding='utf-8'))
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(
+            f'Missing asset {root / path}; run python scripts/update_game_data.py --skip-enka'
+        ) from exc
 
 
 def read_skill_parameters(character_key, directory=None):

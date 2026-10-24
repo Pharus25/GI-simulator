@@ -10,7 +10,7 @@ from gi_simulator.skills import escoffier
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'src/gi_simulator/data'
+DATA = ROOT / 'assets'
 from gi_simulator.data.skill_rules import SKILL_RULES
 RECORDS = [(character, name, rule) for character, rules in SKILL_RULES.items()
            for name, rule in rules.items()]
@@ -59,12 +59,12 @@ def test_generator_supports_another_character(tmp_path):
         'combat3': {'name': 'Upstream Burst', 'attributes': {'labels': ['Damage|{param1:F1P}']}},
     }), encoding='utf-8')
     rules = {'test_character': {'burst': ('combat3', 'param1', 'ice', 'attack')}}
-    outputs = render(tmp_path, rules)
+    outputs = render(tmp_path, rules, folder)
     source = outputs[tmp_path / 'skills/test_character.py']
     compile(source, '<generated>', 'exec')
     assert 'Upstream Burst' in source
     assert "_load_skill('test_character', 'burst', level=level)" in source
     with pytest.raises(ValueError, match='Invalid skill key'):
-        render(tmp_path, {'test_character': {'class': rules['test_character']['burst']}})
+        render(tmp_path, {'test_character': {'class': rules['test_character']['burst']}}, folder)
     with pytest.raises(ValueError, match='Expected one upstream label'):
-        render(tmp_path, {'test_character': {'burst': ('combat3', 'param2', 'ice', 'attack')}})
+        render(tmp_path, {'test_character': {'burst': ('combat3', 'param2', 'ice', 'attack')}}, folder)
