@@ -205,3 +205,44 @@ def test_local_character_example():
     req = ActionRequest(action=escoffier.cast_burst(), party=[PartyMember(character=load_character('escoffier'))])
     result = calculate_action(req)
     assert result.damages[0].expected > 0 and result.healings[0].healing.amount > 0
+
+
+BASIC_ATTACKS = [
+    (escoffier.cast_normal_attack_1, (escoffier.normal_attack_1,)),
+    (escoffier.cast_normal_attack_2, (escoffier.normal_attack_2,)),
+    (escoffier.cast_normal_attack_3, (escoffier.normal_attack_3_hit_1, escoffier.normal_attack_3_hit_2)),
+    (escoffier.cast_charged_attack, (escoffier.charged_attack,)),
+    (escoffier.cast_plunge_collision, (escoffier.plunge_collision,)),
+    (escoffier.cast_low_plunge, (escoffier.low_plunge,)),
+    (escoffier.cast_high_plunge, (escoffier.high_plunge,)),
+]
+
+
+@pytest.mark.parametrize('factory,components', BASIC_ATTACKS)
+@pytest.mark.parametrize('level', [1, 10, 15])
+def test_basic_actions_match_individual_hits_and_do_not_trigger_talents(factory, components, level):
+    req = request(factory(level=level), elements=(Element.CRYO,) * 4)
+    req.party[0].buffs = [Buff(name='Attack', flat_attack=100)]
+    # Existing effects apply to calculations, but basic attacks must not refresh them.
+    req.enemy_buffs = [Buff(name='Physical shred', elemental_resistance_shred={Element.NONE: 20})]
+    before = copy.deepcopy(req)
+    result = calculate_action(req)
+    assert result.damages == [calculate_damage(SimulationRequest(
+        character=req.party[0].character, skill=component(level=level),
+        buffs=[*req.party[0].buffs, *req.enemy_buffs], enemy=req.enemy,
+    )) for component in components]
+    assert not result.healings and not result.applied_effects and not result.periodic_effects
+    assert req == before
+
+
+@pytest.mark.parametrize('factory,components', BASIC_ATTACKS)
+def test_basic_action_miss_suppresses_all_hits(factory, components):
+    result = calculate_action(request(factory(), hit=False))
+    assert not result.damages and not result.applied_effects
+
+
+@pytest.mark.parametrize('factory,components', BASIC_ATTACKS)
+@pytest.mark.parametrize('level', [0, 16, True, 1.5])
+def test_basic_action_rejects_invalid_talent_levels(factory, components, level):
+    with pytest.raises(ValidationError):
+        factory(level=level)

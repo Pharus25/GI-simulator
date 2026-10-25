@@ -133,7 +133,7 @@ print(parameters)
 
 ## 施放技能与治疗
 
-爱可菲的技能施放接口支持零命点按战技、爆发、战技单次持续攻击和天赋单次持续治疗。队伍需包含施放者，最多 4 人，同一角色不能重复。突破天赋按角色的突破阶段启用。
+爱可菲的技能施放接口支持普攻、重击、下落攻击，以及零命点按战技、爆发、战技单次持续攻击和天赋单次持续治疗。队伍需包含施放者，最多 4 人，同一角色不能重复。突破天赋按角色的突破阶段启用。
 
 统一从 `gi_simulator.skills` 导入角色：`burst()`、`skill_initial()`、`skill_tick()` 返回单段伤害；`cast_burst()`、`cast_skill()`、`cast_skill_tick()` 返回包含天赋效果的动作，传给 `calculate_action()`。`recovery_tick()` 用于一次持续治疗。
 
@@ -210,6 +210,25 @@ print(damage.to_display_json())
 ```
 
 水冰减抗只影响水伤和冰伤。目前不计算命座、烹饪、自动元素附着和自动反应。
+
+普攻、重击和下落攻击也可以通过同一个请求计算：
+
+```python
+request.action = escoffier.cast_normal_attack_3(level=10)
+attack_result = calculate_action(request)
+for index, damage in enumerate(attack_result.damages, 1):
+    print(f"第 {index} 次命中：{damage.expected:.2f}")
+print("本段期望伤害合计：", sum(d.expected for d in attack_result.damages))
+```
+
+可选动作：
+
+- `cast_normal_attack_1()`、`cast_normal_attack_2()`、`cast_normal_attack_3()`：普攻各段；第三段按顺序返回两次伤害。
+- `cast_charged_attack()`：一次重击。
+- `cast_plunge_collision()`：下坠期间一次碰撞伤害。
+- `cast_low_plunge()`、`cast_high_plunge()`：低空、高空落地伤害，不自动包含碰撞。
+
+这些动作使用普攻天赋等级，不消耗体力、不自动衔接下一段，也不会触发爱可菲的水冰减抗。`hit=False` 会让整个动作的所有伤害都视为未命中。
 
 ## 查看结果
 

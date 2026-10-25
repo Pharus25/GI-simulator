@@ -10,7 +10,14 @@ from gi_simulator.models.buffs import Buff
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.skill import Skill
 
-__all__ = ['normal_attack_1', 'normal_attack_2', 'normal_attack_3_hit_1', 'normal_attack_3_hit_2', 'charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge', 'skill_initial', 'skill_tick', 'arkhe', 'burst', 'cast_skill', 'cast_burst', 'cast_skill_tick', 'recovery_tick']
+__all__ = [
+    'normal_attack_1', 'normal_attack_2', 'normal_attack_3_hit_1', 'normal_attack_3_hit_2',
+    'charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge',
+    'skill_initial', 'skill_tick', 'arkhe', 'burst',
+    'cast_normal_attack_1', 'cast_normal_attack_2', 'cast_normal_attack_3',
+    'cast_charged_attack', 'cast_plunge_collision', 'cast_low_plunge', 'cast_high_plunge',
+    'cast_skill', 'cast_burst', 'cast_skill_tick', 'recovery_tick',
+]
 
 # 仅保存参数位置和伤害类型；倍率与技能名称从上游 JSON 读取。
 _DAMAGE_COMPONENTS = {
@@ -107,6 +114,41 @@ def _action(key: str, level: int) -> SkillAction:
     return SkillAction(character_key='escoffier', character_id=CHARACTER_ID, key=key, level=level)
 
 
+def cast_normal_attack_1(*, level: int = 10) -> SkillAction:
+    """普通攻击第一段。"""
+    return _action('normal_attack_1', level)
+
+
+def cast_normal_attack_2(*, level: int = 10) -> SkillAction:
+    """普通攻击第二段。"""
+    return _action('normal_attack_2', level)
+
+
+def cast_normal_attack_3(*, level: int = 10) -> SkillAction:
+    """普通攻击第三段，按顺序包含两次伤害。"""
+    return _action('normal_attack_3', level)
+
+
+def cast_charged_attack(*, level: int = 10) -> SkillAction:
+    """一次重击；不计算体力消耗。"""
+    return _action('charged_attack', level)
+
+
+def cast_plunge_collision(*, level: int = 10) -> SkillAction:
+    """下坠期间的一次碰撞伤害，按实际命中情况单独调用。"""
+    return _action('plunge_collision', level)
+
+
+def cast_low_plunge(*, level: int = 10) -> SkillAction:
+    """低空下落攻击的落地伤害，不包含下坠期间的碰撞。"""
+    return _action('low_plunge', level)
+
+
+def cast_high_plunge(*, level: int = 10) -> SkillAction:
+    """高空下落攻击的落地伤害，不包含下坠期间的碰撞。"""
+    return _action('high_plunge', level)
+
+
 def cast_skill(*, level: int = 10) -> SkillAction:
     """点按低温烹饪：初始伤害、命中减抗、后续攻击说明。"""
     return _action('skill', level)
@@ -132,10 +174,22 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if caster.id != CHARACTER_ID or request.action.character_id != CHARACTER_ID:
         raise ValueError('Escoffier actions require Escoffier as caster')
     key, level = request.action.key, request.action.level
-    if key not in ('skill', 'burst', 'skill_tick', 'recovery_tick'):
-        raise ValueError(f'Unsupported Escoffier action: {key}')
     if not 1 <= level <= 15:
         raise ValueError('Skill level must be between 1 and 15')
+    basic_attacks = {
+        'normal_attack_1': (normal_attack_1,),
+        'normal_attack_2': (normal_attack_2,),
+        'normal_attack_3': (normal_attack_3_hit_1, normal_attack_3_hit_2),
+        'charged_attack': (charged_attack,),
+        'plunge_collision': (plunge_collision,),
+        'low_plunge': (low_plunge,),
+        'high_plunge': (high_plunge,),
+    }
+    if key in basic_attacks:
+        # These attacks do not trigger Escoffier's skill/burst-only resistance debuff.
+        return ActionEffects(damages=[factory(level=level) for factory in basic_attacks[key]])
+    if key not in ('skill', 'burst', 'skill_tick', 'recovery_tick'):
+        raise ValueError(f'Unsupported Escoffier action: {key}')
     ascension = caster.ascension
     text = read_json('ChineseSimplified/talents/escoffier.json')
     values = read_json('stats/talents.json')['escoffier']
