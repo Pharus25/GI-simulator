@@ -1,0 +1,100 @@
+"""Validated native genshin-db weapon records and growth calculations."""
+import math
+import re
+
+from .upstream import read_json
+
+
+WEAPONS = {'symphonistofscents': 13514}
+WEAPON_PATHS = ('stats/weapons.json', 'curve/weapons.json',
+                'ChineseSimplified/weapons/symphonistofscents.json')
+HEALING_BUFF_DURATION = 3
+
+
+def resolve_weapon(key):
+    if type(key) in (str, int) and str(key) in ('symphonistofscents', '香韵奏者', '13514'):
+        return 'symphonistofscents'
+    raise ValueError(f'Unsupported weapon: {key}')
+
+
+def validate_progression(level, ascension, refinement):
+    if any(type(value) is not int for value in (level, ascension, refinement)):
+        raise ValueError('Weapon level, ascension and refinement must be integers')
+    minimum = (1, 20, 40, 50, 60, 70, 80)
+    maximum = (20, 40, 50, 60, 70, 80, 90)
+    if not 0 <= ascension <= 6 or not minimum[ascension] <= level <= maximum[ascension]:
+        raise ValueError('Invalid weapon level/ascension combination')
+    if not 1 <= refinement <= 5:
+        raise ValueError('Weapon refinement must be between 1 and 5')
+
+
+def _number(value, *, positive=False):
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or (positive and value == 0):
+        raise ValueError('Expected a finite non-negative weapon attribute')
+    return value
+
+
+def read_weapon_data(key, directory=None):
+    key = resolve_weapon(key)
+    meta = read_json(f'ChineseSimplified/weapons/{key}.json', directory)
+    records = read_json('stats/weapons.json', directory)
+    curves = read_json('curve/weapons.json', directory)
+    try:
+        record = records[key]
+        if (type(meta['id']) is not int or meta['id'] != WEAPONS[key]
+                or meta['name'] != '香韵奏者' or meta['weaponType'] != 'WEAPON_POLE'
+                or type(meta['rarity']) is not int or meta['rarity'] != 5
+                or meta['mainStatType'] != 'FIGHT_PROP_CRITICAL_HURT'
+                or record['specialized'] != meta['mainStatType']
+                or not isinstance(meta['effectName'], str) or not meta['effectName']):
+            raise ValueError('Unexpected weapon identity or stat type')
+        base = record['base']
+        for stat in ('attack', 'specialized'):
+            _number(base[stat], positive=True)
+            for level in range(1, 91):
+                _number(curves[str(level)][record['curve'][stat]], positive=True)
+        if _number(meta['baseAtkValue'], positive=True) != base['attack']:
+            raise ValueError('Inconsistent weapon base attack')
+        promotion = record['promotion']
+        if (len(promotion) != 7 or any(type(p['maxlevel']) is not int for p in promotion)
+                or [p['maxlevel'] for p in promotion] != [20, 40, 50, 60, 70, 80, 90]):
+            raise ValueError('Unexpected weapon promotion stages')
+        for p in promotion:
+            _number(p['attack'])
+        ranks = []
+        for rank in range(1, 6):
+            entry = meta[f'r{rank}']
+            values = entry['values']
+            if not isinstance(values, list) or len(values) != 3 or any(
+                not isinstance(v, str) or not re.fullmatch(r'\d+(?:\.\d+)?%', v) for v in values
+            ):
+                raise ValueError('Expected three refinement percentages')
+            parsed = [_number(float(v[:-1])) for v in values]
+            expected = (f'攻击力提升{values[0]}；当装备此武器的角色处于队伍后台时，攻击力额外提升{values[1]}。'
+                        f'进行治疗后，装备者与受到治疗的角色会获得「甘美回奏」的效果，攻击力提升{values[2]}，'
+                        f'持续{HEALING_BUFF_DURATION}秒。装备者处于队伍后台时，依然能触发上述效果。')
+            if entry['description'] != expected:
+                raise ValueError('Weapon passive description changed; review calculation rules')
+            ranks.append(parsed)
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError) as exc:
+        raise ValueError(f'Invalid genshin-db weapon record: {key}: {exc}') from exc
+    return meta, record, curves, ranks
+
+
+def weapon_properties(key, level, ascension, refinement, directory=None):
+    validate_progression(level, ascension, refinement)
+    meta, record, curves, ranks = read_weapon_data(key, directory)
+    growth = curves[str(level)]
+    attack = record['base']['attack'] * growth[record['curve']['attack']] + record['promotion'][ascension]['attack']
+    specialized = record['base']['specialized'] * growth[record['curve']['specialized']]
+    _number(attack, positive=True)
+    _number(specialized)
+    return meta, attack, specialized, ranks[refinement - 1]
+
+
+def validate_weapon_data(directory):
+    for key in WEAPONS:
+        read_weapon_data(key, directory)
+        for ascension, (minimum, maximum) in enumerate(zip((1, 20, 40, 50, 60, 70, 80), (20, 40, 50, 60, 70, 80, 90))):
+            for level in (minimum, maximum):
+                weapon_properties(key, level, ascension, 1, directory)

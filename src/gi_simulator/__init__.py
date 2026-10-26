@@ -6,6 +6,7 @@ from gi_simulator.artifacts import (
 )
 
 from gi_simulator.data import load_character, load_skill_parameters
+from gi_simulator.weapons import load_weapon
 from gi_simulator.engine import calculate_damage, calculate_healing, calculate_action, active_buffs, apply_effects
 from gi_simulator.models import (
     Buff, DamageBreakdown, DamageResult, Element, Enemy, Reaction,
@@ -13,9 +14,11 @@ from gi_simulator.models import (
     Healing, HealingRequest, HealingResult, ActionRequest, ActionResult, AppliedEffect,
     PartyMember, PeriodicEffect, SkillAction,
     ArtifactBuild, ArtifactPiece,
+    WeaponBuild,
 )
 
 __all__ = [
+    "WeaponBuild", "load_weapon",
     "ArtifactBuild", "ArtifactPiece", "artifacts_from_stats", "artifacts_from_rolls",
     "artifacts_from_enka", "fetch_enka_characters",
     "Buff", "Character", "DamageBreakdown", "DamageResult",

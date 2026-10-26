@@ -11,11 +11,14 @@ from .enemy import Enemy
 from .enums import Reaction, ScalingStat
 from .skill import Skill
 from .artifacts import ArtifactBuild, validate_artifact_target
+from .weapons import WeaponBuild, validate_weapon_target
 
 
 class SimulationRequest(StrictModel):
     character: Character  # 直接使用 Enka 的角色模型，包含装备和战斗属性
     artifacts: ArtifactBuild | None = None
+    weapon: WeaponBuild | None = None
+    off_field: bool = False
     skill: Skill  # 本次计算的技能或伤害段
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
@@ -24,6 +27,7 @@ class SimulationRequest(StrictModel):
     @model_validator(mode='after')
     def check_equipment(self):
         validate_artifact_target(self.character, self.artifacts)
+        validate_weapon_target(self.character, self.weapon)
         return self
 
 

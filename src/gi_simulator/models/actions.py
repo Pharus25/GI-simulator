@@ -13,6 +13,7 @@ from .enums import Reaction
 from .skill import Skill
 from .healing import Healing, HealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
+from .weapons import WeaponBuild, validate_weapon_target
 
 
 class SkillAction(StrictModel):
@@ -45,11 +46,13 @@ class AppliedEffect(StrictModel):
 class PartyMember(StrictModel):
     character: Character
     artifacts: ArtifactBuild | None = None
+    weapon: WeaponBuild | None = None
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
 
     @model_validator(mode='after')
     def check_equipment(self):
         validate_artifact_target(self.character, self.artifacts)
+        validate_weapon_target(self.character, self.weapon)
         return self
 
 

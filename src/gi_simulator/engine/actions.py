@@ -5,6 +5,7 @@ from gi_simulator.models.healing import HealingRequest
 from .damage import calculate_damage
 from .effects import active_buffs
 from .healing import calculate_healing
+from gi_simulator.weapons import healing_weapon_effects
 
 
 def calculate_action(request: ActionRequest) -> ActionResult:
@@ -19,6 +20,7 @@ def calculate_action(request: ActionRequest) -> ActionResult:
     damages = [calculate_damage(SimulationRequest(
         character=caster.character, skill=skill, buffs=damage_buffs,
         artifacts=caster.artifacts,
+        weapon=caster.weapon, off_field=request.caster_index != request.active_index,
         enemy=request.enemy, reaction=request.reaction,
     )) for skill in effects.damages] if request.hit else []
 
@@ -33,6 +35,9 @@ def calculate_action(request: ActionRequest) -> ActionResult:
             healing = calculate_healing(HealingRequest(
                 caster=caster.character, target=target.character, healing=effect.healing,
                 caster_artifacts=caster.artifacts, target_artifacts=target.artifacts,
+                caster_weapon=caster.weapon, target_weapon=target.weapon,
+                caster_off_field=request.caster_index != request.active_index,
+                target_off_field=index != request.active_index,
                 caster_buffs=caster_buffs, target_buffs=active_buffs(target.buffs),
             ))
             healings.append(TargetHealingResult(
@@ -40,5 +45,6 @@ def calculate_action(request: ActionRequest) -> ActionResult:
             ))
     return ActionResult(
         damages=damages, healings=healings,
-        applied_effects=effects.applied_effects, periodic_effects=effects.periodic_effects,
+        applied_effects=[*effects.applied_effects, *healing_weapon_effects(request, healings)],
+        periodic_effects=effects.periodic_effects,
     )

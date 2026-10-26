@@ -75,6 +75,7 @@ def main():
     from gi_simulator.skills import CHARACTER_SKILLS
     from gi_simulator.asset_paths import genshindb_directory
     from gi_simulator.data.artifacts import ARTIFACT_SETS, validate_artifact_data
+    from gi_simulator.data.weapons import WEAPON_PATHS, validate_weapon_data
 
     args.output = args.output or genshindb_directory()
 
@@ -96,6 +97,8 @@ def main():
     stats = get('stats/characters.json')
     get('curve/characters.json')
     get('stats/talents.json')
+    for path in WEAPON_PATHS:
+        get(path)
     for character in CHARACTER_SKILLS:
         get(f'ChineseSimplified/talents/{character}.json')
     for artifact_set in ARTIFACT_SETS:
@@ -121,6 +124,7 @@ def main():
         for module in CHARACTER_SKILLS.values():
             module.validate_data(stage)
         validate_artifact_data(stage)
+        validate_weapon_data(stage)
         data = read_character_data(stage)
         validate_skill_arrays(read_skill_parameters('escoffier', stage))
         for key in data['characters']:

@@ -49,7 +49,7 @@ def read_character_data(directory=None):
         key = str(meta['id'])
         if key in characters:
             raise ValueError(f'Duplicate character ID: {key}')
-        characters[key] = dict(id=meta['id'], name=meta['name'], key=name,
+        characters[key] = dict(id=meta['id'], name=meta['name'], key=name, weapon_type=meta['weaponType'],
             element=ELEMENTS[meta['elementType'].removeprefix('ELEMENT_')], **values)
     return dict(characters=characters, curves=read('curve/characters.json'))
 

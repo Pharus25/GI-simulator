@@ -7,6 +7,7 @@ from .base import StrictModel, _percent_to_ratio
 from .buffs import Buff
 from .enums import ScalingStat
 from .artifacts import ArtifactBuild, validate_artifact_target
+from .weapons import WeaponBuild, validate_weapon_target
 
 
 class Healing(StrictModel):
@@ -27,6 +28,10 @@ class HealingRequest(StrictModel):
     healing: Healing
     caster_artifacts: ArtifactBuild | None = None
     target_artifacts: ArtifactBuild | None = None
+    caster_weapon: WeaponBuild | None = None
+    target_weapon: WeaponBuild | None = None
+    caster_off_field: bool = False
+    target_off_field: bool = False
     caster_buffs: list[Buff] = Field(default_factory=list)
     target_buffs: list[Buff] = Field(default_factory=list)
 
@@ -34,6 +39,8 @@ class HealingRequest(StrictModel):
     def check_equipment(self):
         validate_artifact_target(self.caster, self.caster_artifacts)
         validate_artifact_target(self.target, self.target_artifacts)
+        validate_weapon_target(self.caster, self.caster_weapon)
+        validate_weapon_target(self.target, self.target_weapon)
         return self
 
 

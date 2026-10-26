@@ -1,0 +1,22 @@
+{
+  "repository": "theBowja/genshin-db",
+  "ref": "49a6544a6c6ae36089cb42fa591fc46f01de8bcf",
+  "note": "Stats and curves contain only the entries used by Symphonist of Scents; metadata is complete.",
+  "sources": [
+    {
+      "path": "stats/weapons.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json",
+      "sha256": "2d4952882fd9954e5f5b08ca21f4c8cb641c6b01e6b5dde311f2c5477493db15"
+    },
+    {
+      "path": "curve/weapons.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/curve/weapons.json",
+      "sha256": "1beab74a929e0d47b6ce3fe3fe70336544c8990eb8f691ad12988432e9e6957d"
+    },
+    {
+      "path": "ChineseSimplified/weapons/symphonistofscents.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/symphonistofscents.json",
+      "sha256": "a24167366d775d38db00ee4cb56977507ead47046a5b6bff6b8e8e343f8b007e"
+    }
+  ]
+}

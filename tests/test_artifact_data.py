@@ -63,7 +63,8 @@ def mock_downloads(monkeypatch, artifact_payload, *, failure=None):
             if failure:
                 raise failure
             return io.BytesIO(artifact_payload)
-        return io.BytesIO((LOCAL_DATA / relative).read_bytes())
+        weapon_fixture = FIXTURE.parent / 'weapons' / relative
+        return io.BytesIO((weapon_fixture if weapon_fixture.is_file() else LOCAL_DATA / relative).read_bytes())
     monkeypatch.setattr(updater.urllib.request, 'urlopen', fetch)
     return calls
 

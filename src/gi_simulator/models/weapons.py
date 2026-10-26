@@ -1,0 +1,45 @@
+"""Serializable weapon selection, separate from Enka's equipped panel."""
+from pydantic import Field, field_validator, model_validator
+
+from .base import StrictModel
+from gi_simulator.data.weapons import resolve_weapon, validate_progression
+
+
+class WeaponBuild(StrictModel):
+    key: str
+    level: int = Field(default=90, strict=True)
+    ascension: int = Field(default=6, strict=True)
+    refinement: int = Field(default=1, strict=True)
+
+    @field_validator('key', mode='before')
+    @classmethod
+    def normalize_key(cls, value):
+        return resolve_weapon(value)
+
+    @model_validator(mode='after')
+    def check_progression(self):
+        validate_progression(self.level, self.ascension, self.refinement)
+        return self
+
+    def to_display_dict(self) -> dict:
+        from gi_simulator.weapons import weapon_summary
+        return weapon_summary(self)
+
+    def to_display_json(self, *, indent: int | None = 2) -> str:
+        import json
+        return json.dumps(self.to_display_dict(), ensure_ascii=False, indent=indent)
+
+
+def validate_weapon_target(character, weapon):
+    if weapon is None:
+        return
+    from enka.enums.gi import FightPropType
+    from gi_simulator.data.upstream import read_character_data
+
+    WeaponBuild.model_validate(weapon.model_dump())
+    if getattr(character, 'weapon', None) is not None or FightPropType.FIGHT_PROP_CUR_ATTACK in character.stats:
+        raise ValueError('Character already has a weapon or final attack panel; use load_character() to configure a weapon')
+    records = read_character_data()['characters']
+    record = records.get(str(character.id))
+    if record is None or record['weapon_type'] != 'WEAPON_POLE':
+        raise ValueError('Weapon requires a character with matching weapon type (WEAPON_POLE)')

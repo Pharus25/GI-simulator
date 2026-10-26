@@ -31,7 +31,7 @@ python -m examples.skill_action
 python scripts/update_game_data.py
 ```
 
-更新内容包含黄金剧团套装数据，保存在 `assets/genshindb/ChineseSimplified/artifacts/goldentroupe.json`。与角色数据使用同一 genshin-db 版本和下载校验流程，运行计算时不联网。
+更新内容包含黄金剧团套装、香韵奏者武器数据及武器成长曲线。它们与角色数据使用同一 genshin-db 版本和下载校验流程，运行计算时不联网。
 
 只更新 genshin-db 数据：
 
@@ -101,7 +101,7 @@ character = load_character("escoffier")
 ayaka = load_character("10000002", level=80, ascension=6)
 ```
 
-加载的角色不含武器、圣遗物和队伍增益，需要在计算时提供相应加成。圣遗物使用下文的 `artifacts` 参数。也可以直接将已有的 `enka.models.gi.Character` 传入 `SimulationRequest`；它的完整面板已包含装备，不应再叠加圣遗物配置。
+加载的角色不含武器、圣遗物和队伍增益，需要在计算时提供相应配置。武器使用下文的 `weapon` 参数，圣遗物使用 `artifacts` 参数。也可以直接将已有的 `enka.models.gi.Character` 传入 `SimulationRequest`；它的完整面板已包含装备，不应再叠加武器或圣遗物配置。
 
 目前提供爱可菲的技能接口，技能等级默认为 10，可指定 1～15 级。在编辑器中输入 `escoffier.` 可以查看和补全可用技能：
 
@@ -132,6 +132,64 @@ print(parameters)
 ```
 
 返回的倍率为小数比例，例如 `1.5` 表示 150%。
+
+## 配置武器：香韵奏者
+
+首版支持香韵奏者的基础攻击、暴击伤害副属性及完整被动。武器可以使用中文名、英文键 `"symphonistofscents"`、数字或字符串 ID `13514`；不支持的武器会报错。
+
+```python
+from gi_simulator import load_weapon, load_character, SimulationRequest, calculate_damage
+from gi_simulator.skills import escoffier
+
+weapon = load_weapon("香韵奏者", level=90, ascension=6, refinement=1)
+result = calculate_damage(SimulationRequest(
+    character=load_character("escoffier"),
+    weapon=weapon,
+    skill=escoffier.skill_tick(),
+    off_field=True,  # 独立计算时显式指定后台状态，默认 False
+))
+print(weapon.to_display_json())
+print(result.to_display_json())
+```
+
+默认武器为90级、突破6、精炼1；可配置1～90级、突破0～6、精炼1～5，等级与突破阶段必须匹配。武器等级独立于角色等级。基础攻击先与角色基础攻击相加，再计算圣遗物、武器被动和其他 Buff 的百分比攻击加成，固定攻击另行相加。计算保留上游精度，不使用展示面板的取整数值。
+
+可同时传入 `weapon` 与 `artifacts`，配置不会修改角色对象。香韵奏者仅能装备给长柄武器角色；已有武器或最终攻击面板的 Enka 角色不能额外配置武器。首版不支持从 Enka 导入或替换武器。
+
+独立治疗使用 `HealingRequest(caster_weapon=weapon, ...)`，可配置 `target_weapon`；前后台状态分别使用 `caster_off_field`、`target_off_field`。该接口只计算本次治疗量，治疗后的武器增益通过队伍动作接口产生：
+
+```python
+from gi_simulator import ActionRequest, PartyMember, calculate_action, apply_effects
+
+request = ActionRequest(
+    action=escoffier.cast_burst(),
+    party=[
+        PartyMember(character=load_character("escoffier"), weapon=weapon),
+        PartyMember(character=load_character("kaeya")),
+    ],
+    active_index=0,
+)
+burst = calculate_action(request)
+updated = apply_effects(request, burst.applied_effects)
+updated.active_index = 1  # 爱可菲转为后台，额外攻击加成立即生效
+updated.action = escoffier.cast_skill_tick()
+print(calculate_action(updated).damages[0].to_display_json())
+```
+
+队伍动作按 `active_index` 自动判断前后台。装备者进行治疗后，装备者及受治疗角色获得持续3秒的「甘美回奏」；全队治疗、自我治疗不会让同一角色重复获得同来源效果。只有受治疗而没有进行治疗的角色，不会触发自己的武器。`hit=False` 不阻止动作本身的治疗及其武器触发。
+
+新效果由 `applied_effects` 返回，显式调用 `apply_effects()` 后影响后续计算，不追溯影响触发它的本次伤害和治疗。同来源、同目标的效果再次触发会刷新。程序不判断满血或治疗溢出，不推进时间；到期后需自行移除效果。常驻和后台被动已自动计算，不要再作为普通 Buff 重复添加。
+
+```python
+from gi_simulator import WeaponBuild
+
+saved_json = weapon.model_dump_json()
+restored = WeaponBuild.model_validate_json(saved_json)
+```
+
+保存内容为武器选择与等级、突破、精炼；恢复后使用当前本地数据计算。展示摘要含额外说明，百分比显示为百分数，不作为配置输入。
+
+运行完整示例：`python -m examples.weapons`。旧数据目录缺少武器资源时，先执行 `python scripts/update_game_data.py --skip-enka`。
 
 ## 配置圣遗物：黄金剧团样例
 

@@ -132,7 +132,7 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     buff_totals = sum_buffs([
         *request.buffs, *artifact_buffs(request.artifacts, character),
     ], request.skill.damage_type)
-    stats = resolve_stats(character, buff_totals)
+    stats = resolve_stats(character, buff_totals, weapon=request.weapon, off_field=request.off_field)
 
     # 2. Calculate the skill's raw damage before damage multipliers.
     scaling_value = _scaling_stat_value(request.skill, stats)

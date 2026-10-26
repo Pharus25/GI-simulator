@@ -35,9 +35,12 @@ def fight_value(character: Character, prop: FightPropType, default: float = 0.0)
     return float(fight_prop.value) if fight_prop is not None else default
 
 
-def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, float]:
+def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None, off_field=False) -> Dict[str, float]:
     """Resolve Enka fight properties with simulation buffs applied."""
-    base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK)
+    from gi_simulator.weapons import weapon_modifiers
+
+    weapon_attack, weapon_crit_damage, weapon_attack_percent = weapon_modifiers(character, weapon, off_field=off_field)
+    base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK) + weapon_attack
     attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
 
     base_hp = fight_value(character, FightPropType.FIGHT_PROP_BASE_HP)
@@ -54,7 +57,7 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
     return {
         "attack": baseline(FightPropType.FIGHT_PROP_CUR_ATTACK, base_attack, attack_percent,
                            FightPropType.FIGHT_PROP_ATTACK)
-        + base_attack * buffs.get("attack_percent", 0)
+        + base_attack * (buffs.get("attack_percent", 0) + weapon_attack_percent)
         + buffs.get("flat_attack", 0),
         "hp": baseline(FightPropType.FIGHT_PROP_MAX_HP, base_hp, hp_percent, FightPropType.FIGHT_PROP_HP)
         + base_hp * buffs.get("hp_percent", 0)
@@ -76,5 +79,5 @@ def resolve_stats(character: Character, buffs: Dict[str, float]) -> Dict[str, fl
         "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
                          + buffs.get("crit_rate", 0)),
         "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)
-                           + buffs.get("crit_damage", 0)),
+                           + buffs.get("crit_damage", 0) + weapon_crit_damage),
     }
