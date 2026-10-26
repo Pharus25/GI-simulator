@@ -3,22 +3,27 @@ from gi_simulator.models.actions import ActionRequest, ActionResult, TargetHeali
 from gi_simulator.models.damage import SimulationRequest
 from gi_simulator.models.healing import HealingRequest
 from .damage import calculate_damage
-from .effects import active_buffs
+from .effects import active_buffs, apply_effects
 from .healing import calculate_healing
 from gi_simulator.weapons import healing_weapon_effects
 
 
 def calculate_action(request: ActionRequest) -> ActionResult:
-    from gi_simulator.skills import resolve_action
+    from gi_simulator.skills import resolve_action, constellation_additive_damage
 
     request.validate_context()
     effects = resolve_action(request)
+    # Cast-time C1 applies to this action; hit-time debuffs remain deferred.
+    if effects.immediate_effects:
+        request = apply_effects(request, effects.immediate_effects)
     caster = request.party[request.caster_index]
     caster_buffs = active_buffs(caster.buffs)
-    # New effects remain in the result until the caller explicitly applies them.
+    # Hit-time effects apply only after the caller explicitly carries them forward.
     damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
     damages = [calculate_damage(SimulationRequest(
         character=caster.character, skill=skill, buffs=damage_buffs,
+        constellation=caster.constellation,
+        additive_base_damage=constellation_additive_damage(request, skill, effects.constellations),
         artifacts=caster.artifacts,
         weapon=caster.weapon, off_field=request.caster_index != request.active_index,
         enemy=request.enemy, reaction=request.reaction,
@@ -40,10 +45,12 @@ def calculate_action(request: ActionRequest) -> ActionResult:
                 target_off_field=index != request.active_index,
                 caster_buffs=caster_buffs, target_buffs=active_buffs(target.buffs),
             ))
+            healing.amount *= effects.healing_multiplier
             healings.append(TargetHealingResult(
                 target_index=index, target_id=target.character.id, healing=healing,
             ))
     return ActionResult(
+        constellations=effects.constellations,
         damages=damages, healings=healings,
         applied_effects=[*effects.applied_effects, *healing_weapon_effects(request, healings)],
         periodic_effects=effects.periodic_effects,

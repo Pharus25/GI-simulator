@@ -126,25 +126,29 @@ def _critical_results(
 
 def calculate_damage(request: SimulationRequest) -> DamageResult:
     """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
+    from gi_simulator.skills import resolve_damage_skill
+
+    request.check_equipment()
+    skill = resolve_damage_skill(request.skill, request.character, request.constellation)
     character = request.character
 
     # 1. Merge active buffs and resolve the attacker's final combat stats.
     buff_totals = sum_buffs([
         *request.buffs, *artifact_buffs(request.artifacts, character),
-    ], request.skill.damage_type)
+    ], skill.damage_type)
     stats = resolve_stats(character, buff_totals, weapon=request.weapon, off_field=request.off_field)
 
     # 2. Calculate the skill's raw damage before damage multipliers.
-    scaling_value = _scaling_stat_value(request.skill, stats)
-    raw_damage = scaling_value * request.skill.multiplier
+    scaling_value = _scaling_stat_value(skill, stats)
+    raw_damage = scaling_value * skill.multiplier + request.additive_base_damage
 
     # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
     damage_bonus = _damage_bonus_multiplier(
-        character, request.skill, buff_totals
+        character, skill, buff_totals
     )
     reaction = _reaction_multiplier(
         request.reaction,
-        request.skill.element,
+        skill.element,
         stats["elemental_mastery"],
         buff_totals.get("reaction_bonus", 0.0),
     )
@@ -155,7 +159,7 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     )
     effective_resistance = (
         request.enemy.resistance - buff_totals.get("resistance_shred", 0.0)
-        - buff_totals.get("elemental_resistance_shred", {}).get(request.skill.element, 0.0)
+        - buff_totals.get("elemental_resistance_shred", {}).get(skill.element, 0.0)
     )
     resistance = _resistance_multiplier(effective_resistance)
 
@@ -163,6 +167,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     non_critical = raw_damage * damage_bonus * reaction * defense * resistance
 
     # 5. Derive critical and expected damage from the non-critical result.
+    elemental_crit = buff_totals.get('elemental_crit_damage', {}).get(skill.element, 0)
+    stats['crit_damage'] = max(0, stats['crit_damage'] + elemental_crit)
     crit_rate, critical, expected = _critical_results(
         non_critical, stats["crit_rate"], stats["crit_damage"]
     )
@@ -174,9 +180,10 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
         effective_crit_rate=crit_rate,
         effective_crit_damage=stats["crit_damage"],
         breakdown=DamageBreakdown(
-            scaling_stat=request.skill.scaling_stat,
+            additive_base_damage=request.additive_base_damage,
+            scaling_stat=skill.scaling_stat,
             scaling_stat_value=scaling_value,
-            skill_multiplier=request.skill.multiplier,
+            skill_multiplier=skill.multiplier,
             damage_bonus_multiplier=damage_bonus,
             reaction_multiplier=reaction,
             defense_multiplier=defense,

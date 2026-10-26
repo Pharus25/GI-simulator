@@ -59,6 +59,9 @@ def mock_downloads(monkeypatch, artifact_payload, *, failure=None):
         assert url.startswith(prefix)
         relative = url.removeprefix(prefix)
         calls.append(relative)
+        constellation_fixture = Path(__file__).with_name('fixtures') / 'constellations' / relative
+        if constellation_fixture.is_file():
+            return io.BytesIO(constellation_fixture.read_bytes())
         if relative == ARTIFACT_PATH:
             if failure:
                 raise failure

@@ -16,13 +16,13 @@ BUFF_FIELDS = (
 
 def sum_buffs(buffs: Iterable[Buff], damage_type=None) -> Dict[str, Any]:
     """Add all generic buff modifiers by field."""
-    totals: Dict[str, Any] = {"elemental_damage_bonus": {}, "elemental_resistance_shred": {}}
+    totals: Dict[str, Any] = {"elemental_damage_bonus": {}, "elemental_resistance_shred": {}, "elemental_crit_damage": {}}
     for buff in buffs:
         if buff.damage_types and damage_type not in buff.damage_types:
             continue
         for field in BUFF_FIELDS:
             totals[field] = totals.get(field, 0.0) + getattr(buff, field)
-        for field in ("elemental_damage_bonus", "elemental_resistance_shred"):
+        for field in ("elemental_damage_bonus", "elemental_resistance_shred", "elemental_crit_damage"):
             for element, value in getattr(buff, field).items():
                 element_totals = totals[field]
                 element_totals[element] = element_totals.get(element, 0.0) + value

@@ -1,0 +1,11 @@
+{
+  "repository": "theBowja/genshin-db",
+  "ref": "49a6544a6c6ae36089cb42fa591fc46f01de8bcf",
+  "sources": [
+    {
+      "path": "ChineseSimplified/constellations/escoffier.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/escoffier.json",
+      "sha256": "33109fc96a67d719c6138ec9ec5b37da7336742172415358c1700a4e6b2daba8"
+    }
+  ]
+}

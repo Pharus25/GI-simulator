@@ -55,6 +55,9 @@ def mock_downloads(monkeypatch, *, failure=None):
         assert url.startswith(prefix)
         path = url.removeprefix(prefix)
         calls.append(path)
+        constellation_fixture = FIXTURES.parent / 'constellations' / path
+        if constellation_fixture.is_file():
+            return io.BytesIO(constellation_fixture.read_bytes())
         raw = ((FIXTURES if path in data.WEAPON_PATHS else LOCAL_DATA) / path).read_bytes()
         if path == META:
             if failure == 'network':

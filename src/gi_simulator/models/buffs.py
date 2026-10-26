@@ -23,6 +23,7 @@ class Buff(StrictModel):
     damage_types: list[DamageType] = Field(default_factory=list)  # 空列表不限类型；限定类型时不作用于治疗
     crit_rate: float = 0  # 暴击率加成，按百分数输入
     crit_damage: float = 0  # 暴击伤害加成，按百分数输入
+    elemental_crit_damage: Dict[Element, float] = Field(default_factory=dict)
     damage_bonus: float = 0  # 全伤害加成，按百分数输入
     elemental_damage_bonus: Dict[Element, float] = Field(default_factory=dict)  # 各元素伤害加成按百分数输入；Element.NONE 表示物理
     all_elemental_damage_bonus: float = 0  # 全元素伤害加成，按百分数输入
@@ -54,7 +55,7 @@ class Buff(StrictModel):
         """Accept human-readable percentage numbers and store them as ratios."""
         return _percent_to_ratio(value)
 
-    @field_validator("elemental_damage_bonus", "elemental_resistance_shred", mode="before")
+    @field_validator("elemental_damage_bonus", "elemental_resistance_shred", "elemental_crit_damage", mode="before")
     @classmethod
     def normalize_element_bonus_keys(cls, value):
         if isinstance(value, dict):

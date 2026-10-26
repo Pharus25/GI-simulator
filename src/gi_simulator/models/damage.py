@@ -12,9 +12,12 @@ from .enums import Reaction, ScalingStat
 from .skill import Skill
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
+from .constellations import ConstellationLevel, constellation_level
 
 
 class SimulationRequest(StrictModel):
+    constellation: ConstellationLevel | None = None
+    additive_base_damage: float = Field(default=0, ge=0, allow_inf_nan=False)
     character: Character  # 直接使用 Enka 的角色模型，包含装备和战斗属性
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
@@ -26,12 +29,14 @@ class SimulationRequest(StrictModel):
 
     @model_validator(mode='after')
     def check_equipment(self):
+        constellation_level(self.character, self.constellation)
         validate_artifact_target(self.character, self.artifacts)
         validate_weapon_target(self.character, self.weapon)
         return self
 
 
 class DamageBreakdown(StrictModel):
+    additive_base_damage: float = 0
     scaling_stat: ScalingStat  # 技能倍率使用的属性
     scaling_stat_value: float  # 应用队伍增益后的属性值
     skill_multiplier: float  # 技能倍率

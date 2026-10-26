@@ -31,7 +31,7 @@ python -m examples.skill_action
 python scripts/update_game_data.py
 ```
 
-更新内容包含黄金剧团套装、香韵奏者武器数据及武器成长曲线。它们与角色数据使用同一 genshin-db 版本和下载校验流程，运行计算时不联网。
+更新内容包含黄金剧团套装、香韵奏者武器数据及武器成长曲线、爱可菲命座描述。它们与角色数据使用同一 genshin-db 版本和下载校验流程，运行计算时不联网。
 
 只更新 genshin-db 数据：
 
@@ -132,6 +132,84 @@ print(parameters)
 ```
 
 返回的倍率为小数比例，例如 `1.5` 表示 150%。
+
+## 配置命座
+
+所有角色均可配置 `constellation=0`～`6`，必须为整数。目前实现爱可菲一至六命的效果，其他角色仅保存配置。配置放在计算请求或队伍成员上，不修改 Enka 角色对象：
+
+```python
+from gi_simulator import PartyMember, SimulationRequest, calculate_damage, load_character
+from gi_simulator.skills import escoffier
+
+character = load_character('escoffier')
+member = PartyMember(character=character, constellation=6)
+result = calculate_damage(SimulationRequest(
+    character=character,
+    constellation=6,
+    skill=escoffier.skill_tick(level=10),
+))
+```
+
+省略命座或传 `None` 时，读取 Enka 中已解锁的命座数；本地加载的角色默认零命。显式配置（包括零命）覆盖该数值，但不会重建 Enka 已导入的最终面板。`load_character` 的参数不变。
+
+爱可菲单段技能与动作接口的 `level` 默认表示基础等级：三命为战技加三级，五命为爆发加三级，上限十五级。爆发初始治疗也同步加级；普通攻击、康复食疗和六命固定倍率不受影响。
+
+```python
+escoffier.cast_burst(level=10)                       # 五命后按13级计算
+escoffier.cast_burst(level=13, level_mode='final')  # 已包含加级，不再加三
+escoffier.burst(level=13, level_mode='final')       # 单段技能同样支持
+```
+
+单段技能由其来源信息解析倍率，独立伤害请求中的 `constellation` 负责选择等级。手工 `Skill` 和 `Healing` 使用给定倍率；`load_skill_parameters(level=...)` 仍按指定的最终等级读取参数。队伍条件、持续效果和触发次数通过动作接口计算，独立伤害接口不会自行触发这些效果。
+
+读取命座说明：
+
+```python
+from gi_simulator import load_constellations
+
+data = load_constellations('escoffier')  # 也支持角色ID 10000112
+print(data['c2']['name'], data['c2']['description'])
+```
+
+首版数据接口只支持爱可菲，返回原生 `c1`～`c6` 记录，各含 `name`、`description`、`descriptionRaw`。已有项目首次使用时，先运行 `python scripts/update_game_data.py --skip-enka`。
+
+### 命座触发与次数传递
+
+一命在四人全水冰且爱可菲突破四后，施放战技或爆发时为全队产生十五秒的冰元素暴击伤害加成；对本次施放生效，未命中也会产生。同来源只刷新，不叠加。后续动作仍需用 `apply_effects` 传递增益。
+
+二、四、六命通过 `ConstellationContext` 显式管理。调用方确认持续时间；上下文没有计时器，剩余次数为零表示该效果不可触发。战技和爆发返回初始化后的上下文，以及 `activated_durations` 中本次新激活效果的持续秒数：
+
+```python
+from gi_simulator import ActionRequest, calculate_action, apply_effects
+
+request = ActionRequest(party=[member], action=escoffier.cast_skill())
+result = calculate_action(request)
+request = apply_effects(request, result.applied_effects)
+request.constellation_context = result.constellations.context
+print(result.constellations.activated_durations)  # 六命时 {'c2': 15, 'c6': 20}
+```
+
+每次计算返回独立结果，不修改输入。计算后将 `result.constellations.context` 传入下一次请求；重复计算同一请求不会自动消耗输入中的次数。上下文的 `source_id` 为爱可菲角色 ID，来源必须在队伍中，且配置的命座与突破必须满足对应条件。
+
+| 效果 | 输入与返回规则 |
+| --- | --- |
+| 二命 | 战技重置 `c2_stacks=5`，有效十五秒。其他前台角色的普通攻击、重击、下落、战技、爆发冰伤消耗一层；使用爱可菲当前攻击力的 240%，添加到伤害基础值，结果见 `breakdown.additive_base_damage`。 |
+| 四命 | 爆发重置 `c4_remaining=7`，康复食疗持续十五秒。`c4_mode='none'` 算普通治疗；`'triggered'` 算双倍治疗并消耗一次、实际回能两点；默认 `'expected'` 算单次期望治疗和回能，不消耗实际次数。 |
+| 六命 | 战技重置 `c6_remaining=6`。调用 `escoffier.cast_c6_followup()` 前，设 `c6_ready=True`，确认机关仍有效、前台普攻/重击/下落已命中且零点五秒冷却已结束；计算一次 500% 攻击力冰元素战技伤害。 |
+
+结果的 `c2_consumed`、`c4_consumed`、`c6_consumed` 为本次实际消耗；`energy_restored` 为实际回能，`expected_energy` 为期望回能。四命期望概率按当前暴击率限制到 0～100%，每次只计算给定剩余次数下的一次治疗，不能用期望结果代替随机过程的实际次数消耗。次数耗尽时计算普通治疗，强制成功触发会报错。
+
+六命追加攻击发射后就消耗一次，即使该次追加攻击 `hit=False`；此时不产生伤害或命中减抗。输出会清除 `c6_ready`，下一次需重新确认。六命不会重置二命层数或再次触发一命。
+
+二命按单目标、单次命中消耗；多段或多目标请逐次计算并传递剩余层数。没有专属动作模块的队友，可把手工 `Skill` 直接传给 `ActionRequest.action`，伤害归属于 `caster_index` 指定的角色；冰伤需设置正确的 `damage_type`。
+
+效果到期时，由调用方移除对应的 `AppliedEffect`，并将上下文的 `c2_stacks`、`c4_remaining` 或 `c6_remaining` 清零；六命同时清除 `c6_ready`。角色切换后用 `active_index` 表示当前前台。独立伤害中需要手工传入已生效的 Buff；`additive_base_damage` 表示进入增伤等乘区之前的固定基础附加伤害，不是攻击力加成。
+
+完整示例涵盖六命配置、二命队友伤害、四命期望/实际治疗和六命追加攻击：
+
+```bash
+python -m examples.constellations
+```
 
 ## 配置武器：香韵奏者
 
@@ -321,7 +399,7 @@ python -m examples.artifacts --uid <UID> --character-id <角色ID>
 
 ## 施放技能与治疗
 
-爱可菲的技能施放接口支持普攻、重击、下落攻击，以及零命点按战技、爆发、战技单次持续攻击和天赋单次持续治疗。队伍需包含施放者，最多 4 人，同一角色不能重复。突破天赋按角色的突破阶段启用。
+爱可菲的技能施放接口支持普攻、重击、下落攻击、点按战技、爆发、战技单次持续攻击、天赋单次持续治疗和六命追加攻击。队伍需包含施放者，最多 4 人，同一角色不能重复。突破天赋按角色的突破阶段启用，命座效果按配置启用。
 
 统一从 `gi_simulator.skills` 导入角色：`burst()`、`skill_initial()`、`skill_tick()` 返回单段伤害；`cast_burst()`、`cast_skill()`、`cast_skill_tick()` 返回包含天赋效果的动作，传给 `calculate_action()`。`recovery_tick()` 用于一次持续治疗。
 
@@ -359,7 +437,7 @@ for effect in action_result.applied_effects:
 
 爆发会计算一次冰伤和全队治疗。突破四后，命中会根据冰水角色总数产生水冰减抗。`hit=False` 时没有伤害和命中减抗，仍有爆发治疗及突破一的持续治疗效果。
 
-`action_result.applied_effects` 是本次新施加的效果，不会计入触发它的这一击。显式应用后，再计算一次战技持续攻击：
+`action_result.applied_effects` 是本次新施加的效果。命中后的减抗和治疗后的武器增益不会计入触发它们的这一击；一命属于施放时生效的增益，已计入本次伤害。后续动作都需显式应用效果，例如再计算一次战技持续攻击：
 
 ```python
 next_request = apply_effects(request, action_result.applied_effects)
@@ -378,7 +456,7 @@ healing = calculate_action(next_request).healings[0]
 print(healing.target_index, healing.healing.amount)
 ```
 
-持续治疗使用这次请求中爱可菲的攻击力，治疗 `active_index` 指定的角色。请在效果有效时调用；程序不会验证此前是否施放了爆发。`action_result.periodic_effects` 提供持续时间、间隔和后续动作，持续治疗为 9 秒、每 1 秒一次，战技持续攻击间隔未提供时为 `None`。程序不自动推进时间或统计整段总伤害、总治疗。
+持续治疗使用这次请求中爱可菲的攻击力，治疗 `active_index` 指定的角色。请在效果有效时调用；程序不会验证此前是否施放了爆发。`action_result.periodic_effects` 提供持续时间、间隔和后续动作，持续治疗为 9 秒（四命后 15 秒）、每 1 秒一次，战技持续攻击间隔未提供时为 `None`。程序不自动推进时间或统计整段总伤害、总治疗。
 
 给施放者添加 `Buff(name="治疗加成", healing_bonus=20)` 可提高治疗量；给受治疗者添加 `Buff(name="受治疗加成", incoming_healing_bonus=20)` 可提高该角色收到的治疗量。结果为理论治疗量，不扣除满血或溢出的部分。
 
@@ -397,7 +475,7 @@ damage = calculate_damage(SimulationRequest(
 print(damage.to_display_json())
 ```
 
-水冰减抗只影响水伤和冰伤。目前不计算命座、烹饪、自动元素附着和自动反应。
+水冰减抗只影响水伤和冰伤。目前实现爱可菲一至六命；不计算其他角色的命座效果、烹饪、自动元素附着和自动反应。命座的持续时间和条件触发由调用方显式管理，参见“配置命座”。
 
 普攻、重击和下落攻击也可以通过同一个请求计算：
 

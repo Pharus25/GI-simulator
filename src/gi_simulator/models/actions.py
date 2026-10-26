@@ -14,9 +14,14 @@ from .skill import Skill
 from .healing import Healing, HealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
+from .constellations import (
+    ConstellationContext, ConstellationLevel, ConstellationResult, LevelMode,
+    constellation_level,
+)
 
 
 class SkillAction(StrictModel):
+    level_mode: LevelMode = 'base'
     character_key: str
     character_id: int
     key: str
@@ -44,6 +49,7 @@ class AppliedEffect(StrictModel):
 
 
 class PartyMember(StrictModel):
+    constellation: ConstellationLevel | None = None
     character: Character
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
@@ -51,13 +57,15 @@ class PartyMember(StrictModel):
 
     @model_validator(mode='after')
     def check_equipment(self):
+        constellation_level(self.character, self.constellation)
         validate_artifact_target(self.character, self.artifacts)
         validate_weapon_target(self.character, self.weapon)
         return self
 
 
 class ActionRequest(StrictModel):
-    action: SkillAction
+    action: SkillAction | Skill
+    constellation_context: ConstellationContext | None = None
     party: list[PartyMember] = Field(min_length=1, max_length=4)
     caster_index: int = Field(default=0, ge=0, strict=True)
     active_index: int = Field(default=0, ge=0, strict=True)
@@ -69,6 +77,8 @@ class ActionRequest(StrictModel):
     @model_validator(mode='after')
     def validate_context(self):
         # Also called by execution helpers because list mutations bypass assignment validation.
+        if isinstance(self.action, SkillAction):
+            SkillAction.model_validate(self.action.model_dump())
         if not 1 <= len(self.party) <= 4:
             raise ValueError('Party must contain 1 to 4 members')
         if not 0 <= self.caster_index < len(self.party) or not 0 <= self.active_index < len(self.party):
@@ -76,8 +86,12 @@ class ActionRequest(StrictModel):
         ids = [member.character.id for member in self.party]
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
-        if ids[self.caster_index] != self.action.character_id:
+        if isinstance(self.action, SkillAction) and ids[self.caster_index] != self.action.character_id:
             raise ValueError('Action does not belong to the selected caster')
+        if self.constellation_context is not None:
+            ConstellationContext.model_validate(self.constellation_context.model_dump())
+            if self.constellation_context.source_id not in ids:
+                raise ValueError('Constellation source must belong to the party')
         for index, member in enumerate(self.party):
             member.check_equipment()
             for buff in member.buffs:
@@ -112,6 +126,9 @@ class ActionEffects(StrictModel):
     healings: list[HealingEffect] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)
+    immediate_effects: list[AppliedEffect] = Field(default_factory=list)
+    healing_multiplier: float = 1
+    constellations: ConstellationResult | None = None
 
 
 class TargetHealingResult(StrictModel):
@@ -121,6 +138,7 @@ class TargetHealingResult(StrictModel):
 
 
 class ActionResult(StrictModel):
+    constellations: ConstellationResult | None = None
     damages: list[DamageResult] = Field(default_factory=list)
     healings: list[TargetHealingResult] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)

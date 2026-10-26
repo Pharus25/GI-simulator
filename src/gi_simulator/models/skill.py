@@ -5,9 +5,19 @@ from pydantic import Field, field_validator
 from .base import StrictModel, _parse_element, _percent_to_ratio
 from .enums import ScalingStat
 from .artifacts import DamageType
+from .constellations import LevelMode
+
+
+class SkillSource(StrictModel):
+    character_id: int
+    character_key: str
+    key: str
+    level: int = Field(default=10, strict=True, ge=1, le=15)
+    level_mode: LevelMode = 'base'
 
 
 class Skill(StrictModel):
+    source: SkillSource | None = None
     name: str  # 技能或伤害段名称
     damage_type: DamageType | None = None
     scaling_stat: ScalingStat = ScalingStat.ATTACK  # 技能倍率所依赖的属性

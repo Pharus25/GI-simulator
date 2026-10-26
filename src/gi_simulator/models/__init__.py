@@ -5,6 +5,7 @@ from enka.enums.gi import Element
 from .buffs import Buff
 from .artifacts import ArtifactBuild, ArtifactPiece
 from .weapons import WeaponBuild
+from .constellations import ConstellationContext, ConstellationResult
 from .damage import DamageBreakdown, DamageResult, SimulationRequest
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
@@ -16,6 +17,7 @@ from .actions import (
 )
 
 __all__ = [
+    "ConstellationContext", "ConstellationResult",
     "WeaponBuild",
     "ArtifactBuild", "ArtifactPiece",
     "Buff", "Character", "DamageBreakdown", "DamageResult", "Element", "Enemy",
