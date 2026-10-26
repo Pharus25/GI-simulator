@@ -12,6 +12,7 @@ from .enemy import Enemy
 from .enums import Reaction
 from .skill import Skill
 from .healing import Healing, HealingResult
+from .artifacts import ArtifactBuild, validate_artifact_target
 
 
 class SkillAction(StrictModel):
@@ -43,7 +44,13 @@ class AppliedEffect(StrictModel):
 
 class PartyMember(StrictModel):
     character: Character
+    artifacts: ArtifactBuild | None = None
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
+
+    @model_validator(mode='after')
+    def check_equipment(self):
+        validate_artifact_target(self.character, self.artifacts)
+        return self
 
 
 class ActionRequest(StrictModel):
@@ -69,6 +76,7 @@ class ActionRequest(StrictModel):
         if ids[self.caster_index] != self.action.character_id:
             raise ValueError('Action does not belong to the selected caster')
         for index, member in enumerate(self.party):
+            member.check_equipment()
             for buff in member.buffs:
                 if isinstance(buff, AppliedEffect):
                     if buff.target != 'member' or buff.target_index != index:

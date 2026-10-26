@@ -18,6 +18,7 @@ def calculate_action(request: ActionRequest) -> ActionResult:
     damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
     damages = [calculate_damage(SimulationRequest(
         character=caster.character, skill=skill, buffs=damage_buffs,
+        artifacts=caster.artifacts,
         enemy=request.enemy, reaction=request.reaction,
     )) for skill in effects.damages] if request.hit else []
 
@@ -31,6 +32,7 @@ def calculate_action(request: ActionRequest) -> ActionResult:
             target = request.party[index]
             healing = calculate_healing(HealingRequest(
                 caster=caster.character, target=target.character, healing=effect.healing,
+                caster_artifacts=caster.artifacts, target_artifacts=target.artifacts,
                 caster_buffs=caster_buffs, target_buffs=active_buffs(target.buffs),
             ))
             healings.append(TargetHealingResult(

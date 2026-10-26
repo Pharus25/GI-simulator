@@ -1,11 +1,12 @@
 """Inputs and theoretical results for one healing instance."""
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from enka.models.gi import Character
 
 from .base import StrictModel, _percent_to_ratio
 from .buffs import Buff
 from .enums import ScalingStat
+from .artifacts import ArtifactBuild, validate_artifact_target
 
 
 class Healing(StrictModel):
@@ -24,8 +25,16 @@ class HealingRequest(StrictModel):
     caster: Character
     target: Character
     healing: Healing
+    caster_artifacts: ArtifactBuild | None = None
+    target_artifacts: ArtifactBuild | None = None
     caster_buffs: list[Buff] = Field(default_factory=list)
     target_buffs: list[Buff] = Field(default_factory=list)
+
+    @model_validator(mode='after')
+    def check_equipment(self):
+        validate_artifact_target(self.caster, self.caster_artifacts)
+        validate_artifact_target(self.target, self.target_artifacts)
+        return self
 
 
 class HealingResult(StrictModel):

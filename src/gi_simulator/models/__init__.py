@@ -3,6 +3,7 @@ from enka.models.gi import Character
 from enka.enums.gi import Element
 
 from .buffs import Buff
+from .artifacts import ArtifactBuild, ArtifactPiece
 from .damage import DamageBreakdown, DamageResult, SimulationRequest
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
@@ -14,6 +15,7 @@ from .actions import (
 )
 
 __all__ = [
+    "ArtifactBuild", "ArtifactPiece",
     "Buff", "Character", "DamageBreakdown", "DamageResult", "Element", "Enemy",
     "Reaction", "ScalingStat", "SimulationRequest", "Skill",
     "Healing", "HealingRequest", "HealingResult", "ActionEffects", "ActionRequest",

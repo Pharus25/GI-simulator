@@ -74,6 +74,7 @@ def main():
     from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
     from gi_simulator.skills import CHARACTER_SKILLS
     from gi_simulator.asset_paths import genshindb_directory
+    from gi_simulator.data.artifacts import ARTIFACT_SETS, validate_artifact_data
 
     args.output = args.output or genshindb_directory()
 
@@ -97,6 +98,8 @@ def main():
     get('stats/talents.json')
     for character in CHARACTER_SKILLS:
         get(f'ChineseSimplified/talents/{character}.json')
+    for artifact_set in ARTIFACT_SETS:
+        get(f'ChineseSimplified/artifacts/{artifact_set}.json')
     names = sorted(stats)
     with ThreadPoolExecutor(max_workers=6) as pool:
         metadata = list(pool.map(fetch, [f'ChineseSimplified/characters/{name}.json' for name in names]))
@@ -117,6 +120,7 @@ def main():
             ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         for module in CHARACTER_SKILLS.values():
             module.validate_data(stage)
+        validate_artifact_data(stage)
         data = read_character_data(stage)
         validate_skill_arrays(read_skill_parameters('escoffier', stage))
         for key in data['characters']:

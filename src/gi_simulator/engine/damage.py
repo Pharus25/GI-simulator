@@ -6,6 +6,7 @@ from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
 from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
+from gi_simulator.artifacts import artifact_buffs
 from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
@@ -128,7 +129,9 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
     character = request.character
 
     # 1. Merge active buffs and resolve the attacker's final combat stats.
-    buff_totals = sum_buffs(request.buffs)
+    buff_totals = sum_buffs([
+        *request.buffs, *artifact_buffs(request.artifacts, character),
+    ], request.skill.damage_type)
     stats = resolve_stats(character, buff_totals)
 
     # 2. Calculate the skill's raw damage before damage multipliers.

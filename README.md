@@ -31,6 +31,8 @@ python -m examples.skill_action
 python scripts/update_game_data.py
 ```
 
+更新内容包含黄金剧团套装数据，保存在 `assets/genshindb/ChineseSimplified/artifacts/goldentroupe.json`。与角色数据使用同一 genshin-db 版本和下载校验流程，运行计算时不联网。
+
 只更新 genshin-db 数据：
 
 ```bash
@@ -99,7 +101,7 @@ character = load_character("escoffier")
 ayaka = load_character("10000002", level=80, ascension=6)
 ```
 
-加载的角色不含武器、圣遗物和队伍增益，需要在计算时提供相应加成。也可以将已有的 `enka.models.gi.Character` 传入 `SimulationRequest`。
+加载的角色不含武器、圣遗物和队伍增益，需要在计算时提供相应加成。圣遗物使用下文的 `artifacts` 参数。也可以直接将已有的 `enka.models.gi.Character` 传入 `SimulationRequest`；它的完整面板已包含装备，不应再叠加圣遗物配置。
 
 目前提供爱可菲的技能接口，技能等级默认为 10，可指定 1～15 级。在编辑器中输入 `escoffier.` 可以查看和补全可用技能：
 
@@ -130,6 +132,134 @@ print(parameters)
 ```
 
 返回的倍率为小数比例，例如 `1.5` 表示 150%。
+
+## 配置圣遗物：黄金剧团样例
+
+目前支持黄金剧团和散件。三种构建方式都返回 `ArtifactBuild`，可以传给 `SimulationRequest(artifacts=...)` 或 `PartyMember(artifacts=...)`。独立治疗请求分别使用 `caster_artifacts`、`target_artifacts`。圣遗物配置不会修改角色对象，也不会自动添加武器。
+
+### 1. 直接输入副词条
+
+手工构建默认为五件五星满级圣遗物：花提供4780生命，羽提供311攻击；沙、杯、冠需要显式选择主词条。`substats` 只填写副词条汇总，不包含主词条、角色基础属性或套装效果。
+
+```python
+from gi_simulator import artifacts_from_stats, SimulationRequest, calculate_damage, load_character
+from gi_simulator.skills import escoffier
+
+main_stats = {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage",
+}
+artifacts = artifacts_from_stats(
+    main_stats=main_stats,
+    substats={"attack_percent": 49.55, "crit_rate": 33.05, "crit_damage": 66.05},
+    sets={"goldentroupe": 4},
+)
+result = calculate_damage(SimulationRequest(
+    character=load_character("escoffier"),
+    skill=escoffier.skill_tick(),
+    artifacts=artifacts,
+))
+print(result.to_display_json())
+```
+
+固定属性直接输入数值，百分比以百分数输入，例如 `"crit_rate": 33.05` 表示增加33.05个百分点。允许的副词条及自动模式每条数值为：
+
+| 字段 | 属性 | 每条数值 |
+|---|---|---:|
+| `flat_hp` | 固定生命 | 253.94 |
+| `flat_attack` | 固定攻击 | 16.535 |
+| `flat_defense` | 固定防御 | 19.675 |
+| `hp_percent` | 生命百分比 | 4.955% |
+| `attack_percent` | 攻击百分比 | 4.955% |
+| `defense_percent` | 防御百分比 | 6.195% |
+| `crit_rate` | 暴击率 | 3.305% |
+| `crit_damage` | 暴击伤害 | 6.605% |
+| `elemental_mastery` | 元素精通 | 19.815 |
+| `energy_recharge` | 元素充能效率 | 5.505% |
+
+沙可选生命／攻击／防御百分比、精通或充能；杯可选生命／攻击／防御百分比、精通或伤害加成；冠可选生命／攻击／防御百分比、精通、双暴或 `healing_bonus`。伤害杯字段为 `pyro_damage_bonus`、`hydro_damage_bonus`、`anemo_damage_bonus`、`electro_damage_bonus`、`dendro_damage_bonus`、`cryo_damage_bonus`、`geo_damage_bonus`、`physical_damage_bonus`。
+
+### 2. 按有效词条数量生成
+
+```python
+from gi_simulator import artifacts_from_rolls
+
+artifacts = artifacts_from_rolls(
+    main_stats=main_stats,
+    effective_stats=["attack_percent", "crit_rate", "crit_damage"],
+    total_rolls=30,
+    sets={"黄金剧团": 4},
+)
+print(artifacts.roll_counts)  # 攻击百分比、暴击率、暴伤各10条
+print(artifacts.substats)    # 分别为49.55、33.05、66.05
+```
+
+`total_rolls` 只统计副词条。可传 `weights={"crit_damage": 2}`，其他所选属性的权重默认为1；按最大余数法分配整数条数，总数保持不变。余数相同时按上表字段顺序分配，与输入列表顺序无关。
+
+自动模式生成理论汇总属性，不模拟单件强化或主副词条冲突，不补无效词条，不优化伤害，也不因暴击率溢出重新分配。计算伤害期望时，有效暴击率仍限制为100%。
+
+### 3. 从 Enka 展示角色导入
+
+```python
+import asyncio
+from gi_simulator import fetch_enka_characters, artifacts_from_enka
+
+async def import_player_artifacts(uid, donor_character_id):
+    characters = await fetch_enka_characters(uid)
+    for character in characters:
+        print(character.id, character.name)
+    donor = next((c for c in characters if c.id == donor_character_id), None)
+    if donor is None:
+        raise ValueError("该角色未在展示栏中公开")
+    return artifacts_from_enka(donor, sets={"goldentroupe": 4})
+
+# artifacts = asyncio.run(import_player_artifacts(你的UID, 展示角色ID))
+# 将 artifacts 传给上面的 SimulationRequest，目标角色仍使用 load_character()。
+```
+
+导入保留真实装备的主副词条、等级、星级和部位，不会换算成平均词条。可以借用其他角色的装备；来源角色的武器、突破属性、天赋及总面板均不复制。缺件时只导入现有装备，无装备则报错。
+
+省略 `sets` 时保留原套装；包含当前未支持的套装时会明确报错，即使只穿了一件该套装。可以显式传 `sets={"goldentroupe": 4}` 替换套装效果，或传 `sets={}` 按散件计算。覆盖套装不会改变主副词条，件数不能超过导入装备数，也不会修改玩家展示栏。
+
+只有 `fetch_enka_characters()` 会主动联网，错误会保留原始原因，不需要 Redis。导入需要本地 Enka 物品映射资源；缺失时先运行更新命令。如果要直接使用玩家完整面板，可将 Enka 角色传给计算请求并省略 `artifacts`，避免重复装备。
+
+### 套装效果、队伍与保存
+
+套装标识支持 `"黄金剧团"`、`"goldentroupe"`、`15032`。二／三件套自动提供20%战技增伤，四／五件套自动提供45%战技增伤；一件无套装效果，`sets={}` 为散件。
+
+后台或登场后2秒内的额外25%战技增伤由调用者显式启用，此时合计70%：
+
+```python
+from gi_simulator import Buff, PartyMember
+
+background_buff = Buff(name="剧团后台额外增伤", damage_bonus=25, damage_types=["skill"])
+member = PartyMember(
+    character=load_character("escoffier"),
+    artifacts=artifacts,
+    buffs=[background_buff],  # 仅在满足后台条件时加入
+)
+# 将 member 放入 ActionRequest.party；单段伤害可直接加入 SimulationRequest.buffs。
+```
+
+程序不推进时间，也不判断是否刚切换上场。`damage_types` 可选 `normal`、`charged`、`plunge`、`skill`、`burst`；空列表表示不限类型，限定伤害类型的 Buff 不作用于治疗。现有爱可菲技能自带类型分类，始基力保持未分类。自定义技能必须显式指定 `Skill(damage_type="skill", ...)` 才会获得剧团增伤。
+
+```python
+from gi_simulator import ArtifactBuild
+
+print(artifacts.to_display_json())  # 主副词条、分配明细、自动规则和手工条件
+saved_json = artifacts.model_dump_json()
+restored = ArtifactBuild.model_validate_json(saved_json)
+```
+
+百分比在 `ArtifactBuild` 中一直保存为百分数，进入计算时才转换。请用 `model_dump_json()` 保存配置；展示摘要含额外说明字段，不作为配置输入。
+
+运行完整示例：
+
+```bash
+python -m examples.artifacts
+python -m examples.artifacts --uid <UID> --character-id <角色ID>
+```
 
 ## 施放技能与治疗
 

@@ -5,6 +5,7 @@ from enka.enums.gi import Element
 from pydantic import Field, field_validator
 
 from .base import StrictModel, _parse_element, _percent_to_ratio
+from .artifacts import DamageType
 
 
 class Buff(StrictModel):
@@ -18,6 +19,8 @@ class Buff(StrictModel):
     defense_percent: float = 0  # 防御力百分比加成，按百分数输入
     flat_defense: float = Field(default=0, ge=0)  # 固定防御力加成
     elemental_mastery: float = Field(default=0, ge=0)  # 元素精通加成
+    energy_recharge: float = 0  # 充能加成，20 表示增加20个百分点
+    damage_types: list[DamageType] = Field(default_factory=list)  # 空列表不限类型；限定类型时不作用于治疗
     crit_rate: float = 0  # 暴击率加成，按百分数输入
     crit_damage: float = 0  # 暴击伤害加成，按百分数输入
     damage_bonus: float = 0  # 全伤害加成，按百分数输入
@@ -32,6 +35,7 @@ class Buff(StrictModel):
 
     @field_validator(
         "attack_percent",
+        "energy_recharge",
         "hp_percent",
         "defense_percent",
         "crit_rate",

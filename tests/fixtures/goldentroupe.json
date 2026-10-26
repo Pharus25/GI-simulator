@@ -1,0 +1,30 @@
+{
+  "id": 15032,
+  "rarityList": [
+    4,
+    5
+  ],
+  "name": "黄金剧团",
+  "effect2Pc": "元素战技造成的伤害提升20%。",
+  "effect4Pc": "元素战技造成的伤害提升25%；此外，处于队伍后台时，元素战技造成的伤害还将进一步提升25%，该效果将在登场后2秒移除。",
+  "flower": {
+    "name": "黄金乐曲的变奏",
+    "relicType": "EQUIP_BRACER"
+  },
+  "plume": {
+    "name": "黄金飞鸟的落羽",
+    "relicType": "EQUIP_NECKLACE"
+  },
+  "sands": {
+    "name": "黄金时代的先声",
+    "relicType": "EQUIP_SHOES"
+  },
+  "goblet": {
+    "name": "黄金之夜的喧嚣",
+    "relicType": "EQUIP_RING"
+  },
+  "circlet": {
+    "name": "黄金剧团的奖赏",
+    "relicType": "EQUIP_DRESS"
+  }
+}

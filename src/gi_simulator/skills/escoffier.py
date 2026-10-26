@@ -37,7 +37,18 @@ _DAMAGE_COMPONENTS = {
 
 
 def _damage(name: str, *, level: int | None = None) -> Skill:
-    return read_damage_skill('escoffier', _DAMAGE_COMPONENTS[name], level=level)
+    skill = read_damage_skill('escoffier', _DAMAGE_COMPONENTS[name], level=level)
+    if name.startswith('normal_'):
+        skill.damage_type = 'normal'
+    elif name == 'charged_attack':
+        skill.damage_type = 'charged'
+    elif name in ('plunge_collision', 'low_plunge', 'high_plunge'):
+        skill.damage_type = 'plunge'
+    elif name in ('skill_initial', 'skill_tick'):
+        skill.damage_type = 'skill'
+    elif name == 'burst':
+        skill.damage_type = 'burst'
+    return skill
 
 
 def normal_attack_1(*, level: int | None = None) -> Skill:

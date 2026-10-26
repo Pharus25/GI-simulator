@@ -3,21 +3,28 @@ import json
 from typing import List, Optional
 
 from enka.models.gi import Character
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .base import StrictModel
 from .buffs import Buff
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
 from .skill import Skill
+from .artifacts import ArtifactBuild, validate_artifact_target
 
 
 class SimulationRequest(StrictModel):
     character: Character  # 直接使用 Enka 的角色模型，包含装备和战斗属性
+    artifacts: ArtifactBuild | None = None
     skill: Skill  # 本次计算的技能或伤害段
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
     reaction: Optional[Reaction] = None  # 显式指定蒸发/融化；不指定则不计算反应
+
+    @model_validator(mode='after')
+    def check_equipment(self):
+        validate_artifact_target(self.character, self.artifacts)
+        return self
 
 
 class DamageBreakdown(StrictModel):
