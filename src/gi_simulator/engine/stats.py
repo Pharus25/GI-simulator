@@ -35,11 +35,26 @@ def fight_value(character: Character, prop: FightPropType, default: float = 0.0)
     return float(fight_prop.value) if fight_prop is not None else default
 
 
-def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None, off_field=False) -> Dict[str, float]:
+def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None, off_field=False, equipment_state=None, include_weapon_buffs=True) -> Dict[str, float]:
     """Resolve Enka fight properties with simulation buffs applied."""
-    from gi_simulator.weapons import weapon_modifiers
+    from gi_simulator.weapons import weapon_stats, weapon_buffs
 
-    weapon_attack, weapon_crit_damage, weapon_attack_percent = weapon_modifiers(character, weapon, off_field=off_field)
+    equipment = weapon_stats(character, weapon)
+    # Calculators already collected equipment modifiers together with artifact buffs.
+    # Direct panel callers retain the original automatic weapon-passive behavior.
+    if include_weapon_buffs:
+        passive = sum_buffs(weapon_buffs(character, weapon, off_field=off_field, equipment_state=equipment_state))
+        buffs = dict(buffs)
+        for key, value in passive.items():
+            if isinstance(value, dict):
+                merged = dict(buffs.get(key, {}))
+                for element, amount in value.items():
+                    merged[element] = merged.get(element, 0) + amount
+                buffs[key] = merged
+            else:
+                buffs[key] = buffs.get(key, 0) + value
+    weapon_attack = equipment.get('base_attack', 0)
+    weapon_crit_damage = equipment.get('crit_damage', 0)
     base_attack = fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK) + weapon_attack
     attack_percent = fight_value(character, FightPropType.FIGHT_PROP_ATTACK_PERCENT)
 
@@ -57,7 +72,7 @@ def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None,
     return {
         "attack": baseline(FightPropType.FIGHT_PROP_CUR_ATTACK, base_attack, attack_percent,
                            FightPropType.FIGHT_PROP_ATTACK)
-        + base_attack * (buffs.get("attack_percent", 0) + weapon_attack_percent)
+        + base_attack * buffs.get("attack_percent", 0)
         + buffs.get("flat_attack", 0),
         "hp": baseline(FightPropType.FIGHT_PROP_MAX_HP, base_hp, hp_percent, FightPropType.FIGHT_PROP_HP)
         + base_hp * buffs.get("hp_percent", 0)
@@ -77,7 +92,7 @@ def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None,
         "physical_damage_bonus": fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT)
         + buffs.get('elemental_damage_bonus', {}).get(Element.NONE, 0),
         "crit_rate": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL, 0.05)
-                         + buffs.get("crit_rate", 0)),
+                         + buffs.get("crit_rate", 0) + equipment.get("crit_rate", 0)),
         "crit_damage": max(0.0, fight_value(character, FightPropType.FIGHT_PROP_CRITICAL_HURT, 0.5)
                            + buffs.get("crit_damage", 0) + weapon_crit_damage),
     }

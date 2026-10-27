@@ -3,7 +3,7 @@ import argparse
 import asyncio
 
 from gi_simulator import (
-    ArtifactBuild, Buff, SimulationRequest, artifacts_from_enka, artifacts_from_rolls,
+    ArtifactBuild, SimulationRequest, artifacts_from_enka, artifacts_from_rolls,
     artifacts_from_stats, calculate_damage, fetch_enka_characters, load_character,
 )
 from gi_simulator.skills import escoffier
@@ -54,7 +54,7 @@ def main():
 
     background = calculate_damage(SimulationRequest(
         character=character, artifacts=automatic, skill=escoffier.skill_tick(),
-        buffs=[Buff(name='剧团后台额外增伤', damage_bonus=25, damage_types=['skill'])],
+        off_field=True,
     ))
     print('后台条件生效时：', background.expected)
     print(automatic.to_display_json())

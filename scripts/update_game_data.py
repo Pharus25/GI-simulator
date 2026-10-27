@@ -130,7 +130,8 @@ def main():
         validate_weapon_data(stage)
         validate_constellation_data(stage)
         data = read_character_data(stage)
-        validate_skill_arrays(read_skill_parameters('escoffier', stage))
+        for character in CHARACTER_SKILLS:
+            validate_skill_arrays(read_skill_parameters(character, stage))
         for key in data['characters']:
             for level, ascension in ((1, 0), (20, 0), (20, 1), (40, 2), (90, 6), (100, 6)):
                 character_properties(data, key, level, ascension)

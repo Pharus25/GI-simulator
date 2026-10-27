@@ -33,6 +33,12 @@ def read_json(path, directory=None):
 
 def read_skill_parameters(character_key, directory=None):
     """Return the supported semantic aliases without loading character records."""
+    if character_key == 'skirk':
+        from gi_simulator.skills.skirk import _DAMAGE_COMPONENTS
+        values = read_json('stats/talents.json', directory)['skirk']
+        result = {key: values[rule[0]][rule[1]] for key, rule in _DAMAGE_COMPONENTS.items()}
+        result.update({f'burst_{key}': values['combat3'][key] for key in ('param3', 'param4', 'param5', 'param6', 'param7')})
+        return result
     if character_key != 'escoffier':
         raise KeyError(f'No semantic skill parameter mapping for {character_key}')
     return skill_parameters(read_json('stats/talents.json', directory)[character_key])

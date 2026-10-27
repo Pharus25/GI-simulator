@@ -5,7 +5,7 @@ C2 uses current source ATK and adds damage before the recipient's multipliers.
 """
 from enka.enums.gi import Element
 
-from gi_simulator.artifacts import artifact_buffs
+from gi_simulator.equipment import collect_buffs
 from gi_simulator.data.constellations import load_constellations
 from gi_simulator.engine.effects import active_buffs
 from gi_simulator.engine.stats import resolve_stats, sum_buffs
@@ -21,8 +21,10 @@ CHARACTER_ID = 10000112
 def member_stats(request, index):
     member = request.party[index]
     return resolve_stats(member.character, sum_buffs([
-        *active_buffs(member.buffs), *artifact_buffs(member.artifacts, member.character),
-    ]), weapon=member.weapon, off_field=index != request.active_index)
+        *active_buffs(member.buffs), *collect_buffs(member.character, artifacts=member.artifacts,
+            weapon=member.weapon, off_field=index != request.active_index,
+            equipment_state=request.equipment_states.get(member.character.id)),
+    ]), weapon=member.weapon, include_weapon_buffs=False)
 
 
 def prepare_constellations(request, effects):

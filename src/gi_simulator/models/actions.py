@@ -7,6 +7,7 @@ from enka.models.gi import Character
 
 from .base import StrictModel
 from .buffs import Buff
+from .combat_state import EquipmentState, SkirkState, HitContext, StateEvent
 from .damage import DamageResult
 from .enemy import Enemy
 from .enums import Reaction
@@ -63,7 +64,24 @@ class PartyMember(StrictModel):
         return self
 
 
+class FollowupAction(StrictModel):
+    source_id: int
+    skill: Skill
+    reason: str
+    phase: Literal['before_new_effects', 'after_cast', 'after_hit']
+    # Only the triggering action's new C2 window is excluded. This is not a stat snapshot.
+    c2_active_override: bool | None = None
+
+
 class ActionRequest(StrictModel):
+    character_states: dict[int, SkirkState] = Field(default_factory=dict)
+    equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
+    hit_contexts: list[HitContext] | None = None
+    cast_type: Literal['skill', 'burst'] | None = None
+    followup: FollowupAction | None = None
+    rift_created: bool = False  # Caller confirms a qualifying reaction and the 2.5s gate.
+    incoming_damage: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
     action: SkillAction | Skill
     constellation_context: ConstellationContext | None = None
     party: list[PartyMember] = Field(min_length=1, max_length=4)
@@ -86,6 +104,26 @@ class ActionRequest(StrictModel):
         ids = [member.character.id for member in self.party]
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
+        for identity, state in self.character_states.items():
+            SkirkState.model_validate(state.model_dump())
+            if identity != state.source_id or identity not in ids:
+                raise ValueError('Character state source must belong to the party')
+            for source in state.crossing_sources:
+                member = next((m for m in self.party if m.character.id == source), None)
+                if member is None or member.character.element.name not in ('HYDRO', 'CRYO'):
+                    raise ValueError('Death crossing requires a Hydro/Cryo teammate source')
+        for identity, state in self.equipment_states.items():
+            EquipmentState.model_validate(state.model_dump())
+            if identity not in ids:
+                raise ValueError('Equipment state source must belong to the party')
+            if identity == 10000114 and state.energy not in (None, 0):
+                raise ValueError('Skirk elemental energy is zero; subtlety is a separate resource')
+        if self.hit_contexts is not None:
+            for context in self.hit_contexts:
+                HitContext.model_validate(context.model_dump())
+        if self.followup is not None:
+            if not isinstance(self.action, Skill) or self.followup.skill != self.action or self.followup.source_id != ids[self.caster_index]:
+                raise ValueError('Follow-up must match its source and skill')
         if isinstance(self.action, SkillAction) and ids[self.caster_index] != self.action.character_id:
             raise ValueError('Action does not belong to the selected caster')
         if self.constellation_context is not None:
@@ -122,6 +160,10 @@ class PeriodicEffect(StrictModel):
 
 class ActionEffects(StrictModel):
     """Resolved role rules, consumed by the generic action calculator."""
+    followups: list[FollowupAction] = Field(default_factory=list)
+    state_events: list[StateEvent] = Field(default_factory=list)
+    incoming_damage_multiplier: float = 1
+    resource_multiplier: float = 0
     damages: list[Skill] = Field(default_factory=list)
     healings: list[HealingEffect] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
@@ -138,6 +180,13 @@ class TargetHealingResult(StrictModel):
 
 
 class ActionResult(StrictModel):
+    character_states: dict[int, SkirkState] = Field(default_factory=dict)
+    equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
+    followups: list[FollowupAction] = Field(default_factory=list)
+    state_events: list[StateEvent] = Field(default_factory=list)
+    incoming_damage_multiplier: float = 1
+    incoming_damage_after_reduction: float | None = None
+
     buff_log: list[str] = Field(default_factory=list)
     constellations: ConstellationResult | None = None
     damages: list[DamageResult] = Field(default_factory=list)

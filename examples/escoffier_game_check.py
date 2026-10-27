@@ -85,11 +85,10 @@ def prepared_request(base, *, sweet_echo=False):
 def position(request, *, off_field=False, recently_swapped=False):
     result = request.model_copy(deep=True)
     result.active_index = 1 if off_field else 0
-    if off_field or recently_swapped:
-        # The common artifact adapter supplies the 20% + 25%; this conditional
-        # extra 25% must be supplied explicitly, once, for Golden Troupe.
-        result.party[0].buffs.append(Buff(name='黄金剧团后台/登场2秒内',
-            damage_bonus=25, damage_types=['skill']))
+    from gi_simulator import EquipmentState
+    identity = result.party[0].character.id
+    state = result.equipment_states.setdefault(identity, EquipmentState())
+    state.golden_troupe.recent_switch = recently_swapped
     return result
 
 

@@ -192,7 +192,9 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     base_level = level
     cons = constellation_level(caster, request.party[request.caster_index].constellation)
     combat = 'combat2' if key in ('skill', 'skill_tick') else 'combat3' if key == 'burst' else 'combat1'
-    level = talent_level(combat, level, cons, request.action.level_mode)
+    from . import team_skill_bonus
+    bonus = team_skill_bonus(request) if combat == 'combat2' and request.action.level_mode == 'base' else 0
+    level = talent_level(combat, min(15, level + bonus), cons, request.action.level_mode)
     if not 1 <= level <= 15:
         raise ValueError('Skill level must be between 1 and 15')
     basic_attacks = {

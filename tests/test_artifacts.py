@@ -26,7 +26,10 @@ MAINS = dict(sands='attack_percent', goblet='cryo_damage_bonus', circlet='crit_d
 @pytest.fixture(autouse=True)
 def local_assets(monkeypatch):
     metadata = json.loads(Path(__file__).with_name('fixtures').joinpath('goldentroupe.json').read_text(encoding='utf-8'))
-    monkeypatch.setattr(artifact_data, 'read_json', lambda *a, **k: deepcopy(metadata))
+    finale = json.loads(Path(__file__).with_name('fixtures').joinpath(
+        'skirk/ChineseSimplified/artifacts/finaleofthedeepgalleries.json').read_text())
+    monkeypatch.setattr(artifact_data, 'read_json', lambda path, *a, **k: deepcopy(
+        finale if 'finaleofthedeepgalleries' in path else metadata))
     monkeypatch.setattr(api, '_enka_items', lambda: {str(i): {'SetId': 15032} for i in range(1, 6)})
 
 
@@ -142,7 +145,7 @@ def test_troupe_only_applies_to_skill_damage(damage_type, bonus):
     assert hit(build(sets={'goldentroupe': 4}), damage_type=damage_type).breakdown.damage_bonus_multiplier == pytest.approx(1.466 + bonus)
 
 
-def test_background_is_explicit_typed_and_does_not_affect_healing():
+def test_explicit_typed_damage_buff_does_not_affect_healing():
     config = build(sets={'goldentroupe': 4})
     background = Buff(name='后台额外增伤', damage_bonus=25, damage_types=['skill'])
     assert hit(config, buffs=[background]).breakdown.damage_bonus_multiplier == pytest.approx(2.166)
@@ -270,7 +273,8 @@ def test_actions_healing_and_effect_copies_keep_artifacts():
     updated = apply_effects(request, result.applied_effects)
     assert updated.party[0].artifacts == config and updated.party[0].artifacts is not config
     updated.action = escoffier.cast_skill_tick()
-    assert calculate_action(updated).damages[0].breakdown.damage_bonus_multiplier == pytest.approx(1.916)
+    # The caster is off field, so the runtime now adds Golden Troupe's conditional 25%.
+    assert calculate_action(updated).damages[0].breakdown.damage_bonus_multiplier == pytest.approx(2.166)
 
 
 @pytest.mark.parametrize('factory,expected', [

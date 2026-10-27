@@ -5,6 +5,7 @@ from enka.models.gi import Character
 
 from .base import StrictModel, _percent_to_ratio
 from .buffs import Buff
+from .combat_state import EquipmentState
 from .enums import ScalingStat
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
@@ -23,6 +24,9 @@ class Healing(StrictModel):
 
 
 class HealingRequest(StrictModel):
+    caster_equipment_state: EquipmentState | None = None
+    target_equipment_state: EquipmentState | None = None
+
     caster: Character
     target: Character
     healing: Healing

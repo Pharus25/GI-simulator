@@ -6,7 +6,6 @@ from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
 from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
-from gi_simulator.artifacts import artifact_buffs
 from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
@@ -124,23 +123,27 @@ def _critical_results(
     return effective_crit_rate, critical, expected
 
 
-def calculate_damage(request: SimulationRequest) -> DamageResult:
+def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = None) -> DamageResult:
     """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
-    from gi_simulator.skills import resolve_damage_skill
+    from gi_simulator.skills import resolve_damage_skill, effective_talent_level
 
     request.check_equipment()
     skill = resolve_damage_skill(request.skill, request.character, request.constellation)
     character = request.character
 
     # 1. Merge active buffs and resolve the attacker's final combat stats.
-    buff_totals = sum_buffs([
-        *request.buffs, *artifact_buffs(request.artifacts, character),
-    ], skill.damage_type)
-    stats = resolve_stats(character, buff_totals, weapon=request.weapon, off_field=request.off_field)
+    from gi_simulator.equipment import collect_buffs
+    buffs = [*request.buffs, *collect_buffs(
+        character, weapon=request.weapon, artifacts=request.artifacts,
+        equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type)]
+    buff_totals = sum_buffs(buffs, skill.damage_type)
+    stats = resolve_stats(character, buff_totals, weapon=request.weapon, include_weapon_buffs=False)
+    used_buffs = [b.model_copy(deep=True) for b in buffs
+                  if not b.damage_types or skill.damage_type in b.damage_types]
 
     # 2. Calculate the skill's raw damage before damage multipliers.
     scaling_value = _scaling_stat_value(skill, stats)
-    raw_damage = scaling_value * skill.multiplier + request.additive_base_damage
+    raw_damage = scaling_value * (skill.multiplier + request.resource_multiplier) * request.talent_multiplier + request.additive_base_damage
 
     # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
     damage_bonus = _damage_bonus_multiplier(
@@ -173,6 +176,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
         non_critical, stats["crit_rate"], stats["crit_damage"]
     )
 
+    if buff_trace is not None:
+        buff_trace.extend(used_buffs)
     return DamageResult(
         non_critical=non_critical,
         critical=critical,
@@ -180,6 +185,8 @@ def calculate_damage(request: SimulationRequest) -> DamageResult:
         effective_crit_rate=crit_rate,
         effective_crit_damage=stats["crit_damage"],
         breakdown=DamageBreakdown(
+            effective_talent_level=effective_talent_level(request.skill, character, request.constellation),
+            resource_multiplier=request.resource_multiplier, talent_multiplier=request.talent_multiplier,
             additive_base_damage=request.additive_base_damage,
             scaling_stat=skill.scaling_stat,
             scaling_stat_value=scaling_value,

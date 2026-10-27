@@ -5,15 +5,20 @@ import re
 from .upstream import read_json
 
 
-WEAPONS = {'symphonistofscents': 13514}
+WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517}
+WEAPON_IDENTITIES = {
+    'symphonistofscents': ('香韵奏者', 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT'),
+    'azurelight': ('苍耀', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL'),
+}
 WEAPON_PATHS = ('stats/weapons.json', 'curve/weapons.json',
-                'ChineseSimplified/weapons/symphonistofscents.json')
+                *(f'ChineseSimplified/weapons/{key}.json' for key in WEAPONS))
 HEALING_BUFF_DURATION = 3
 
 
 def resolve_weapon(key):
-    if type(key) in (str, int) and str(key) in ('symphonistofscents', '香韵奏者', '13514'):
-        return 'symphonistofscents'
+    for name, identity in WEAPONS.items():
+        if type(key) in (str, int) and str(key).casefold() in (name, WEAPON_IDENTITIES[name][0], str(identity)):
+            return name
     raise ValueError(f'Unsupported weapon: {key}')
 
 
@@ -41,10 +46,11 @@ def read_weapon_data(key, directory=None):
     curves = read_json('curve/weapons.json', directory)
     try:
         record = records[key]
+        name, weapon_type, stat_type = WEAPON_IDENTITIES[key]
         if (type(meta['id']) is not int or meta['id'] != WEAPONS[key]
-                or meta['name'] != '香韵奏者' or meta['weaponType'] != 'WEAPON_POLE'
+                or meta['name'] != name or meta['weaponType'] != weapon_type
                 or type(meta['rarity']) is not int or meta['rarity'] != 5
-                or meta['mainStatType'] != 'FIGHT_PROP_CRITICAL_HURT'
+                or meta['mainStatType'] != stat_type
                 or record['specialized'] != meta['mainStatType']
                 or not isinstance(meta['effectName'], str) or not meta['effectName']):
             raise ValueError('Unexpected weapon identity or stat type')
@@ -73,6 +79,9 @@ def read_weapon_data(key, directory=None):
             expected = (f'攻击力提升{values[0]}；当装备此武器的角色处于队伍后台时，攻击力额外提升{values[1]}。'
                         f'进行治疗后，装备者与受到治疗的角色会获得「甘美回奏」的效果，攻击力提升{values[2]}，'
                         f'持续{HEALING_BUFF_DURATION}秒。装备者处于队伍后台时，依然能触发上述效果。')
+            if key == 'azurelight':
+                expected = (f'施放元素战技后的12秒内，攻击力提升{values[0]}。持续期间，装备者的元素能量为0时，'
+                            f'攻击力还会提升{values[1]}，且暴击伤害提升{values[2]}。')
             if entry['description'] != expected:
                 raise ValueError('Weapon passive description changed; review calculation rules')
             ranks.append(parsed)

@@ -29,8 +29,15 @@ ARTIFACT_SETS = {
             {'pieces': 4, 'stats': {'damage_bonus': 25}, 'damage_types': ['skill']},
         ),
         'manual': ({'pieces': 4, 'stats': {'damage_bonus': 25}, 'damage_types': ['skill'],
-                    'condition': '处于后台或登场后2秒内；由调用者显式提供 Buff。'},),
+                    'condition': '后台由 off_field 自动判断；登场两秒内由 EquipmentState.golden_troupe.recent_switch 显式表示。'},),
     },
+    'finaleofthedeepgalleries': {
+        'id': 15040,
+        'automatic': ({'pieces': 2, 'stats': {'elemental_damage_bonus': {'cryo': 15}}, 'damage_types': []},),
+        'manual': ({'pieces': 4, 'stats': {'damage_bonus': 60}, 'damage_types': ['normal', 'burst'],
+                    'condition': '通过 EquipmentState 指定当前能量及两类增伤的六秒禁用状态。'},),
+    },
+
 }
 SLOT_TYPES = {
     'flower': 'EQUIP_BRACER', 'plume': 'EQUIP_NECKLACE', 'sands': 'EQUIP_SHOES',
@@ -40,7 +47,7 @@ SLOT_TYPES = {
 
 def read_artifact_set(key: str, directory=None) -> dict:
     if key not in ARTIFACT_SETS:
-        raise ValueError(f'Unsupported artifact set: {key}; use goldentroupe or sets={{}}')
+        raise ValueError(f'Unsupported artifact set: {key}; use a registered set or sets={{}}')
     data = read_json(f'ChineseSimplified/artifacts/{key}.json', directory)
     try:
         if type(data['id']) is not int or data['id'] != ARTIFACT_SETS[key]['id']:
@@ -52,6 +59,11 @@ def read_artifact_set(key: str, directory=None) -> dict:
         for field in ('name', 'effect2Pc', 'effect4Pc'):
             if not isinstance(data[field], str) or not data[field].strip():
                 raise ValueError(f'Missing {field}')
+        if key == 'finaleofthedeepgalleries' and (
+            data['effect2Pc'] != '获得15%冰元素伤害加成。' or
+            data['effect4Pc'] != '装备者的元素能量为0时，普通攻击造成的伤害提升60%，元素爆发造成的伤害提升60%。装备者的普通攻击造成伤害后，上述元素爆发伤害提升效果将失效6秒；装备者的元素爆发造成伤害后，上述普通攻击伤害提升效果将失效6秒。角色处于队伍后台也能触发。'
+        ):
+            raise ValueError('Artifact description changed; review calculation rules')
         for slot, equip_type in SLOT_TYPES.items():
             if data[slot]['relicType'] != equip_type or not data[slot]['name']:
                 raise ValueError(f'Invalid artifact slot: {slot}')
@@ -80,7 +92,7 @@ def normalize_sets(sets, *, max_pieces=5) -> dict[str, int]:
             raise ValueError('Set identifiers must be names/IDs and counts must be integers in 1..5')
         key = aliases.get(str(name).casefold())
         if key is None:
-            raise ValueError(f'Unsupported artifact set: {name}; override with goldentroupe or sets={{}}')
+            raise ValueError(f'Unsupported artifact set: {name}; override with a registered set or sets={{}}')
         if key in result:
             raise ValueError(f'Duplicate aliases for artifact set: {key}')
         result[key] = count

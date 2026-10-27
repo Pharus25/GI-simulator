@@ -31,3 +31,15 @@ __all__ = [
     "Healing", "HealingRequest", "HealingResult", "ActionRequest", "ActionResult",
     "AppliedEffect", "PartyMember", "PeriodicEffect", "SkillAction",
 ]
+
+from gi_simulator.models.combat_state import SkirkState, EquipmentState, HitContext, StateEvent
+from gi_simulator.models.actions import FollowupAction
+__all__ += ["SkirkState", "EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
+from gi_simulator.engine.effects import apply_action_result, make_followup_request
+__all__ += ["apply_action_result", "make_followup_request"]
+
+from gi_simulator.models.combat_state import AzurelightState, FinaleState, GoldenTroupeState
+__all__ += ["AzurelightState", "FinaleState", "GoldenTroupeState"]
+
+from gi_simulator.engine.effects import switch_active_member
+__all__ += ["switch_active_member"]

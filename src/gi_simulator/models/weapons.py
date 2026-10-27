@@ -41,5 +41,7 @@ def validate_weapon_target(character, weapon):
         raise ValueError('Character already has a weapon or final attack panel; use load_character() to configure a weapon')
     records = read_character_data()['characters']
     record = records.get(str(character.id))
-    if record is None or record['weapon_type'] != 'WEAPON_POLE':
-        raise ValueError('Weapon requires a character with matching weapon type (WEAPON_POLE)')
+    from gi_simulator.data.weapons import WEAPON_IDENTITIES
+    required = WEAPON_IDENTITIES[weapon.key][1]
+    if record is None or record['weapon_type'] != required:
+        raise ValueError(f'Weapon requires a character with matching weapon type ({required})')

@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from .base import StrictModel
 from .buffs import Buff
+from .combat_state import EquipmentState
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
 from .skill import Skill
@@ -16,6 +17,10 @@ from .constellations import ConstellationLevel, constellation_level
 
 
 class SimulationRequest(StrictModel):
+    equipment_state: EquipmentState | None = None
+    resource_multiplier: float = Field(default=0, ge=0, allow_inf_nan=False)  # Ratio, e.g. 0.5 = 50% ATK
+    talent_multiplier: float = Field(default=1, ge=0, allow_inf_nan=False)  # Multiplicative factor
+
     constellation: ConstellationLevel | None = None
     additive_base_damage: float = Field(default=0, ge=0, allow_inf_nan=False)
     character: Character  # 直接使用 Enka 的角色模型，包含装备和战斗属性
@@ -36,6 +41,10 @@ class SimulationRequest(StrictModel):
 
 
 class DamageBreakdown(StrictModel):
+    effective_talent_level: int | None = None
+    resource_multiplier: float = 0
+    talent_multiplier: float = 1
+
     additive_base_damage: float = 0
     scaling_stat: ScalingStat  # 技能倍率使用的属性
     scaling_stat_value: float  # 应用队伍增益后的属性值

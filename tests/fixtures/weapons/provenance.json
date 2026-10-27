@@ -1,7 +1,7 @@
 {
   "repository": "theBowja/genshin-db",
   "ref": "49a6544a6c6ae36089cb42fa591fc46f01de8bcf",
-  "note": "Stats and curves contain only the entries used by Symphonist of Scents; metadata is complete.",
+  "note": "Stats and curves contain only the entries used by Symphonist of Scents and Azurelight; metadata is complete.",
   "sources": [
     {
       "path": "stats/weapons.json",
@@ -17,6 +17,11 @@
       "path": "ChineseSimplified/weapons/symphonistofscents.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/symphonistofscents.json",
       "sha256": "a24167366d775d38db00ee4cb56977507ead47046a5b6bff6b8e8e343f8b007e"
+    },
+    {
+      "path": "ChineseSimplified/weapons/azurelight.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/azurelight.json",
+      "sha256": "b73fb61c361e88ba9bb033703eecc99555bb29a069c979c9d78f50ea1c13c3b7"
     }
   ]
 }

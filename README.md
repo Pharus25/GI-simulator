@@ -284,7 +284,7 @@ restored = WeaponBuild.model_validate_json(saved_json)
 
 ## 配置圣遗物：黄金剧团样例
 
-目前支持黄金剧团和散件。三种构建方式都返回 `ArtifactBuild`，可以传给 `SimulationRequest(artifacts=...)` 或 `PartyMember(artifacts=...)`。独立治疗请求分别使用 `caster_artifacts`、`target_artifacts`。圣遗物配置不会修改角色对象，也不会自动添加武器。
+目前支持黄金剧团、深廊终曲和散件。三种构建方式都返回 `ArtifactBuild`，可以传给 `SimulationRequest(artifacts=...)` 或 `PartyMember(artifacts=...)`。独立治疗请求分别使用 `caster_artifacts`、`target_artifacts`。圣遗物配置不会修改角色对象，也不会自动添加武器。
 
 ### 1. 直接输入副词条
 
@@ -377,21 +377,21 @@ async def import_player_artifacts(uid, donor_character_id):
 
 套装标识支持 `"黄金剧团"`、`"goldentroupe"`、`15032`。二／三件套自动提供20%战技增伤，四／五件套自动提供45%战技增伤；一件无套装效果，`sets={}` 为散件。
 
-后台或登场后2秒内的额外25%战技增伤由调用者显式启用，此时合计70%：
+后台额外25%战技增伤现在根据 `off_field`（单段计算）或队伍的 `active_index` 自动生效。登场后两秒内使用显式装备状态，此时战技增伤合计70%：
 
 ```python
-from gi_simulator import Buff, PartyMember
+from gi_simulator import EquipmentState, GoldenTroupeState
 
-background_buff = Buff(name="剧团后台额外增伤", damage_bonus=25, damage_types=["skill"])
-member = PartyMember(
-    character=load_character("escoffier"),
-    artifacts=artifacts,
-    buffs=[background_buff],  # 仅在满足后台条件时加入
-)
-# 将 member 放入 ActionRequest.party；单段伤害可直接加入 SimulationRequest.buffs。
+state = EquipmentState(golden_troupe=GoldenTroupeState(recent_switch=True))
+# 单段请求：SimulationRequest(..., equipment_state=state)
+# 队伍请求：ActionRequest(..., equipment_states={角色ID: state})
+# 调用者确认登场两秒窗口结束后：
+state.golden_troupe.recent_switch = False
 ```
 
-程序不推进时间，也不判断是否刚切换上场。`damage_types` 可选 `normal`、`charged`、`plunge`、`skill`、`burst`；空列表表示不限类型，限定伤害类型的 Buff 不作用于治疗。现有爱可菲技能自带类型分类，始基力保持未分类。自定义技能必须显式指定 `Skill(damage_type="skill", ...)` 才会获得剧团增伤。
+不要再手动添加黄金剧团后台额外增伤 Buff，以免与自动效果叠加。`switch_active_member(request, index)` 返回切换后的请求和状态事件，自动开启登场保留窗口；直接修改 `active_index` 只改变前后台，不推断是否刚登场。程序不推进时间，也不自动清除到期效果。装备模块、触发顺序与扩展方法见 [装备效果管理](docs/equipment.md)。
+
+`damage_types` 可选 `normal`、`charged`、`plunge`、`skill`、`burst`；空列表表示不限类型，限定伤害类型的 Buff 不作用于治疗。现有爱可菲技能自带类型分类，始基力保持未分类。自定义技能必须显式指定 `Skill(damage_type="skill", ...)` 才会获得剧团增伤。
 
 ```python
 from gi_simulator import ArtifactBuild
@@ -531,3 +531,14 @@ result = calculate_action(request)  # 默认静默计算
 result = calculate_action(request, print_buffs=True)  # 开启打印
 print('\n'.join(result.buff_log))  # 随时查看本次结算保存的日志
 ```
+
+### 丝柯克、苍耀与深廊终曲
+
+现支持 `skills.skirk` 的普通/七相一闪攻击、两种爆发、战斗天赋与 C0–C6，支持 `load_weapon('苍耀')` 和 `sets={'深廊终曲': 4}`。角色及装备条件通过 `SkirkState` / `EquipmentState` 显式传递，使用 `apply_action_result` 回填，命座追击通过 `make_followup_request` 单独结算。
+
+```sh
+python scripts/update_game_data.py --skip-enka --genshindb-ref 49a6544a6c6ae36089cb42fa591fc46f01de8bcf
+python -m examples.skirk --constellation 6 --refinement 1 --print-buffs
+```
+
+完整 API、单段追击衔接、触发资格、到期管理和机制来源见 [丝柯克说明](docs/skirk.md)。当前仍为无时钟计算；不会自动推断凋尽触发间隔或模拟资源随时间流失。

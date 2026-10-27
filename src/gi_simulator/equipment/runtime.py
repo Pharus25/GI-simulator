@@ -1,0 +1,78 @@
+"""Pure buff collection and event dispatch. No clocks or implicit persistence."""
+from gi_simulator.artifacts import artifact_buffs
+from gi_simulator.models.combat_state import EquipmentState
+from gi_simulator.models.weapons import validate_weapon_target
+from .types import EquipmentContext, EquipmentEffects
+from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
+
+
+def _context(character, *, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
+    validate_weapon_target(character, weapon)
+    return EquipmentContext(character, weapon, artifacts, state or EquipmentState(), off_field, damage_type)
+
+
+def _handlers(context):
+    if context.weapon is not None:
+        # Fail explicitly when data supports a weapon but its effects are not registered.
+        yield WEAPON_EFFECTS[context.weapon.key]
+    if context.artifacts is not None:
+        for key, count in context.artifacts.sets.items():
+            registration = ARTIFACT_EFFECTS.get(key)
+            if registration is not None and count >= registration[0]:
+                yield registration[1]
+
+
+def collect_weapon_buffs(character, weapon, *, off_field=False, equipment_state=None):
+    context = _context(character, weapon=weapon, state=equipment_state, off_field=off_field)
+    return [buff for handler in _handlers(context) for buff in handler.collect_buffs(context)]
+
+
+def collect_buffs(character, *, weapon=None, artifacts=None, equipment_state=None,
+                  off_field=False, damage_type=None):
+    """Read modifiers once for damage, healing (damage_type=None), or logs; never trigger effects."""
+    context = _context(character, weapon=weapon, artifacts=artifacts, state=equipment_state,
+                       off_field=off_field, damage_type=damage_type)
+    return [*artifact_buffs(artifacts, character),
+            *(buff for handler in _handlers(context) for buff in handler.collect_buffs(context))]
+
+
+def _member_context(request, index):
+    member = request.party[index]
+    return _context(member.character, weapon=member.weapon, artifacts=member.artifacts,
+                    state=request.equipment_states.get(member.character.id), off_field=index != request.active_index)
+
+
+def _dispatch(request, hook, *args):
+    context = _member_context(request, request.caster_index)
+    effects = EquipmentEffects()
+    for handler in _handlers(context):
+        effects.extend(getattr(handler, hook)(context, *args))
+    return effects
+
+
+def on_cast(request):
+    return _dispatch(request, 'on_cast', request)
+
+
+def after_damage(request, skill, result):
+    return _dispatch(request, 'after_damage', skill, result)
+
+
+def after_healing(request, healings):
+    """Aggregate one action's healing targets; its new buffs apply to subsequent actions."""
+    return _dispatch(request, 'after_healing', request, healings)
+
+
+def on_switch(request, next_active_index):
+    """Describe both outgoing and incoming effects without changing active_index."""
+    request.validate_context()
+    if type(next_active_index) is not int or not 0 <= next_active_index < len(request.party):
+        raise ValueError('Active index must refer to a party member')
+    effects = EquipmentEffects()
+    if next_active_index == request.active_index:
+        return effects
+    for index, entering in ((request.active_index, False), (next_active_index, True)):
+        context = _member_context(request, index)
+        for handler in _handlers(context):
+            effects.extend(handler.on_switch(context, entering=entering))
+    return effects

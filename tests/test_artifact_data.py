@@ -24,6 +24,8 @@ def test_metadata_and_alias_fields(tmp_path):
     assert data['id'] == 15032
     assert data['name'] == '黄金剧团'
     assert data['rarityList'] == [4, 5]
+    extra = tmp_path / 'ChineseSimplified/artifacts/finaleofthedeepgalleries.json'
+    extra.write_bytes(FIXTURE.parent.joinpath('skirk/ChineseSimplified/artifacts/finaleofthedeepgalleries.json').read_bytes())
     artifact_data.validate_artifact_data(tmp_path)
 
 
