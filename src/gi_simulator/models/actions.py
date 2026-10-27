@@ -138,6 +138,7 @@ class TargetHealingResult(StrictModel):
 
 
 class ActionResult(StrictModel):
+    buff_log: list[str] = Field(default_factory=list)
     constellations: ConstellationResult | None = None
     damages: list[DamageResult] = Field(default_factory=list)
     healings: list[TargetHealingResult] = Field(default_factory=list)

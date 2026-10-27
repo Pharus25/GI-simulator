@@ -246,3 +246,41 @@ def test_basic_action_miss_suppresses_all_hits(factory, components):
 def test_basic_action_rejects_invalid_talent_levels(factory, components, level):
     with pytest.raises(ValidationError):
         factory(level=level)
+
+
+def test_action_prints_current_buffs_and_defers_new_effects(capsys):
+    req = request()
+    req.party[0].buffs = [Buff(name='攻击测试', attack_percent=20)]
+    result = calculate_action(req, print_buffs=True)
+    output = capsys.readouterr().out
+    assert '攻击测试（attack_percent=20%）' in output
+    assert all(line in output for line in result.buff_log)
+    shred = result.applied_effects[0].buff.name
+    assert shred not in output
+    calculate_action(apply_effects(req, result.applied_effects), print_buffs=True)
+    assert shred in capsys.readouterr().out
+
+
+def test_action_buff_log_filters_components_and_can_be_silent(capsys):
+    req = request(elements=(Element.CRYO, Element.HYDRO))
+    req.party[0].buffs = [
+        Buff(name='普攻专用', damage_types=['normal'], damage_bonus=50),
+        Buff(name='火伤专用', elemental_damage_bonus={'pyro': 50}),
+        Buff(name='治疗专用', healing_bonus=20),
+    ]
+    req.party[1].buffs = [Buff(name='目标受治疗', incoming_healing_bonus=10)]
+    result = calculate_action(req)
+    assert capsys.readouterr().out == ''
+    assert '普攻专用' not in '\n'.join(result.buff_log)
+    assert '火伤专用' not in '\n'.join(result.buff_log)
+    assert '治疗专用' not in result.buff_log[0]
+    assert '治疗专用' in result.buff_log[1]
+    assert '目标受治疗' not in result.buff_log[1]
+    assert '目标受治疗' in result.buff_log[2]
+
+
+def test_missed_action_does_not_log_damage_buffs():
+    req = request(hit=False)
+    req.enemy_buffs = [Buff(name='敌人减抗', resistance_shred=20)]
+    result = calculate_action(req, print_buffs=False)
+    assert all('伤害段' not in line and '敌人减抗' not in line for line in result.buff_log)

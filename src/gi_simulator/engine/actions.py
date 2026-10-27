@@ -8,7 +8,7 @@ from .healing import calculate_healing
 from gi_simulator.weapons import healing_weapon_effects
 
 
-def calculate_action(request: ActionRequest) -> ActionResult:
+def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> ActionResult:
     from gi_simulator.skills import resolve_action, constellation_additive_damage
 
     request.validate_context()
@@ -49,9 +49,17 @@ def calculate_action(request: ActionRequest) -> ActionResult:
             healings.append(TargetHealingResult(
                 target_index=index, target_id=target.character.id, healing=healing,
             ))
-    return ActionResult(
+    from .action_log import action_buff_log
+
+    result = ActionResult(
+        buff_log=action_buff_log(request, effects, healings),
         constellations=effects.constellations,
         damages=damages, healings=healings,
         applied_effects=[*effects.applied_effects, *healing_weapon_effects(request, healings)],
         periodic_effects=effects.periodic_effects,
     )
+    if print_buffs:
+        print(f'[{caster.character.name}] 本次 action 生效的 buff：')
+        for line in result.buff_log or ['无伤害或治疗结算']:
+            print(f'  {line}')
+    return result

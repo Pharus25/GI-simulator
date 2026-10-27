@@ -519,3 +519,15 @@ print(result.to_display_json())  # 完整结果，适合阅读
 ```
 
 `to_display_json()` 将暴击率、暴击伤害和技能倍率显示为百分比，其他乘区和伤害显示为数值。需要字典时使用 `to_display_dict()`；需要原始数值时使用 `model_dump()`。
+
+### Action 生效 buff 日志
+
+`calculate_action(request)` 默认不打印；传入 `print_buffs=True` 时，在结算完成后打印每个伤害段及各治疗目标实际使用的 buff 名称和数值，百分比显示为 `%`。日志包含显式 buff、敌人减益、圣遗物词条/套装及武器攻击力被动，并按伤害类型、元素和治疗用途筛选；已有角色面板及武器基础属性不作为 buff 重复列出。
+
+施放时立即生效的效果会计入本次日志；本次命中或治疗后新触发、尚未应用的效果不会提前列入。持续时间仍由调用者管理，过期效果需要自行移除。
+
+```python
+result = calculate_action(request)  # 默认静默计算
+result = calculate_action(request, print_buffs=True)  # 开启打印
+print('\n'.join(result.buff_log))  # 随时查看本次结算保存的日志
+```
