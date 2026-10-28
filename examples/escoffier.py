@@ -1,6 +1,6 @@
 """Compare a level-100 C6 Escoffier build against in-game numbers.
 
-Run: python -m examples.escoffier_game_check
+Run: python -m examples.escoffier
 Optional: --cryo-aura (Cryo resonance condition), --enemy-level, --resistance.
 Artifact inputs below INCLUDE main stats; they must not be added twice.
 """

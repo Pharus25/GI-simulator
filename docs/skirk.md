@@ -106,7 +106,7 @@ for followup in result.followups:
 
 ## 装备条件
 
-`equipment_states[角色ID]` 保存 `EquipmentState`，直接伤害/治疗接口也可传入装备状态快照。装备状态按 `azurelight`、`finale`、`golden_troupe` 分组；旧的扁平字段仍兼容读取、赋值与输入，新序列化输出使用分组结构。详见 [装备效果管理](equipment.md)。
+`equipment_states[角色ID]` 保存 `EquipmentState`，直接伤害/治疗接口也可传入装备状态快照。装备状态按 `azurelight`、`finale`、`golden_troupe` 分组；旧的扁平字段仍兼容读取、赋值与输入，新序列化输出使用分组结构。通用配装、切人和到期操作见 [README](../README.md#7-装备条件切人与效果到期)。
 
 - 苍耀是暴击率单手剑；合法单手剑角色都能装备。战技施放刷新 12 秒窗口，窗口内实时检查元素能量是否为零。通用自定义 `Skill` 若代表施放战技，在 action 请求上显式传 `cast_type='skill'`，不能仅凭 `damage_type='skill'` 推断施放事件。
 - 深廊终曲二件套自动提供冰伤；四件套实时检查零能量和两个禁用标记。普攻造成正伤害后设置 `finale.burst_blocked=True`，爆发造成正伤害后设置 `finale.normal_blocked=True`，各返回六秒刷新事件。未命中、无伤害施放和重击不触发这两个禁用效果。
@@ -133,3 +133,85 @@ for followup in result.followups:
 - [gcsim 爆发公式参考](https://github.com/genshinsim/gcsim/blob/master/internal/characters/skirk/burst.go)、[命座阶段参考](https://github.com/genshinsim/gcsim/blob/master/internal/characters/skirk/cons.go)
 
 后两项用于补充机制核对，不作为倍率下载源，也不表示本项目已经复现其时间轴或全部帧序。伤害拆解会返回最终天赋等级、原技能倍率、资源附加倍率、角色倍率修正和外部附加值，便于逐段验证。
+
+
+## 长按、裂隙与普通爆发示例
+
+本节为独立场景；`advance()` 同时更新动作和事件输入，并携带计算结果。
+
+```python
+from gi_simulator import (ActionRequest, PartyMember, SkirkState, HitContext,
+    calculate_action, apply_action_result, load_character, make_followup_request)
+from gi_simulator.skills import skirk
+
+SKIRK_ID = 10000114
+
+def advance(request, action, **changes):
+    request = request.model_copy(deep=True, update={"action": action, **changes})
+    result = calculate_action(request)
+    return apply_action_result(request, result), result
+
+hold = ActionRequest(action=skirk.cast_hold_skill(),
+    party=[PartyMember(character=load_character("skirk"), constellation=6)],
+    character_states={SKIRK_ID: SkirkState(void_rifts=1)})
+hold, result = advance(hold, skirk.cast_hold_skill())
+# 长按吸收产生的一命晶刃需要另外结算。
+for followup in result.followups:
+    followup_request = make_followup_request(hold, followup)
+    hold = apply_action_result(hold, calculate_action(followup_request))
+hold, _ = advance(hold, skirk.record_rift(), rift_created=True)
+hold, absorption = advance(hold, skirk.absorb_rifts())
+for followup in absorption.followups:
+    followup_request = make_followup_request(hold, followup)
+    hold = apply_action_result(hold, calculate_action(followup_request))
+hold, _ = advance(hold, skirk.end_stance())
+hold, burst = advance(hold, skirk.cast_burst_ruin())
+print(len(burst.damages), len(burst.followups))
+# 六命普通爆发追击同样逐项执行。
+for followup in burst.followups:
+    followup_request = make_followup_request(hold, followup)
+    hold = apply_action_result(hold, calculate_action(followup_request))
+```
+
+普通爆发要求非七相一闪姿态且至少 50 点蛇之狡谋；额外资源倍率由实际资源决定。`cast_burst_extinction()` 则要求七相一闪且资源大于零，建立凋尽窗口，不直接生成主体伤害。
+
+## 六命受击与命座使用对照
+
+```python
+counter = ActionRequest(action=skirk.receive_hit(),
+    party=[PartyMember(character=load_character("skirk"), constellation=6)],
+    character_states={SKIRK_ID: SkirkState(stance="flash", subtlety=45, c6_stacks=1)},
+    incoming_damage=1000)
+result = calculate_action(counter)
+print(result.incoming_damage_after_reduction)  # 200
+counter = apply_action_result(counter, result)
+for followup in result.followups:
+    followup_request = make_followup_request(counter, followup)
+    counter = apply_action_result(counter, calculate_action(followup_request))
+```
+
+`incoming_damage` 是待应用六命减伤的输入值，不经过敌方攻击公式，也不直接扣 `health_states`。若同时模拟实际血量，需要调用方使用通用生命值接口注入减伤后的伤害，不能同时重复扣除原始伤害。
+
+| 命座 | 如何使用 |
+| --- | --- |
+| C1 | 吸收裂隙后读取并执行 `result.followups` 的晶刃 |
+| C2 | 战技额外资源自动获得；特殊爆发开启攻击窗口；普通爆发的额外资源计入上限自动提高 |
+| C3/C5 | 爆发/战技基础等级分别 +3；最终等级使用 `level_mode="final"` |
+| C4 | `crossing_sources` 有效时自动计算攻击力加成，无需另添 Buff |
+| C6 | 吸收叠层；强化第三/第五段通过 `HitContext(c6_ready=...)` 确认触发；普通爆发或 `receive_hit()` 消耗对应层数并返回追击 |
+
+### 到期与资源更新
+
+下面是状态操作示意，须在调用方确认相应时间或资源变化后执行：
+
+```python
+state = counter.character_states[SKIRK_ID]
+state.subtlety = 30  # 调用方确认的当前资源，不是自动按时间扣减
+state.c2_active = False
+state.wither_remaining = 0
+state.crossing_sources.clear()  # 示例假定所有来源均已到期；单个来源到期只删除对应 ID
+state.c6_stacks = 0  # 示例假定所有层已到期；逐层到期时只减少对应层数
+counter, _ = advance(counter, skirk.end_stance())
+```
+
+六命来源与天赋来源的到期时间由调用者保存，不能因一次新触发而刷新全部旧层。装备到期见 README；角色状态和装备状态互相独立。

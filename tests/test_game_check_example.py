@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from examples.escoffier_game_check import (
+from examples.escoffier import (
     make_request, panel, position, prepared_request, damage_rows, healing_rows,
 )
 from gi_simulator.engine.stats import resolve_stats
