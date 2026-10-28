@@ -10,7 +10,7 @@ from gi_simulator import (
     calculate_damage, load_character, load_weapon, make_followup_request,
 )
 from gi_simulator.skills import skirk, escoffier
-from gi_simulator.skills.skirk_state import parameter
+from gi_simulator.skills.skirk.state import parameter
 
 ID = 10000114
 

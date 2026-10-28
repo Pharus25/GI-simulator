@@ -1,6 +1,6 @@
 """Batch health settlement, separate from theoretical healing and max-HP sync."""
 
-from gi_simulator.models.furina import HealthState, HealthEvent
+from gi_simulator.models.health import HealthState, HealthEvent
 from gi_simulator.models.actions import ActionEffects
 
 
@@ -23,7 +23,7 @@ def sync_health(request):
 
 def initialize_health(request, ratios=None):
     from .member_stats import resolve_member_stats
-    from gi_simulator.skills.furina_state import initialize
+    from gi_simulator.skills.furina.state import initialize
 
     updated = request.model_copy(deep=True)
     initialize(updated)
@@ -68,7 +68,7 @@ def settle_health(request, changes, effects):
             )
         )
         h.current = after
-    from gi_simulator.skills.furina_state import on_health_events
+    from gi_simulator.skills.furina.state import on_health_events
 
     on_health_events(request, events, effects)
     from gi_simulator.equipment.registry import WEAPON_EFFECTS
@@ -81,7 +81,7 @@ def settle_health(request, changes, effects):
 
 
 def apply_health_changes(request, changes):
-    from gi_simulator.skills.furina_state import initialize
+    from gi_simulator.skills.furina.state import initialize
 
     updated = request.model_copy(deep=True)
     updated.validate_context()

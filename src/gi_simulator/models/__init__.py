@@ -27,9 +27,11 @@ __all__ = [
     "SkillAction", "TargetHealingResult",
 ]
 
-from gi_simulator.models.combat_state import SkirkState, EquipmentState, HitContext, StateEvent
+from gi_simulator.skills.skirk.models import SkirkState
+from gi_simulator.equipment.models import EquipmentState
+from gi_simulator.models.combat_state import HitContext, StateEvent
 from gi_simulator.models.actions import FollowupAction
 __all__ += ["SkirkState", "EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
 
-from gi_simulator.models.combat_state import AzurelightState, FinaleState, GoldenTroupeState
+from gi_simulator.equipment.models import AzurelightState, FinaleState, GoldenTroupeState
 __all__ += ["AzurelightState", "FinaleState", "GoldenTroupeState"]

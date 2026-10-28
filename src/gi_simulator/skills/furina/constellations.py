@@ -1,6 +1,7 @@
 """Furina constellations grouped by trigger; caller owns timing gates."""
 
-from gi_simulator.models.combat_state import StateEvent, EquipmentState
+from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.equipment.models import EquipmentState
 
 
 def gate(value, name):

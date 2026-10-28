@@ -1,0 +1,27 @@
+"""Skirk combat state data; independent of action execution."""
+from typing import Literal
+from pydantic import Field, model_validator
+from gi_simulator.models.base import StrictModel
+
+
+class SkirkState(StrictModel):
+    source_id: Literal[10000114] = 10000114
+    stance: Literal['normal', 'flash', 'hold'] = 'normal'
+    subtlety: float = Field(default=0, ge=0, le=100, allow_inf_nan=False)
+    void_rifts: int = Field(default=0, strict=True, ge=0, le=3)
+    crossing_sources: list[int] = Field(default_factory=list, max_length=3)
+    wither_remaining: int = Field(default=0, strict=True, ge=0, le=10)
+    wither_rifts: int = Field(default=0, strict=True, ge=0, le=3)
+    wither_level: int = Field(default=10, strict=True, ge=1, le=15)
+    c2_active: bool = False
+    c6_stacks: int = Field(default=0, strict=True, ge=0, le=3)
+
+    @model_validator(mode='after')
+    def check_sources(self):
+        if len(set(self.crossing_sources)) != len(self.crossing_sources):
+            raise ValueError('Death crossing sources must be unique')
+        if self.source_id in self.crossing_sources:
+            raise ValueError('Skirk cannot grant herself Death crossing')
+        if self.stance != 'flash' and (self.wither_remaining or self.c2_active):
+            raise ValueError('Wither and C2 attack window require flash stance')
+        return self

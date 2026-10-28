@@ -207,7 +207,7 @@ def test_c2_overflow_cap_and_no_recursive_events():
     assert len(events_total) == 12
     assert any(
         b.hp_percent == pytest.approx(1.4)
-        for b in __import__("gi_simulator.skills.furina_state", fromlist=["buffs"]).buffs(req, 0)
+        for b in __import__("gi_simulator.skills.furina.state", fromlist=["buffs"]).buffs(req, 0)
     )
 
 

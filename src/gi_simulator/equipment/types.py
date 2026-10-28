@@ -2,9 +2,8 @@
 from dataclasses import dataclass, field
 from enka.models.gi import Character
 from gi_simulator.models import ArtifactBuild, WeaponBuild, Buff, AppliedEffect
-from gi_simulator.models.combat_state import (
-    EquipmentState, AzurelightState, FinaleState, GoldenTroupeState, StateEvent,
-)
+from gi_simulator.equipment.models import EquipmentState, AzurelightState, FinaleState, GoldenTroupeState
+from gi_simulator.models.combat_state import StateEvent
 
 
 @dataclass(frozen=True)

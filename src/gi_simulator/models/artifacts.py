@@ -108,7 +108,7 @@ class ArtifactBuild(StrictModel):
         return self
 
     def to_display_dict(self) -> dict:
-        from gi_simulator.artifacts import artifact_summary
+        from gi_simulator.equipment.artifacts.builds import artifact_summary
         return artifact_summary(self)
 
     def to_display_json(self, *, indent: int | None = 2) -> str:

@@ -1,6 +1,6 @@
 """Pure buff collection and event dispatch. No clocks or implicit persistence."""
-from gi_simulator.artifacts import artifact_buffs
-from gi_simulator.models.combat_state import EquipmentState
+from gi_simulator.equipment.artifacts.stats import artifact_buffs
+from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.weapons import validate_weapon_target
 from .types import EquipmentContext, EquipmentEffects
 from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS

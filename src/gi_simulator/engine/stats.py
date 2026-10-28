@@ -37,7 +37,8 @@ def fight_value(character: Character, prop: FightPropType, default: float = 0.0)
 
 def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None, off_field=False, equipment_state=None, include_weapon_buffs=True) -> Dict[str, float]:
     """Resolve Enka fight properties with simulation buffs applied."""
-    from gi_simulator.weapons import weapon_stats, weapon_buffs
+    from gi_simulator.equipment.weapons.builds import weapon_stats
+    from gi_simulator.equipment.weapons.adapters import weapon_buffs
 
     equipment = weapon_stats(character, weapon)
     # Calculators already collected equipment modifiers together with artifact buffs.

@@ -6,9 +6,13 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
-from .furina import FurinaState, HealthState, HealthEvent, FurinaTriggers, SplendorTriggers
+from .health import HealthState, HealthEvent
+from gi_simulator.skills.furina.models import FurinaState, FurinaTriggers
+from gi_simulator.equipment.models import SplendorTriggers
 from .buffs import Buff
-from .combat_state import EquipmentState, SkirkState, HitContext, StateEvent
+from gi_simulator.equipment.models import EquipmentState
+from gi_simulator.skills.skirk.models import SkirkState
+from gi_simulator.models.combat_state import HitContext, StateEvent
 from .damage import DamageResult
 from .enemy import Enemy
 from .enums import Reaction

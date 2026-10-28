@@ -4,7 +4,7 @@ from gi_simulator.data.upstream import read_json, validate_skill_arrays
 from gi_simulator.models.actions import ActionEffects, SkillAction
 from gi_simulator.models.skill import Skill, SkillSource
 from gi_simulator.models.constellations import constellation_level
-from .skirk_constellations import talent_level
+from .constellations import talent_level
 
 CHARACTER_ID = 10000114
 _DAMAGE_COMPONENTS = {'normal_attack_1': ('combat1', 'param1', 'none', 'attack', 'normal'),
@@ -333,7 +333,7 @@ def action_combat(key):
 
 
 def build_effects(request):
-    from .skirk_state import build_effects as build
+    from .state import build_effects as build
     return build(request)
 
 

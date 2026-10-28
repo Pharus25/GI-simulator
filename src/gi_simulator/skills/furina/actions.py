@@ -54,7 +54,7 @@ def resolve_constellation_skill(skill, character, override=None):
 
 
 def build_effects(request):
-    from .furina_state import build_effects
+    from .state import build_effects
 
     return build_effects(request)
 

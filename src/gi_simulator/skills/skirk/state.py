@@ -2,10 +2,11 @@
 from enka.enums.gi import Element
 from gi_simulator.models.actions import ActionEffects, FollowupAction, SkillAction
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.combat_state import SkirkState, StateEvent
+from gi_simulator.skills.skirk.models import SkirkState
+from gi_simulator.models.combat_state import StateEvent
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.data.upstream import read_json
-from . import skirk, skirk_constellations as constellations
+from . import actions as skirk, constellations
 
 ID = skirk.CHARACTER_ID
 
@@ -84,7 +85,7 @@ def build_effects(request):
     state = request.character_states[ID]
     key = action.key
     cons = constellation_level(source.character, source.constellation)
-    from . import team_skill_bonus
+    from .. import team_skill_bonus
     combat = skirk.action_combat(key)
     bonus = team_skill_bonus(request) if combat == 'combat2' and action.level_mode == 'base' else 0
     level = skirk.talent_level(combat, min(15, action.level + bonus), cons, action.level_mode)

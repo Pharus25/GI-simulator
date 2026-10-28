@@ -22,7 +22,7 @@ class WeaponBuild(StrictModel):
         return self
 
     def to_display_dict(self) -> dict:
-        from gi_simulator.weapons import weapon_summary
+        from gi_simulator.equipment.weapons.builds import weapon_summary
         return weapon_summary(self)
 
     def to_display_json(self, *, indent: int | None = 2) -> str:

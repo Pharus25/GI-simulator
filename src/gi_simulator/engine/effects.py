@@ -45,7 +45,7 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     """Carry an action's effects and states forward. Never executes pending follow-ups."""
     updated = apply_effects(request, result.applied_effects)
     updated.health_states = {key: state.model_copy(deep=True) for key, state in result.health_states.items()}
-    from gi_simulator.models.furina import FurinaTriggers
+    from gi_simulator.skills.furina.models import FurinaTriggers
     updated.furina_triggers = FurinaTriggers()
     updated.splendor_triggers = {}
     updated.character_states = {key: state.model_copy(deep=True) for key, state in result.character_states.items()}
@@ -88,7 +88,7 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     Equipment hooks return typed substates. Changes for different equipment merge
     without replacing the owner's energy or other equipment state.
     """
-    from gi_simulator.models.combat_state import EquipmentState
+    from gi_simulator.equipment.models import EquipmentState
     for change in equipment_effects.state_changes:
         state = request.equipment_states.setdefault(change.source_id, EquipmentState())
         setattr(state, change.state.equipment_key, change.state.model_copy(deep=True))

@@ -1,5 +1,6 @@
 from gi_simulator.models import Buff
-from gi_simulator.models.combat_state import GoldenTroupeState, StateEvent
+from gi_simulator.equipment.models import GoldenTroupeState
+from gi_simulator.models.combat_state import StateEvent
 from ..types import EquipmentEffect, EquipmentEffects, StateChange
 
 

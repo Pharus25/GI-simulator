@@ -10,7 +10,7 @@ from .healing import calculate_healing
 
 def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> ActionResult:
     from gi_simulator.skills import resolve_action, constellation_additive_damage, apply_party_talent_bonus
-    from gi_simulator.skills import skirk_state
+    from gi_simulator.skills.skirk import state as skirk_state
     from gi_simulator.equipment import on_cast, after_damage, after_healing
     from .action_log import action_buff_log, damage_buff_line
 
@@ -19,9 +19,10 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     if request.hit_contexts is not None:
         request.hit = any(context.hit for context in request.hit_contexts)
     skirk_state.initialize(request)
-    from gi_simulator.skills import furina_state, collect_character_buffs
+    from gi_simulator.skills.furina import state as furina_state
+    from gi_simulator.skills import collect_character_buffs
     from .health import sync_health, settle_health
-    from gi_simulator.models.furina import HealthChange
+    from gi_simulator.models.health import HealthChange
     furina_state.initialize(request)
     sync_health(request)
     health_events = []

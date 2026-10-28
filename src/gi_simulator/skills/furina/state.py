@@ -1,14 +1,15 @@
 """Furina action ordering and dynamic team modifiers."""
 
-from gi_simulator.models.furina import FurinaState, HealthChange
+from gi_simulator.skills.furina.models import FurinaState
+from gi_simulator.models.health import HealthChange
 from gi_simulator.models.actions import ActionEffects, HealingEffect, PeriodicEffect
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.combat_state import StateEvent
 from gi_simulator.models.constellations import constellation_level
 from enka.enums.gi import Element
-from . import furina
-from . import furina_constellations as c
+from . import actions as furina
+from . import constellations as c
 
 ID = furina.CHARACTER_ID
 SALON = {"usher": "param6", "chevalmarin": "param7", "crabaletta": "param8"}
@@ -72,7 +73,7 @@ def periodic(effects, key, duration, target="party", interval=None):
 
 def build_effects(request):
     from gi_simulator.engine.health import require_health
-    from . import team_skill_bonus
+    from .. import team_skill_bonus
 
     require_health(request)
     m = member(request)

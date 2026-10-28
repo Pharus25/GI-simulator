@@ -14,7 +14,8 @@ from gi_simulator import (
     Skill, apply_effects, artifacts_from_enka, artifacts_from_rolls, artifacts_from_stats,
     calculate_action, calculate_damage, calculate_healing, fetch_enka_characters, load_character,
 )
-from gi_simulator import artifacts as api
+from gi_simulator.integrations import enka as api
+from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.data import artifacts as artifact_data
 from gi_simulator.engine.stats import resolve_stats, sum_buffs
 from gi_simulator.skills import escoffier
@@ -170,7 +171,7 @@ def test_all_scaling_stats_recharge_physical_healing_and_crit_clamp():
     )
     c = make_character(flat_hp=10, flat_attack=20, flat_defense=40)
     before = deepcopy(c.stats)
-    stats = resolve_stats(c, sum_buffs(api.artifact_buffs(config, c)))
+    stats = resolve_stats(c, sum_buffs(artifact_buffs(config, c)))
     assert (stats['attack'], stats['hp'], stats['defense']) == pytest.approx((491, 6090, 670))
     assert stats['energy_recharge'] == pytest.approx(1.618)
     assert stats['elemental_mastery'] == 50

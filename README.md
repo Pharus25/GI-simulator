@@ -549,3 +549,29 @@ python -m examples.skirk --constellation 6 --refinement 1 --print-buffs
 支持芙宁娜 C0～C6、荒芒形态和静水流涌之辉。调用 `initialize_health()` 显式初始化队伍生命值，再用动作接口计算扣血、有效治疗、气氛值及装备触发。持续时间和触发间隔由调用方确认。
 
 运行 `python -m examples.furina`，接口及结算约定见 [芙宁娜文档](docs/furina.md)。
+
+## 角色代码组织
+
+爱可菲、芙宁娜和丝柯克按角色目录组织，角色专属数据与技能逻辑放在一起：
+
+```text
+src/gi_simulator/
+├── skills/
+│   ├── escoffier/
+│   │   ├── __init__.py       # 保留 escoffier.cast_* 等调用入口
+│   │   ├── actions.py        # 技能与动作定义
+│   │   └── constellations.py # 命座逻辑
+│   ├── furina/
+│   │   ├── __init__.py       # 保留 furina.cast_* 等调用入口
+│   │   ├── models.py         # 角色状态和触发条件
+│   │   ├── actions.py        # 技能与动作定义
+│   │   ├── state.py          # 状态更新和事件处理
+│   │   └── constellations.py # 命座逻辑
+│   └── skirk/                # 与 furina 相同的组织方式
+├── equipment/models.py       # 装备状态和触发条件
+└── models/
+    ├── health.py             # 通用生命值数据与事件
+    └── combat_state.py       # 通用 HitContext 和 StateEvent
+```
+
+角色 `models.py` 只依赖基础模型和校验库；包入口按需加载技能实现，避免动作请求引用角色状态时产生循环导入。顶层 `gi_simulator` 的状态类导出保持不变；直接访问内部模块时，使用 `skills.furina.models`、`skills.furina.state` 等新路径。爱可菲目前没有独立状态模型，其角色目录仅包含技能定义和命座逻辑；需要跨动作保存专属状态时再增加 models.py 和 state.py。

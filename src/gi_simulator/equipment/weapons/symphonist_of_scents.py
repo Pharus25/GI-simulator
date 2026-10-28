@@ -1,6 +1,6 @@
 from gi_simulator.models import Buff, AppliedEffect
 from gi_simulator.data.weapons import HEALING_BUFF_DURATION
-from gi_simulator.weapons import _properties
+from gi_simulator.equipment.weapons.builds import _properties
 from ..types import EquipmentEffect, EquipmentEffects
 
 

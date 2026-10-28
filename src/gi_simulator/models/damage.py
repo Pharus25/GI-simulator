@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 
 from .base import StrictModel
 from .buffs import Buff
-from .combat_state import EquipmentState
+from gi_simulator.equipment.models import EquipmentState
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
 from .skill import Skill

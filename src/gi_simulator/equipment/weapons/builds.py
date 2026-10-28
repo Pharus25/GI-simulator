@@ -1,4 +1,4 @@
-"""Weapon loading, independent stat modifiers and healing-triggered effects."""
+"""Weapon construction, base attributes, and summaries."""
 from gi_simulator.data.weapons import weapon_properties, HEALING_BUFF_DURATION
 from gi_simulator.models.weapons import WeaponBuild, validate_weapon_target
 
@@ -22,25 +22,6 @@ def weapon_stats(character, build):
     meta, attack, specialized, _ = _properties(build)
     field = {'FIGHT_PROP_CRITICAL': 'crit_rate', 'FIGHT_PROP_CRITICAL_HURT': 'crit_damage'}[meta['mainStatType']]
     return {'base_attack': attack, field: specialized}
-
-
-def weapon_buffs(character, build, *, off_field=False, equipment_state=None):
-    """Compatibility entry point; combat rules live in equipment/weapons/."""
-    from gi_simulator.equipment import collect_weapon_buffs
-    return collect_weapon_buffs(character, build, off_field=off_field, equipment_state=equipment_state)
-
-
-def weapon_modifiers(character, build, *, off_field=False):
-    """Legacy Symphonist tuple. Calculators use weapon_stats/weapon_buffs."""
-    stats = weapon_stats(character, build)
-    buffs = weapon_buffs(character, build, off_field=off_field)
-    return stats.get('base_attack', 0), stats.get('crit_damage', 0), sum(b.attack_percent for b in buffs)
-
-
-def healing_weapon_effects(request, healings):
-    """Compatibility entry point for the original healing trigger API."""
-    from gi_simulator.equipment import after_healing
-    return after_healing(request, healings).applied_effects
 
 
 def weapon_summary(build):

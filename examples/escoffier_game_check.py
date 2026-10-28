@@ -12,7 +12,7 @@ from gi_simulator import (
     ActionRequest, Buff, Enemy, PartyMember, apply_effects, artifacts_from_stats,
     calculate_action, load_character, load_weapon,
 )
-from gi_simulator.artifacts import artifact_buffs
+from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.engine.effects import active_buffs
 from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
 from gi_simulator.skills import escoffier

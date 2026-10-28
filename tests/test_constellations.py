@@ -19,7 +19,7 @@ from gi_simulator.engine.member_stats import resolve_member_stats
 @pytest.fixture(autouse=True)
 def constellation_descriptions(monkeypatch):
     from gi_simulator.data.constellations import load_constellations
-    from gi_simulator.skills import escoffier_constellations
+    from gi_simulator.skills.escoffier import constellations as escoffier_constellations
     root = Path(__file__).with_name('fixtures') / 'constellations'
     monkeypatch.setattr(escoffier_constellations, 'load_constellations',
                         lambda key: load_constellations(key, directory=root))

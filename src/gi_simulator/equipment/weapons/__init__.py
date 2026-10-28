@@ -1,1 +1,1 @@
-"""Weapon combat effects, one implementation per weapon."""
+"""Weapon builds, base attributes, adapters, and combat effects."""

@@ -1,27 +1,35 @@
 # 装备效果管理（无时间轴）
 
-装备动态效果通过 `gi_simulator.equipment` 统一收集和触发。数值数据、装备加载、武器基础属性和圣遗物主副词条仍保留在原模块。各装备实现不保存可变战斗状态。
+装备动态效果通过 `gi_simulator.equipment` 统一收集和触发。原始数值读取与校验保留在 `data/`；装备构建、属性转换和效果实现集中在 `equipment/`；Enka 展柜访问和配装导入放在 `integrations/enka.py`。各装备实现不保存可变战斗状态。
 
 ## 目录与职责
 
 ```text
 src/gi_simulator/
 ├── equipment/
+│   ├── models.py                        # 按持有者保存的装备状态及触发条件
 │   ├── types.py                         # 上下文、默认空钩子、效果描述
 │   ├── registry.py                      # 武器/套装标识 → 效果实现
 │   ├── runtime.py                       # 收集 buff、选择持有者、分发事件
 │   ├── common.py                        # 资源读取
 │   ├── weapons/
+│   │   ├── builds.py                    # 武器构建、基础属性、摘要
+│   │   ├── adapters.py                  # 旧版战斗计算接口适配
+│   │   ├── splendor.py
 │   │   ├── symphonist_of_scents.py
 │   │   └── azurelight.py
 │   └── artifacts/
+│       ├── builds.py                    # 配装构建、词条分配、摘要
+│       ├── stats.py                     # 主副词条和静态套装属性转 Buff
 │       ├── golden_troupe.py
 │       └── finale_of_deep_galleries.py
-├── models/combat_state.py               # 按持有者保存的、有类型约束的装备子状态
+├── models/combat_state.py               # 通用命中上下文和状态事件
 ├── engine/effects.py                    # 应用装备状态变化与显式切人
-├── weapons.py                          # 加载、基础属性、展示与旧入口适配
+├── integrations/enka.py                # 展柜获取、Enka 圣遗物导入
 └── data/                               # 固定版本上游数据及校验
 ```
+
+常用函数仍可从 `gi_simulator` 顶层导入，包括 `load_weapon`、`artifacts_from_stats`、`artifacts_from_rolls`、`artifacts_from_enka` 和 `fetch_enka_characters`。内部引用改用上述目录，原根目录的 `artifacts.py`、`weapons.py` 已移除。
 
 角色机制继续由 `skills/` 负责。装备模块返回 `Buff`、`AppliedEffect`、类型化状态更新和 `StateEvent`，由引擎应用；不直接修改请求，也不调用伤害计算器。注册表中的处理器可以共享，因为它们不保存持有者状态。
 
