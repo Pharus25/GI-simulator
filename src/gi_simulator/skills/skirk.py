@@ -4,6 +4,7 @@ from gi_simulator.data.upstream import read_json, validate_skill_arrays
 from gi_simulator.models.actions import ActionEffects, SkillAction
 from gi_simulator.models.skill import Skill, SkillSource
 from gi_simulator.models.constellations import constellation_level
+from .skirk_constellations import talent_level
 
 CHARACTER_ID = 10000114
 _DAMAGE_COMPONENTS = {'normal_attack_1': ('combat1', 'param1', 'none', 'attack', 'normal'),
@@ -29,12 +30,6 @@ _DAMAGE_COMPONENTS = {'normal_attack_1': ('combat1', 'param1', 'none', 'attack',
  'flash_high_plunge': ('combat2', 'param12', 'cryo', 'attack', 'plunge'),
  'burst_slash': ('combat3', 'param1', 'cryo', 'attack', 'burst'),
  'burst_final': ('combat3', 'param2', 'cryo', 'attack', 'burst')}
-
-def talent_level(combat, level, constellation, mode):
-    if mode == 'base' and ((combat == 'combat2' and constellation >= 5) or (combat == 'combat3' and constellation >= 3)):
-        return min(15, level + 3)
-    return level
-
 
 def _damage(key, level=None, level_mode='base'):
     selected = 10 if level is None else level

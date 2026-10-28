@@ -13,7 +13,7 @@ from gi_simulator import (
 )
 from gi_simulator.engine.effects import active_buffs
 from gi_simulator.skills import escoffier
-from gi_simulator.skills.escoffier_constellations import member_stats
+from gi_simulator.engine.member_stats import resolve_member_stats
 
 
 @pytest.fixture(autouse=True)
@@ -161,7 +161,7 @@ def test_c2_source_current_attack_recipient_multipliers_and_consumption():
     before = copy.deepcopy(req)
     actual = calculate_action(req)
     assert req == before
-    addition = member_stats(req, 0)['attack'] * 2.4
+    addition = resolve_member_stats(req, 0)['attack'] * 2.4
     manual = calculate_damage(SimulationRequest(character=req.party[1].character, skill=req.action,
         buffs=active_buffs(req.party[1].buffs), additive_base_damage=addition, reaction=Reaction.MELT))
     assert actual.damages[0] == manual

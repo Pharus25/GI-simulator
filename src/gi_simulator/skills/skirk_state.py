@@ -5,7 +5,7 @@ from gi_simulator.models.buffs import Buff
 from gi_simulator.models.combat_state import SkirkState, StateEvent
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.data.upstream import read_json
-from . import skirk
+from . import skirk, skirk_constellations as constellations
 
 ID = skirk.CHARACTER_ID
 
@@ -25,8 +25,7 @@ def initialize(request):
         return
     state = request.character_states.setdefault(ID, SkirkState())
     cons = constellation_level(source.character, source.constellation)
-    if (state.c2_active and cons < 2) or (state.c6_stacks and cons < 6):
-        raise ValueError('Skirk state requires its source constellation')
+    constellations.validate_state(state, cons)
     if source.character.ascension < 1 and (state.void_rifts or state.c6_stacks or state.wither_rifts):
         raise ValueError('Void Rift state requires ascension 1')
     if source.character.ascension < 4 and state.crossing_sources:
@@ -72,12 +71,8 @@ def absorb(request, effects, *, c2_override=None):
     event(effects, 'void_rifts', 'consume', amount=count)
     event(effects, 'subtlety', 'activate', amount=8 * count)
     cons = constellation_level(source.character, source.constellation)
-    if cons >= 1:
-        phase = 'after_hit' if isinstance(request.action, SkillAction) and 'charged_attack' in request.action.key else 'after_cast'
-        enqueue(effects, 'c1_blade', count, '吸收虚境裂隙', c2_override=c2_override, phase=phase)
-    if cons >= 6:
-        state.c6_stacks = min(3, state.c6_stacks + count)
-        event(effects, 'c6_stacks', 'refresh', duration=15, amount=count)
+    constellations.c1_on_absorb(request, effects, cons, count, enqueue=enqueue, c2_override=c2_override)
+    constellations.c6_on_absorb(state, effects, cons, count, event=event)
     return count
 
 
@@ -117,9 +112,9 @@ def build_effects(request):
     if key in ('skill', 'skill_hold'):
         if state.stance != 'normal':
             raise ValueError('End current stance before recasting Skill')
-        state.subtlety = min(100, state.subtlety + 45 + (10 if cons >= 2 else 0))
+        state.subtlety = min(100, state.subtlety + 45 + constellations.c2_skill_resource_bonus(cons))
         state.stance = 'flash' if key == 'skill' else 'hold'
-        event(effects, 'subtlety', 'activate', amount=45 + (10 if cons >= 2 else 0))
+        event(effects, 'subtlety', 'activate', amount=45 + constellations.c2_skill_resource_bonus(cons))
         if key == 'skill':
             event(effects, 'stance', 'activate', duration=parameter('combat2', 'param13', level))
         else:
@@ -128,11 +123,7 @@ def build_effects(request):
     if key == 'receive_hit':
         if state.stance != 'flash' or request.incoming_damage is None:
             raise ValueError('receive_hit requires flash stance and incoming_damage')
-        if cons >= 6 and state.c6_stacks and request.incoming_damage > 0:
-            state.c6_stacks -= 1
-            event(effects, 'c6_stacks', 'consume', amount=1)
-            effects.incoming_damage_multiplier = .2
-            enqueue(effects, 'c6_counter', 3, '七相一闪受击')
+        constellations.c6_on_incoming_hit(state, effects, cons, request.incoming_damage, event=event, enqueue=enqueue)
         return effects
     if key == 'burst':
         key = 'burst_extinction' if state.stance == 'flash' else 'burst_ruin'
@@ -145,22 +136,17 @@ def build_effects(request):
         state.wither_level = level
         state.wither_remaining = 10
         event(effects, 'wither_remaining', 'refresh', amount=10)
-        if cons >= 2:
-            state.c2_active = True
-            event(effects, 'c2_active', 'refresh', duration=12.5)
+        constellations.c2_on_extinction(state, effects, cons, event=event)
         return effects
     if key == 'burst_ruin':
         if state.stance == 'flash' or state.subtlety < 50:
             raise ValueError('Havoc Ruin requires non-flash stance and at least 50 subtlety')
-        effects.resource_multiplier = min(state.subtlety - 50, 22 if cons >= 2 else 12) * parameter('combat3', 'param3', level)
+        effects.resource_multiplier = min(state.subtlety - 50, constellations.c2_burst_resource_cap(cons)) * parameter('combat3', 'param3', level)
         effects.damages = [skirk.burst_slash(level=level, level_mode='final') for _ in range(5)]
         effects.damages.append(skirk.burst_final(level=level, level_mode='final'))
         event(effects, 'subtlety', 'consume', amount=state.subtlety)
         state.subtlety = 0
-        if cons >= 6:
-            enqueue(effects, 'c6_burst', state.c6_stacks, '施放极恶技·灭', phase='after_cast')
-            event(effects, 'c6_stacks', 'consume', amount=state.c6_stacks)
-            state.c6_stacks = 0
+        constellations.c6_on_burst(state, effects, cons, event=event, enqueue=enqueue)
         return effects
     flash = key.startswith('flash_')
     if flash and (state.stance != 'flash' or state.subtlety <= 0):
@@ -196,13 +182,8 @@ def before_hit(request, skill, context, effects):
             multiplier = (1, 1.1, 1.2, 1.7)[count]
         elif key in ('burst_slash', 'burst_final', 'c6_burst'):
             multiplier = (1, 1.05, 1.15, 1.6)[count]
-        if cons >= 4 and count:
-            buffs.append(Buff(name='流断·死河渡断', attack_percent=(0, 10, 20, 40)[count]))
-    c2_active = state.c2_active
-    if request.followup and request.followup.c2_active_override is not None:
-        c2_active = request.followup.c2_active_override
-    if c2_active:
-        buffs.append(Buff(name='坠渊·攻击力', attack_percent=70))
+        buffs.extend(constellations.c4_attack_buffs(cons, count))
+    buffs.extend(constellations.c2_attack_buffs(state, request.followup))
     if state.stance == 'flash' and state.wither_remaining and skill.damage_type == 'normal':
         if context.wither_ready is None:
             raise ValueError('Supply HitContext.wither_ready to confirm the 0.1s gate for each normal hit')
@@ -230,10 +211,4 @@ def after_hit(request, skill, context, effects):
     key = request.action.key
     if key in ('flash_charged_attack', 'flash_charged_attack_hit'):
         absorb(request, effects)
-    if key in ('flash_normal_attack_3', 'flash_normal_attack_3_hit_1', 'flash_normal_attack_3_hit_2', 'flash_normal_attack_5') and state.c6_stacks:
-        if context.c6_ready is None:
-            raise ValueError('Supply HitContext.c6_ready to confirm coordinated attack trigger eligibility')
-        if context.c6_ready:
-            state.c6_stacks -= 1
-            event(effects, 'c6_stacks', 'consume', amount=1)
-            enqueue(effects, 'c6_normal', 3, key)
+    constellations.c6_after_normal_hit(state, effects, key, context, event=event, enqueue=enqueue)
