@@ -44,6 +44,10 @@ def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> A
 def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     """Carry an action's effects and states forward. Never executes pending follow-ups."""
     updated = apply_effects(request, result.applied_effects)
+    updated.health_states = {key: state.model_copy(deep=True) for key, state in result.health_states.items()}
+    from gi_simulator.models.furina import FurinaTriggers
+    updated.furina_triggers = FurinaTriggers()
+    updated.splendor_triggers = {}
     updated.character_states = {key: state.model_copy(deep=True) for key, state in result.character_states.items()}
     updated.equipment_states = {key: state.model_copy(deep=True) for key, state in result.equipment_states.items()}
     if result.constellations is not None:
@@ -103,7 +107,7 @@ def switch_active_member(request: ActionRequest, active_index: int):
     changes = on_switch(request, active_index)
     updated = request.model_copy(deep=True)
     for identity, state in updated.character_states.items():
-        if state.stance == 'flash' and updated.party[active_index].character.id != identity:
+        if getattr(state, 'stance', None) == 'flash' and updated.party[active_index].character.id != identity:
             raise ValueError('End Skirk flash stance explicitly before switching off field')
     updated.active_index = active_index
     effects = ActionEffects()

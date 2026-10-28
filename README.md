@@ -542,3 +542,10 @@ python -m examples.skirk --constellation 6 --refinement 1 --print-buffs
 ```
 
 完整 API、单段追击衔接、触发资格、到期管理和机制来源见 [丝柯克说明](docs/skirk.md)。当前仍为无时钟计算；不会自动推断凋尽触发间隔或模拟资源随时间流失。
+
+
+### 芙宁娜与队伍生命值
+
+支持芙宁娜 C0～C6、荒芒形态和静水流涌之辉。调用 `initialize_health()` 显式初始化队伍生命值，再用动作接口计算扣血、有效治疗、气氛值及装备触发。持续时间和触发间隔由调用方确认。
+
+运行 `python -m examples.furina`，接口及结算约定见 [芙宁娜文档](docs/furina.md)。

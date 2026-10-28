@@ -33,6 +33,10 @@ def read_json(path, directory=None):
 
 def read_skill_parameters(character_key, directory=None):
     """Return the supported semantic aliases without loading character records."""
+    if character_key == 'furina':
+        from gi_simulator.skills.furina import _DAMAGE_COMPONENTS
+        values = read_json('stats/talents.json', directory)['furina']
+        return {key: values[rule[0]][rule[1]] for key, rule in _DAMAGE_COMPONENTS.items()}
     if character_key == 'skirk':
         from gi_simulator.skills.skirk import _DAMAGE_COMPONENTS
         values = read_json('stats/talents.json', directory)['skirk']

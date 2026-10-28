@@ -59,6 +59,9 @@ def action_buff_log(request, effects, healings, *, damage_logs):
         target = request.party[item.target_index]
         stat = effect.healing.scaling_stat.value
         details = describe(caster_buffs, [f'{stat}_percent', f'flat_{stat}', 'healing_bonus'])
+        if effect.scaling_owner == 'target':
+            details = describe(caster_buffs, ['healing_bonus'])
+            details += '；目标属性 ' + describe(collect_member_buffs(request, item.target_index), [f'{stat}_percent', f'flat_{stat}'])
         incoming = describe(collect_member_buffs(request, item.target_index), ['incoming_healing_bonus'])
         lines.append(f'治疗「{item.healing.name}」→ {target.character.name}[{item.target_index}]：'
                      f'施法者 {details}；受治疗者 {incoming}')

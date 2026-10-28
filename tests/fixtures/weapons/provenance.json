@@ -22,6 +22,11 @@
       "path": "ChineseSimplified/weapons/azurelight.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/azurelight.json",
       "sha256": "b73fb61c361e88ba9bb033703eecc99555bb29a069c979c9d78f50ea1c13c3b7"
+    },
+    {
+      "path": "ChineseSimplified/weapons/splendoroftranquilwaters.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/splendoroftranquilwaters.json",
+      "sha256": "7e53a2a070e724ce788675deeca840fcd98c50cddb25aa5e0857f5f74d6b6bd4"
     }
   ]
 }

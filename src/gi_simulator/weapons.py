@@ -45,6 +45,10 @@ def healing_weapon_effects(request, healings):
 
 def weapon_summary(build):
     meta, attack, specialized, ranks = _properties(build)
+    if build.key == 'splendoroftranquilwaters':
+        return {**build.model_dump(), 'name': meta['name'], 'base_attack': attack,
+                'crit_damage': specialized * 100, 'passive': {'description': meta[f'r{build.refinement}']['description'],
+                'skill_bonus_per_stack': ranks[0], 'hp_percent_per_stack': ranks[1]}}
     if build.key == 'azurelight':
         return {**build.model_dump(), 'id': meta['id'], 'name': meta['name'],
                 'weapon_type': meta['weaponType'], 'base_attack': attack, 'crit_rate': specialized * 100,

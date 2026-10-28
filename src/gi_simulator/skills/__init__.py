@@ -1,11 +1,11 @@
 """Handwritten character skills: damage components and full actions."""
 from gi_simulator.models.actions import ActionEffects, ActionRequest
-from . import escoffier, skirk
+from . import escoffier, skirk, furina
 from gi_simulator.models.skill import Skill
 
-__all__ = ['escoffier', 'skirk']
+__all__ = ['escoffier', 'skirk', 'furina']
 
-CHARACTER_SKILLS = {'escoffier': escoffier, 'skirk': skirk}
+CHARACTER_SKILLS = {'escoffier': escoffier, 'skirk': skirk, 'furina': furina}
 
 
 def resolve_action(request: ActionRequest) -> ActionEffects:
@@ -69,3 +69,9 @@ def effective_talent_level(skill, character, override=None):
     if rule is None:
         return None
     return module.talent_level(rule[0], source.level, constellation_level(character, override), source.level_mode)
+
+
+def collect_character_buffs(request, index):
+    from . import furina_state
+    providers = {'furina': furina_state.buffs}
+    return [buff for provider in providers.values() for buff in provider(request, index)]

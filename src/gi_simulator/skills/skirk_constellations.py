@@ -5,6 +5,7 @@ operate on its working state; they do not schedule time or calculate damage.
 """
 from gi_simulator.models.actions import SkillAction
 from gi_simulator.models.buffs import Buff
+from gi_simulator.models.constellations import burst_first_talent_level as talent_level
 
 
 def validate_state(state, cons):
@@ -42,12 +43,6 @@ def c2_attack_buffs(state, followup):
 
 
 # C3/C5 share the same talent-level rule.
-def talent_level(combat, level, constellation, mode):
-    thresholds = {'combat2': 5, 'combat3': 3}
-    threshold = thresholds.get(combat)
-    if mode == 'base' and threshold is not None and constellation >= threshold:
-        return min(15, level + 3)
-    return level
 
 
 # C4: the caller checks the ascension passive prerequisite.

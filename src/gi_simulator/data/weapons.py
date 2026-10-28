@@ -5,8 +5,9 @@ import re
 from .upstream import read_json
 
 
-WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517}
+WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517, 'splendoroftranquilwaters': 11513}
 WEAPON_IDENTITIES = {
+    'splendoroftranquilwaters': ('静水流涌之辉', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT'),
     'symphonistofscents': ('香韵奏者', 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT'),
     'azurelight': ('苍耀', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL'),
 }
@@ -71,11 +72,17 @@ def read_weapon_data(key, directory=None):
         for rank in range(1, 6):
             entry = meta[f'r{rank}']
             values = entry['values']
-            if not isinstance(values, list) or len(values) != 3 or any(
+            if not isinstance(values, list) or len(values) != (2 if key == 'splendoroftranquilwaters' else 3) or any(
                 not isinstance(v, str) or not re.fullmatch(r'\d+(?:\.\d+)?%', v) for v in values
             ):
                 raise ValueError('Expected three refinement percentages')
             parsed = [_number(float(v[:-1])) for v in values]
+            if key == 'splendoroftranquilwaters':
+                expected = (f'装备者的当前生命值提升或降低时，元素战技造成的伤害提升{values[0]}，该效果持续6秒，至多叠加3次，每0.2秒至多触发一次；队伍中其他角色的当前生命值提升或降低时，装备者的生命值上限提升{values[1]}，该效果持续6秒，至多叠加2次，每0.2秒至多触发一次。装备者处于队伍后台时，依然能触发上述效果。')
+                if entry['description'] != expected:
+                    raise ValueError('Weapon passive description changed')
+                ranks.append(parsed)
+                continue
             expected = (f'攻击力提升{values[0]}；当装备此武器的角色处于队伍后台时，攻击力额外提升{values[1]}。'
                         f'进行治疗后，装备者与受到治疗的角色会获得「甘美回奏」的效果，攻击力提升{values[2]}，'
                         f'持续{HEALING_BUFF_DURATION}秒。装备者处于队伍后台时，依然能触发上述效果。')

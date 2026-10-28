@@ -19,14 +19,18 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     if request.hit_contexts is not None:
         request.hit = any(context.hit for context in request.hit_contexts)
     skirk_state.initialize(request)
+    from gi_simulator.skills import furina_state, collect_character_buffs
+    from .health import sync_health, settle_health
+    from gi_simulator.models.furina import HealthChange
+    furina_state.initialize(request)
+    sync_health(request)
+    health_events = []
     apply_party_talent_bonus(request)
     effects = resolve_action(request)
     if effects.immediate_effects:
         request = apply_effects(request, effects.immediate_effects)
     apply_equipment_changes(request, on_cast(request), effects)
     caster = request.party[request.caster_index]
-    caster_buffs = active_buffs(caster.buffs)
-    damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
     contexts = request.hit_contexts
     if contexts is not None and len(contexts) != len(effects.damages):
         raise ValueError('hit_contexts must have exactly one entry per primary damage component')
@@ -45,12 +49,15 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
         if not context.hit:
             continue
         bonuses, talent_multiplier = skirk_state.before_hit(request, skill, context, effects)
+        skill, furina_bonuses, furina_multiplier, furina_addition = furina_state.before_hit(request, skill)
+        bonuses.extend(furina_bonuses)
+        damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
         buff_trace = []
         damage = calculate_damage(SimulationRequest(
             character=caster.character, skill=skill, buffs=[*damage_buffs, *bonuses],
             constellation=caster.constellation,
-            additive_base_damage=constellation_additive_damage(request, skill, effects.constellations),
-            resource_multiplier=effects.resource_multiplier, talent_multiplier=talent_multiplier,
+            additive_base_damage=constellation_additive_damage(request, skill, effects.constellations) + furina_addition,
+            resource_multiplier=effects.resource_multiplier, talent_multiplier=talent_multiplier * furina_multiplier,
             artifacts=caster.artifacts, equipment_state=request.equipment_states.get(caster.character.id),
             weapon=caster.weapon, off_field=request.caster_index != request.active_index,
             enemy=request.enemy, reaction=request.reaction,
@@ -59,30 +66,40 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
         damage_logs.append(damage_buff_line(skill, damage, index, request.reaction, buff_trace))
         apply_equipment_changes(request, after_damage(request, skill, damage), effects)
         skirk_state.after_hit(request, skill, context, effects)
+        health_events.extend(furina_state.after_hit(request, skill, effects))
 
     if request.rift_created and not (isinstance(request.action, SkillAction) and request.action.key == 'record_rift'):
         skirk_state.create_rift(request, effects)
     healings = []
+    health_changes = []
+    caster_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index)]
     for effect in effects.healings:
         targets = range(len(request.party)) if effect.target == 'party' else [
             request.active_index if effect.target == 'active' else request.caster_index]
         for index in targets:
             target = request.party[index]
             healing = calculate_healing(HealingRequest(
-                caster=caster.character, target=target.character, healing=effect.healing,
+                caster=caster.character, target=target.character, healing=effect.healing, scaling_owner=effect.scaling_owner,
                 caster_artifacts=caster.artifacts, target_artifacts=target.artifacts,
                 caster_weapon=caster.weapon, target_weapon=target.weapon,
                 caster_equipment_state=request.equipment_states.get(caster.character.id),
                 target_equipment_state=request.equipment_states.get(target.character.id),
                 caster_off_field=request.caster_index != request.active_index,
                 target_off_field=index != request.active_index,
-                caster_buffs=caster_buffs, target_buffs=active_buffs(target.buffs),
+                caster_buffs=caster_buffs, target_buffs=[*active_buffs(target.buffs), *collect_character_buffs(request,index)],
             ))
             healing.amount *= effects.healing_multiplier
+            if request.health_states:
+                health_changes.append(HealthChange(source_id=caster.character.id,target_id=target.character.id,amount=healing.amount,reason='healing'))
             healings.append(TargetHealingResult(target_index=index, target_id=target.character.id, healing=healing))
     buff_log = action_buff_log(request, effects, healings, damage_logs=damage_logs)
+    if health_changes:
+        health_events.extend(settle_health(request,health_changes,effects))
+    furina_state.after_action(request,effects)
+    sync_health(request)
     apply_equipment_changes(request, after_healing(request, healings), effects)
     result = ActionResult(
+        health_states=request.health_states, health_events=health_events,
         buff_log=buff_log,
         constellations=effects.constellations, damages=damages, healings=healings,
         applied_effects=effects.applied_effects,

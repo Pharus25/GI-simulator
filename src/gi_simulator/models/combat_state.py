@@ -2,6 +2,7 @@
 from typing import ClassVar, Literal
 from pydantic import Field, model_validator
 from .base import StrictModel
+from .furina import SplendorState
 
 
 class AzurelightState(StrictModel):
@@ -21,6 +22,7 @@ class GoldenTroupeState(StrictModel):
 
 
 class EquipmentState(StrictModel):
+    splendor: SplendorState = Field(default_factory=SplendorState)
     energy: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     azurelight: AzurelightState = Field(default_factory=AzurelightState)
     finale: FinaleState = Field(default_factory=FinaleState)

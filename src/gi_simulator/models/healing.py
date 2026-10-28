@@ -1,4 +1,5 @@
 """Inputs and theoretical results for one healing instance."""
+from typing import Literal
 from pydantic import Field, field_validator, model_validator
 
 from enka.models.gi import Character
@@ -24,6 +25,7 @@ class Healing(StrictModel):
 
 
 class HealingRequest(StrictModel):
+    scaling_owner: Literal['caster', 'target'] = 'caster'
     caster_equipment_state: EquipmentState | None = None
     target_equipment_state: EquipmentState | None = None
 

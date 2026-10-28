@@ -1,7 +1,7 @@
 """Validated native constellation descriptions for implemented characters."""
 from .upstream import read_json
 
-CONSTELLATIONS = {'escoffier': (10000112, 11201), 'skirk': (10000114, 11401)}
+CONSTELLATIONS = {'escoffier': (10000112, 11201), 'skirk': (10000114, 11401), 'furina': (10000089, 8901)}
 CONSTELLATION_PATHS = tuple(f'ChineseSimplified/constellations/{key}.json' for key in CONSTELLATIONS)
 
 

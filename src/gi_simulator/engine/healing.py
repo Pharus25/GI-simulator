@@ -16,7 +16,7 @@ def calculate_healing(request: HealingRequest) -> HealingResult:
             equipment_state=request.target_equipment_state),
     ]), weapon=request.target_weapon, include_weapon_buffs=False)
     healing = request.healing
-    scaling = caster[healing.scaling_stat.value]
+    scaling = (caster if request.scaling_owner == 'caster' else target)[healing.scaling_stat.value]
     bonus = caster['healing_bonus']
     incoming = target['incoming_healing_bonus']
     amount = (scaling * healing.multiplier + healing.flat) * max(0, 1 + bonus + incoming)

@@ -51,3 +51,11 @@ def talent_level(combat: str, level: int, constellation: int, mode: LevelMode) -
     upgraded = (combat == 'combat2' and constellation >= 3) or (
         combat == 'combat3' and constellation >= 5)
     return min(15, level + (3 if upgraded else 0))
+
+
+def burst_first_talent_level(combat, level, constellation, mode):
+    """C3 Burst / C5 Skill progression shared by Skirk and Furina."""
+    threshold = {'combat2': 5, 'combat3': 3}.get(combat)
+    if mode == 'base' and threshold is not None and constellation >= threshold:
+        return min(15, level + 3)
+    return level

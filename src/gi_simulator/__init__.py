@@ -43,3 +43,11 @@ __all__ += ["AzurelightState", "FinaleState", "GoldenTroupeState"]
 
 from gi_simulator.engine.effects import switch_active_member
 __all__ += ["switch_active_member"]
+
+from gi_simulator.models.furina import HealthState, HealthChange, HealthEvent, FurinaState, FurinaTriggers, SplendorState, SplendorTriggers
+from gi_simulator.engine.health import initialize_health, apply_health_changes
+from gi_simulator.skills.furina_state import expire_furina
+__all__ += ['HealthState', 'HealthChange', 'HealthEvent', 'FurinaState', 'FurinaTriggers', 'SplendorState', 'SplendorTriggers', 'initialize_health', 'apply_health_changes', 'expire_furina']
+
+from gi_simulator.equipment.weapons.splendor import expire_splendor
+__all__ += ['expire_splendor']

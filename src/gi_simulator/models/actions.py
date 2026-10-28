@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
+from .furina import FurinaState, HealthState, HealthEvent, FurinaTriggers, SplendorTriggers
 from .buffs import Buff
 from .combat_state import EquipmentState, SkirkState, HitContext, StateEvent
 from .damage import DamageResult
@@ -74,7 +75,10 @@ class FollowupAction(StrictModel):
 
 
 class ActionRequest(StrictModel):
-    character_states: dict[int, SkirkState] = Field(default_factory=dict)
+    health_states: dict[int, HealthState] = Field(default_factory=dict)
+    furina_triggers: FurinaTriggers = Field(default_factory=FurinaTriggers)
+    splendor_triggers: dict[int, SplendorTriggers] = Field(default_factory=dict)
+    character_states: dict[int, SkirkState | FurinaState] = Field(default_factory=dict)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     hit_contexts: list[HitContext] | None = None
     cast_type: Literal['skill', 'burst'] | None = None
@@ -105,17 +109,23 @@ class ActionRequest(StrictModel):
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
         for identity, state in self.character_states.items():
-            SkirkState.model_validate(state.model_dump())
+            type(state).model_validate(state.model_dump())
             if identity != state.source_id or identity not in ids:
                 raise ValueError('Character state source must belong to the party')
-            for source in state.crossing_sources:
+            for source in (state.crossing_sources if isinstance(state, SkirkState) else []):
                 member = next((m for m in self.party if m.character.id == source), None)
                 if member is None or member.character.element.name not in ('HYDRO', 'CRYO'):
                     raise ValueError('Death crossing requires a Hydro/Cryo teammate source')
+        for identity, state in self.health_states.items():
+            if identity not in ids:
+                raise ValueError('Health source must belong to party')
+            HealthState.model_validate(state.model_dump())
         for identity, state in self.equipment_states.items():
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
+            if identity == 10000089 and state.energy is not None and state.energy > 60:
+                raise ValueError('Furina energy exceeds maximum 60')
             if identity == 10000114 and state.energy not in (None, 0):
                 raise ValueError('Skirk elemental energy is zero; subtlety is a separate resource')
         if self.hit_contexts is not None:
@@ -143,6 +153,7 @@ class ActionRequest(StrictModel):
 
 
 class HealingEffect(StrictModel):
+    scaling_owner: Literal['caster', 'target'] = 'caster'
     healing: Healing
     target: Literal['party', 'active', 'caster']
 
@@ -154,6 +165,7 @@ class PeriodicEffect(StrictModel):
     name: str
     target: Literal['enemy', 'active', 'party', 'caster']
     duration: float = Field(gt=0, allow_inf_nan=False)
+    interval_multiplier: float = Field(default=1, gt=0, allow_inf_nan=False)
     interval: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     action: SkillAction
 
@@ -180,7 +192,9 @@ class TargetHealingResult(StrictModel):
 
 
 class ActionResult(StrictModel):
-    character_states: dict[int, SkirkState] = Field(default_factory=dict)
+    health_states: dict[int, HealthState] = Field(default_factory=dict)
+    health_events: list[HealthEvent] = Field(default_factory=list)
+    character_states: dict[int, SkirkState | FurinaState] = Field(default_factory=dict)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     followups: list[FollowupAction] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)

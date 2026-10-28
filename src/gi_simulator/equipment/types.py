@@ -52,3 +52,7 @@ class EquipmentEffect:
 
     def on_switch(self, context, *, entering: bool) -> EquipmentEffects:
         return EquipmentEffects()
+
+    def on_health_events(self, request, index, events, effects):
+        """Observe one simultaneous health batch; default has no effects."""
+        return None
