@@ -30,7 +30,13 @@ class SplendorTriggers(StrictModel):
     teammate_ready: bool | None = None
 
 
+class ThrillingTalesState(StrictModel):
+    equipment_key: ClassVar[str] = 'thrilling_tales'
+    ready: bool = True
+
+
 class EquipmentState(StrictModel):
+    thrilling_tales: ThrillingTalesState = Field(default_factory=ThrillingTalesState)
     splendor: SplendorState = Field(default_factory=SplendorState)
     energy: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     azurelight: AzurelightState = Field(default_factory=AzurelightState)

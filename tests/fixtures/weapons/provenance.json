@@ -1,18 +1,8 @@
 {
   "repository": "theBowja/genshin-db",
   "ref": "49a6544a6c6ae36089cb42fa591fc46f01de8bcf",
-  "note": "Stats and curves contain only the entries used by Symphonist of Scents and Azurelight; metadata is complete.",
+  "note": "Stats and curves are subsets covering all five supported weapons. Metadata is complete; subset hashes describe the stored fixture bytes.",
   "sources": [
-    {
-      "path": "stats/weapons.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json",
-      "sha256": "2d4952882fd9954e5f5b08ca21f4c8cb641c6b01e6b5dde311f2c5477493db15"
-    },
-    {
-      "path": "curve/weapons.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/curve/weapons.json",
-      "sha256": "1beab74a929e0d47b6ce3fe3fe70336544c8990eb8f691ad12988432e9e6957d"
-    },
     {
       "path": "ChineseSimplified/weapons/symphonistofscents.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/symphonistofscents.json",
@@ -27,6 +17,28 @@
       "path": "ChineseSimplified/weapons/splendoroftranquilwaters.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/splendoroftranquilwaters.json",
       "sha256": "7e53a2a070e724ce788675deeca840fcd98c50cddb25aa5e0857f5f74d6b6bd4"
+    },
+    {
+      "path": "ChineseSimplified/weapons/favoniussword.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/favoniussword.json",
+      "sha256": "426d2a67c440071bbd8f00278ff9b9035369ac8510057d79044fb7b5ad991953"
+    },
+    {
+      "path": "ChineseSimplified/weapons/thrillingtalesofdragonslayers.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/thrillingtalesofdragonslayers.json",
+      "sha256": "726b25b56bdf9b572392a3abdf714c8ee2efda9403ae322d8508084280367282"
+    },
+    {
+      "path": "stats/weapons.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json",
+      "sha256": "357c86fc5bd8cc4e2f366d60f2ab9e750f04ecfae53e23130938cbdbd5e286c0",
+      "subset": true
+    },
+    {
+      "path": "curve/weapons.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/curve/weapons.json",
+      "sha256": "aaec684b637d68d4680842552e6fc51523436e590c9b4ea4fb828ed128cdd843",
+      "subset": true
     }
   ]
 }

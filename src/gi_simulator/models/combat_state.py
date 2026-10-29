@@ -7,6 +7,10 @@ from .base import StrictModel
 class HitContext(StrictModel):
     """Explicit confirmation of hit and timing gates, one entry per damage component."""
     hit: bool = True
+    critical: bool = False
+    favonius_ready: bool | None = None
+    favonius_proc: bool | None = None
+    tenacity_ready: bool | None = None
     wither_ready: bool | None = None
     c6_ready: bool | None = None
 

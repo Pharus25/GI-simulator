@@ -10,7 +10,7 @@ BUFF_FIELDS = (
     "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
     "flat_defense", "elemental_mastery", "energy_recharge", "crit_rate", "crit_damage", "damage_bonus",
     "all_elemental_damage_bonus", "resistance_shred",
-    "defense_shred", "reaction_bonus", "healing_bonus", "incoming_healing_bonus",
+    "defense_shred", "reaction_bonus", "healing_bonus", "incoming_healing_bonus", "shield_strength",
 )
 
 
@@ -76,7 +76,7 @@ def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None,
         + base_attack * buffs.get("attack_percent", 0)
         + buffs.get("flat_attack", 0),
         "hp": baseline(FightPropType.FIGHT_PROP_MAX_HP, base_hp, hp_percent, FightPropType.FIGHT_PROP_HP)
-        + base_hp * buffs.get("hp_percent", 0)
+        + base_hp * (buffs.get("hp_percent", 0) + equipment.get('hp_percent', 0))
         + buffs.get("flat_hp", 0),
         "defense": baseline(FightPropType.FIGHT_PROP_CUR_DEFENSE, base_defense, defense_percent,
                             FightPropType.FIGHT_PROP_DEFENSE)
@@ -85,7 +85,8 @@ def resolve_stats(character: Character, buffs: Dict[str, float], *, weapon=None,
         "elemental_mastery": fight_value(character, FightPropType.FIGHT_PROP_ELEMENT_MASTERY)
         + buffs.get("elemental_mastery", 0),
         "energy_recharge": fight_value(character, FightPropType.FIGHT_PROP_CHARGE_EFFICIENCY, 1.0)
-        + buffs.get("energy_recharge", 0),
+        + buffs.get("energy_recharge", 0) + equipment.get('energy_recharge', 0),
+        "shield_strength": buffs.get('shield_strength', 0),
         "healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEAL_ADD)
         + buffs.get("healing_bonus", 0),
         "incoming_healing_bonus": fight_value(character, FightPropType.FIGHT_PROP_HEALED_ADD)

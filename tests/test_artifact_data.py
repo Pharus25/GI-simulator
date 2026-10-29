@@ -26,6 +26,9 @@ def test_metadata_and_alias_fields(tmp_path):
     assert data['rarityList'] == [4, 5]
     extra = tmp_path / 'ChineseSimplified/artifacts/finaleofthedeepgalleries.json'
     extra.write_bytes(FIXTURE.parent.joinpath('skirk/ChineseSimplified/artifacts/finaleofthedeepgalleries.json').read_bytes())
+    for key in ('tenacityofthemillelith', 'scrolloftheheroofcindercity'):
+        relative = f'ChineseSimplified/artifacts/{key}.json'
+        (tmp_path / relative).write_bytes((FIXTURE.parent / 'vodyanitsa' / relative).read_bytes())
     artifact_data.validate_artifact_data(tmp_path)
 
 
@@ -45,7 +48,7 @@ def test_changed_data_shape_rejected(tmp_path, field, value):
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps(data), encoding='utf-8')
     with pytest.raises(ValueError, match='Invalid genshin-db artifact record'):
-        artifact_data.validate_artifact_data(tmp_path)
+        artifact_data.read_artifact_set('goldentroupe', tmp_path)
 
 
 def test_scatter_build_does_not_require_artifact_metadata(monkeypatch):

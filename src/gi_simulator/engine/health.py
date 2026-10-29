@@ -27,6 +27,8 @@ def initialize_health(request, ratios=None):
 
     updated = request.model_copy(deep=True)
     initialize(updated)
+    from gi_simulator.skills.vodyanitsa.state import initialize as initialize_vodyanitsa
+    initialize_vodyanitsa(updated)
     ratios = ratios or {}
     if set(ratios) - {m.character.id for m in updated.party}:
         raise ValueError("Unknown health target")

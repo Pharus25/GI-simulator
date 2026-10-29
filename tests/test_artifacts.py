@@ -28,9 +28,12 @@ MAINS = dict(sands='attack_percent', goblet='cryo_damage_bonus', circlet='crit_d
 def local_assets(monkeypatch):
     metadata = json.loads(Path(__file__).with_name('fixtures').joinpath('goldentroupe.json').read_text(encoding='utf-8'))
     finale = json.loads(Path(__file__).with_name('fixtures').joinpath(
-        'skirk/ChineseSimplified/artifacts/finaleofthedeepgalleries.json').read_text())
-    monkeypatch.setattr(artifact_data, 'read_json', lambda path, *a, **k: deepcopy(
-        finale if 'finaleofthedeepgalleries' in path else metadata))
+        'skirk/ChineseSimplified/artifacts/finaleofthedeepgalleries.json').read_text(encoding='utf-8'))
+    records = {'goldentroupe': metadata, 'finaleofthedeepgalleries': finale}
+    for key in ('tenacityofthemillelith', 'scrolloftheheroofcindercity'):
+        records[key] = json.loads(Path(__file__).with_name('fixtures').joinpath(
+            f'vodyanitsa/ChineseSimplified/artifacts/{key}.json').read_text(encoding='utf-8'))
+    monkeypatch.setattr(artifact_data, 'read_json', lambda path, *a, **k: deepcopy(records[Path(path).stem]))
     monkeypatch.setattr(api, '_enka_items', lambda: {str(i): {'SetId': 15032} for i in range(1, 6)})
 
 

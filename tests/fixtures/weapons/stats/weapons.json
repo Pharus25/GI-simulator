@@ -121,5 +121,87 @@
         "attack": 186.7
       }
     ]
+  },
+  "favoniussword": {
+    "base": {
+      "attack": 41.0671,
+      "specialized": 0.133333
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_204",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "thrillingtalesofdragonslayers": {
+    "base": {
+      "attack": 38.7413,
+      "specialized": 0.0766
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 19.5
+      },
+      {
+        "maxlevel": 50,
+        "attack": 38.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 58.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 80,
+        "attack": 97.3
+      },
+      {
+        "maxlevel": 90,
+        "attack": 116.7
+      }
+    ]
   }
 }

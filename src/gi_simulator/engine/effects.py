@@ -11,10 +11,19 @@ def active_buffs(entries: Iterable[Buff | AppliedEffect]) -> list[Buff]:
     effects = {}
     for entry in entries:
         if isinstance(entry, AppliedEffect):
-            effects[entry.identity] = entry.buff
+            effects[entry.identity] = entry
         else:
             plain.append(entry)
-    return [*plain, *effects.values()]
+    grouped = {}
+    ordinary = []
+    for entry in effects.values():
+        if entry.exclusive_group is None:
+            ordinary.append(entry.buff)
+        else:
+            group = (entry.exclusive_group, entry.target, entry.target_index)
+            if group not in grouped or entry.strength >= grouped[group].strength:
+                grouped[group] = entry
+    return [*plain, *ordinary, *(entry.buff for entry in grouped.values())]
 
 
 def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> ActionRequest:
@@ -58,6 +67,7 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     updated.incoming_damage = None
     updated.cast_type = None
     updated.followup = None
+    updated.combat_events = []
     return updated
 
 
@@ -77,6 +87,7 @@ def make_followup_request(request: ActionRequest, followup, *, hit_context=None)
         'followup': followup.model_copy(deep=True), 'cast_type': None,
         'hit_contexts': [hit_context.model_copy(deep=True)] if hit_context is not None else None,
         'hit': True, 'rift_created': False, 'incoming_damage': None,
+        'combat_events': [],
     })
     updated.validate_context()
     return updated
@@ -94,6 +105,7 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
         setattr(state, change.state.equipment_key, change.state.model_copy(deep=True))
     action_effects.state_events.extend(equipment_effects.state_events)
     action_effects.applied_effects.extend(equipment_effects.applied_effects)
+    action_effects.energy_events.extend(equipment_effects.energy_events)
 
 
 def switch_active_member(request: ActionRequest, active_index: int):

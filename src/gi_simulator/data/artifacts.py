@@ -22,6 +22,17 @@ FIVE_STAR_MAIN_STATS = {
 
 # Add a genshin-db record and its explicit calculation rules to support another set.
 ARTIFACT_SETS = {
+    'tenacityofthemillelith': {
+        'id': 15017,
+        'automatic': ({'pieces': 2, 'stats': {'hp_percent': 20}, 'damage_types': []},),
+        'manual': ({'pieces': 4, 'stats': {'attack_percent': 20, 'shield_strength': 30},
+                    'damage_types': [], 'condition': '战技命中后触发；调用方确认0.5秒触发资格，3秒到期。'},),
+    },
+    'scrolloftheheroofcindercity': {
+        'id': 15037, 'automatic': (),
+        'manual': ({'pieces': 2, 'stats': {}, 'damage_types': [], 'condition': '显式夜魂迸发事件恢复6点能量。'},
+                   {'pieces': 4, 'stats': {}, 'damage_types': [], 'condition': '显式反应事件产生12%增伤；夜魂加持另有28%，独立到期。'}),
+    },
     'goldentroupe': {
         'id': 15032,
         'automatic': (
@@ -63,6 +74,12 @@ def read_artifact_set(key: str, directory=None) -> dict:
             data['effect2Pc'] != '获得15%冰元素伤害加成。' or
             data['effect4Pc'] != '装备者的元素能量为0时，普通攻击造成的伤害提升60%，元素爆发造成的伤害提升60%。装备者的普通攻击造成伤害后，上述元素爆发伤害提升效果将失效6秒；装备者的元素爆发造成伤害后，上述普通攻击伤害提升效果将失效6秒。角色处于队伍后台也能触发。'
         ):
+            raise ValueError('Artifact description changed; review calculation rules')
+        expected = {
+            'tenacityofthemillelith': ('生命值提升20%。', '元素战技命中敌人后，使队伍中附近的所有角色攻击力提升20%，护盾强效提升30%，持续3秒。该效果每0.5秒至多触发一次。装备此圣遗物套装的角色处于队伍后台时，依然能触发该效果。'),
+            'scrolloftheheroofcindercity': ('队伍中附近的角色触发「夜魂迸发」时，装备者恢复6点元素能量。', '装备者触发其对应元素类型的相关反应后，队伍中附近的所有角色的该元素反应相关的元素伤害加成提升12%，持续15秒。若触发该效果时，装备者处于夜魂加持状态下，还将使队伍中附近的所有角色的与该元素反应相关的元素伤害加成提升28%，持续20秒。装备者处于后台时也能触发上述效果。同名圣遗物套装产生的伤害加成效果无法叠加。'),
+        }
+        if key in expected and (data['effect2Pc'], data['effect4Pc']) != expected[key]:
             raise ValueError('Artifact description changed; review calculation rules')
         for slot, equip_type in SLOT_TYPES.items():
             if data[slot]['relicType'] != equip_type or not data[slot]['name']:

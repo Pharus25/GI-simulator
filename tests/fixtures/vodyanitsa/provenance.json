@@ -1,0 +1,38 @@
+{
+  "repository": "theBowja/genshin-db",
+  "ref": "49a6544a6c6ae36089cb42fa591fc46f01de8bcf",
+  "sources": [
+    {
+      "path": "ChineseSimplified/talents/vodyanitsa.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/talents/vodyanitsa.json",
+      "sha256": "3c4193852def96b5209763ed0b73d98a6cb84249c23e399e7d40657af84fcdbe"
+    },
+    {
+      "path": "ChineseSimplified/constellations/vodyanitsa.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/vodyanitsa.json",
+      "sha256": "6271260fb2729786edb7ea5c03455ebcfc5fe225a1d2368ff8b9af3c73dd7caf"
+    },
+    {
+      "path": "ChineseSimplified/artifacts/tenacityofthemillelith.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/artifacts/tenacityofthemillelith.json",
+      "sha256": "3acf250a358fb0bdf18262d93419f543a6d562b29f62e30825e45e72355d0f4e"
+    },
+    {
+      "path": "ChineseSimplified/artifacts/scrolloftheheroofcindercity.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/artifacts/scrolloftheheroofcindercity.json",
+      "sha256": "fe3f91845f634ab87c2d5c4c4bd097b18589cc9b6bb1145ad0ff3ae262bb90b3"
+    },
+    {
+      "path": "stats/talents.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/talents.json",
+      "sha256": "b4272cb574cdb8e32e730810ad8850165f245521b425abcd9db0ff35e362ebfd",
+      "subset": true
+    },
+    {
+      "path": "stats/characters.json",
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/characters.json",
+      "sha256": "dc54873e30485ee315bd1838914e525936967bbc846609fe0ba41adbfc3dcefe",
+      "subset": true
+    }
+  ]
+}

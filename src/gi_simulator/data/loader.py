@@ -64,7 +64,7 @@ def _resolve_character(snapshot: dict, key: str) -> tuple[str, str]:
     if key in characters:
         return key, characters[key]['element']
     for source_key, record in characters.items():
-        if key == record['key']:
+        if key in (record['key'], record['name']):
             return source_key, record['element']
     base, separator, form = key.partition('-')
     forms = {

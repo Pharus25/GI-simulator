@@ -12,6 +12,8 @@ from gi_simulator.equipment.models import SplendorTriggers
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.skills.skirk.models import SkirkState
+from gi_simulator.skills.vodyanitsa.models import VodyanitsaState
+from .events import CombatEvent, EnergyEvent, StellarModifier, CombatStatus
 from gi_simulator.models.combat_state import HitContext, StateEvent
 from .damage import DamageResult
 from .enemy import Enemy
@@ -37,6 +39,8 @@ class SkillAction(StrictModel):
 class AppliedEffect(StrictModel):
     """An active modifier; same source/effect/target replaces the previous instance."""
     effect_id: str
+    exclusive_group: str | None = None
+    strength: float = Field(default=0, ge=0, allow_inf_nan=False)
     source_id: int
     target: Literal['enemy', 'member']
     target_index: int | None = Field(default=None, ge=0, strict=True)
@@ -82,7 +86,8 @@ class ActionRequest(StrictModel):
     health_states: dict[int, HealthState] = Field(default_factory=dict)
     furina_triggers: FurinaTriggers = Field(default_factory=FurinaTriggers)
     splendor_triggers: dict[int, SplendorTriggers] = Field(default_factory=dict)
-    character_states: dict[int, SkirkState | FurinaState] = Field(default_factory=dict)
+    character_states: dict[int, SkirkState | FurinaState | VodyanitsaState] = Field(default_factory=dict)
+    combat_events: list[CombatEvent] = Field(default_factory=list)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     hit_contexts: list[HitContext] | None = None
     cast_type: Literal['skill', 'burst'] | None = None
@@ -112,6 +117,10 @@ class ActionRequest(StrictModel):
         ids = [member.character.id for member in self.party]
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
+        for event in self.combat_events:
+            type(event).model_validate(event.model_dump())
+            if event.source_id not in ids:
+                raise ValueError('Combat event source must belong to the party')
         for identity, state in self.character_states.items():
             type(state).model_validate(state.model_dump())
             if identity != state.source_id or identity not in ids:
@@ -128,8 +137,8 @@ class ActionRequest(StrictModel):
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
-            if identity == 10000089 and state.energy is not None and state.energy > 60:
-                raise ValueError('Furina energy exceeds maximum 60')
+            if identity in (10000089, 10000140) and state.energy is not None and state.energy > 60:
+                raise ValueError('Character energy exceeds maximum 60')
             if identity == 10000114 and state.energy not in (None, 0):
                 raise ValueError('Skirk elemental energy is zero; subtlety is a separate resource')
         if self.hit_contexts is not None:
@@ -177,6 +186,9 @@ class PeriodicEffect(StrictModel):
 class ActionEffects(StrictModel):
     """Resolved role rules, consumed by the generic action calculator."""
     followups: list[FollowupAction] = Field(default_factory=list)
+    energy_events: list[EnergyEvent] = Field(default_factory=list)
+    stellar_modifiers: list[StellarModifier] = Field(default_factory=list)
+    combat_statuses: list[CombatStatus] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)
     incoming_damage_multiplier: float = 1
     resource_multiplier: float = 0
@@ -196,9 +208,12 @@ class TargetHealingResult(StrictModel):
 
 
 class ActionResult(StrictModel):
+    energy_events: list[EnergyEvent] = Field(default_factory=list)
+    stellar_modifiers: list[StellarModifier] = Field(default_factory=list)
+    combat_statuses: list[CombatStatus] = Field(default_factory=list)
     health_states: dict[int, HealthState] = Field(default_factory=dict)
     health_events: list[HealthEvent] = Field(default_factory=list)
-    character_states: dict[int, SkirkState | FurinaState] = Field(default_factory=dict)
+    character_states: dict[int, SkirkState | FurinaState | VodyanitsaState] = Field(default_factory=dict)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     followups: list[FollowupAction] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)

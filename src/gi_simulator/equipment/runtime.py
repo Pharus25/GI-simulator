@@ -54,8 +54,20 @@ def on_cast(request):
     return _dispatch(request, 'on_cast', request)
 
 
-def after_damage(request, skill, result):
-    return _dispatch(request, 'after_damage', skill, result)
+def after_damage(request, skill, result, hit_context=None):
+    effects = _dispatch(request, 'after_damage', skill, result)
+    if hit_context is not None:
+        effects.extend(_dispatch(request, 'on_hit', request, skill, result, hit_context))
+    return effects
+
+
+def on_event(request, event):
+    effects = EquipmentEffects()
+    for index in range(len(request.party)):
+        context = _member_context(request, index)
+        for handler in _handlers(context):
+            effects.extend(handler.on_event(context, request, event))
+    return effects
 
 
 def after_healing(request, healings):
@@ -75,4 +87,6 @@ def on_switch(request, next_active_index):
         context = _member_context(request, index)
         for handler in _handlers(context):
             effects.extend(handler.on_switch(context, entering=entering))
+            if not entering:
+                effects.extend(handler.on_transition(context, request, next_active_index))
     return effects

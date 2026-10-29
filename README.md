@@ -2,7 +2,7 @@
 
 原神伤害、治疗与显式队伍动作计算工具。支持未暴击/暴击/期望伤害、配装、命座效果、生命值变化和逐段 Buff 日志。
 
-本页以**爱可菲**为例说明项目功能。角色特有的技能、触发条件和完整示例见 [爱可菲](docs/escoffier.md)、[丝柯克](docs/skirk.md)、[芙宁娜](docs/furina.md)。加载其他角色基础属性不代表已经实现其技能机制。
+本页以**爱可菲**为例说明项目功能。角色特有的技能、触发条件和完整示例见 [爱可菲](docs/escoffier.md)、[丝柯克](docs/skirk.md)、[芙宁娜](docs/furina.md)、[沃雅妮莎](docs/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。
 
 ## 1. 安装与准备数据
 
@@ -49,9 +49,9 @@ artifacts = artifacts_from_stats(
 )
 ```
 
-角色可用英文键或 ID 加载，默认 90 级、突破 6。武器可用中文名、英文键或 ID，默认 90 级、突破 6、精炼 1；武器类型须与角色匹配。
+角色可用中文名、英文键或 ID 加载，默认 90 级、突破 6。武器可用中文名、英文键或 ID，默认 90 级、突破 6、精炼 1；武器类型须与角色匹配。
 
-目前武器支持香韵奏者、苍耀、静水流涌之辉；套装支持黄金剧团、深廊终曲，`sets={}` 表示散件。
+目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
 
 手工圣遗物按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
 
@@ -307,6 +307,7 @@ python -m examples.artifacts
 python -m examples.weapons
 python -m examples.constellations
 python -m examples.escoffier
+python -m examples.vodyanitsa
 ```
 
-角色专属参数与运行方式：[爱可菲](docs/escoffier.md) · [丝柯克](docs/skirk.md) · [芙宁娜](docs/furina.md)。
+角色专属参数与运行方式：[爱可菲](docs/escoffier.md) · [丝柯克](docs/skirk.md) · [芙宁娜](docs/furina.md) · [沃雅妮莎](docs/vodyanitsa.md)。

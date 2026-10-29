@@ -6,14 +6,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from gi_simulator.models.actions import ActionEffects, ActionRequest
 
-__all__ = ['escoffier', 'skirk', 'furina']
+__all__ = ['escoffier', 'skirk', 'furina', 'vodyanitsa']
 
 
 def __getattr__(name):
     if name != 'CHARACTER_SKILLS':
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from . import escoffier, skirk, furina
-    registry = {'escoffier': escoffier, 'skirk': skirk, 'furina': furina}
+    from . import escoffier, skirk, furina, vodyanitsa
+    registry = {'escoffier': escoffier, 'skirk': skirk, 'furina': furina, 'vodyanitsa': vodyanitsa}
     globals()[name] = registry
     return registry
 
@@ -93,5 +93,6 @@ def effective_talent_level(skill, character, override=None):
 
 def collect_character_buffs(request, index):
     from .furina import state as furina_state
-    providers = {'furina': furina_state.buffs}
+    from .vodyanitsa import state as vodyanitsa_state
+    providers = {'furina': furina_state.buffs, 'vodyanitsa': vodyanitsa_state.buffs}
     return [buff for provider in providers.values() for buff in provider(request, index)]

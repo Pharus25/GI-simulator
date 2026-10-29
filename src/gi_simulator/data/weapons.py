@@ -5,12 +5,17 @@ import re
 from .upstream import read_json
 
 
-WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517, 'splendoroftranquilwaters': 11513}
+WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517, 'splendoroftranquilwaters': 11513,
+           'favoniussword': 11401, 'thrillingtalesofdragonslayers': 14302}
 WEAPON_IDENTITIES = {
     'splendoroftranquilwaters': ('静水流涌之辉', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT'),
     'symphonistofscents': ('香韵奏者', 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT'),
     'azurelight': ('苍耀', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL'),
+    'favoniussword': ('西风剑', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY'),
+    'thrillingtalesofdragonslayers': ('讨龙英杰谭', 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT'),
 }
+WEAPON_RARITIES = {key: (4 if key == 'favoniussword' else
+                        3 if key == 'thrillingtalesofdragonslayers' else 5) for key in WEAPONS}
 WEAPON_PATHS = ('stats/weapons.json', 'curve/weapons.json',
                 *(f'ChineseSimplified/weapons/{key}.json' for key in WEAPONS))
 HEALING_BUFF_DURATION = 3
@@ -50,7 +55,7 @@ def read_weapon_data(key, directory=None):
         name, weapon_type, stat_type = WEAPON_IDENTITIES[key]
         if (type(meta['id']) is not int or meta['id'] != WEAPONS[key]
                 or meta['name'] != name or meta['weaponType'] != weapon_type
-                or type(meta['rarity']) is not int or meta['rarity'] != 5
+                or type(meta['rarity']) is not int or meta['rarity'] != WEAPON_RARITIES[key]
                 or meta['mainStatType'] != stat_type
                 or record['specialized'] != meta['mainStatType']
                 or not isinstance(meta['effectName'], str) or not meta['effectName']):
@@ -72,6 +77,18 @@ def read_weapon_data(key, directory=None):
         for rank in range(1, 6):
             entry = meta[f'r{rank}']
             values = entry['values']
+            if key in ('favoniussword', 'thrillingtalesofdragonslayers'):
+                expected_values = ([f'{50 + rank * 10}%', str(13.5 - rank * 1.5).removesuffix('.0')]
+                                   if key == 'favoniussword' else [f'{18 + rank * 6}%'])
+                if values != expected_values:
+                    raise ValueError('Weapon refinement parameters changed')
+                expected = (f'攻击造成暴击时，有{values[0]}的几率产生少量元素微粒，能为角色恢复6点元素能量。该效果每{values[1]}秒只能触发一次。'
+                            if key == 'favoniussword' else
+                            f'主动切换角色时，新登场的角色攻击力提升{values[0]}，持续10秒。该效果每20秒只能触发一次。')
+                if entry['description'] != expected:
+                    raise ValueError('Weapon passive description changed; review calculation rules')
+                ranks.append([float(value.rstrip('%')) for value in values])
+                continue
             if not isinstance(values, list) or len(values) != (2 if key == 'splendoroftranquilwaters' else 3) or any(
                 not isinstance(v, str) or not re.fullmatch(r'\d+(?:\.\d+)?%', v) for v in values
             ):
