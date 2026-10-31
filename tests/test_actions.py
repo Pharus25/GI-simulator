@@ -256,7 +256,8 @@ def test_action_prints_current_buffs_and_defers_new_effects(capsys):
     assert '攻击测试（attack_percent=20%）' in output
     assert all(line in output for line in result.buff_log)
     shred = result.applied_effects[0].buff.name
-    assert shred not in output
+    assert all(shred not in line for line in result.buff_log if line.startswith(('伤害段', '治疗「')))
+    assert any(shred in line for line in result.buff_log if line.startswith('新增效果'))
     calculate_action(apply_effects(req, result.applied_effects), print_buffs=True)
     assert shred in capsys.readouterr().out
 

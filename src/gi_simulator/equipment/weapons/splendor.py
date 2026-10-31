@@ -2,7 +2,7 @@
 
 from gi_simulator.models import Buff
 from gi_simulator.equipment.models import EquipmentState
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.weapons.builds import _properties
 from ..types import EquipmentEffect
 

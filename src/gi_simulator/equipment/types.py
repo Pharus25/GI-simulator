@@ -4,7 +4,7 @@ from enka.models.gi import Character
 from gi_simulator.models import ArtifactBuild, WeaponBuild, Buff, AppliedEffect
 from gi_simulator.equipment.models import EquipmentState, AzurelightState, FinaleState, GoldenTroupeState, ThrillingTalesState
 from gi_simulator.models.events import EnergyEvent
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 
 
 @dataclass(frozen=True)

@@ -3,10 +3,11 @@ from enka.enums.gi import Element
 from gi_simulator.models import Buff, AppliedEffect, SkillAction
 from gi_simulator.models.actions import ActionEffects, HealingEffect, PeriodicEffect
 from gi_simulator.models.healing import Healing
-from gi_simulator.models.combat_state import StateEvent
-from gi_simulator.models.events import ReactionEvent, StellarDamageEvent, StellarModifier, CombatStatus
+from gi_simulator.models.events import StateEvent
+from gi_simulator.models.events import ReactionEvent, CombatStatus
+from gi_simulator.models.enums import Reaction
 from gi_simulator.models.constellations import constellation_level
-from .models import VodyanitsaState
+from .models import VodyanitsaState, StellarDamageEvent, StellarModifier
 from . import actions as a
 
 ID = a.CHARACTER_ID
@@ -220,7 +221,7 @@ def on_event(request, event, effects):
             create_vortex(request, effects)
         else:
             state.starlight_present = True
-    elif isinstance(event, ReactionEvent) and event.reaction == 'stellar_swirl':
+    elif isinstance(event, ReactionEvent) and event.reaction == Reaction.STELLAR_SWIRL:
         if state.song_active and member.character.ascension >= 1:
             create_vortex(request, effects)
     elif event.kind == 'vortex_created':

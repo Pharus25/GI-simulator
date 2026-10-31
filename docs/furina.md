@@ -14,6 +14,9 @@
 
 不内置时钟。`FurinaTriggers(arkhe_ready=..., c4_ready=..., c6_ready=...)` 显式确认始基力间隔、四命 5 秒间隔、六命 0.1 秒间隔。四命需要 `EquipmentState(energy=...)`，回能上限为 60。六命的六次触发只在合格攻击实际命中时消耗。
 
+四命的实际回能同时报告在 `energy_events`，`applied=True` 表示它已写入返回的能量状态。
+调用方携带该状态后不应再次加能量；已满能量时不产生回能事件。详见[事件说明](events.md)。
+
 专武通过 `splendor_triggers[持有者ID] = SplendorTriggers(self_ready=..., teammate_ready=...)` 确认两类 0.2 秒间隔；同一动作内每类最多消费一次确认。没有实际血量变化不叠层。`apply_action_result()` 清空这些逐动作资格。
 
 持续攻击与治疗通过 `PeriodicEffect` 描述；上游没有提供基础间隔时 `interval=None`，不猜测召唤物攻速。歌者的固有天赋间隔缩减使用 `interval_multiplier` 描述；生命值变化后，调用方应重新计算其当前间隔。六命持续治疗的 `duration` 表示累计延长的窗口；调用方负责经过时间和剩余窗口。

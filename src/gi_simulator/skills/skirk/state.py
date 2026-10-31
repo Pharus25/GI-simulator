@@ -3,7 +3,7 @@ from enka.enums.gi import Element
 from gi_simulator.models.actions import ActionEffects, FollowupAction, SkillAction
 from gi_simulator.models.buffs import Buff
 from gi_simulator.skills.skirk.models import SkirkState
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.data.upstream import read_json
 from . import actions as skirk, constellations

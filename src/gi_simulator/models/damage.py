@@ -9,7 +9,7 @@ from .base import StrictModel
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
 from .enemy import Enemy
-from .enums import Reaction, ScalingStat
+from .enums import AmplifyingReaction, ScalingStat
 from .skill import Skill
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
@@ -30,7 +30,7 @@ class SimulationRequest(StrictModel):
     skill: Skill  # 本次计算的技能或伤害段
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
-    reaction: Optional[Reaction] = None  # 显式指定蒸发/融化；不指定则不计算反应
+    reaction: Optional[AmplifyingReaction] = None  # 显式指定蒸发/融化；不指定则不计算反应
 
     @model_validator(mode='after')
     def check_equipment(self):

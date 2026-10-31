@@ -1,5 +1,4 @@
-from gi_simulator.models.events import EnergyEvent
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import EnergyEvent, StateEvent
 from .builds import _properties
 from ..types import EquipmentEffect, EquipmentEffects
 

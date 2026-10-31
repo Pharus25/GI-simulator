@@ -92,7 +92,5 @@ def effective_talent_level(skill, character, override=None):
 
 
 def collect_character_buffs(request, index):
-    from .furina import state as furina_state
-    from .vodyanitsa import state as vodyanitsa_state
-    providers = {'furina': furina_state.buffs, 'vodyanitsa': vodyanitsa_state.buffs}
-    return [buff for provider in providers.values() for buff in provider(request, index)]
+    from .runtime import collect_party_values
+    return collect_party_values(request, 'buffs', index)

@@ -76,6 +76,8 @@ def _reaction_multiplier(
     """Calculate the Vaporize/Melt multiplier from the hit's damage element."""
     if reaction is None:
         return 1.0
+    if reaction not in (Reaction.VAPORIZE, Reaction.MELT):
+        raise ValueError('Skill damage supports only vaporize/melt; use ReactionEvent for other reactions')
 
     base_multipliers = {
         (Reaction.VAPORIZE, Element.PYRO): 1.5,

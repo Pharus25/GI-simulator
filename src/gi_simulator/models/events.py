@@ -1,16 +1,16 @@
-"""Explicit combat observations. These events never advance time or infer auras."""
+"""Combat observations and shared state outputs, with compatibility exports."""
 from typing import Annotated, Literal
 from enka.enums.gi import Element
 from pydantic import Field, field_validator, model_validator
 from .base import StrictModel, _parse_element
+from .enums import Reaction
+from gi_simulator.skills.vodyanitsa.models import VortexEvent, StellarDamageEvent, StellarModifier
 
 
 class ReactionEvent(StrictModel):
     kind: Literal['reaction'] = 'reaction'
     source_id: int
-    reaction: Literal['vaporize', 'melt', 'freeze', 'electro_charged', 'overloaded',
-                      'superconduct', 'swirl', 'crystallize', 'burning', 'bloom',
-                      'quicken', 'aggravate', 'spread', 'hyperbloom', 'burgeon', 'stellar_swirl']
+    reaction: Reaction
     elements: list[Element] = Field(min_length=2, max_length=3)
     nightsoul_blessing: bool = False
 
@@ -22,20 +22,22 @@ class ReactionEvent(StrictModel):
     @model_validator(mode='after')
     def check_elements(self):
         names = {e.name.lower() for e in self.elements}
-        fixed = {'vaporize': {'hydro', 'pyro'}, 'melt': {'cryo', 'pyro'},
-                 'freeze': {'hydro', 'cryo'}, 'electro_charged': {'hydro', 'electro'},
-                 'overloaded': {'pyro', 'electro'}, 'superconduct': {'cryo', 'electro'},
-                 'burning': {'pyro', 'dendro'}, 'bloom': {'hydro', 'dendro'},
-                 'quicken': {'electro', 'dendro'}, 'aggravate': {'electro', 'dendro'},
-                 'spread': {'electro', 'dendro'}, 'hyperbloom': {'hydro', 'dendro', 'electro'},
-                 'burgeon': {'hydro', 'dendro', 'pyro'}}
+        fixed = {Reaction.VAPORIZE: {'hydro', 'pyro'}, Reaction.MELT: {'cryo', 'pyro'},
+                 Reaction.FREEZE: {'hydro', 'cryo'}, Reaction.ELECTRO_CHARGED: {'hydro', 'electro'},
+                 Reaction.OVERLOADED: {'pyro', 'electro'}, Reaction.SUPERCONDUCT: {'cryo', 'electro'},
+                 Reaction.BURNING: {'pyro', 'dendro'}, Reaction.BLOOM: {'hydro', 'dendro'},
+                 Reaction.QUICKEN: {'electro', 'dendro'}, Reaction.AGGRAVATE: {'electro', 'dendro'},
+                 Reaction.SPREAD: {'electro', 'dendro'}, Reaction.HYPERBLOOM: {'hydro', 'dendro', 'electro'},
+                 Reaction.BURGEON: {'hydro', 'dendro', 'pyro'}}
         if len(names) != len(self.elements):
             raise ValueError('Reaction elements must be distinct')
         if self.reaction in fixed:
             valid = names == fixed[self.reaction]
-        else:
-            base = 'geo' if self.reaction == 'crystallize' else 'anemo'
+        elif self.reaction in (Reaction.CRYSTALLIZE, Reaction.SWIRL, Reaction.STELLAR_SWIRL):
+            base = 'geo' if self.reaction == Reaction.CRYSTALLIZE else 'anemo'
             valid = len(names) == 2 and base in names and bool(names & {'pyro', 'hydro', 'cryo', 'electro'})
+        else:
+            valid = False
         if not valid:
             raise ValueError('Elements do not match the reaction')
         return self
@@ -46,24 +48,23 @@ class NightsoulBurstEvent(StrictModel):
     source_id: int
 
 
-class VortexEvent(StrictModel):
-    kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered', 'starlight_created']
-    source_id: int
-
-
-class StellarDamageEvent(StrictModel):
-    """Base reaction damage is external, before this character's modifiers."""
-    kind: Literal['stellar_damage'] = 'stellar_damage'
-    source_id: int
-    base_damage: float = Field(ge=0, allow_inf_nan=False)
-
-
 CombatEvent = Annotated[ReactionEvent | NightsoulBurstEvent | VortexEvent | StellarDamageEvent,
                         Field(discriminator='kind')]
 
 
+class StateEvent(StrictModel):
+    """Describes an activation, refresh, consumption or expiry; never advances time."""
+    source_id: int
+    key: str
+    operation: Literal['activate', 'refresh', 'consume', 'clear']
+    duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    amount: float | None = None
+    target_id: int | None = None
+
+
 class EnergyEvent(StrictModel):
-    kind: Literal['particles', 'direct_energy']
+    """Energy output; particle pickup and expected values do not mutate energy."""
+    kind: Literal['particles', 'direct_energy', 'expected_energy']
     source_id: int
     target_id: int | None = None
     amount: float = Field(gt=0, allow_inf_nan=False)
@@ -71,16 +72,18 @@ class EnergyEvent(StrictModel):
     reason: str
     cooldown: float | None = Field(default=None, gt=0)
     probability: float | None = Field(default=None, ge=0, le=1)
+    applied: bool = False
 
-
-class StellarModifier(StrictModel):
-    """Ratios, not percentages. No defense, resistance or crit is applied here."""
-    source_id: int
-    base_damage: float
-    additive_base_damage: float = 0
-    crit_damage_bonus: float = 0
-    elevation: float = 0
-    anemo_resistance_shred: float = 0
+    @model_validator(mode='after')
+    def check_kind(self):
+        if self.kind == 'particles':
+            if self.target_id is not None or self.element != 'neutral':
+                raise ValueError('Particles have an element and no assigned pickup target')
+        elif self.target_id is None or self.element is not None:
+            raise ValueError('Energy restoration requires a target and no particle element')
+        if self.applied and self.kind != 'direct_energy':
+            raise ValueError('Only actual direct energy can already be applied')
+        return self
 
 
 class CombatStatus(StrictModel):

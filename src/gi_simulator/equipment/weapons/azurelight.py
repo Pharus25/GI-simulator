@@ -1,6 +1,6 @@
 from gi_simulator.models import Buff, SkillAction
 from gi_simulator.equipment.models import AzurelightState
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.weapons.builds import _properties
 from ..common import current_energy
 from ..types import EquipmentEffect, EquipmentEffects, StateChange

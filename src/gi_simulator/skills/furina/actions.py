@@ -204,3 +204,8 @@ def cast_passive_tick(*, level=10, level_mode="base"):
 
 def cast_c6_healing_tick(*, level=10, level_mode="base"):
     return action("c6_healing_tick", level, level_mode)
+
+
+def combat_hooks():
+    from . import state
+    return state

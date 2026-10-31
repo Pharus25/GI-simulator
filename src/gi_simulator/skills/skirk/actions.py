@@ -414,3 +414,8 @@ def cast_flash_charged_attack_hit(*, level: int = 10, level_mode='base') -> Skil
 
 
 __all__ += ['cast_normal_attack_3_hit_1', 'cast_normal_attack_3_hit_2', 'cast_charged_attack_hit', 'cast_flash_normal_attack_3_hit_1', 'cast_flash_normal_attack_3_hit_2', 'cast_flash_normal_attack_4_hit_1', 'cast_flash_normal_attack_4_hit_2', 'cast_flash_charged_attack_hit']
+
+
+def combat_hooks():
+    from . import state
+    return state

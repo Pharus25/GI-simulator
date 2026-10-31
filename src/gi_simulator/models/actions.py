@@ -12,12 +12,11 @@ from gi_simulator.equipment.models import SplendorTriggers
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.skills.skirk.models import SkirkState
-from gi_simulator.skills.vodyanitsa.models import VodyanitsaState
-from .events import CombatEvent, EnergyEvent, StellarModifier, CombatStatus
-from gi_simulator.models.combat_state import HitContext, StateEvent
+from gi_simulator.skills.vodyanitsa.models import VodyanitsaState, StellarModifier
+from .events import CombatEvent, CombatStatus, StateEvent, EnergyEvent
 from .damage import DamageResult
 from .enemy import Enemy
-from .enums import Reaction
+from .enums import AmplifyingReaction
 from .skill import Skill
 from .healing import Healing, HealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
@@ -26,6 +25,17 @@ from .constellations import (
     ConstellationContext, ConstellationLevel, ConstellationResult, LevelMode,
     constellation_level,
 )
+
+
+class HitContext(StrictModel):
+    """Explicit confirmation of hit and timing gates, one entry per damage component."""
+    hit: bool = True
+    critical: bool = False
+    favonius_ready: bool | None = None
+    favonius_proc: bool | None = None
+    tenacity_ready: bool | None = None
+    wither_ready: bool | None = None
+    c6_ready: bool | None = None
 
 
 class SkillAction(StrictModel):
@@ -103,7 +113,7 @@ class ActionRequest(StrictModel):
     enemy: Enemy = Field(default_factory=Enemy)
     enemy_buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     hit: bool = True
-    reaction: Reaction | None = None
+    reaction: AmplifyingReaction | None = None
 
     @model_validator(mode='after')
     def validate_context(self):

@@ -293,7 +293,7 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 伤害结果提供 `non_critical`、`critical`、`expected` 和 `breakdown`。动作结果还包含 `healings`、`applied_effects`、`periodic_effects`、`state_events`、`followups` 和状态快照。
 
-`calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益。基础面板与武器基础属性不作为 Buff 重复列出。
+`calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益，以及状态变化、新效果和回能事件。基础面板与武器基础属性不作为 Buff 重复列出。
 
 `to_display_json()`/`to_display_dict()` 用于阅读；`model_dump()` 是原始结构。保存武器和圣遗物配置使用 `model_dump_json()`，不要拿包含额外说明字段的展示摘要反向构造配置。
 
@@ -311,3 +311,5 @@ python -m examples.vodyanitsa
 ```
 
 角色专属参数与运行方式：[爱可菲](docs/escoffier.md) · [丝柯克](docs/skirk.md) · [芙宁娜](docs/furina.md) · [沃雅妮莎](docs/vodyanitsa.md)。
+
+统一反应类型、回能结果与角色扩展接口：[事件说明](docs/events.md)。

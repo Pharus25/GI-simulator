@@ -107,3 +107,8 @@ def cast_skill(*, level=10, level_mode='base'): return action('skill', level, le
 def cast_horn_tick(*, level=10, level_mode='base'): return action('horn_tick', level, level_mode)
 def cast_healing_tick(*, level=10, level_mode='base'): return action('healing_tick', level, level_mode)
 def cast_burst(*, level=10, level_mode='base'): return action('burst', level, level_mode)
+
+
+def combat_hooks():
+    from . import state
+    return state

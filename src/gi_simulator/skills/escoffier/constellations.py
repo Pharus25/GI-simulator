@@ -9,6 +9,7 @@ from gi_simulator.data.constellations import load_constellations
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import AppliedEffect, SkillAction
 from gi_simulator.models.buffs import Buff
+from gi_simulator.models.events import EnergyEvent
 from gi_simulator.models.constellations import (
     ConstellationContext, ConstellationResult, constellation_level,
 )
@@ -107,9 +108,15 @@ def c4_on_recovery(request, effects, report, source_index, cons):
             ctx.c4_remaining -= 1
             report.c4_consumed = 1
             report.energy_restored = 2
+            effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=CHARACTER_ID,
+                target_id=CHARACTER_ID, amount=report.energy_restored, reason='爱可菲四命'))
         elif ctx.c4_mode == 'expected' and ctx.c4_remaining:
             effects.healing_multiplier = 1 + probability
             report.expected_energy = 2 * probability
+            if report.expected_energy > 0:
+                effects.energy_events.append(EnergyEvent(kind='expected_energy', source_id=CHARACTER_ID,
+                    target_id=CHARACTER_ID, amount=report.expected_energy, probability=probability,
+                    reason='爱可菲四命·期望回能'))
 
 
 # C6: Skill resets uses; launching a follow-up consumes one even on a miss.

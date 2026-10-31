@@ -1,5 +1,5 @@
 from gi_simulator.models import AppliedEffect, Buff
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.models import ThrillingTalesState
 from .builds import _properties
 from ..types import EquipmentEffect, EquipmentEffects, StateChange

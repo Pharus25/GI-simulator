@@ -1,6 +1,5 @@
 """Evaluate explicit actions, preserving per-hit state and modifier provenance."""
-from gi_simulator.models.actions import ActionRequest, ActionResult, TargetHealingResult, SkillAction
-from gi_simulator.models.combat_state import HitContext
+from gi_simulator.models.actions import ActionRequest, ActionResult, TargetHealingResult, SkillAction, HitContext
 from gi_simulator.models.damage import SimulationRequest
 from gi_simulator.models.healing import HealingRequest
 from .damage import calculate_damage
@@ -12,20 +11,19 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     from gi_simulator.skills import resolve_action, constellation_additive_damage, apply_party_talent_bonus
     from gi_simulator.skills.skirk import state as skirk_state
     from gi_simulator.equipment import on_cast, after_damage, after_healing
-    from .action_log import action_buff_log, damage_buff_line
+    from .action_log import action_buff_log, damage_buff_line, event_log
 
     request.validate_context()
     request = request.model_copy(deep=True)
     if request.hit_contexts is not None:
         request.hit = any(context.hit for context in request.hit_contexts)
-    skirk_state.initialize(request)
+    from gi_simulator.skills.runtime import initialize_party, collect_party_values
     from gi_simulator.skills.furina import state as furina_state
     from gi_simulator.skills.vodyanitsa import state as vodyanitsa_state
     from gi_simulator.skills import collect_character_buffs
     from .health import sync_health, settle_health
     from gi_simulator.models.health import HealthChange
-    furina_state.initialize(request)
-    vodyanitsa_state.initialize(request)
+    initialize_party(request)
     sync_health(request)
     health_events = []
     apply_party_talent_bonus(request)
@@ -114,9 +112,9 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     furina_state.after_action(request,effects)
     sync_health(request)
     apply_equipment_changes(request, after_healing(request, healings), effects)
-    from .events import dispatch_events, event_log
+    from .events import dispatch_events
     request = dispatch_events(request, request.combat_events, effects)
-    effects.combat_statuses = vodyanitsa_state.statuses(request)
+    effects.combat_statuses = collect_party_values(request, 'statuses')
     buff_log.extend(event_log(effects))
     result = ActionResult(
         health_states=request.health_states, health_events=health_events,

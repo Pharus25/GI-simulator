@@ -1,5 +1,5 @@
 from gi_simulator.models import Buff
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from ..common import current_energy
 from ..types import EquipmentEffect, EquipmentEffects, StateChange
 

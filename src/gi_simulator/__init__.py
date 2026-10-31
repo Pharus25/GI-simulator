@@ -33,8 +33,8 @@ __all__ = [
 
 from gi_simulator.skills.skirk.models import SkirkState
 from gi_simulator.equipment.models import EquipmentState
-from gi_simulator.models.combat_state import HitContext, StateEvent
-from gi_simulator.models.actions import FollowupAction
+from gi_simulator.models.events import StateEvent
+from gi_simulator.models.actions import FollowupAction, HitContext
 __all__ += ["SkirkState", "EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
 from gi_simulator.engine.effects import apply_action_result, make_followup_request
 __all__ += ["apply_action_result", "make_followup_request"]

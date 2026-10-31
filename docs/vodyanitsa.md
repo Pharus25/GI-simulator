@@ -66,8 +66,10 @@ request = apply_action_result(request, result)
 - 讨龙：持有者通过 `switch_active_member()` 切出时，直接登场者获得10秒增攻。
   冷却记录为 `equipment_states[持有者ID].thrilling_tales.ready=False`。
   确认20秒冷却结束后，将其设回 `True`；增攻到期与冷却结束是两件事。
-- `energy_events` 区分 `particles` 与 `direct_energy`。事件是描述，调用方只结算一次；
-  `apply_action_result()` 不自动拾取或回能。`HitContext` 和 `combat_events` 不会被当作持久触发携带。
+- `energy_events` 统一报告 `particles`、`direct_energy`、`expected_energy`。
+  `applied=True` 表示对应回能已经写入返回的能量状态；期望值只用于统计。
+  `apply_action_result()` 携带状态，不自动拾取微粒或执行待处理回能。
+  `HitContext` 和 `combat_events` 不会被当作持久触发携带，详见[事件说明](events.md)。
 
 ## 绘卷与外部事件
 

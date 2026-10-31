@@ -1,7 +1,8 @@
 """Furina constellations grouped by trigger; caller owns timing gates."""
 
-from gi_simulator.models.combat_state import StateEvent
+from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.models import EquipmentState
+from gi_simulator.models.events import EnergyEvent
 
 
 def gate(value, name):
@@ -29,6 +30,9 @@ def c4_on_trigger(request, effects, cons):
             raise ValueError("C4 requires explicit current energy")
         restored = min(4, 60 - state.energy)
         state.energy = min(60, state.energy + 4)
+        if restored > 0:
+            effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=10000089,
+                target_id=10000089, amount=restored, reason='芙宁娜四命', applied=True))
         effects.state_events.append(
             StateEvent(source_id=10000089, key="energy", operation="activate", amount=restored)
         )

@@ -62,6 +62,9 @@ print(result.constellations.activated_durations)  # 六命时 {'c2': 15, 'c6': 2
 
 结果的 `c2_consumed`、`c4_consumed`、`c6_consumed` 为本次实际消耗；`energy_restored` 为实际回能，`expected_energy` 为期望回能。四命期望概率按当前暴击率限制到 0～100%，每次只计算给定剩余次数下的一次治疗，不能用期望结果代替随机过程的实际次数消耗。次数耗尽时计算普通治疗，强制成功触发会报错。
 
+回能同时统一报告在 `ActionResult.energy_events`：实际回能为 `direct_energy`，期望值为 `expected_energy`。
+上述两个旧字段是同一次结果的兼容摘要，不应与事件再次累计；当前能量不会自动增加。详见[事件说明](events.md)。
+
 六命追加攻击发射后就消耗一次，即使该次追加攻击 `hit=False`；此时不产生伤害或命中减抗。输出会清除 `c6_ready`，下一次需重新确认。六命不会重置二命层数或再次触发一命。
 
 二命按单目标、单次命中消耗；多段或多目标请逐次计算并传递剩余层数。没有专属动作模块的队友，可把手工 `Skill` 直接传给 `ActionRequest.action`，伤害归属于 `caster_index` 指定的角色；冰伤需设置正确的 `damage_type`。

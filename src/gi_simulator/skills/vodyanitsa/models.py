@@ -3,6 +3,28 @@ from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
 
 
+class VortexEvent(StrictModel):
+    kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered', 'starlight_created']
+    source_id: int
+
+
+class StellarDamageEvent(StrictModel):
+    """External base reaction damage, before Vodyanitsa's modifiers."""
+    kind: Literal['stellar_damage'] = 'stellar_damage'
+    source_id: int
+    base_damage: float = Field(ge=0, allow_inf_nan=False)
+
+
+class StellarModifier(StrictModel):
+    """Ratios, not percentages; the external reaction formula applies them."""
+    source_id: int
+    base_damage: float
+    additive_base_damage: float = 0
+    crit_damage_bonus: float = 0
+    elevation: float = 0
+    anemo_resistance_shred: float = 0
+
+
 class VodyanitsaState(StrictModel):
     source_id: Literal[10000140] = 10000140
     song_active: bool = False

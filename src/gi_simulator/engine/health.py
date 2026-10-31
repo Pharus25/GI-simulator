@@ -23,12 +23,10 @@ def sync_health(request):
 
 def initialize_health(request, ratios=None):
     from .member_stats import resolve_member_stats
-    from gi_simulator.skills.furina.state import initialize
+    from gi_simulator.skills.runtime import initialize_party
 
     updated = request.model_copy(deep=True)
-    initialize(updated)
-    from gi_simulator.skills.vodyanitsa.state import initialize as initialize_vodyanitsa
-    initialize_vodyanitsa(updated)
+    initialize_party(updated)
     ratios = ratios or {}
     if set(ratios) - {m.character.id for m in updated.party}:
         raise ValueError("Unknown health target")
@@ -70,9 +68,8 @@ def settle_health(request, changes, effects):
             )
         )
         h.current = after
-    from gi_simulator.skills.furina.state import on_health_events
-
-    on_health_events(request, events, effects)
+    from gi_simulator.skills.runtime import dispatch_party_hook
+    dispatch_party_hook(request, 'on_health_events', events, effects)
     from gi_simulator.equipment.registry import WEAPON_EFFECTS
 
     for index, m in enumerate(request.party):
@@ -83,11 +80,11 @@ def settle_health(request, changes, effects):
 
 
 def apply_health_changes(request, changes):
-    from gi_simulator.skills.furina.state import initialize
+    from gi_simulator.skills.runtime import initialize_party
 
     updated = request.model_copy(deep=True)
     updated.validate_context()
-    initialize(updated)
+    initialize_party(updated)
     effects = ActionEffects()
     events = settle_health(updated, changes, effects)
     return updated, events, effects

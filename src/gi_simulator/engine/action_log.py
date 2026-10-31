@@ -66,3 +66,20 @@ def action_buff_log(request, effects, healings, *, damage_logs):
         lines.append(f'治疗「{item.healing.name}」→ {target.character.name}[{item.target_index}]：'
                      f'施法者 {details}；受治疗者 {incoming}')
     return lines
+
+
+def event_log(effects):
+    """Format every source uniformly; transition logs are distinct from used buffs."""
+    lines = [f'状态[{e.source_id}] {e.key}: {e.operation}'
+             + (f' amount={e.amount:g}' if e.amount is not None else '')
+             + (f' duration={e.duration:g}s' if e.duration is not None else '')
+             + (f' target={e.target_id}' if e.target_id is not None else '')
+             for e in effects.state_events]
+    lines.extend(f'新增效果[{e.source_id}] {e.buff.name} → {e.target}:{e.target_index}，{e.duration}s'
+                 for e in effects.applied_effects)
+    lines.extend(f'能量事件[{e.source_id}] {e.reason}: {e.kind}={e.amount:g}'
+                 + ('（已应用到能量状态）' if e.applied else '（尚未应用到能量状态）')
+                 for e in effects.energy_events)
+    lines.extend(f'星扩散[{e.source_id}] 外部基础={e.base_damage:g} 附加基础={e.additive_base_damage:g}'
+                 f' 暴伤增量={e.crit_damage_bonus:.0%} 擢升={e.elevation:.0%}' for e in effects.stellar_modifiers)
+    return lines
