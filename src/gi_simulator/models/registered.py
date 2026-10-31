@@ -3,8 +3,8 @@ from typing import Annotated
 from collections.abc import Mapping
 from pydantic import BeforeValidator, SerializeAsAny
 from .base import StrictModel
-from gi_simulator.registry import character_registration, equipment_registration, resolve
-from gi_simulator.identities import resolve_character_id, CharacterMap
+from gi_simulator.extensions.registry import character_registration, equipment_registration, resolve
+from gi_simulator.catalog.references import resolve_character_id, CharacterMap
 
 
 def validate_payload(registration, field, payload):

@@ -3,9 +3,9 @@
 from enka.models.gi import Character
 from gi_simulator.equipment.artifacts.builds import artifacts_from_stats, artifacts_from_rolls
 from gi_simulator.integrations.enka import artifacts_from_enka, fetch_enka_characters, select_enka_character
-from gi_simulator.identities import resolve_character_id
-from gi_simulator.character_catalog import CharacterIdentity, get_character_identity
-from gi_simulator.state_access import get_character_state, get_equipment_state, get_health_state, get_character_report
+from gi_simulator.catalog.references import resolve_character_id
+from gi_simulator.catalog.characters import CharacterIdentity, get_character_identity
+from gi_simulator.engine.state_access import get_character_state, get_equipment_state, get_health_state, get_character_report
 
 from gi_simulator.data import load_character, load_skill_parameters
 from gi_simulator.equipment.weapons.builds import load_weapon
@@ -75,7 +75,7 @@ __all__ += ["EscoffierState"]
 from gi_simulator.models.actions import CharacterState
 __all__ += ["CharacterState"]
 
-from gi_simulator.registry import CharacterRegistration, EquipmentRegistration, WeaponMetadata, register_character, register_equipment
+from gi_simulator.extensions.registry import CharacterRegistration, EquipmentRegistration, WeaponMetadata, register_character, register_equipment
 from gi_simulator.skills.hooks import CharacterHooks
 from gi_simulator.models.registered import CharacterStates, CharacterInputs, CharacterHitInputs, CharacterReports, EquipmentInputs, EquipmentHitInputs
 from gi_simulator.skills.skirk.models import SkirkInputs, SkirkHitInputs

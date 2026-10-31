@@ -6,7 +6,7 @@ from gi_simulator.data.upstream import read_json, validate_skill_arrays
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-from gi_simulator.character_catalog import VODYANITSA
+from gi_simulator.catalog.characters import VODYANITSA
 
 CHARACTER_ID = VODYANITSA.character_id
 

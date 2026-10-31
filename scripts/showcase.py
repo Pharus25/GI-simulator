@@ -1,3 +1,4 @@
+"""Display an Enka showcase with Redis caching: python -m scripts.showcase."""
 import enka
 import asyncio
 from rich.console import Console
@@ -20,8 +21,6 @@ async def main():
         await client.update_assets()
         showcase = await client.fetch_showcase(UID)
         return showcase
-
-showcase = asyncio.run(main())
 
 def display_character_showcase(character):
     console = Console()
@@ -138,7 +137,9 @@ def display_character_showcase(character):
 
     console.print(table)
 
-for i, char in enumerate(showcase.characters):
-    display_character_showcase(char)
-    if i < len(showcase.characters) - 1:
-        Console().rule(style="dim cyan")
+if __name__ == '__main__':
+    showcase = asyncio.run(main())
+    for i, char in enumerate(showcase.characters):
+        display_character_showcase(char)
+        if i < len(showcase.characters) - 1:
+            Console().rule(style="dim cyan")

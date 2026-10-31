@@ -21,7 +21,7 @@ FIVE_STAR_MAIN_STATS = {
 }
 
 # Add a genshin-db record and its explicit calculation rules to support another set.
-from gi_simulator.registry import EquipmentCatalog, equipment_registration, resolve
+from gi_simulator.extensions.registry import EquipmentCatalog, equipment_registration, resolve
 ARTIFACT_SETS = EquipmentCatalog('artifact', lambda r: r.artifact_rules)
 SLOT_TYPES = {
     'flower': 'EQUIP_BRACER', 'plume': 'EQUIP_NECKLACE', 'sands': 'EQUIP_SHOES',

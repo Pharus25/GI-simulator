@@ -1,5 +1,9 @@
 # GI Simulator
 
+源码按职责放在 `src/gi_simulator/`：`catalog/` 管理角色身份与名称解析，`extensions/` 管理机制注册，`engine/` 负责计算与状态访问，`data/` 负责数据加载和资源路径。模型、角色机制、装备与外部服务分别位于 `models/`、`skills/`、`equipment/`、`integrations/`。公开接口继续通过 `from gi_simulator import ...` 导入。
+
+独立工具位于 `scripts/`。原根目录 `gi.py` 已移至 `scripts/showcase.py`，可用 `python -m scripts.showcase` 运行；该展柜展示工具沿用原有的 Rich 和 Enka Redis 缓存依赖及 UID 配置。
+
 原神伤害、治疗与显式队伍动作计算工具。支持未暴击/暴击/期望伤害、配装、命座效果、生命值变化和逐段 Buff 日志。
 
 本页以**爱可菲**为例说明项目功能。角色特有的技能、触发条件和完整示例见 [爱可菲](docs/escoffier.md)、[丝柯克](docs/skirk.md)、[芙宁娜](docs/furina.md)、[沃雅妮莎](docs/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。

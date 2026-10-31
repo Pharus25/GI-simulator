@@ -2,8 +2,8 @@ from typing import ClassVar, Literal
 from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
 from gi_simulator.models.character_state import OwnedCharacterState
-from gi_simulator.character_catalog import CharacterIdentity, VODYANITSA
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.characters import CharacterIdentity, VODYANITSA
+from gi_simulator.catalog.references import CharacterId
 
 
 class VortexEvent(StrictModel):

@@ -23,7 +23,7 @@ from gi_simulator.models.base import StrictModel
 from gi_simulator.models.actions import ActionEffects, AppliedEffect, HealingEffect
 from gi_simulator.models.healing import Healing
 from gi_simulator.equipment.types import EquipmentEffect, EquipmentEffects, StateChange, InputChange
-from gi_simulator.registry import characters, equipment
+from gi_simulator.extensions.registry import characters, equipment
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 ID = 10000015  # Kaeya's base data, with a test-only handwritten implementation.
@@ -57,7 +57,7 @@ class EffectInput(StrictModel):
 
 @pytest.fixture
 def extension(monkeypatch):
-    import gi_simulator.registry as registry
+    import gi_simulator.extensions.registry as registry
     # Isolation retains built-in registrations while exercising register_* itself.
     monkeypatch.setattr(registry, 'CHARACTERS', dict(characters()))
     monkeypatch.setattr(registry, 'EQUIPMENT', dict(equipment()))
@@ -278,7 +278,7 @@ def forbidden(path, *args, **kwargs):
     return original(path, *args, **kwargs)
 Path.read_text = forbidden
 import gi_simulator
-from gi_simulator.registry import characters, equipment
+from gi_simulator.extensions.registry import characters, equipment
 assert len(characters()) >= 4 and len(equipment()) >= 9
 '''
     completed = subprocess.run([sys.executable, '-X', 'utf8', '-c', code], capture_output=True, text=True, timeout=20)

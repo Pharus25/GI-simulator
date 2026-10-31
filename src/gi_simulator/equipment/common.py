@@ -1,5 +1,5 @@
 """Shared resource access; no implicit clock or resource changes."""
-from gi_simulator.character_catalog import SKIRK
+from gi_simulator.catalog.characters import SKIRK
 
 def current_energy(character, state):
     if character.id == SKIRK.character_id:

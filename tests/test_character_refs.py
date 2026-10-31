@@ -55,7 +55,7 @@ def test_missing_assets_explain_how_to_download(monkeypatch, tmp_path):
 
 
 def test_late_extension_registration_is_resolved_without_assets(monkeypatch):
-    import gi_simulator.registry as registry
+    import gi_simulator.extensions.registry as registry
     monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
     registry.register_character(registry.CharacterRegistration('new_role', 12345678))
     assert resolve_character_id(' NEW_ROLE ') == 12345678

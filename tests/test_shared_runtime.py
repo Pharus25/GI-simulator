@@ -1,5 +1,5 @@
 from gi_simulator import CharacterHooks, CharacterRegistration
-from gi_simulator.registry import characters
+from gi_simulator.extensions.registry import characters
 from gi_simulator import CharacterStates
 """Behavioral regression coverage for shared snapshots and character hooks."""
 from types import SimpleNamespace

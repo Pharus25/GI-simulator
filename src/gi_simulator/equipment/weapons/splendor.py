@@ -5,7 +5,7 @@ from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.weapons.builds import _properties
 from ..types import EquipmentEffect, EquipmentEffects, StateChange, InputChange
-from gi_simulator.registry import equipment_input
+from gi_simulator.extensions.registry import equipment_input
 
 
 class Splendor(EquipmentEffect):
@@ -44,7 +44,7 @@ class Splendor(EquipmentEffect):
 
 
 def expire_splendor(request, source_id, window):
-    from gi_simulator.identities import resolve_character_id
+    from gi_simulator.catalog.references import resolve_character_id
     from gi_simulator.models.registered import normalize_extensions
     source_id = resolve_character_id(source_id)
     updated = request.model_copy(deep=True)

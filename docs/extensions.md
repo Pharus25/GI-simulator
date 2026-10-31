@@ -6,7 +6,7 @@
 
 ## 角色数据与机制注册
 
-`load_character("kaeya")` 加载角色基础数据，`get_character_identity("kaeya")` 查询英文键和 ID；这两项都不要求实现或注册凯亚的技能。角色目录位于 `character_catalog.py`，普通角色身份按需读取本地元数据，内置机制角色的身份在此集中声明，导入时不读取资源。
+`load_character("kaeya")` 加载角色基础数据，`get_character_identity("kaeya")` 查询英文键和 ID；这两项都不要求实现或注册凯亚的技能。角色目录位于 `catalog/characters.py`，普通角色身份按需读取本地元数据，内置机制角色的身份在此集中声明，导入时不读取资源。
 
 `CharacterRegistration` 只登记已经实现的战斗机制，包括技能模块、钩子和状态/输入/报告模型。只有基础数据的队友无需注册。`resolve_character_id()` 还兼容已注册扩展的自定义英文键。
 
@@ -14,7 +14,7 @@
 
 在角色模块中定义 `CharacterDefinition`、技能构造函数和 `build_effects(request)`。
 需要持久状态、动作输入或报告时，分别定义继承 `StrictModel` 的模型；无须声明空模型。
-内置角色在 `builtin_registrations.py` 中注册。应用自行提供的扩展需在构造请求前调用注册函数。
+内置角色在 `extensions/builtins.py` 中注册。应用自行提供的扩展需在构造请求前调用注册函数。
 
 ```python
 from gi_simulator import CharacterIdentity, CharacterRegistration, register_character

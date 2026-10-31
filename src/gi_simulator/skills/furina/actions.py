@@ -4,7 +4,7 @@ from gi_simulator.data.upstream import read_json
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-from gi_simulator.character_catalog import FURINA
+from gi_simulator.catalog.characters import FURINA
 
 CHARACTER_ID = FURINA.character_id
 

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from enka.enums.gi import Element
 from pydantic import ConfigDict, Field, field_validator, model_validator
 from .base import StrictModel, _parse_element
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.references import CharacterId
 from .enums import Reaction
 from .damage import DamageResult
 from .healing import TargetHealingResult

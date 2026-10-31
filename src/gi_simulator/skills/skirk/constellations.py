@@ -1,5 +1,5 @@
-from gi_simulator.character_catalog import SKIRK
-from gi_simulator.registry import character_input
+from gi_simulator.catalog.characters import SKIRK
+from gi_simulator.extensions.registry import character_input
 """Skirk constellation rules grouped by constellation and trigger.
 
 The state flow owns ordering and supplies event/follow-up writers. These helpers

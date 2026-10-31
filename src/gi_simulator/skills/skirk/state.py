@@ -1,5 +1,5 @@
 from .models import SkirkInputs
-from gi_simulator.registry import character_input
+from gi_simulator.extensions.registry import character_input
 """Explicit Skirk state transitions and per-hit modifiers; no scheduling or random rolls."""
 from enka.enums.gi import Element
 from gi_simulator.models.actions import ActionEffects, FollowupAction, SkillAction

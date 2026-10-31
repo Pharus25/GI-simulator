@@ -7,7 +7,7 @@ from enka.models.gi import Character
 
 from gi_simulator.data.artifacts import normalize_sets
 from gi_simulator.models.artifacts import ArtifactBuild, ArtifactPiece, MAIN_STATS
-from gi_simulator.identities import resolve_character_id
+from gi_simulator.catalog.references import resolve_character_id
 
 
 ENKA_STATS = {

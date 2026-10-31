@@ -5,7 +5,7 @@ import re
 from .upstream import read_json
 
 
-from gi_simulator.registry import EquipmentCatalog, equipment_registration, resolve
+from gi_simulator.extensions.registry import EquipmentCatalog, equipment_registration, resolve
 
 WEAPONS = EquipmentCatalog('weapon', lambda r: r.identity)
 WEAPON_IDENTITIES = EquipmentCatalog('weapon', lambda r: (r.metadata.name, r.metadata.weapon_type, r.metadata.main_stat))

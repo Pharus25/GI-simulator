@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from typing import Annotated, TypeVar
 
 from pydantic import BeforeValidator
-from .character_catalog import BUILTIN_CHARACTERS, get_character_identity
+from .characters import BUILTIN_CHARACTERS, get_character_identity
 
 
 def resolve_character_id(character: str | int) -> int:
@@ -23,7 +23,7 @@ def resolve_character_id(character: str | int) -> int:
         raise ValueError('Character IDs must be positive integers')
     if key in BUILTIN_CHARACTERS:
         return BUILTIN_CHARACTERS[key].character_id
-    from .registry import characters
+    from gi_simulator.extensions.registry import characters
     matches = [r.character_id for r in characters().values() if r.key.casefold() == key]
     if len(matches) == 1:
         return matches[0]

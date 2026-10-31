@@ -3,13 +3,13 @@ from dataclasses import dataclass, field
 from collections.abc import Mapping
 from importlib import import_module
 from typing import Callable, Literal, TYPE_CHECKING
-from .character_catalog import CharacterIdentity
+from gi_simulator.catalog.characters import CharacterIdentity
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
-    from .skills.definitions import CharacterDefinition
-    from .skills.hooks import CharacterHooks
-    from .equipment.types import EquipmentEffect
+    from gi_simulator.skills.definitions import CharacterDefinition
+    from gi_simulator.skills.hooks import CharacterHooks
+    from gi_simulator.equipment.types import EquipmentEffect
 
 
 def resolve(reference):
@@ -51,7 +51,7 @@ class CharacterRegistration:
         return definition
 
     def hooks(self):
-        from .skills.hooks import CharacterHooks
+        from gi_simulator.skills.hooks import CharacterHooks
         hooks = resolve(self.hooks_loader)() if self.hooks_loader else CharacterHooks()
         if not isinstance(hooks, CharacterHooks):
             raise ValueError('Character hook loader must return CharacterHooks')
@@ -86,7 +86,7 @@ class EquipmentRegistration:
         return f'{self.kind}:{self.key}'
 
     def effect(self):
-        from .equipment.types import EquipmentEffect
+        from gi_simulator.equipment.types import EquipmentEffect
         return resolve(self.effect_loader)() if self.effect_loader else EquipmentEffect()
 
 
@@ -99,7 +99,7 @@ def ensure_builtins():
     global _initialized
     if not _initialized:
         _initialized = True
-        from .builtin_registrations import install
+        from .builtins import install
         install()
 
 
@@ -156,7 +156,7 @@ def equipment_registration(key):
 def character_input(request, identity, *, hit=False):
     entries = request.character_inputs
     if identity in entries:
-        from .models.registered import validate_payload
+        from gi_simulator.models.registered import validate_payload
         return validate_payload(character_registration(identity), 'hit_input_model' if hit else 'input_model', entries[identity])
     registration = character_registration(identity)
     model = resolve(registration.hit_input_model if hit else registration.input_model)
@@ -166,7 +166,7 @@ def character_input(request, identity, *, hit=False):
 def equipment_input(request, identity, key, *, hit=False):
     entries = request.equipment_inputs.get(identity, {})
     if key in entries:
-        from .models.registered import validate_payload
+        from gi_simulator.models.registered import validate_payload
         return validate_payload(equipment_registration(key), 'hit_input_model' if hit else 'input_model', entries[key])
     registration = equipment_registration(key)
     model = resolve(registration.hit_input_model if hit else registration.input_model)

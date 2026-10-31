@@ -10,13 +10,13 @@ from gi_simulator import (
     resolve_character_id, register_character, EscoffierState, SkirkState, FurinaState,
     VodyanitsaState,
 )
-from gi_simulator.character_catalog import BUILTIN_CHARACTERS
-from gi_simulator.registry import character_registration
+from gi_simulator.catalog.characters import BUILTIN_CHARACTERS
+from gi_simulator.extensions.registry import character_registration
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 
 def test_data_only_character_needs_no_mechanism_registration(monkeypatch):
-    import gi_simulator.registry as registry
+    import gi_simulator.extensions.registry as registry
     monkeypatch.setattr(registry, 'CHARACTERS', {})
     identity = get_character_identity(' KAEYA ')
     assert identity == CharacterIdentity('kaeya', 10000015)
@@ -27,7 +27,7 @@ def test_data_only_character_needs_no_mechanism_registration(monkeypatch):
 
 
 def test_builtin_catalog_does_not_load_mechanisms_or_assets(monkeypatch):
-    import gi_simulator.registry as registry
+    import gi_simulator.extensions.registry as registry
     def forbidden(*args, **kwargs):
         raise AssertionError('Identity lookup loaded a mechanism or asset')
     monkeypatch.setattr(registry, 'characters', forbidden)
@@ -51,7 +51,7 @@ def test_builtin_definition_actions_and_data_share_identity(key):
 
 
 def test_shared_identity_builders_support_late_extensions_and_reject_mismatch(monkeypatch):
-    import gi_simulator.registry as registry
+    import gi_simulator.extensions.registry as registry
     monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
     identity = CharacterIdentity('custom_role', 12345678)
     definition = CharacterDefinition.for_character(identity, {

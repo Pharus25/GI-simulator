@@ -7,7 +7,7 @@ def assets_directory() -> Path:
     override = os.environ.get('GI_SIMULATOR_ASSETS')
     if override:
         return Path(override).expanduser().resolve()
-    checkout = Path(__file__).resolve().parents[2]
+    checkout = Path(__file__).resolve().parents[3]
     root = checkout if (checkout / 'pyproject.toml').is_file() else Path.cwd()
     return root / 'assets'
 

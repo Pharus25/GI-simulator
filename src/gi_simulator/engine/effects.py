@@ -105,7 +105,7 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     """
     from gi_simulator.equipment.models import EquipmentState
     from gi_simulator.models.registered import validate_payload, require_equipped
-    from gi_simulator.registry import equipment_registration
+    from gi_simulator.extensions.registry import equipment_registration
     ids = {m.character.id for m in request.party}
     for change in equipment_effects.state_changes:
         if change.source_id not in ids:

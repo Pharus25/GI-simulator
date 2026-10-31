@@ -1,4 +1,4 @@
-from gi_simulator.registry import character_input
+from gi_simulator.extensions.registry import character_input
 """Furina action ordering and dynamic team modifiers."""
 
 from gi_simulator.skills.furina.models import FurinaState

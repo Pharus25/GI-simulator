@@ -1,4 +1,4 @@
-from gi_simulator.registry import equipment_input
+from gi_simulator.extensions.registry import equipment_input
 from gi_simulator.models.events import EnergyEvent, StateEvent
 from .builds import _properties
 from ..types import EquipmentEffect, EquipmentEffects

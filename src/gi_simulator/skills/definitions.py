@@ -5,7 +5,7 @@ from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.skill import Skill, SkillSource
-from gi_simulator.character_catalog import CharacterIdentity
+from gi_simulator.catalog.characters import CharacterIdentity
 
 
 @dataclass(frozen=True)

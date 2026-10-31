@@ -23,7 +23,7 @@ __all__ = [
 # 仅保存参数位置和伤害类型；倍率与技能名称从上游 JSON 读取。
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-from gi_simulator.character_catalog import ESCOFFIER
+from gi_simulator.catalog.characters import ESCOFFIER
 
 CHARACTER_ID = ESCOFFIER.character_id
 

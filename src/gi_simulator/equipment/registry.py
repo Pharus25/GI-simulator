@@ -1,6 +1,6 @@
 """Lazy views over the explicit equipment catalog."""
 from collections.abc import Mapping
-from gi_simulator.registry import equipment
+from gi_simulator.extensions.registry import equipment
 
 
 class EffectView(Mapping):

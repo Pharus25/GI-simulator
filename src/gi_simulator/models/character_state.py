@@ -2,8 +2,8 @@
 from typing import ClassVar
 from pydantic import field_validator
 from .base import StrictModel
-from gi_simulator.character_catalog import CharacterIdentity
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.characters import CharacterIdentity
+from gi_simulator.catalog.references import CharacterId
 
 
 class OwnedCharacterState(StrictModel):

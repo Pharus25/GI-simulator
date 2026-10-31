@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
-from gi_simulator.identities import CharacterId, CharacterMap
+from gi_simulator.catalog.references import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
@@ -183,7 +183,7 @@ class ActionRequest(StrictModel):
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
-            from gi_simulator.registry import character_registration
+            from gi_simulator.extensions.registry import character_registration
             try:
                 maximum = character_registration(identity).energy_max
             except ValueError:
@@ -197,7 +197,7 @@ class ActionRequest(StrictModel):
             if not isinstance(self.action, Skill) or self.followup.skill != self.action or self.followup.source_id != ids[self.caster_index]:
                 raise ValueError('Follow-up must match its source and skill')
         if isinstance(self.action, SkillAction):
-            from gi_simulator.registry import character_registration
+            from gi_simulator.extensions.registry import character_registration
             registration = character_registration(self.action.character_key)
             if registration.character_id != self.action.character_id:
                 raise ValueError('Action character does not match its registration')

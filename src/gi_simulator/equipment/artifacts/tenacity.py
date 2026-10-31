@@ -1,4 +1,4 @@
-from gi_simulator.registry import equipment_input
+from gi_simulator.extensions.registry import equipment_input
 from gi_simulator.models import AppliedEffect, Buff
 from gi_simulator.models.events import StateEvent
 from ..types import EquipmentEffect, EquipmentEffects

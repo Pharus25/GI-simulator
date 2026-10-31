@@ -3,7 +3,7 @@ from enka.enums.gi import Element
 from pydantic import Field, field_validator
 
 from .base import StrictModel, _parse_element, _percent_to_ratio
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.references import CharacterId
 from .enums import ScalingStat
 from .artifacts import DamageType
 from .constellations import LevelMode

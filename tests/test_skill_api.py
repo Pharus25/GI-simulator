@@ -61,7 +61,7 @@ def test_damage_and_cast_interfaces_share_one_character_module():
 
 
 def test_handwritten_character_validates_downloaded_data():
-    from gi_simulator.asset_paths import genshindb_directory
+    from gi_simulator.data.paths import genshindb_directory
     escoffier.validate_data(genshindb_directory())
 
 

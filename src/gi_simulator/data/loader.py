@@ -35,7 +35,7 @@ def load_skill_parameters(character_key: str | int, *, level: int = 10) -> dict:
     """
     if type(level) is not int or not 1 <= level <= 15:
         raise ValueError("Skill level must be an integer from 1 to 15")
-    from gi_simulator.registry import character_registration
+    from gi_simulator.extensions.registry import character_registration
     character_key = character_registration(character_key).key
 
     def select(values):

@@ -2,7 +2,7 @@
 
 from gi_simulator.models.health import HealthState, HealthEvent
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.identities import normalize_character_mapping
+from gi_simulator.catalog.references import normalize_character_mapping
 
 
 def require_health(request):

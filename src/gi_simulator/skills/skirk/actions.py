@@ -5,7 +5,7 @@ from gi_simulator.models.skill import Skill
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-from gi_simulator.character_catalog import SKIRK
+from gi_simulator.catalog.characters import SKIRK
 
 CHARACTER_ID = SKIRK.character_id
 

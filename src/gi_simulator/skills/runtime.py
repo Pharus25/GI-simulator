@@ -27,7 +27,7 @@ class HealingPhase:
 
 
 def party_handlers(request, hook=None):
-    from gi_simulator.registry import characters
+    from gi_simulator.extensions.registry import characters
     identities = {member.character.id for member in request.party}
     handlers = [(r.hooks(), r.character_id) for r in characters().values() if r.character_id in identities]
     for handler, _ in sorted(handlers, key=lambda item: (item[0].order.get(hook, 100), item[1])):

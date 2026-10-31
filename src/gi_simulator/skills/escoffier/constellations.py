@@ -16,7 +16,7 @@ from gi_simulator.models.constellations import (
 
 from .models import EscoffierState
 
-from gi_simulator.character_catalog import ESCOFFIER
+from gi_simulator.catalog.characters import ESCOFFIER
 
 CHARACTER_ID = ESCOFFIER.character_id
 

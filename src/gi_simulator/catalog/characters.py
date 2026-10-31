@@ -4,7 +4,7 @@ from types import MappingProxyType
 import json
 import re
 
-from .asset_paths import genshindb_directory
+from gi_simulator.data.paths import genshindb_directory
 
 
 @dataclass(frozen=True)

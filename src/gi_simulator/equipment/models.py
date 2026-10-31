@@ -46,7 +46,7 @@ class EquipmentState(StrictModel):
 
     def effect(self, key):
         """Explicitly initialize one registered effect slot on this state."""
-        from gi_simulator.registry import equipment_registration, resolve
+        from gi_simulator.extensions.registry import equipment_registration, resolve
         registration = equipment_registration(key)
         model = resolve(registration.state_model)
         if model is None:

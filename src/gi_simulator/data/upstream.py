@@ -3,7 +3,7 @@ import json
 import math
 from importlib.resources import files
 from enka.enums.gi import FightPropType
-from gi_simulator.asset_paths import genshindb_directory
+from gi_simulator.data.paths import genshindb_directory
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
@@ -50,7 +50,7 @@ def read_skill_parameters(character_key, directory=None):
         result.update({f'burst_{key}': values['combat3'][key] for key in ('param3', 'param4', 'param5', 'param6', 'param7')})
         return result
     if character_key != 'escoffier':
-        from gi_simulator.registry import character_registration
+        from gi_simulator.extensions.registry import character_registration
         definition = character_registration(character_key).definition()
         values = read_json('stats/talents.json', directory)[character_key]
         return {key: values[c.combat][c.parameter] for key, c in definition.components.items() if c.fixed_multiplier is None}

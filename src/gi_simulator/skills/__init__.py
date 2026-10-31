@@ -10,7 +10,7 @@ __all__ = ['escoffier', 'skirk', 'furina', 'vodyanitsa']
 
 
 def character_skills():
-    from gi_simulator.registry import characters
+    from gi_simulator.extensions.registry import characters
     return {r.key: r.load_module() for r in characters().values() if r.module is not None}
 
 
@@ -23,7 +23,7 @@ def resolve_action(request: ActionRequest) -> ActionEffects:
         effects = ActionEffects(damages=[request.action])
     else:
         try:
-            from gi_simulator.registry import character_registration
+            from gi_simulator.extensions.registry import character_registration
             module = character_registration(request.action.character_key).load_module()
         except (KeyError, ValueError) as exc:
             raise ValueError(f'Unsupported action character: {request.action.character_key}') from exc
@@ -35,7 +35,7 @@ def resolve_action(request: ActionRequest) -> ActionEffects:
 def resolve_damage_skill(skill, character, constellation):
     if skill.source is None:
         return skill
-    from gi_simulator.registry import characters
+    from gi_simulator.extensions.registry import characters
     registration = characters().get(skill.source.character_key)
     definition = registration.definition() if registration else None
     return definition.resolve_skill(skill, character, constellation) if definition else skill
@@ -56,7 +56,7 @@ def apply_party_talent_bonus(request):
     action = request.action
     if not isinstance(action, Skill) or not action.source or action.source.level_mode != 'base':
         return
-    from gi_simulator.registry import characters
+    from gi_simulator.extensions.registry import characters
     registration = characters().get(action.source.character_key)
     definition = registration.definition() if registration else None
     rule = definition.components.get(action.source.key) if definition else None
@@ -69,7 +69,7 @@ def effective_talent_level(skill, character, override=None):
     source = skill.source
     if source is None:
         return None
-    from gi_simulator.registry import characters
+    from gi_simulator.extensions.registry import characters
     registration = characters().get(source.character_key)
     definition = registration.definition() if registration else None
     return definition.effective_level(skill, character, override) if definition else None

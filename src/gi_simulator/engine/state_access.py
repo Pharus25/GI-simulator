@@ -1,5 +1,5 @@
 """Look up existing request/result state by English character key or numeric ID."""
-from .identities import normalize_character_mapping, resolve_character_id
+from gi_simulator.catalog.references import normalize_character_mapping, resolve_character_id
 
 
 def get_character_state(context, character: str | int):

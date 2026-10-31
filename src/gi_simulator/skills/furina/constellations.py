@@ -1,5 +1,5 @@
-from gi_simulator.character_catalog import FURINA
-from gi_simulator.registry import character_input
+from gi_simulator.catalog.characters import FURINA
+from gi_simulator.extensions.registry import character_input
 """Furina constellations grouped by trigger; caller owns timing gates."""
 
 from gi_simulator.models.events import StateEvent

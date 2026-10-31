@@ -1,5 +1,5 @@
 from gi_simulator import CharacterHooks, CharacterRegistration
-from gi_simulator.registry import characters
+from gi_simulator.extensions.registry import characters
 """Shared reaction types, registry hooks, energy reporting and import compatibility."""
 from types import SimpleNamespace
 import pytest

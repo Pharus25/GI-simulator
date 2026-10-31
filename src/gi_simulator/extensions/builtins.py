@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from .character_catalog import ESCOFFIER, SKIRK, FURINA, VODYANITSA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,

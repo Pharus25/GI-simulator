@@ -1,9 +1,9 @@
 """Caller-owned Escoffier combat state."""
 from typing import ClassVar, Literal
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.references import CharacterId
 from pydantic import Field
 from gi_simulator.models.character_state import OwnedCharacterState
-from gi_simulator.character_catalog import CharacterIdentity, ESCOFFIER
+from gi_simulator.catalog.characters import CharacterIdentity, ESCOFFIER
 
 
 class EscoffierState(OwnedCharacterState):

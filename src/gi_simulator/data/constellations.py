@@ -1,7 +1,7 @@
 """Validated native constellation descriptions for implemented characters."""
 from .upstream import read_json
 
-from gi_simulator.registry import characters, resolve
+from gi_simulator.extensions.registry import characters, resolve
 CONSTELLATIONS = {r.key: (r.character_id, r.constellation_id) for r in characters().values() if r.constellation_id is not None}
 def constellation_paths():
     return tuple(f'ChineseSimplified/constellations/{r.key}.json' for r in characters().values() if r.constellation_id is not None)

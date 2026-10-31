@@ -94,7 +94,7 @@ def on_switch(request, next_active_index):
 
 def party_dispatch(request, hook, event):
     """Read a separate event/context snapshot for every equipment observer."""
-    from gi_simulator.registry import equipment_registration
+    from gi_simulator.extensions.registry import equipment_registration
     observers = []
     for index, member in enumerate(request.party):
         keys = ([f'weapon:{member.weapon.key}'] if member.weapon else [])

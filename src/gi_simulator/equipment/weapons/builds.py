@@ -38,7 +38,7 @@ def weapon_stats(character, build):
 
 def weapon_summary(build):
     meta, attack, specialized, ranks = _properties(build)
-    from gi_simulator.registry import equipment_registration, resolve
+    from gi_simulator.extensions.registry import equipment_registration, resolve
     registration = equipment_registration(f'weapon:{build.key}')
     field = WEAPON_STAT_FIELDS[meta['mainStatType']]
     builder = resolve(registration.summary_builder)

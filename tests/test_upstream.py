@@ -95,7 +95,7 @@ def test_native_files_match_source_hashes():
     import json
     from importlib.resources import files
 
-    from gi_simulator.asset_paths import genshindb_directory
+    from gi_simulator.data.paths import genshindb_directory
     root = genshindb_directory()
     manifest = json.loads(root.joinpath('manifest.json').read_text(encoding='utf-8'))
     for source in manifest['sources']:

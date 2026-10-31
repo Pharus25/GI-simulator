@@ -3,7 +3,7 @@
 from typing import Literal
 from pydantic import Field, model_validator
 from .base import StrictModel
-from gi_simulator.identities import CharacterId
+from gi_simulator.catalog.references import CharacterId
 
 
 class HealthState(StrictModel):
