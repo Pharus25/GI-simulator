@@ -187,9 +187,9 @@ def before_hit(request, resolution, context, effects):
         buffs.extend(constellations.c4_attack_buffs(cons, count))
     buffs.extend(constellations.c2_attack_buffs(state, character_input(request, ID)))
     if state.stance == 'flash' and state.wither_remaining and skill.damage_type == 'normal':
-        if character_input(context, 10000114, hit=True).wither_ready is None:
+        if character_input(context, ID, hit=True).wither_ready is None:
             raise ValueError('Supply HitContext.wither_ready to confirm the 0.1s gate for each normal hit')
-        if character_input(context, 10000114, hit=True).wither_ready:
+        if character_input(context, ID, hit=True).wither_ready:
             value = parameter('combat3', f'param{4 + state.wither_rifts}', state.wither_level)
             buffs.append(Buff(name='凋尽', damage_bonus=value * 100, damage_types=['normal']))
             state.wither_remaining -= 1

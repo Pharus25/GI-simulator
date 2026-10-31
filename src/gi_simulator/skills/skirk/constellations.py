@@ -1,3 +1,4 @@
+from gi_simulator.character_catalog import SKIRK
 from gi_simulator.registry import character_input
 """Skirk constellation rules grouped by constellation and trigger.
 
@@ -62,9 +63,9 @@ def c6_on_absorb(state, effects, cons, count, *, event):
 def c6_after_normal_hit(state, effects, key, context, *, event, enqueue):
     # initialize() has already validated that stacks require C6.
     if key in ('flash_normal_attack_3', 'flash_normal_attack_3_hit_1', 'flash_normal_attack_3_hit_2', 'flash_normal_attack_5') and state.c6_stacks:
-        if character_input(context, 10000114, hit=True).c6_ready is None:
+        if character_input(context, SKIRK.character_id, hit=True).c6_ready is None:
             raise ValueError('Supply HitContext.c6_ready to confirm coordinated attack trigger eligibility')
-        if character_input(context, 10000114, hit=True).c6_ready:
+        if character_input(context, SKIRK.character_id, hit=True).c6_ready:
             state.c6_stacks -= 1
             event(effects, 'c6_stacks', 'consume', amount=1)
             enqueue(effects, 'c6_normal', 3, key)

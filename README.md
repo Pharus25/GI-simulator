@@ -346,3 +346,5 @@ report = get_character_report(action_result, "escoffier")
 
 状态助手可读取 `ActionRequest` 或 `ActionResult`，报告助手读取 `ActionResult`。它们返回现有对象，未初始化的状态或未产生的报告抛出 `KeyError`。底层字典仍以整数 ID 为键，直接下标访问时使用 ID；输入可写 `character_states={"escoffier": state}`。沃雅妮莎星扩散修正可用 `get_character_report(result, "vodyanitsa").stellar_modifiers` 读取。
 新增内容的注册、状态模型和通知约定见 [扩展开发说明](docs/extensions.md)。
+
+角色数据与战斗机制分开管理：`get_character_identity("kaeya")` 查询身份，`load_character("kaeya")` 加载基础面板，均不要求技能注册。内置机制的身份集中声明；注册项和技能定义通过 `for_character()` 引用同一身份，动作由 `CharacterDefinition.action()` 构造。只有实现了专属机制的角色才需要注册。

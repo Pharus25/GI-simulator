@@ -5,9 +5,11 @@ from gi_simulator.models.skill import Skill
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-CHARACTER_ID = 10000114
+from gi_simulator.character_catalog import SKIRK
 
-DEFINITION = CharacterDefinition('skirk', CHARACTER_ID, {
+CHARACTER_ID = SKIRK.character_id
+
+DEFINITION = CharacterDefinition.for_character(SKIRK, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
     'normal_attack_3_hit_1': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
@@ -45,8 +47,7 @@ def _damage(key, level=10, level_mode='base'):
 
 
 def _action(key, level=10, level_mode='base'):
-    return SkillAction(character_key='skirk', character_id=CHARACTER_ID, key=key,
-                       level=level, level_mode=level_mode)
+    return DEFINITION.action(key, level, level_mode)
 
 def normal_attack_1(*, level: int = 10, level_mode='base') -> Skill:
     return _damage('normal_attack_1', level, level_mode)

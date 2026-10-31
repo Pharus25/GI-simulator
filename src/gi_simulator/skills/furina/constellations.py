@@ -1,3 +1,4 @@
+from gi_simulator.character_catalog import FURINA
 from gi_simulator.registry import character_input
 """Furina constellations grouped by trigger; caller owns timing gates."""
 
@@ -25,17 +26,17 @@ def c2_on_health_change(state, cons, points, cap):
 
 
 def c4_on_trigger(request, effects, cons):
-    if cons >= 4 and gate(character_input(request, 10000089).c4_ready, "Furina C4"):
-        state = request.equipment_states.setdefault(10000089, EquipmentState())
+    if cons >= 4 and gate(character_input(request, FURINA.character_id).c4_ready, "Furina C4"):
+        state = request.equipment_states.setdefault(FURINA.character_id, EquipmentState())
         if state.energy is None:
             raise ValueError("C4 requires explicit current energy")
         restored = min(4, 60 - state.energy)
         state.energy = min(60, state.energy + 4)
         if restored > 0:
-            effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=10000089,
-                target_id=10000089, amount=restored, reason='芙宁娜四命', applied=True))
+            effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=FURINA.character_id,
+                target_id=FURINA.character_id, amount=restored, reason='芙宁娜四命', applied=True))
         effects.state_events.append(
-            StateEvent(source_id=10000089, key="energy", operation="activate", amount=restored)
+            StateEvent(source_id=FURINA.character_id, key="energy", operation="activate", amount=restored)
         )
 
 
@@ -46,7 +47,7 @@ def c6_on_skill(state, cons):
 def c6_after_hit(request, state, key):
     if not state.c6_remaining or key == "arkhe" or key == "plunge_collision":
         return False
-    if not gate(character_input(request, 10000089).c6_ready, "Furina C6"):
+    if not gate(character_input(request, FURINA.character_id).c6_ready, "Furina C6"):
         return False
     state.c6_remaining -= 1
     if state.alignment == "ousia":

@@ -142,7 +142,7 @@ def build_effects(request):
                 )
             ]
     elif key in furina._DAMAGE_COMPONENTS and key != "skill_initial":
-        if key == "arkhe" and not c.gate(character_input(request, 10000089).arkhe_ready, "Arkhe"):
+        if key == "arkhe" and not c.gate(character_input(request, ID).arkhe_ready, "Arkhe"):
             return effects
         effects.damages = [furina.damage(key, level, "final")]
     else:

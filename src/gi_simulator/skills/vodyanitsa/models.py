@@ -1,6 +1,8 @@
-from typing import Literal
+from typing import ClassVar, Literal
 from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
+from gi_simulator.models.character_state import OwnedCharacterState
+from gi_simulator.character_catalog import CharacterIdentity, VODYANITSA
 from gi_simulator.identities import CharacterId
 
 
@@ -26,8 +28,9 @@ class StellarModifier(StrictModel):
     anemo_resistance_shred: float = 0
 
 
-class VodyanitsaState(StrictModel):
-    source_id: Literal[10000140] = 10000140
+class VodyanitsaState(OwnedCharacterState):
+    owner: ClassVar[CharacterIdentity] = VODYANITSA
+    source_id: CharacterId = VODYANITSA.character_id
     song_active: bool = False
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
     lead_remaining: int = Field(default=0, ge=0, le=25, strict=True)

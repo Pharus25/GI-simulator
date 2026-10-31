@@ -1,0 +1,53 @@
+"""Character identity/data catalog, independent of combat implementations."""
+from dataclasses import dataclass
+from types import MappingProxyType
+import json
+import re
+
+from .asset_paths import genshindb_directory
+
+
+@dataclass(frozen=True)
+class CharacterIdentity:
+    key: str
+    character_id: int
+
+    def __post_init__(self):
+        if not isinstance(self.key, str) or not re.fullmatch(r'[a-z][a-z0-9_]*', self.key):
+            raise ValueError('Character keys must be canonical lower-case English keys')
+        if type(self.character_id) is not int or self.character_id <= 0:
+            raise ValueError('Character IDs must be positive integers')
+
+
+# Bootstrap identities keep handwritten modules importable before assets are downloaded.
+# Each built-in identity is declared here once; this does not register any mechanics.
+ESCOFFIER = CharacterIdentity('escoffier', 10000112)
+SKIRK = CharacterIdentity('skirk', 10000114)
+FURINA = CharacterIdentity('furina', 10000089)
+VODYANITSA = CharacterIdentity('vodyanitsa', 10000140)
+BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA)})
+
+
+def get_character_identity(key: str) -> CharacterIdentity:
+    """Read an English-key identity without requiring a mechanism registration."""
+    if not isinstance(key, str):
+        raise ValueError('Expected an English character key')
+    key = key.strip().casefold()
+    if key in BUILTIN_CHARACTERS:
+        return BUILTIN_CHARACTERS[key]
+    if not re.fullmatch(r'[a-z][a-z0-9_]*', key):
+        raise ValueError(f'Unknown character key: {key}')
+    root = genshindb_directory()
+    path = root / 'ChineseSimplified' / 'characters' / f'{key}.json'
+    try:
+        record = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError as exc:
+        if not root.is_dir():
+            raise FileNotFoundError(
+                f'Missing character assets {root}; run python scripts/update_game_data.py --skip-enka'
+            ) from exc
+        raise ValueError(f'Unknown character key: {key}') from exc
+    identity = record.get('id') if isinstance(record, dict) else None
+    if type(identity) is not int or identity <= 0:
+        raise ValueError(f'Invalid character ID in {path}')
+    return CharacterIdentity(key, identity)

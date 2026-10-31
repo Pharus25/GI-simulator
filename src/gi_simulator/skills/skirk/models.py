@@ -1,12 +1,15 @@
 """Skirk combat state data; independent of action execution."""
-from typing import Literal
+from typing import ClassVar, Literal
 from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
+from gi_simulator.models.character_state import OwnedCharacterState
+from gi_simulator.character_catalog import CharacterIdentity, SKIRK
 from gi_simulator.identities import CharacterId
 
 
-class SkirkState(StrictModel):
-    source_id: Literal[10000114] = 10000114
+class SkirkState(OwnedCharacterState):
+    owner: ClassVar[CharacterIdentity] = SKIRK
+    source_id: CharacterId = SKIRK.character_id
     stance: Literal['normal', 'flash', 'hold'] = 'normal'
     subtlety: float = Field(default=0, ge=0, le=100, allow_inf_nan=False)
     void_rifts: int = Field(default=0, strict=True, ge=0, le=3)

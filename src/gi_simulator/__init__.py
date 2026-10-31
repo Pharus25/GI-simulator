@@ -4,6 +4,7 @@ from enka.models.gi import Character
 from gi_simulator.equipment.artifacts.builds import artifacts_from_stats, artifacts_from_rolls
 from gi_simulator.integrations.enka import artifacts_from_enka, fetch_enka_characters, select_enka_character
 from gi_simulator.identities import resolve_character_id
+from gi_simulator.character_catalog import CharacterIdentity, get_character_identity
 from gi_simulator.state_access import get_character_state, get_equipment_state, get_health_state, get_character_report
 
 from gi_simulator.data import load_character, load_skill_parameters
@@ -21,6 +22,7 @@ from gi_simulator.models import (
 )
 
 __all__ = [
+    "CharacterIdentity", "get_character_identity",
     "load_constellations", "ConstellationResult",
     "WeaponBuild", "load_weapon",
     "ArtifactBuild", "ArtifactPiece", "artifacts_from_stats", "artifacts_from_rolls",

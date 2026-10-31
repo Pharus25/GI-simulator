@@ -1,4 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
+from .character_catalog import ESCOFFIER, SKIRK, FURINA, VODYANITSA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -6,9 +7,8 @@ from .registry import (
 
 
 def install():
-    register_character(CharacterRegistration(
-        key='escoffier',
-        character_id=10000112,
+    register_character(CharacterRegistration.for_character(
+        ESCOFFIER,
         module='gi_simulator.skills.escoffier.actions',
         definition_loader='gi_simulator.skills.escoffier.actions:DEFINITION',
         hooks_loader='gi_simulator.skills.escoffier.actions:combat_hooks',
@@ -18,9 +18,8 @@ def install():
         energy_max=None,
         constellation_id=11201,
     ))
-    register_character(CharacterRegistration(
-        key='skirk',
-        character_id=10000114,
+    register_character(CharacterRegistration.for_character(
+        SKIRK,
         module='gi_simulator.skills.skirk.actions',
         definition_loader='gi_simulator.skills.skirk.actions:DEFINITION',
         hooks_loader='gi_simulator.skills.skirk.actions:combat_hooks',
@@ -32,9 +31,8 @@ def install():
         input_model='gi_simulator.skills.skirk.models:SkirkInputs',
         hit_input_model='gi_simulator.skills.skirk.models:SkirkHitInputs',
     ))
-    register_character(CharacterRegistration(
-        key='furina',
-        character_id=10000089,
+    register_character(CharacterRegistration.for_character(
+        FURINA,
         module='gi_simulator.skills.furina.actions',
         definition_loader='gi_simulator.skills.furina.actions:DEFINITION',
         hooks_loader='gi_simulator.skills.furina.actions:combat_hooks',
@@ -45,9 +43,8 @@ def install():
         constellation_id=8901,
         input_model='gi_simulator.skills.furina.models:FurinaTriggers',
     ))
-    register_character(CharacterRegistration(
-        key='vodyanitsa',
-        character_id=10000140,
+    register_character(CharacterRegistration.for_character(
+        VODYANITSA,
         module='gi_simulator.skills.vodyanitsa.actions',
         definition_loader='gi_simulator.skills.vodyanitsa.actions:DEFINITION',
         hooks_loader='gi_simulator.skills.vodyanitsa.actions:combat_hooks',

@@ -1,11 +1,15 @@
 """Furina combat state data; independent of action execution."""
-from typing import Literal
+from typing import ClassVar, Literal
+from gi_simulator.identities import CharacterId
 from pydantic import Field
 from gi_simulator.models.base import StrictModel
+from gi_simulator.models.character_state import OwnedCharacterState
+from gi_simulator.character_catalog import CharacterIdentity, FURINA
 
 
-class FurinaState(StrictModel):
-    source_id: Literal[10000089] = 10000089
+class FurinaState(OwnedCharacterState):
+    owner: ClassVar[CharacterIdentity] = FURINA
+    source_id: CharacterId = FURINA.character_id
     alignment: Literal["ousia", "pneuma"] = "ousia"
     salon_active: bool = False
     skill_level: int = Field(default=10, ge=1, le=15)

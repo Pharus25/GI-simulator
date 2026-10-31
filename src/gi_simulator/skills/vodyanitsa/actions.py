@@ -3,13 +3,14 @@ import hashlib
 import json
 from importlib.resources import files
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
-from gi_simulator.models.actions import SkillAction
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-CHARACTER_ID = 10000140
+from gi_simulator.character_catalog import VODYANITSA
 
-DEFINITION = CharacterDefinition('vodyanitsa', CHARACTER_ID, {
+CHARACTER_ID = VODYANITSA.character_id
+
+DEFINITION = CharacterDefinition.for_character(VODYANITSA, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'hydro', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'hydro', 'attack', 'normal'),
     'normal_attack_3': DamageComponent('combat1', 'param3', 'hydro', 'attack', 'normal'),
@@ -37,8 +38,7 @@ def damage(key, level=10, level_mode='base'):
 def action(key, level=10, level_mode='base'):
     if key not in {*_DAMAGE_COMPONENTS, 'skill', 'healing_tick'}:
         raise ValueError(f'Unsupported Vodyanitsa action: {key}')
-    return SkillAction(character_id=CHARACTER_ID, character_key='vodyanitsa', key=key,
-                       level=level, level_mode=level_mode)
+    return DEFINITION.action(key, level, level_mode)
 
 
 def resolve_constellation_skill(skill, character, override=None):

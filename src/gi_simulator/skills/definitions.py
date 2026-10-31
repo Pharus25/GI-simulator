@@ -5,6 +5,7 @@ from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.skill import Skill, SkillSource
+from gi_simulator.character_catalog import CharacterIdentity
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,16 @@ class CharacterDefinition:
     character_id: int
     components: dict[str, DamageComponent]
     talent_upgrades: dict[str, int] = field(default_factory=lambda: {'combat2': 3, 'combat3': 5})
+
+    @classmethod
+    def for_character(cls, character: CharacterIdentity, components, **options):
+        return cls(character.key, character.character_id, components, **options)
+
+    def action(self, key, level=10, level_mode='base'):
+        """Build an action with the same identity as this definition's damage components."""
+        from gi_simulator.models.actions import SkillAction
+        return SkillAction(character_key=self.key, character_id=self.character_id,
+                           key=key, level=level, level_mode=level_mode)
 
     def talent_level(self, combat, level, constellation, mode, *, team_bonus=0):
         if mode == 'final':

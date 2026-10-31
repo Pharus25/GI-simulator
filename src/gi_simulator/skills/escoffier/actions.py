@@ -23,9 +23,11 @@ __all__ = [
 # 仅保存参数位置和伤害类型；倍率与技能名称从上游 JSON 读取。
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-CHARACTER_ID = 10000112
+from gi_simulator.character_catalog import ESCOFFIER
 
-DEFINITION = CharacterDefinition('escoffier', CHARACTER_ID, {
+CHARACTER_ID = ESCOFFIER.character_id
+
+DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
     'normal_attack_3_hit_1': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
@@ -118,7 +120,7 @@ SHRED_DURATION = 12
 
 
 def _action(key: str, level: int, level_mode: LevelMode = 'base') -> SkillAction:
-    return SkillAction(character_key='escoffier', character_id=CHARACTER_ID, key=key, level=level, level_mode=level_mode)
+    return DEFINITION.action(key, level, level_mode)
 
 
 def cast_normal_attack_1(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:

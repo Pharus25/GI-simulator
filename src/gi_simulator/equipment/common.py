@@ -1,6 +1,8 @@
 """Shared resource access; no implicit clock or resource changes."""
+from gi_simulator.character_catalog import SKIRK
+
 def current_energy(character, state):
-    if character.id == 10000114:
+    if character.id == SKIRK.character_id:
         if state is not None and state.energy not in (None, 0):
             raise ValueError('Skirk has no elemental energy; subtlety is a separate resource')
         return 0

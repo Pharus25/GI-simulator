@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from collections.abc import Mapping
 from importlib import import_module
 from typing import Callable, Literal, TYPE_CHECKING
+from .character_catalog import CharacterIdentity
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
@@ -20,6 +21,7 @@ def resolve(reference):
 
 @dataclass(frozen=True)
 class CharacterRegistration:
+    """Implemented combat behavior; data-only characters need no registration."""
     key: str
     character_id: int
     module: str | object | None = None
@@ -32,6 +34,11 @@ class CharacterRegistration:
     validate_data: str | Callable | None = None
     energy_max: float | None = None
     constellation_id: int | None = None
+
+    @classmethod
+    def for_character(cls, character: CharacterIdentity, **implementation):
+        """Bind lazy combat loaders to a shared identity; legacy construction remains valid."""
+        return cls(key=character.key, character_id=character.character_id, **implementation)
 
     def load_module(self):
         return import_module(self.module) if isinstance(self.module, str) else self.module

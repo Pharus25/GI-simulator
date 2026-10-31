@@ -1,13 +1,14 @@
 """Furina skill definitions; explicit actions, without automatic scheduling."""
 
 from gi_simulator.data.upstream import read_json
-from gi_simulator.models.actions import SkillAction
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-CHARACTER_ID = 10000089
+from gi_simulator.character_catalog import FURINA
 
-DEFINITION = CharacterDefinition('furina', CHARACTER_ID, {
+CHARACTER_ID = FURINA.character_id
+
+DEFINITION = CharacterDefinition.for_character(FURINA, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
     'normal_attack_3': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
@@ -36,9 +37,7 @@ def damage(key, level=10, level_mode='base'):
 
 
 def action(key, level=10, level_mode="base"):
-    return SkillAction(
-        character_id=CHARACTER_ID, character_key="furina", key=key, level=level, level_mode=level_mode
-    )
+    return DEFINITION.action(key, level, level_mode)
 
 
 def resolve_constellation_skill(skill, character, override=None):
