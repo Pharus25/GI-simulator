@@ -12,12 +12,12 @@ from gi_simulator import (
     SplendorTriggers,
     EquipmentState,
     artifacts_from_stats,
+    get_character_state,
 )
 from gi_simulator.skills import furina, escoffier
 
 
 def main():
-    identity = furina.CHARACTER_ID
     artifacts = artifacts_from_stats(
         main_stats=dict(sands="hp_percent", goblet="hydro_damage_bonus", circlet="crit_rate"),
         substats={},
@@ -37,7 +37,7 @@ def main():
                 PartyMember(character=load_character("skirk")),
                 PartyMember(character=load_character("kaeya")),
             ],
-            equipment_states={identity: EquipmentState(energy=0)},
+            equipment_states={'furina': EquipmentState(energy=0)},
         )
     )
     for action, caster in [
@@ -48,13 +48,13 @@ def main():
         (furina.cast_crabaletta(), 0),
     ]:
         # Each row explicitly represents an eligible new trigger window.
-        request = request.model_copy(deep=True, update=dict(action=action, caster_index=caster, active_index=1, character_inputs={10000089: FurinaTriggers(c4_ready=True)}, equipment_inputs={identity: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}}))
+        request = request.model_copy(deep=True, update=dict(action=action, caster_index=caster, active_index=1, character_inputs={'furina': FurinaTriggers(c4_ready=True)}, equipment_inputs={'furina': {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}}))
         result = calculate_action(request)
         request = apply_action_result(request, result)
         print(
             action.key,
             "气氛值",
-            round(request.character_states[identity].fanfare, 2),
+            round(get_character_state(request, 'furina').fanfare, 2),
             "期望伤害",
             [round(d.expected, 2) for d in result.damages],
         )

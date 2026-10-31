@@ -255,6 +255,8 @@ def statuses(request):
 def expire_vodyanitsa(request, effect, *, layer_id=None):
     """Caller confirms elapsed time; expiring song does not expire 30s charges."""
     updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
     updated.validate_context()
     initialize(updated)
     state = updated.character_states.get(ID)

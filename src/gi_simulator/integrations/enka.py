@@ -7,6 +7,7 @@ from enka.models.gi import Character
 
 from gi_simulator.data.artifacts import normalize_sets
 from gi_simulator.models.artifacts import ArtifactBuild, ArtifactPiece, MAIN_STATS
+from gi_simulator.identities import resolve_character_id
 
 
 ENKA_STATS = {
@@ -71,6 +72,17 @@ def artifacts_from_enka(character: Character, *, sets: dict[str | int, int] | No
     return ArtifactBuild(pieces=pieces, substats=totals, mode='enka',
                          sets=normalize_sets(dict(original_sets) if sets is None else sets,
                                              max_pieces=len(pieces)))
+
+
+def select_enka_character(characters: list[Character], character: str | int) -> Character:
+    """Select a showcased character by English key/ID, independently of its UI language."""
+    identity = resolve_character_id(character)
+    matches = [entry for entry in characters if entry.id == identity]
+    if not matches:
+        raise ValueError(f'Character {character} is not visible in the Enka showcase')
+    if len(matches) > 1:
+        raise ValueError(f'Multiple Enka showcase characters match {character}')
+    return matches[0]
 
 
 async def fetch_enka_characters(uid: str | int) -> list[Character]:

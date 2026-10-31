@@ -74,20 +74,24 @@ def combat_hooks():
 ```python
 from gi_simulator import (
     EquipmentState, GoldenTroupeState, FurinaTriggers, HitContext, SkirkHitInputs,
+    get_character_state,
 )
 
 # 动作输入：每次应用动作结果后清空。
-request.character_inputs = {10000089: FurinaTriggers(c4_ready=True)}
+request.character_inputs = {"furina": FurinaTriggers(c4_ready=True)}
 
 # 逐段输入：角色 ID 必须属于队伍。
 context = HitContext(character_inputs={
-    10000114: SkirkHitInputs(wither_ready=True, c6_ready=False),
+    "skirk": SkirkHitInputs(wither_ready=True, c6_ready=False),
 })
 
 # 装备持有者、注册键必须与实际配装相符。
 state = EquipmentState(effects={
     "artifact:goldentroupe": GoldenTroupeState(recent_switch=True),
 })
+
+# 读取已有状态；返回原对象，可以修改后用于下一次计算。
+get_character_state(request, "skirk").subtlety = 45
 ```
 
 | 容器 | 内容 |
@@ -99,6 +103,8 @@ state = EquipmentState(effects={
 | `HitContext.character_inputs[角色ID]` | 当前伤害段的角色输入 |
 | `HitContext.equipment_inputs[持有者ID][装备键]` | 当前伤害段的装备输入 |
 | `character_reports[角色ID]` | 本次计算报告，不作为持续状态传递 |
+
+输入容器的持有者可以填写英文键或数字 ID，英文键忽略大小写和首尾空格；验证后内部统一使用整数 ID。名称与 ID 指向同一角色时会报重复来源错误。读取现有状态使用 `get_character_state()`、`get_equipment_state()`、`get_health_state()`；读取动作报告使用 `get_character_report()`。普通字典下标仍使用整数 ID。扩展注册中的 `character_id` 保留真实数字 ID，注册完成后可通过注册英文键调用公开接口。
 
 未知注册标识、错误模型、队伍外来源和未装备物品的输入会报错。
 容器完整保留具体模型的字段；可使用导出的 `CharacterStates`、`CharacterInputs`、

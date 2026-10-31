@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from enka.enums.gi import Element
 from pydantic import ConfigDict, Field, field_validator, model_validator
 from .base import StrictModel, _parse_element
+from gi_simulator.identities import CharacterId
 from .enums import Reaction
 from .damage import DamageResult
 from .healing import TargetHealingResult
@@ -13,7 +14,7 @@ from gi_simulator.skills.vodyanitsa.models import VortexEvent, StellarDamageEven
 
 class ReactionEvent(StrictModel):
     kind: Literal['reaction'] = 'reaction'
-    source_id: int
+    source_id: CharacterId
     reaction: Reaction
     elements: list[Element] = Field(min_length=2, max_length=3)
     nightsoul_blessing: bool = False
@@ -49,7 +50,7 @@ class ReactionEvent(StrictModel):
 
 class NightsoulBurstEvent(StrictModel):
     kind: Literal['nightsoul_burst'] = 'nightsoul_burst'
-    source_id: int
+    source_id: CharacterId
 
 
 CombatEvent = Annotated[ReactionEvent | NightsoulBurstEvent | VortexEvent | StellarDamageEvent,
@@ -59,8 +60,8 @@ CombatEvent = Annotated[ReactionEvent | NightsoulBurstEvent | VortexEvent | Stel
 class DamageResolvedEvent(StrictModel):
     """Engine-produced hit snapshot; not accepted as an external CombatEvent."""
     model_config = ConfigDict(frozen=True)
-    source_id: int
-    active_id: int
+    source_id: CharacterId
+    active_id: CharacterId
     hit_index: int  # Original zero-based primary component index, including misses.
     critical: bool
     skill: Skill
@@ -70,27 +71,27 @@ class DamageResolvedEvent(StrictModel):
 class HealingResolvedEvent(StrictModel):
     """Engine-produced healing batch; not accepted as an external CombatEvent."""
     model_config = ConfigDict(frozen=True)
-    source_id: int
-    active_id: int
+    source_id: CharacterId
+    active_id: CharacterId
     healings: list[TargetHealingResult]
     health_events: list[HealthEvent] | None = None  # None means actual health is unknown.
 
 
 class StateEvent(StrictModel):
     """Describes an activation, refresh, consumption or expiry; never advances time."""
-    source_id: int
+    source_id: CharacterId
     key: str
     operation: Literal['activate', 'refresh', 'consume', 'clear']
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     amount: float | None = None
-    target_id: int | None = None
+    target_id: CharacterId | None = None
 
 
 class EnergyEvent(StrictModel):
     """Energy output; particle pickup and expected values do not mutate energy."""
     kind: Literal['particles', 'direct_energy', 'expected_energy']
-    source_id: int
-    target_id: int | None = None
+    source_id: CharacterId
+    target_id: CharacterId | None = None
     amount: float = Field(gt=0, allow_inf_nan=False)
     element: Literal['neutral'] | None = None
     reason: str
@@ -111,7 +112,7 @@ class EnergyEvent(StrictModel):
 
 
 class CombatStatus(StrictModel):
-    source_id: int
-    target_id: int
+    source_id: CharacterId
+    target_id: CharacterId
     key: Literal['interruption_resistance']
     active: bool = True

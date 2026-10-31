@@ -25,7 +25,7 @@ def setup(constellation=0, refinement=1):
         *[PartyMember(character=load_character(key)) for key in ('escoffier', 'kaeya', 'barbara')],
     ], character_states={ID: SkirkState(
         # Assume these three teammates already landed qualifying hits within 20s.
-        crossing_sources=[10000112, 10000015, 10000014], void_rifts=3,
+        crossing_sources=['escoffier', 'kaeya', 'barbara'], void_rifts=3,
     )})
 
 
@@ -37,7 +37,7 @@ def evaluate(request, action, *, contexts=None, print_buffs=False):
     # Follow-ups are explicitly evaluated and carried one by one by the caller.
     for index, followup in enumerate(result.followups):
         # Illustrative 0.1s gate: only the first normal follow-up is eligible.
-        context = HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=index == 0)})
+        context = HitContext(character_inputs={'skirk': SkirkHitInputs(wither_ready=index == 0)})
         next_request = make_followup_request(request, followup, hit_context=context)
         hit = calculate_action(next_request, print_buffs=print_buffs)
         print(f'  {followup.skill.name}: {hit.damages[0].expected:.2f}')
@@ -58,10 +58,10 @@ def main():
     req = setup(args.constellation, args.refinement)
     req, _ = evaluate(req, skirk.cast_skill(), **options)
     req, _ = evaluate(req, skirk.cast_burst_extinction(), **options)
-    req, _ = evaluate(req, skirk.cast_flash_normal_attack_1(), contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)})], **options)
+    req, _ = evaluate(req, skirk.cast_flash_normal_attack_1(), contexts=[HitContext(character_inputs={'skirk': SkirkHitInputs(wither_ready=True)})], **options)
     # Split N3 to allow C6 follow-ups between its two primary hits.
-    req, _ = evaluate(req, skirk.cast_flash_normal_attack_3_hit_1(), contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True, c6_ready=True)})], **options)
-    req, _ = evaluate(req, skirk.cast_flash_normal_attack_3_hit_2(), contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=False, c6_ready=False)})], **options)
+    req, _ = evaluate(req, skirk.cast_flash_normal_attack_3_hit_1(), contexts=[HitContext(character_inputs={'skirk': SkirkHitInputs(wither_ready=True, c6_ready=True)})], **options)
+    req, _ = evaluate(req, skirk.cast_flash_normal_attack_3_hit_2(), contexts=[HitContext(character_inputs={'skirk': SkirkHitInputs(wither_ready=False, c6_ready=False)})], **options)
     print('剩余凋尽次数：', req.character_states[ID].wither_remaining)
     print('\n普通爆发路线（重新初始化）')
     req = setup(args.constellation, args.refinement)

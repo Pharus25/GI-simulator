@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from pydantic import BeforeValidator, SerializeAsAny
 from .base import StrictModel
 from gi_simulator.registry import character_registration, equipment_registration, resolve
+from gi_simulator.identities import resolve_character_id, CharacterMap
 
 
 def validate_payload(registration, field, payload):
@@ -20,11 +21,7 @@ def validate_payload(registration, field, payload):
 
 
 def owner_id(value):
-    if type(value) is int and value > 0:
-        return value
-    if type(value) is str and value.isascii() and value.isdigit() and int(value) > 0:
-        return int(value)
-    raise ValueError('Owner identifiers must be positive integers')
+    return resolve_character_id(value)
 
 
 def checked_mapping(value):
@@ -86,9 +83,16 @@ def require_equipped(request, owner, key):
 def normalize_extensions(request):
     """Normalize only the engine-owned copy after boundary validation."""
     from pydantic import TypeAdapter
+    from .health import HealthState
+    from gi_simulator.equipment.models import EquipmentState
     for field, schema in (('character_states', CharacterStates), ('character_inputs', CharacterInputs),
-                          ('equipment_inputs', EquipmentInputs)):
+                          ('equipment_inputs', EquipmentInputs),
+                          ('health_states', CharacterMap[HealthState]),
+                          ('equipment_states', CharacterMap[EquipmentState])):
         object.__setattr__(request, field, TypeAdapter(schema).validate_python(getattr(request, field)))
     for context in request.hit_contexts or []:
         object.__setattr__(context, 'character_inputs', TypeAdapter(CharacterHitInputs).validate_python(context.character_inputs))
         object.__setattr__(context, 'equipment_inputs', TypeAdapter(EquipmentHitInputs).validate_python(context.equipment_inputs))
+    if request.followup is not None:
+        object.__setattr__(request.followup, 'character_inputs',
+                           TypeAdapter(CharacterInputs).validate_python(request.followup.character_inputs))

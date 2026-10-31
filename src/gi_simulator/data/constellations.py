@@ -12,7 +12,8 @@ CONSTELLATION_PATHS = constellation_paths()
 
 def load_constellations(key: str | int, *, directory=None) -> dict:
     registered = {r.key: (r.character_id, r.constellation_id) for r in characters().values() if r.constellation_id is not None}
-    name = next((name for name, (identity, _) in registered.items() if str(key) in (name, str(identity))), None)
+    normalized = str(key).strip().casefold()
+    name = next((name for name, (identity, _) in registered.items() if normalized in (name.casefold(), str(identity))), None)
     if name is None:
         raise KeyError(f'Unsupported constellation data: {key}')
     data = read_json(f'ChineseSimplified/constellations/{name}.json', directory)

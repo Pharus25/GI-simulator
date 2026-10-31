@@ -5,7 +5,7 @@
 ## 技能与动作
 
 ```python
-from gi_simulator import ActionRequest, PartyMember, load_character, calculate_action, apply_action_result
+from gi_simulator import ActionRequest, PartyMember, load_character, calculate_action, apply_action_result, get_character_report
 from gi_simulator.skills import escoffier
 
 request = ActionRequest(
@@ -49,7 +49,7 @@ member = PartyMember(character=load_character("escoffier"), constellation=6)
 request = ActionRequest(party=[member], action=escoffier.cast_skill())
 result = calculate_action(request)
 request = apply_action_result(request, result)
-print(result.character_reports[10000112].activated_durations)  # 六命时 {'c2': 15, 'c6': 20}
+print(get_character_report(result, "escoffier").activated_durations)  # 六命时 {'c2': 15, 'c6': 20}
 ```
 
 每次计算返回独立结果，不修改输入。计算后使用 `apply_action_result(request, result)` 传递 `result.character_states`；重复计算同一请求不会自动消耗输入中的次数。状态的 `source_id` 为爱可菲角色 ID，来源必须在队伍中，且配置的命座与突破必须满足对应条件。

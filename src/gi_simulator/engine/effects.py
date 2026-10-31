@@ -33,6 +33,8 @@ def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> A
     """
     request.validate_context()
     updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
     for effect in effects:
         effect.validate_target()
         if effect.source_id not in {member.character.id for member in updated.party}:
@@ -89,6 +91,8 @@ def make_followup_request(request: ActionRequest, followup, *, hit_context=None)
         'equipment_inputs': {},
         'combat_events': [],
     })
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
     updated.validate_context()
     return updated
 
@@ -130,8 +134,10 @@ def switch_active_member(request: ActionRequest, active_index: int):
     """
     from gi_simulator.equipment import on_switch
     from gi_simulator.models.actions import ActionEffects
-    changes = on_switch(request, active_index)
     updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
+    changes = on_switch(updated, active_index)
     from gi_simulator.skills.runtime import dispatch_party_hook
     dispatch_party_hook(updated, 'validate_switch', active_index)
     updated.active_index = active_index

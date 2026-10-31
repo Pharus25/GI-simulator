@@ -28,7 +28,7 @@ request = ActionRequest(
         PartyMember(character=load_character('kaeya'), weapon=load_weapon('西风剑')),
     ],
 )
-request = initialize_health(request, {10000015: .35})
+request = initialize_health(request, {"kaeya": .35})
 result = calculate_action(request)
 request = apply_action_result(request, result)
 request, switch_events = switch_active_member(request, 1)
@@ -78,7 +78,7 @@ request = apply_action_result(request, result)
 from gi_simulator import ReactionEvent, NightsoulBurstEvent, record_combat_events
 
 result = record_combat_events(request, [
-    ReactionEvent(source_id=10000140, reaction='freeze', elements=['hydro', 'cryo']),
+    ReactionEvent(source_id="vodyanitsa", reaction='freeze', elements=['hydro', 'cryo']),
 ])
 request = apply_action_result(request, result)
 ```
@@ -99,16 +99,16 @@ request = apply_action_result(request, result)
 ## 星扩散与到期
 
 ```python
-from gi_simulator import VortexEvent, StellarDamageEvent, expire_vodyanitsa
+from gi_simulator import VortexEvent, StellarDamageEvent, expire_vodyanitsa, get_character_report
 
 # Only load the external reaction source's panel; its skills are not simulated here.
 request.party.append(PartyMember(character=load_character('vesna')))
 result = record_combat_events(request, [
-    VortexEvent(kind='vortex_created', source_id=10000143),
-    StellarDamageEvent(source_id=10000143, base_damage=1000),
+    VortexEvent(kind='vortex_created', source_id="vesna"),
+    StellarDamageEvent(source_id="vesna", base_damage=1000),
 ])
 request = apply_action_result(request, result)
-print(result.character_reports[10000140].stellar_modifiers)
+print(get_character_report(result, "vodyanitsa").stellar_modifiers)
 request = expire_vodyanitsa(request, 'song')
 ```
 

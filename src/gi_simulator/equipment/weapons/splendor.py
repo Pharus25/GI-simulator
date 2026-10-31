@@ -44,7 +44,11 @@ class Splendor(EquipmentEffect):
 
 
 def expire_splendor(request, source_id, window):
+    from gi_simulator.identities import resolve_character_id
+    from gi_simulator.models.registered import normalize_extensions
+    source_id = resolve_character_id(source_id)
     updated = request.model_copy(deep=True)
+    normalize_extensions(updated)
     member = next((m for m in updated.party if m.character.id == source_id), None)
     if member is None or member.weapon is None or member.weapon.key != "splendoroftranquilwaters":
         raise ValueError("Splendor expiry requires its equipped holder")

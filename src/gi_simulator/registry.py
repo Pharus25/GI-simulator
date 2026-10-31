@@ -132,8 +132,9 @@ def equipment():
 
 
 def character_registration(identity):
+    key = str(identity).strip().casefold()
     for registration in characters().values():
-        if str(identity) in (registration.key, str(registration.character_id)):
+        if key in (registration.key.casefold(), str(registration.character_id)):
             return registration
     raise ValueError(f'Unknown character registration: {identity}')
 

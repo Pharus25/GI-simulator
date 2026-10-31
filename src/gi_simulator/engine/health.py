@@ -2,6 +2,7 @@
 
 from gi_simulator.models.health import HealthState, HealthEvent
 from gi_simulator.models.actions import ActionEffects
+from gi_simulator.identities import normalize_character_mapping
 
 
 def require_health(request):
@@ -27,7 +28,7 @@ def initialize_health(request, ratios=None):
 
     updated = request.model_copy(deep=True)
     initialize_party(updated)
-    ratios = ratios or {}
+    ratios = normalize_character_mapping({} if ratios is None else ratios)
     if set(ratios) - {m.character.id for m in updated.party}:
         raise ValueError("Unknown health target")
     for index, m in enumerate(updated.party):

@@ -36,7 +36,7 @@ request = ActionRequest(
             substats={}, sets={'深廊终曲': 4},
         ),
     )],
-    character_states={10000114: SkirkState()},
+    character_states={"skirk": SkirkState()},
 )
 
 result = calculate_action(request)  # 战技没有初始伤害；获得资源并开启苍耀窗口
@@ -45,7 +45,7 @@ request.action = skirk.cast_burst_extinction()
 result = calculate_action(request)
 request = apply_action_result(request, result)
 request.action = skirk.cast_flash_normal_attack_1()
-request.hit_contexts = [HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)})]  # 明确确认本次满足 0.1 秒间隔
+request.hit_contexts = [HitContext(character_inputs={"skirk": SkirkHitInputs(wither_ready=True)})]  # 明确确认本次满足 0.1 秒间隔
 result = calculate_action(request, print_buffs=True)
 ```
 
@@ -61,7 +61,7 @@ result = calculate_action(request, print_buffs=True)
 - `absorb_rifts()` 用于长按移动期间再次吸收；强化重击命中、特殊爆发施放也会吸收当前裂隙。
 - `end_stance()` 结束姿态。结束七相一闪时清除资源、凋尽和二命攻击窗口；结束长按移动保留资源。切出七相一闪之前必须显式结束姿态。
 - `cast_burst()` 根据姿态选择爆发；也可用 `cast_burst_ruin()` / `cast_burst_extinction()` 明确选择。
-- `record_rift()` 配合 `character_inputs={10000114: SkirkInputs(rift_created=True)}` 记录已确认的反应事件与 2.5 秒触发间隔。队友 action 也可携带该标记，事件在其结算后记录，不计算反应附着过程。
+- `record_rift()` 配合 `character_inputs={"skirk": SkirkInputs(rift_created=True)}` 记录已确认的反应事件与 2.5 秒触发间隔。队友 action 也可携带该标记，事件在其结算后记录，不计算反应附着过程。
 - `receive_hit()` 配合 `incoming_damage` 处理六命受击分支；返回减伤后的数值和三次重击类追击，不改变角色生命值。
 
 所有等级默认按基础天赋处理。丝柯克 C3 提升爆发，C5 提升战技；符合纯水冰且两种元素都存在的队伍条件时，战技额外 +1。`level_mode='final'` 表示已经包含这些加级，最高 15 级。七相一闪的普攻、重击、下落攻击读取战技倍率，伤害分类仍分别是普攻、重击、下落攻击。
@@ -75,7 +75,7 @@ result = calculate_action(request, print_buffs=True)
 | `stance` | `normal`、`flash` 或 `hold` |
 | `subtlety` | 当前蛇之狡谋，0–100；不等于元素能量 |
 | `void_rifts` | 调用者确认当前可吸收的裂隙数，0–3 |
-| `crossing_sources` | 有效死河渡断的队友角色 ID，同来源只占一层 |
+| `crossing_sources` | 有效死河渡断的队友英文键或 ID，例如 `["escoffier", "kaeya"]`；内部保存 ID，同来源只占一层 |
 | `wither_remaining` / `wither_rifts` / `wither_level` | 凋尽剩余次数、施放时吸收数量、施放时最终爆发等级 |
 | `c2_active` | 二命攻击窗口是否仍然有效 |
 | `c6_stacks` | 当前有效六命层数，0–3 |
@@ -94,7 +94,7 @@ result = calculate_action(request, print_buffs=True)
 request = apply_action_result(request, result)
 for followup in result.followups:
     # 每次都使用最新回填的状态；此处资格必须由调用者按实际间隔决定。
-    next_request = make_followup_request(request, followup, hit_context=HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=False)}))
+    next_request = make_followup_request(request, followup, hit_context=HitContext(character_inputs={"skirk": SkirkHitInputs(wither_ready=False)}))
     hit = calculate_action(next_request)
     request = apply_action_result(request, hit)
 ```
@@ -143,7 +143,8 @@ from gi_simulator import (ActionRequest, PartyMember, SkirkState, HitContext,
     calculate_action, apply_action_result, load_character, make_followup_request)
 from gi_simulator.skills import skirk
 
-SKIRK_ID = 10000114
+from gi_simulator import resolve_character_id
+SKIRK_ID = resolve_character_id("skirk")
 
 def advance(request, action, **changes):
     request = request.model_copy(deep=True, update={"action": action, **changes})
@@ -158,7 +159,7 @@ hold, result = advance(hold, skirk.cast_hold_skill())
 for followup in result.followups:
     followup_request = make_followup_request(hold, followup)
     hold = apply_action_result(hold, calculate_action(followup_request))
-hold, _ = advance(hold, skirk.record_rift(), character_inputs={10000114: SkirkInputs(rift_created=True)})
+hold, _ = advance(hold, skirk.record_rift(), character_inputs={"skirk": SkirkInputs(rift_created=True)})
 hold, absorption = advance(hold, skirk.absorb_rifts())
 for followup in absorption.followups:
     followup_request = make_followup_request(hold, followup)

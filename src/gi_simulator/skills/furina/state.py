@@ -266,6 +266,8 @@ def on_health_events(request, events, effects):
 
 def expire_furina(request, window):
     updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
     state = updated.character_states[ID]
     if window == "burst":
         state.fanfare = 0

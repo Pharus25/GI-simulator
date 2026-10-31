@@ -2,7 +2,9 @@
 
 from enka.models.gi import Character
 from gi_simulator.equipment.artifacts.builds import artifacts_from_stats, artifacts_from_rolls
-from gi_simulator.integrations.enka import artifacts_from_enka, fetch_enka_characters
+from gi_simulator.integrations.enka import artifacts_from_enka, fetch_enka_characters, select_enka_character
+from gi_simulator.identities import resolve_character_id
+from gi_simulator.state_access import get_character_state, get_equipment_state, get_health_state, get_character_report
 
 from gi_simulator.data import load_character, load_skill_parameters
 from gi_simulator.equipment.weapons.builds import load_weapon
@@ -22,7 +24,8 @@ __all__ = [
     "load_constellations", "ConstellationResult",
     "WeaponBuild", "load_weapon",
     "ArtifactBuild", "ArtifactPiece", "artifacts_from_stats", "artifacts_from_rolls",
-    "artifacts_from_enka", "fetch_enka_characters",
+    "artifacts_from_enka", "fetch_enka_characters", "select_enka_character", "resolve_character_id",
+    "get_character_state", "get_equipment_state", "get_health_state", "get_character_report",
     "Buff", "Character", "DamageBreakdown", "DamageResult",
     "Element", "Enemy", "Reaction", "ScalingStat", "SimulationRequest", "Skill",
     "calculate_damage", "load_character", "load_skill_parameters",

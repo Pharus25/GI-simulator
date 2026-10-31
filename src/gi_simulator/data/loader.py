@@ -27,7 +27,7 @@ _STAT_TYPES = {
     "rock_damage_bonus": FightPropType.FIGHT_PROP_ROCK_ADD_HURT,
 }
 
-def load_skill_parameters(character_key: str, *, level: int = 10) -> dict:
+def load_skill_parameters(character_key: str | int, *, level: int = 10) -> dict:
     """Read imported skill parameters at one talent level; ratios stay ratios.
 
     Includes healing coefficients/flat values without treating healing as damage.
@@ -35,6 +35,8 @@ def load_skill_parameters(character_key: str, *, level: int = 10) -> dict:
     """
     if type(level) is not int or not 1 <= level <= 15:
         raise ValueError("Skill level must be an integer from 1 to 15")
+    from gi_simulator.registry import character_registration
+    character_key = character_registration(character_key).key
 
     def select(values):
         if isinstance(values[0], list):
@@ -45,7 +47,7 @@ def load_skill_parameters(character_key: str, *, level: int = 10) -> dict:
             read_skill_parameters(character_key).items()}
 
 
-def load_character(key: str, *, level: int | None = None, ascension: int | None = None) -> Character:
+def load_character(key: str | int, *, level: int | None = None, ascension: int | None = None) -> Character:
     """Load upstream character data directly into the existing Enka model."""
     level = 90 if level is None else level
     ascension = 6 if ascension is None else ascension
@@ -60,11 +62,12 @@ def load_character(key: str, *, level: int | None = None, ascension: int | None 
 
 def _resolve_character(snapshot: dict, key: str) -> tuple[str, str]:
     """Resolve IDs/names and retain Enka's multi-element form identifiers."""
+    key = key.strip().casefold()
     characters = snapshot['characters']
     if key in characters:
         return key, characters[key]['element']
     for source_key, record in characters.items():
-        if key in (record['key'], record['name']):
+        if key in (record['key'].casefold(), record['name'].casefold()):
             return source_key, record['element']
     base, separator, form = key.partition('-')
     forms = {

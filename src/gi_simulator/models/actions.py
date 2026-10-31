@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
+from gi_simulator.identities import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
@@ -39,7 +40,7 @@ class HitContext(StrictModel):
 class SkillAction(StrictModel):
     level_mode: LevelMode = 'base'
     character_key: str
-    character_id: int
+    character_id: CharacterId
     key: str
     level: int = Field(default=10, ge=1, le=15, strict=True)
 
@@ -49,7 +50,7 @@ class AppliedEffect(StrictModel):
     effect_id: str
     exclusive_group: str | None = None
     strength: float = Field(default=0, ge=0, allow_inf_nan=False)
-    source_id: int
+    source_id: CharacterId
     target: Literal['enemy', 'member']
     target_index: int | None = Field(default=None, ge=0, strict=True)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
@@ -82,7 +83,7 @@ class PartyMember(StrictModel):
 
 
 class FollowupAction(StrictModel):
-    source_id: int
+    source_id: CharacterId
     skill: Skill
     reason: str
     phase: Literal['before_new_effects', 'after_cast', 'after_hit']
@@ -91,12 +92,12 @@ class FollowupAction(StrictModel):
 
 
 class ActionRequest(StrictModel):
-    health_states: dict[int, HealthState] = Field(default_factory=dict)
+    health_states: CharacterMap[HealthState] = Field(default_factory=dict)
     character_inputs: CharacterInputs = Field(default_factory=dict)
     equipment_inputs: EquipmentInputs = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
     combat_events: list[CombatEvent] = Field(default_factory=list)
-    equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
+    equipment_states: CharacterMap[EquipmentState] = Field(default_factory=dict)
     hit_contexts: list[HitContext] | None = None
     cast_type: Literal['skill', 'burst'] | None = None
     followup: FollowupAction | None = None
@@ -114,6 +115,20 @@ class ActionRequest(StrictModel):
     @model_validator(mode='after')
     def validate_context(self):
         # Also called by execution helpers because list mutations bypass assignment validation.
+        owners = [self.character_states, self.character_inputs, self.equipment_inputs,
+                  self.health_states, self.equipment_states]
+        for context in self.hit_contexts or []:
+            owners.extend((context.character_inputs, context.equipment_inputs))
+        if self.followup is not None:
+            owners.append(self.followup.character_inputs)
+        if any(type(key) is not int for entries in owners for key in entries):
+            # model_copy(update=...) and nested dict writes bypass field validators.
+            # Validate a canonical copy without changing the caller's snapshot.
+            from .registered import normalize_extensions
+            checked = self.model_copy(deep=True)
+            normalize_extensions(checked)
+            checked.validate_context()
+            return self
         if isinstance(self.action, SkillAction):
             SkillAction.model_validate(self.action.model_dump())
         if not 1 <= len(self.party) <= 4:
@@ -211,7 +226,7 @@ class HealingEffect(StrictModel):
 class PeriodicEffect(StrictModel):
     """Describes a follow-up; callers decide when to evaluate its action."""
     effect_id: str
-    source_id: int
+    source_id: CharacterId
     name: str
     target: Literal['enemy', 'active', 'party', 'caster']
     duration: float = Field(gt=0, allow_inf_nan=False)
@@ -242,10 +257,10 @@ class ActionResult(StrictModel):
     energy_events: list[EnergyEvent] = Field(default_factory=list)
     character_reports: CharacterReports = Field(default_factory=dict)
     combat_statuses: list[CombatStatus] = Field(default_factory=list)
-    health_states: dict[int, HealthState] = Field(default_factory=dict)
+    health_states: CharacterMap[HealthState] = Field(default_factory=dict)
     health_events: list[HealthEvent] = Field(default_factory=list)
     character_states: CharacterStates = Field(default_factory=dict)
-    equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
+    equipment_states: CharacterMap[EquipmentState] = Field(default_factory=dict)
     followups: list[FollowupAction] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)
     incoming_damage_multiplier: float = 1

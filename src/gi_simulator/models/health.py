@@ -3,6 +3,7 @@
 from typing import Literal
 from pydantic import Field, model_validator
 from .base import StrictModel
+from gi_simulator.identities import CharacterId
 
 
 class HealthState(StrictModel):
@@ -17,15 +18,15 @@ class HealthState(StrictModel):
 
 
 class HealthChange(StrictModel):
-    target_id: int
+    target_id: CharacterId
     amount: float = Field(allow_inf_nan=False)
     reason: Literal["damage", "drain", "healing"]
-    source_id: int
+    source_id: CharacterId
 
 
 class HealthEvent(StrictModel):
-    target_id: int
-    source_id: int
+    target_id: CharacterId
+    source_id: CharacterId
     reason: str
     before: float
     after: float

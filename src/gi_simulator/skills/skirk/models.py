@@ -2,6 +2,7 @@
 from typing import Literal
 from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
+from gi_simulator.identities import CharacterId
 
 
 class SkirkState(StrictModel):
@@ -9,7 +10,7 @@ class SkirkState(StrictModel):
     stance: Literal['normal', 'flash', 'hold'] = 'normal'
     subtlety: float = Field(default=0, ge=0, le=100, allow_inf_nan=False)
     void_rifts: int = Field(default=0, strict=True, ge=0, le=3)
-    crossing_sources: list[int] = Field(default_factory=list, max_length=3)
+    crossing_sources: list[CharacterId] = Field(default_factory=list, max_length=3)
     wither_remaining: int = Field(default=0, strict=True, ge=0, le=10)
     wither_rifts: int = Field(default=0, strict=True, ge=0, le=3)
     wither_level: int = Field(default=10, strict=True, ge=1, le=15)

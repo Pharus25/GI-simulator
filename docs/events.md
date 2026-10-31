@@ -10,7 +10,7 @@
 ```python
 from gi_simulator import Reaction, ReactionEvent, record_combat_events, apply_action_result
 
-event = ReactionEvent(source_id=10000140, reaction=Reaction.FREEZE, elements=['hydro', 'cryo'])
+event = ReactionEvent(source_id="vodyanitsa", reaction=Reaction.FREEZE, elements=['hydro', 'cryo'])
 result = record_combat_events(request, [event])
 request = apply_action_result(request, result)
 ```

@@ -4,7 +4,7 @@
 
 ## 调用方式
 
-先构造 `ActionRequest`，再调用 `initialize_health(request, ratios={角色ID: 比例})`，未指定的队员满血。返回独立请求；当前生命值保存在 `health_states`。`calculate_action()` 返回结果后，通过 `apply_action_result()` 携带全部状态到下一动作。
+先构造 `ActionRequest`，再调用 `initialize_health(request, ratios={"furina": 比例})`，也可使用角色 ID，未指定的队员满血。返回独立请求；当前生命值保存在 `health_states`。`calculate_action()` 返回结果后，通过 `apply_action_result()` 携带全部状态到下一动作。
 
 `furina.cast_skill()`、`cast_burst()`、`cast_usher()`、`cast_chevalmarin()`、`cast_crabaletta()`、`cast_singer_tick()`、`cast_passive_tick()`、`cast_c6_healing_tick()` 是显式动作；普通攻击、重击、下落和始基力也有 `cast_*` 接口。直接单段 `calculate_damage()` 只计算所提供的倍率与 Buff；角色事件应走 `calculate_action()`。
 
@@ -51,7 +51,8 @@ from gi_simulator import (
 )
 from gi_simulator.skills import furina, escoffier
 
-FURINA_ID = 10000089
+from gi_simulator import resolve_character_id
+FURINA_ID = resolve_character_id("furina")
 
 def new_request(cons=0, with_weapon=False):
     artifacts = artifacts_from_stats(
@@ -110,7 +111,7 @@ pneuma, _ = step(new_request(), furina.cast_skill())
 pneuma, _ = step(pneuma, furina.cast_charged_attack())
 print(pneuma.character_states[FURINA_ID].alignment)  # pneuma
 pneuma, healing = step(pneuma, furina.cast_singer_tick())
-pneuma, arkhe = step(pneuma, furina.cast_arkhe(), character_inputs={10000089: FurinaTriggers(arkhe_ready=True)})
+pneuma, arkhe = step(pneuma, furina.cast_arkhe(), character_inputs={"furina": FurinaTriggers(arkhe_ready=True)})
 
 # 全队满血时爱可菲爆发产生溢出，且当前前台为芙宁娜。
 passive, result = step(new_request(), escoffier.cast_burst(), caster_index=1)
@@ -142,16 +143,16 @@ c2, events, effects = apply_health_changes(c2, [
 print(c2.character_states[FURINA_ID].fanfare)  # 150 + 35
 
 c4, _ = step(new_request(cons=4), furina.cast_skill())
-c4, _ = step(c4, furina.cast_usher(), character_inputs={10000089: FurinaTriggers(c4_ready=True)})
+c4, _ = step(c4, furina.cast_usher(), character_inputs={"furina": FurinaTriggers(c4_ready=True)})
 print(c4.equipment_states[FURINA_ID].energy)
 
 c6, _ = step(new_request(cons=6), furina.cast_skill())
-c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
+c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={"furina": FurinaTriggers(c6_ready=True)})
 print(c6.character_states[FURINA_ID].c6_remaining)  # 5
 c6, result = step(c6, furina.cast_c6_healing_tick())
 # 这次重击仍使用荒性，结算后才切到芒性。
-c6, _ = step(c6, furina.cast_charged_attack(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
-c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
+c6, _ = step(c6, furina.cast_charged_attack(), character_inputs={"furina": FurinaTriggers(c6_ready=True)})
+c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={"furina": FurinaTriggers(c6_ready=True)})
 print(result.damages[0].breakdown.additive_base_damage)
 ```
 
@@ -164,8 +165,8 @@ weapon_request, _ = step(new_request(with_weapon=True), furina.cast_skill())
 weapon_request, result = step(weapon_request, furina.cast_usher(), active_index=1, equipment_inputs={FURINA_ID: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}})
 print(weapon_request.equipment_states[FURINA_ID].effect('weapon:splendoroftranquilwaters'))
 # 以下调用代表调用方已经确认相应窗口到期。
-weapon_request = expire_splendor(weapon_request, FURINA_ID, "skill")
-weapon_request = expire_splendor(weapon_request, FURINA_ID, "hp")
+weapon_request = expire_splendor(weapon_request, "furina", "skill")
+weapon_request = expire_splendor(weapon_request, "furina", "hp")
 c2 = expire_furina(c2, "burst")
 c6 = expire_furina(c6, "c6")
 c6 = expire_furina(c6, "c6_healing")

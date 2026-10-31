@@ -49,7 +49,9 @@ artifacts = artifacts_from_stats(
 )
 ```
 
-角色可用中文名、英文键或 ID 加载，默认 90 级、突破 6。武器可用中文名、英文键或 ID，默认 90 级、突破 6、精炼 1；武器类型须与角色匹配。
+角色可用中文名、英文键或 ID 加载，默认 90 级、突破 6。角色英文键忽略大小写和首尾空格，例如 `" Furina "`。武器可用中文名、英文键或 ID，默认 90 级、突破 6、精炼 1；武器类型须与角色匹配。
+
+血量、角色/装备状态、触发输入及外部事件的角色参数也接受英文键，例如 `"furina"`、`"skirk"`、`"kaeya"`；旧数字 ID 和数字字符串继续兼容。入口统一转换为整数 ID，结果和序列化中的角色标识保持 ID。同一容器同时传角色名和对应 ID 会报重复来源错误。`resolve_character_id("kaeya")` 可显式取得 ID；已注册角色无需读取资源，其他英文键按需读取本地角色元数据。
 
 目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
 
@@ -80,11 +82,11 @@ print(roll_build.substats)
 以下函数需要联网和真实 UID，定义后由调用方传入 UID 执行：
 
 ```python
-from gi_simulator import fetch_enka_characters, artifacts_from_enka
+from gi_simulator import fetch_enka_characters, select_enka_character, artifacts_from_enka
 
 async def import_artifacts(uid):
     characters = await fetch_enka_characters(uid)
-    donor = next(c for c in characters if c.id == 10000112)
+    donor = select_enka_character(characters, "escoffier")
     return artifacts_from_enka(donor)
 ```
 
@@ -202,7 +204,7 @@ print(healing_result.amount)
 ```python
 from gi_simulator import initialize_health
 
-health_request = initialize_health(request, ratios={10000112: 0.5})
+health_request = initialize_health(request, ratios={"escoffier": 0.5})
 health_request.action = escoffier.cast_burst()
 health_result = calculate_action(health_request)
 for event in health_result.health_events:
@@ -210,7 +212,7 @@ for event in health_result.health_events:
 health_request = apply_action_result(health_request, health_result)
 ```
 
-`ratios` 按角色 ID 指定生命比例，未指定者默认满血。`healings` 保留理论治疗量，`health_events` 区分实际变化与溢出；结果中 `health_states` 保存各角色血量。生命值上限变化按保持生命比例同步，不作为新的治疗或扣血事件。
+`ratios` 按角色英文键或 ID 指定生命比例，未指定者默认满血。`healings` 保留理论治疗量，`health_events` 区分实际变化与溢出；结果中 `health_states` 保存各角色血量。生命值上限变化按保持生命比例同步，不作为新的治疗或扣血事件。
 
 外部伤害也可显式注入：
 
@@ -218,7 +220,7 @@ health_request = apply_action_result(health_request, health_result)
 from gi_simulator import HealthChange, apply_health_changes
 
 health_request, events, effects = apply_health_changes(health_request, [
-    HealthChange(source_id=10000112, target_id=10000112, amount=-1000, reason="damage"),
+    HealthChange(source_id="escoffier", target_id="escoffier", amount=-1000, reason="damage"),
 ])
 ```
 
@@ -230,6 +232,7 @@ health_request, events, effects = apply_health_changes(health_request, [
 
 ```python
 from gi_simulator import switch_active_member
+from gi_simulator import get_equipment_state
 
 request, switch_events = switch_active_member(request, 1)
 request.action = escoffier.cast_skill_tick()
@@ -237,7 +240,7 @@ backstage_result = calculate_action(request)
 request = apply_action_result(request, backstage_result)
 request, switch_events = switch_active_member(request, 0)
 # 调用方确认登场两秒已经结束后：
-request.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch = False
+get_equipment_state(request, "escoffier").effect('artifact:goldentroupe').recent_switch = False
 ```
 
 切人不会改变施法者或动作，不会自动执行攻击；切到当前角色不会刷新窗口。直接赋值 `active_index` 只适合构造前后台快照，不产生切人事件。
@@ -249,7 +252,7 @@ request.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch
 | 计算入口 | 状态参数 |
 | --- | --- |
 | 单段伤害 `SimulationRequest` | `equipment_state` |
-| 队伍动作 `ActionRequest` | `equipment_states[角色ID]` |
+| 队伍动作 `ActionRequest` | 输入 `equipment_states={"escoffier": state}`，读取 `get_equipment_state(request, "escoffier")` |
 | 独立治疗 `HealingRequest` | `caster_equipment_state`、`target_equipment_state` |
 
 构造独立“刚登场”快照：
@@ -272,7 +275,7 @@ snapshot_result = calculate_damage(SimulationRequest(
 | 黄金剧团登场窗口 | `state.effect('artifact:goldentroupe').recent_switch = False` |
 | 苍耀窗口 | `state.effect('weapon:azurelight').active = False` |
 | 深廊终曲某类禁用窗口 | 将 `state.effect('artifact:finaleofthedeepgalleries').normal_blocked` 或 `burst_blocked` 设为 `False` |
-| 静水增伤/生命窗口 | `expire_splendor(request, 持有者ID, "skill"或"hp")`，接收返回的新请求 |
+| 静水增伤/生命窗口 | `expire_splendor(request, "furina", "skill"或"hp")`，接收返回的新请求 |
 | 角色专属效果 | 使用角色文档中的状态字段或到期助手 |
 
 `EquipmentState.energy` 保存调用方提供的当前能量，用于条件判断。同一装备的不同持有者状态互不共享。自定义战技动作需通过 `cast_type="skill"` 明确施放事件，单纯 `damage_type="skill"` 不代表重新施放。
@@ -330,6 +333,16 @@ python -m examples.vodyanitsa
 `equipment_inputs[持有者ID]["weapon:武器键"或"artifact:套装键"]`。
 逐段输入放在 `HitContext` 的同名容器中，`apply_action_result()` 会清空一次性资格。
 装备状态放在 `EquipmentState.effects[装备键]`；`state.effect(装备键)` 可显式创建默认状态槽。
-爱可菲命座报告位于 `result.character_reports[10000112]`；
-沃雅妮莎星扩散报告位于 `result.character_reports[10000140].stellar_modifiers`。
+按英文键读取状态与报告：
+
+```python
+from gi_simulator import (
+    get_character_state, get_equipment_state, get_health_state, get_character_report,
+)
+
+state = get_character_state(request, "escoffier")
+report = get_character_report(action_result, "escoffier")
+```
+
+状态助手可读取 `ActionRequest` 或 `ActionResult`，报告助手读取 `ActionResult`。它们返回现有对象，未初始化的状态或未产生的报告抛出 `KeyError`。底层字典仍以整数 ID 为键，直接下标访问时使用 ID；输入可写 `character_states={"escoffier": state}`。沃雅妮莎星扩散修正可用 `get_character_report(result, "vodyanitsa").stellar_modifiers` 读取。
 新增内容的注册、状态模型和通知约定见 [扩展开发说明](docs/extensions.md)。

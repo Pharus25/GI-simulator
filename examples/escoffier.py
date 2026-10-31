@@ -10,7 +10,7 @@ from enka.enums.gi import FightPropType
 
 from gi_simulator import (
     ActionRequest, Buff, Enemy, PartyMember, apply_action_result, artifacts_from_stats,
-    calculate_action, load_character, load_weapon,
+    calculate_action, load_character, load_weapon, get_character_state, resolve_character_id,
 )
 from gi_simulator.engine.stats import fight_value
 from gi_simulator.skills import escoffier
@@ -111,7 +111,7 @@ def damage_rows(request):
         current.action = escoffier.cast_skill_tick(level=10)
         rows.append((f'战技持续·{label}', calculate_action(current).damages[0]))
         current.action = escoffier.cast_c6_followup()
-        current.character_states[10000112].c6_ready = True
+        get_character_state(current, 'escoffier').c6_ready = True
         rows.append((f'六命追加·{label}', calculate_action(current).damages[0]))
     current = position(request)
     current.action = escoffier.cast_burst(level=10)
@@ -126,11 +126,11 @@ def healing_rows(request):
     rows = [('爆发初始治疗·每人', result.healings[0].healing.amount)]
     # Deliberately carry only the C4 counter here. Applying the NEW weapon buff
     # would mix the two comparison columns. Each row is an independent sample.
-    current.character_states[10000112] = result.character_states[10000112].model_copy(deep=True)
+    current.character_states[resolve_character_id('escoffier')] = get_character_state(result, 'escoffier').model_copy(deep=True)
     current.action = escoffier.recovery_tick()
     for mode, label in [('none', '康复食疗·四命未触发'),
                         ('triggered', '康复食疗·四命触发'), ('expected', '康复食疗·期望')]:
-        current.character_states[10000112].c4_mode = mode
+        get_character_state(current, 'escoffier').c4_mode = mode
         rows.append((label, calculate_action(current).healings[0].healing.amount))
     return rows
 

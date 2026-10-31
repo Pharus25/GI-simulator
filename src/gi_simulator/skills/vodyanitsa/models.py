@@ -1,23 +1,24 @@
 from typing import Literal
 from pydantic import Field, model_validator
 from gi_simulator.models.base import StrictModel
+from gi_simulator.identities import CharacterId
 
 
 class VortexEvent(StrictModel):
     kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered', 'starlight_created']
-    source_id: int
+    source_id: CharacterId
 
 
 class StellarDamageEvent(StrictModel):
     """External base reaction damage, before Vodyanitsa's modifiers."""
     kind: Literal['stellar_damage'] = 'stellar_damage'
-    source_id: int
+    source_id: CharacterId
     base_damage: float = Field(ge=0, allow_inf_nan=False)
 
 
 class StellarModifier(StrictModel):
     """Ratios, not percentages; the external reaction formula applies them."""
-    source_id: int
+    source_id: CharacterId
     base_damage: float
     additive_base_damage: float = 0
     crit_damage_bonus: float = 0
