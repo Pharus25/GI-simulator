@@ -1,3 +1,4 @@
+from gi_simulator import SkirkInputs, SkirkHitInputs
 """Skirk's explicit state and damage arithmetic, including mixed-party interactions."""
 import copy
 import json
@@ -5,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from gi_simulator import (
-    ActionRequest, Buff, ConstellationContext, EquipmentState, HitContext, PartyMember,
+    ActionRequest, Buff, EscoffierState, EquipmentState, HitContext, PartyMember,
     SimulationRequest, SkirkState, Skill, apply_action_result, calculate_action,
     calculate_damage, load_character, load_weapon, make_followup_request,
 )
@@ -29,11 +30,13 @@ def carry(req, action, **kwargs):
     return apply_action_result(req, result), result
 
 
-@pytest.mark.parametrize('key', list(skirk._DAMAGE_COMPONENTS))
+@pytest.mark.parametrize('key', [k for k, c in skirk.DEFINITION.components.items() if c.fixed_multiplier is None])
 @pytest.mark.parametrize('level', [1, 10, 15])
 def test_component_mapping_matches_pinned_arrays(key, level):
     fixture = json.loads(Path(__file__).with_name('fixtures').joinpath('skirk/stats/talents.json').read_text())['skirk']
-    combat, param, element, _, kind = skirk._DAMAGE_COMPONENTS[key]
+    component = skirk.DEFINITION.components[key]
+    combat, param, element, _ = component.rule
+    kind = component.damage_type
     skill = getattr(skirk, key)(level=level)
     assert skill.multiplier == pytest.approx(fixture[combat][param][level - 1])
     assert skill.damage_type == kind
@@ -116,7 +119,7 @@ def test_extinction_establishes_wither_and_explicit_gate(rifts):
     req.action=skirk.cast_flash_normal_attack_3()
     with pytest.raises(ValueError,match='wither_ready'):
         calculate_action(req)
-    req.hit_contexts=[HitContext(wither_ready=True),HitContext(wither_ready=False)]
+    req.hit_contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)}),HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=False)})]
     result=calculate_action(req)
     assert result.character_states[ID].wither_remaining == 9
     assert result.damages[0].breakdown.damage_bonus_multiplier == pytest.approx(1+parameter('combat3',f'param{4+rifts}',10))
@@ -126,10 +129,10 @@ def test_extinction_establishes_wither_and_explicit_gate(rifts):
 
 def test_last_wither_charge_and_misses():
     req=request(skirk.cast_flash_normal_attack_3(),state=SkirkState(stance='flash',subtlety=1,wither_remaining=1))
-    req.hit_contexts=[HitContext(hit=False,wither_ready=True),HitContext(wither_ready=True)]
+    req.hit_contexts=[HitContext(hit=False, character_inputs={10000114: SkirkHitInputs(wither_ready=True)}),HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)})]
     result=calculate_action(req)
     assert len(result.damages)==1 and result.character_states[ID].wither_remaining==0
-    req.hit_contexts=[HitContext(wither_ready=True),HitContext(wither_ready=True)]
+    req.hit_contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)}),HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)})]
     result=calculate_action(req)
     assert result.damages[0].breakdown.damage_bonus_multiplier>1
     assert result.damages[1].breakdown.damage_bonus_multiplier==1
@@ -163,13 +166,13 @@ def test_crossing_multiplier_and_c4_are_separate(stacks,normal,burst,attack):
 def test_escoffier_c2_addition_is_not_multiplied_by_skirk_a4():
     req=request(skirk.cast_flash_normal_attack_3(),party=True,state=SkirkState(stance='flash',subtlety=45,crossing_sources=[10000112,10000015,10000014]))
     req.party[1].constellation=2
-    req.constellation_context=ConstellationContext(c2_stacks=1)
+    req.character_states[10000112]=EscoffierState(c2_stacks=1)
     result=calculate_action(req)
     first,second=result.damages
     a,b=first.breakdown,second.breakdown
     assert a.additive_base_damage>0 and b.additive_base_damage==0
     assert first.non_critical==pytest.approx((a.scaling_stat_value*a.skill_multiplier*1.7+a.additive_base_damage)*a.damage_bonus_multiplier*a.defense_multiplier*a.resistance_multiplier)
-    assert result.constellations.context.c2_stacks==0
+    assert result.character_states[10000112].c2_stacks==0
 
 
 def test_c1_precedes_new_c2_and_followup_state_carry():
@@ -190,7 +193,7 @@ def test_c6_normal_trigger_is_explicit_and_does_not_recurse():
     req=request(skirk.cast_flash_normal_attack_3(),cons=6,state=SkirkState(stance='flash',subtlety=55,c6_stacks=3))
     with pytest.raises(ValueError,match='c6_ready'):
         calculate_action(req)
-    req.hit_contexts=[HitContext(c6_ready=True),HitContext(c6_ready=False)]
+    req.hit_contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(c6_ready=True)}),HitContext(character_inputs={10000114: SkirkHitInputs(c6_ready=False)})]
     result=calculate_action(req)
     assert len(result.followups)==3 and result.character_states[ID].c6_stacks==2
     req=apply_action_result(req,result)
@@ -231,7 +234,7 @@ def test_rift_generation_requires_confirmation_and_caps():
     req=request(skirk.record_rift(),state=SkirkState(void_rifts=3))
     with pytest.raises(ValueError,match='Confirm'):
         calculate_action(req)
-    req.rift_created=True
+    req.character_inputs={10000114: SkirkInputs(rift_created=True)}
     assert calculate_action(req).character_states[ID].void_rifts==3
 
 
@@ -249,7 +252,7 @@ def test_state_validation_and_default_silent(capsys):
 def test_explicit_single_hits_allow_c6_wither_interleaving():
     state=SkirkState(stance='flash',subtlety=55,c6_stacks=1,wither_remaining=1)
     req=request(skirk.cast_flash_normal_attack_3(),cons=6,state=state)
-    req.hit_contexts=[HitContext(wither_ready=False,c6_ready=True),HitContext(wither_ready=True,c6_ready=False)]
+    req.hit_contexts=[HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=False, c6_ready=True)}),HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True, c6_ready=False)})]
     with pytest.raises(ValueError,match='single-hit'):
         calculate_action(req)
     req.action=skirk.cast_flash_normal_attack_3_hit_1()
@@ -258,7 +261,7 @@ def test_explicit_single_hits_allow_c6_wither_interleaving():
     assert result.character_states[ID].wither_remaining==1
     req=apply_action_result(req,result)
     for index,followup in enumerate(result.followups):
-        pending=make_followup_request(req,followup,hit_context=HitContext(wither_ready=index==0))
+        pending=make_followup_request(req, followup, hit_context=HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=index == 0)}))
         step=calculate_action(pending)
         assert ('凋尽' in step.buff_log[0])==(index==0)
         req=apply_action_result(req,step)

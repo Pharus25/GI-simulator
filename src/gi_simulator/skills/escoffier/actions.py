@@ -1,15 +1,14 @@
 """爱可菲：手写的单段伤害接口、完整施放接口、天赋与命座规则。"""
 from enka.enums.gi import Element
 
-from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
 from gi_simulator.models.actions import (
     ActionEffects, ActionRequest, AppliedEffect, HealingEffect, PeriodicEffect, SkillAction,
 )
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.healing import Healing
-from gi_simulator.models.skill import Skill, SkillSource
-from gi_simulator.models.constellations import LevelMode, constellation_level, talent_level
+from gi_simulator.models.skill import Skill
+from gi_simulator.models.constellations import LevelMode, constellation_level
 
 __all__ = [
     'normal_attack_1', 'normal_attack_2', 'normal_attack_3_hit_1', 'normal_attack_3_hit_2',
@@ -22,37 +21,31 @@ __all__ = [
 ]
 
 # 仅保存参数位置和伤害类型；倍率与技能名称从上游 JSON 读取。
-_DAMAGE_COMPONENTS = {
-    'normal_attack_1': ('combat1', 'param1', 'none', 'attack'),
-    'normal_attack_2': ('combat1', 'param2', 'none', 'attack'),
-    'normal_attack_3_hit_1': ('combat1', 'param3', 'none', 'attack'),
-    'normal_attack_3_hit_2': ('combat1', 'param4', 'none', 'attack'),
-    'charged_attack': ('combat1', 'param5', 'none', 'attack'),
-    'plunge_collision': ('combat1', 'param7', 'none', 'attack'),
-    'low_plunge': ('combat1', 'param8', 'none', 'attack'),
-    'high_plunge': ('combat1', 'param9', 'none', 'attack'),
-    'skill_initial': ('combat2', 'param1', 'ice', 'attack'),
-    'skill_tick': ('combat2', 'param2', 'ice', 'attack'),
-    'arkhe': ('combat2', 'param4', 'ice', 'attack'),
-    'burst': ('combat3', 'param1', 'ice', 'attack'),
-}
+from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
+
+CHARACTER_ID = 10000112
+
+DEFINITION = CharacterDefinition('escoffier', CHARACTER_ID, {
+    'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
+    'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
+    'normal_attack_3_hit_1': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
+    'normal_attack_3_hit_2': DamageComponent('combat1', 'param4', 'none', 'attack', 'normal'),
+    'charged_attack': DamageComponent('combat1', 'param5', 'none', 'attack', 'charged'),
+    'plunge_collision': DamageComponent('combat1', 'param7', 'none', 'attack', 'plunge'),
+    'low_plunge': DamageComponent('combat1', 'param8', 'none', 'attack', 'plunge'),
+    'high_plunge': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
+    'skill_initial': DamageComponent('combat2', 'param1', 'ice', 'attack', 'skill'),
+    'skill_tick': DamageComponent('combat2', 'param2', 'ice', 'attack', 'skill'),
+    'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', None),
+    'burst': DamageComponent('combat3', 'param1', 'ice', 'attack', 'burst'),
+    'c6_followup': DamageComponent(None, None, 'ice', damage_type='skill', fixed_multiplier=500, name='特级冻霜芭菲'),
+})
+_DAMAGE_COMPONENTS = DEFINITION.components
+talent_level = DEFINITION.talent_level
 
 
-def _damage(name: str, *, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    skill = read_damage_skill('escoffier', _DAMAGE_COMPONENTS[name], level=level)
-    skill.source = SkillSource(character_id=CHARACTER_ID, character_key='escoffier', key=name,
-                               level=10 if level is None else level, level_mode=level_mode)
-    if name.startswith('normal_'):
-        skill.damage_type = 'normal'
-    elif name == 'charged_attack':
-        skill.damage_type = 'charged'
-    elif name in ('plunge_collision', 'low_plunge', 'high_plunge'):
-        skill.damage_type = 'plunge'
-    elif name in ('skill_initial', 'skill_tick'):
-        skill.damage_type = 'skill'
-    elif name == 'burst':
-        skill.damage_type = 'burst'
-    return skill
+def _damage(name, *, level=None, level_mode='base'):
+    return DEFINITION.damage(name, level, level_mode)
 
 
 def normal_attack_1(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
@@ -115,7 +108,6 @@ def burst(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
     return _damage('burst', level=level, level_mode=level_mode)
 
 
-CHARACTER_ID = 10000112
 # ChineseSimplified/talents/escoffier.json passive1 / passive2.
 # These constants occur in descriptions, not in level-dependent numeric arrays.
 RECOVERY_PERCENT = 138.24
@@ -192,9 +184,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     base_level = level
     cons = constellation_level(caster, request.party[request.caster_index].constellation)
     combat = 'combat2' if key in ('skill', 'skill_tick') else 'combat3' if key == 'burst' else 'combat1'
-    from .. import team_skill_bonus
-    bonus = team_skill_bonus(request) if combat == 'combat2' and request.action.level_mode == 'base' else 0
-    level = talent_level(combat, min(15, level + bonus), cons, request.action.level_mode)
+    level = DEFINITION.action_level(request, combat)
     if not 1 <= level <= 15:
         raise ValueError('Skill level must be between 1 and 15')
     basic_attacks = {
@@ -213,12 +203,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         raise ValueError(f'Unsupported Escoffier action: {key}')
     ascension = caster.ascension
     text = read_json('ChineseSimplified/talents/escoffier.json')
-    values = read_json('stats/talents.json')['escoffier']
-
     def parameter(combat, param):
-        array = values[combat][param]
-        validate_skill_arrays({param: array})
-        return array[level - 1]
+        return DEFINITION.parameter(combat, param, level)
 
     effects = ActionEffects()
     if key == 'recovery_tick':
@@ -272,8 +258,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
 
 def validate_data(directory) -> None:
     """Validate every upstream parameter used by this character before installation."""
-    for rule in _DAMAGE_COMPONENTS.values():
-        read_damage_skill('escoffier', rule, directory=directory)
+    DEFINITION.validate_components(directory)
     values = read_json('stats/talents.json', directory)['escoffier']
     validate_skill_arrays({
         'healing_ratio': values['combat3']['param2'],
@@ -286,27 +271,24 @@ def validate_data(directory) -> None:
             raise ValueError(f'Missing Escoffier {passive} name')
 
 
-def resolve_constellation_skill(skill: Skill, character, override=None) -> Skill:
-    """Resolve tagged skills without changing the caller's multiplier or metadata."""
-    source = skill.source
-    if source is None or source.character_key != 'escoffier' or source.character_id != character.id:
-        return skill
-    SkillSource.model_validate(source.model_dump())
-    rule = _DAMAGE_COMPONENTS[source.key]
-    level = talent_level(rule[0], source.level, constellation_level(character, override), source.level_mode)
-    return skill.model_copy(deep=True, update={
-        'multiplier': read_damage_skill('escoffier', rule, level=level).multiplier,
-    })
+def resolve_constellation_skill(skill, character, override=None):
+    return DEFINITION.resolve_skill(skill, character, override)
 
 
-def c6_followup(*, level: int | None = None, level_mode: LevelMode = 'final') -> Skill:
-    """A single fixed-scaling special parfait; no talent-level scaling."""
-    # Keep the shared factory signature while rejecting invalid inputs consistently.
-    SkillSource(character_id=CHARACTER_ID, character_key='escoffier', key='c6_followup',
-                level=10 if level is None else level, level_mode=level_mode)
-    return Skill(name='特级冻霜芭菲', multiplier=500, element='ice', damage_type='skill')
+def c6_followup(*, level=None, level_mode='final'):
+    return DEFINITION.damage('c6_followup', level, level_mode)
 
 
 def cast_c6_followup() -> SkillAction:
     """Caller confirms active cold storage, a qualifying hit, and the 0.5s cooldown."""
     return _action('c6_followup', 10)
+
+
+def combat_hooks():
+    from . import constellations as hooks
+    from gi_simulator.skills.hooks import CharacterHooks
+    return CharacterHooks(order=hooks.HOOK_ORDER,
+        before_hit=hooks.before_hit,
+        finalize_action=hooks.finalize_action,
+        initialize=hooks.initialize,
+        prepare_action=hooks.prepare_action)

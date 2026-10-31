@@ -2,7 +2,8 @@
 from dataclasses import dataclass, field
 from enka.models.gi import Character
 from gi_simulator.models import ArtifactBuild, WeaponBuild, Buff, AppliedEffect
-from gi_simulator.equipment.models import EquipmentState, AzurelightState, FinaleState, GoldenTroupeState, ThrillingTalesState
+from gi_simulator.equipment.models import EquipmentState
+from gi_simulator.models.base import StrictModel
 from gi_simulator.models.events import EnergyEvent
 from gi_simulator.models.events import StateEvent
 
@@ -20,19 +21,29 @@ class EquipmentContext:
 @dataclass(frozen=True)
 class StateChange:
     source_id: int
-    state: AzurelightState | FinaleState | GoldenTroupeState | ThrillingTalesState
+    key: str
+    state: StrictModel
+
+
+@dataclass(frozen=True)
+class InputChange:
+    source_id: int
+    key: str
+    value: StrictModel
 
 
 @dataclass
 class EquipmentEffects:
     """Descriptions only; the engine applies changes to its owned request copy."""
     state_changes: list[StateChange] = field(default_factory=list)
+    input_changes: list[InputChange] = field(default_factory=list)
     state_events: list[StateEvent] = field(default_factory=list)
     applied_effects: list[AppliedEffect] = field(default_factory=list)
     energy_events: list[EnergyEvent] = field(default_factory=list)
 
     def extend(self, other):
         self.state_changes.extend(other.state_changes)
+        self.input_changes.extend(other.input_changes)
         self.state_events.extend(other.state_events)
         self.applied_effects.extend(other.applied_effects)
         self.energy_events.extend(other.energy_events)
@@ -64,6 +75,13 @@ class EquipmentEffect:
     def on_switch(self, context, *, entering: bool) -> EquipmentEffects:
         return EquipmentEffects()
 
-    def on_health_events(self, request, index, events, effects):
-        """Observe one simultaneous health batch; default has no effects."""
-        return None
+    def on_health_events(self, context, request, events) -> EquipmentEffects:
+        return EquipmentEffects()
+
+    def on_party_damage(self, context, request, event) -> EquipmentEffects:
+        return EquipmentEffects()
+
+    def on_party_healing(self, context, request, event) -> EquipmentEffects:
+        return EquipmentEffects()
+
+    hook_order: dict[str, int] = {}

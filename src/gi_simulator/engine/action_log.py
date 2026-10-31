@@ -1,5 +1,4 @@
 """Describe the modifiers used by each component of an action."""
-from .member_stats import collect_member_buffs
 
 
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
@@ -47,22 +46,25 @@ def damage_buff_line(skill, result, index, reaction, buff_trace):
     return f'伤害段 {index + 1}「{skill.name}」：{details}'
 
 
-def action_buff_log(request, effects, healings, *, damage_logs):
-    caster_buffs = collect_member_buffs(request, request.caster_index) if healings else []
+def action_buff_log(request, effects, healings, *, damage_logs, healing_traces):
     lines = list(damage_logs)
     healing_effects = [
         effect for effect in effects.healings
         for _ in (request.party if effect.target == 'party' else [None])
     ]
-    for item, effect in zip(healings, healing_effects, strict=True):
+    for item, effect, trace in zip(healings, healing_effects, healing_traces, strict=True):
+        caster_buffs, target_buffs = trace.caster.buffs, trace.target.buffs
         # Healing effects expand to targets in the same order as calculation.
         target = request.party[item.target_index]
         stat = effect.healing.scaling_stat.value
         details = describe(caster_buffs, [f'{stat}_percent', f'flat_{stat}', 'healing_bonus'])
         if effect.scaling_owner == 'target':
             details = describe(caster_buffs, ['healing_bonus'])
-            details += '；目标属性 ' + describe(collect_member_buffs(request, item.target_index), [f'{stat}_percent', f'flat_{stat}'])
-        incoming = describe(collect_member_buffs(request, item.target_index), ['incoming_healing_bonus'])
+            details += '；目标属性 ' + describe(target_buffs, [f'{stat}_percent', f'flat_{stat}'])
+        incoming = describe(target_buffs, ['incoming_healing_bonus'])
+        baseline = (item.healing.scaling_stat_value * item.healing.multiplier + item.healing.flat) * max(0, 1 + item.healing.healing_bonus + item.healing.incoming_healing_bonus)
+        if baseline and abs(item.healing.amount / baseline - 1) > 1e-12:
+            details += f'；额外治疗倍率 ×{item.healing.amount / baseline:g}'
         lines.append(f'治疗「{item.healing.name}」→ {target.character.name}[{item.target_index}]：'
                      f'施法者 {details}；受治疗者 {incoming}')
     return lines
@@ -80,6 +82,5 @@ def event_log(effects):
     lines.extend(f'能量事件[{e.source_id}] {e.reason}: {e.kind}={e.amount:g}'
                  + ('（已应用到能量状态）' if e.applied else '（尚未应用到能量状态）')
                  for e in effects.energy_events)
-    lines.extend(f'星扩散[{e.source_id}] 外部基础={e.base_damage:g} 附加基础={e.additive_base_damage:g}'
-                 f' 暴伤增量={e.crit_damage_bonus:.0%} 擢升={e.elevation:.0%}' for e in effects.stellar_modifiers)
+    lines.extend(effects.report_log)
     return lines

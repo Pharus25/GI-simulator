@@ -1,25 +1,25 @@
-"""Explicit registrations; data identifiers match the existing equipment loaders."""
-from .weapons.splendor import Splendor
-from .weapons.symphonist_of_scents import SymphonistOfScents
-from .weapons.azurelight import Azurelight
-from .artifacts.golden_troupe import GoldenTroupe
-from .artifacts.finale_of_deep_galleries import FinaleOfDeepGalleries
-from .weapons.favonius import FavoniusSword
-from .weapons.thrilling_tales import ThrillingTales
-from .artifacts.tenacity import Tenacity
-from .artifacts.scroll import Scroll
+"""Lazy views over the explicit equipment catalog."""
+from collections.abc import Mapping
+from gi_simulator.registry import equipment
 
-WEAPON_EFFECTS = {
-    'favoniussword': FavoniusSword(),
-    'thrillingtalesofdragonslayers': ThrillingTales(),
-    'splendoroftranquilwaters': Splendor(),
-    'symphonistofscents': SymphonistOfScents(),
-    'azurelight': Azurelight(),
-}
-# Minimum piece count belongs to registration, not to every hook.
-ARTIFACT_EFFECTS = {
-    'tenacityofthemillelith': (4, Tenacity()),
-    'scrolloftheheroofcindercity': (2, Scroll()),
-    'goldentroupe': (4, GoldenTroupe()),
-    'finaleofthedeepgalleries': (4, FinaleOfDeepGalleries()),
-}
+
+class EffectView(Mapping):
+    def __init__(self, kind):
+        self.kind = kind
+
+    def __iter__(self):
+        return (r.key for r in equipment().values() if r.kind == self.kind)
+
+    def __len__(self):
+        return sum(r.kind == self.kind for r in equipment().values())
+
+    def __getitem__(self, key):
+        registration = equipment().get(f'{self.kind}:{key}')
+        if registration is None:
+            raise KeyError(key)
+        effect = registration.effect()
+        return (registration.min_pieces, effect) if self.kind == 'artifact' else effect
+
+
+WEAPON_EFFECTS = EffectView('weapon')
+ARTIFACT_EFFECTS = EffectView('artifact')

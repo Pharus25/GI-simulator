@@ -17,7 +17,7 @@
 四命的实际回能同时报告在 `energy_events`，`applied=True` 表示它已写入返回的能量状态。
 调用方携带该状态后不应再次加能量；已满能量时不产生回能事件。详见[事件说明](events.md)。
 
-专武通过 `splendor_triggers[持有者ID] = SplendorTriggers(self_ready=..., teammate_ready=...)` 确认两类 0.2 秒间隔；同一动作内每类最多消费一次确认。没有实际血量变化不叠层。`apply_action_result()` 清空这些逐动作资格。
+专武通过 `equipment_inputs[持有者ID]["weapon:splendoroftranquilwaters"] = SplendorTriggers(self_ready=..., teammate_ready=...)` 确认两类 0.2 秒间隔；同一动作内每类最多消费一次确认。没有实际血量变化不叠层。`apply_action_result()` 清空这些逐动作资格。
 
 持续攻击与治疗通过 `PeriodicEffect` 描述；上游没有提供基础间隔时 `interval=None`，不猜测召唤物攻速。歌者的固有天赋间隔缩减使用 `interval_multiplier` 描述；生命值变化后，调用方应重新计算其当前间隔。六命持续治疗的 `duration` 表示累计延长的窗口；调用方负责经过时间和剩余窗口。
 
@@ -110,8 +110,7 @@ pneuma, _ = step(new_request(), furina.cast_skill())
 pneuma, _ = step(pneuma, furina.cast_charged_attack())
 print(pneuma.character_states[FURINA_ID].alignment)  # pneuma
 pneuma, healing = step(pneuma, furina.cast_singer_tick())
-pneuma, arkhe = step(pneuma, furina.cast_arkhe(),
-                     furina_triggers=FurinaTriggers(arkhe_ready=True))
+pneuma, arkhe = step(pneuma, furina.cast_arkhe(), character_inputs={10000089: FurinaTriggers(arkhe_ready=True)})
 
 # 全队满血时爱可菲爆发产生溢出，且当前前台为芙宁娜。
 passive, result = step(new_request(), escoffier.cast_burst(), caster_index=1)
@@ -143,19 +142,16 @@ c2, events, effects = apply_health_changes(c2, [
 print(c2.character_states[FURINA_ID].fanfare)  # 150 + 35
 
 c4, _ = step(new_request(cons=4), furina.cast_skill())
-c4, _ = step(c4, furina.cast_usher(), furina_triggers=FurinaTriggers(c4_ready=True))
+c4, _ = step(c4, furina.cast_usher(), character_inputs={10000089: FurinaTriggers(c4_ready=True)})
 print(c4.equipment_states[FURINA_ID].energy)
 
 c6, _ = step(new_request(cons=6), furina.cast_skill())
-c6, result = step(c6, furina.cast_normal_attack_1(),
-                  furina_triggers=FurinaTriggers(c6_ready=True))
+c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
 print(c6.character_states[FURINA_ID].c6_remaining)  # 5
 c6, result = step(c6, furina.cast_c6_healing_tick())
 # 这次重击仍使用荒性，结算后才切到芒性。
-c6, _ = step(c6, furina.cast_charged_attack(),
-             furina_triggers=FurinaTriggers(c6_ready=True))
-c6, result = step(c6, furina.cast_normal_attack_1(),
-                  furina_triggers=FurinaTriggers(c6_ready=True))
+c6, _ = step(c6, furina.cast_charged_attack(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
+c6, result = step(c6, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
 print(result.damages[0].breakdown.additive_base_damage)
 ```
 
@@ -165,11 +161,8 @@ print(result.damages[0].breakdown.additive_base_damage)
 
 ```python
 weapon_request, _ = step(new_request(with_weapon=True), furina.cast_skill())
-weapon_request, result = step(
-    weapon_request, furina.cast_usher(), active_index=1,
-    splendor_triggers={FURINA_ID: SplendorTriggers(self_ready=True, teammate_ready=True)},
-)
-print(weapon_request.equipment_states[FURINA_ID].splendor)
+weapon_request, result = step(weapon_request, furina.cast_usher(), active_index=1, equipment_inputs={FURINA_ID: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}})
+print(weapon_request.equipment_states[FURINA_ID].effect('weapon:splendoroftranquilwaters'))
 # 以下调用代表调用方已经确认相应窗口到期。
 weapon_request = expire_splendor(weapon_request, FURINA_ID, "skill")
 weapon_request = expire_splendor(weapon_request, FURINA_ID, "hp")

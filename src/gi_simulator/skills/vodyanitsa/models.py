@@ -43,3 +43,7 @@ class VodyanitsaState(StrictModel):
         if len(set(self.c4_layers)) != len(self.c4_layers) or any(type(i) is not int or i < 1 or i >= self.next_layer_id for i in self.c4_layers):
             raise ValueError('C4 layers require distinct positive IDs below next_layer_id')
         return self
+
+
+class VodyanitsaReport(StrictModel):
+    stellar_modifiers: list[StellarModifier] = Field(default_factory=list)

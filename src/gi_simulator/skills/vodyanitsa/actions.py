@@ -3,35 +3,35 @@ import hashlib
 import json
 from importlib.resources import files
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
-from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.models.actions import SkillAction
-from gi_simulator.models.skill import SkillSource
-from gi_simulator.models.constellations import constellation_level, talent_level
+
+from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 CHARACTER_ID = 10000140
-_DAMAGE_COMPONENTS = {
-    **{f'normal_attack_{i}': ('combat1', f'param{i}', 'hydro', 'attack', 'normal') for i in range(1, 5)},
-    'charged_attack': ('combat1', 'param5', 'hydro', 'attack', 'charged'),
-    'plunge_collision': ('combat1', 'param7', 'hydro', 'attack', 'plunge'),
-    'low_plunge': ('combat1', 'param8', 'hydro', 'attack', 'plunge'),
-    'high_plunge': ('combat1', 'param9', 'hydro', 'attack', 'plunge'),
-    'skill_initial': ('combat2', 'param1', 'hydro', 'hp', 'skill'),
-    'horn_tick': ('combat2', 'param4', 'hydro', 'hp', 'skill'),
-    'burst': ('combat3', 'param1', 'hydro', 'hp', 'burst'),
-}
+
+DEFINITION = CharacterDefinition('vodyanitsa', CHARACTER_ID, {
+    'normal_attack_1': DamageComponent('combat1', 'param1', 'hydro', 'attack', 'normal'),
+    'normal_attack_2': DamageComponent('combat1', 'param2', 'hydro', 'attack', 'normal'),
+    'normal_attack_3': DamageComponent('combat1', 'param3', 'hydro', 'attack', 'normal'),
+    'normal_attack_4': DamageComponent('combat1', 'param4', 'hydro', 'attack', 'normal'),
+    'charged_attack': DamageComponent('combat1', 'param5', 'hydro', 'attack', 'charged'),
+    'plunge_collision': DamageComponent('combat1', 'param7', 'hydro', 'attack', 'plunge'),
+    'low_plunge': DamageComponent('combat1', 'param8', 'hydro', 'attack', 'plunge'),
+    'high_plunge': DamageComponent('combat1', 'param9', 'hydro', 'attack', 'plunge'),
+    'skill_initial': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'skill'),
+    'horn_tick': DamageComponent('combat2', 'param4', 'hydro', 'hp', 'skill'),
+    'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
+})
+_DAMAGE_COMPONENTS = DEFINITION.components
+talent_level = DEFINITION.talent_level
 
 
 def parameter(combat, param, level):
-    return read_json('stats/talents.json')['vodyanitsa'][combat][param][level - 1]
+    return DEFINITION.parameter(combat, param, level)
 
 
 def damage(key, level=10, level_mode='base'):
-    rule = _DAMAGE_COMPONENTS[key]
-    skill = read_damage_skill('vodyanitsa', rule[:4], level=level)
-    skill.damage_type = rule[4]
-    skill.source = SkillSource(character_id=CHARACTER_ID, character_key='vodyanitsa',
-                               key=key, level=level, level_mode=level_mode)
-    return skill
+    return DEFINITION.damage(key, level, level_mode)
 
 
 def action(key, level=10, level_mode='base'):
@@ -42,13 +42,7 @@ def action(key, level=10, level_mode='base'):
 
 
 def resolve_constellation_skill(skill, character, override=None):
-    source = skill.source
-    if source is None or source.character_id != character.id or source.character_key != 'vodyanitsa':
-        return skill
-    SkillSource.model_validate(source.model_dump())
-    rule = _DAMAGE_COMPONENTS[source.key]
-    level = talent_level(rule[0], source.level, constellation_level(character, override), source.level_mode)
-    return skill.model_copy(deep=True, update={'multiplier': damage(source.key, level, 'final').multiplier})
+    return DEFINITION.resolve_skill(skill, character, override)
 
 
 def build_effects(request):
@@ -78,8 +72,7 @@ def validate_data(directory):
         actual = hashlib.sha256(json.dumps(descriptions, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         if actual != signature:
             raise ValueError('Vodyanitsa descriptions changed; review mechanics')
-    for rule in _DAMAGE_COMPONENTS.values():
-        read_damage_skill('vodyanitsa', rule[:4], directory=directory)
+    DEFINITION.validate_components(directory)
     for combat in ('combat1', 'combat2', 'combat3'):
         validate_skill_arrays(read_json('stats/talents.json', directory)['vodyanitsa'][combat])
 
@@ -110,5 +103,15 @@ def cast_burst(*, level=10, level_mode='base'): return action('burst', level, le
 
 
 def combat_hooks():
-    from . import state
-    return state
+    from . import state as hooks
+    from gi_simulator.skills.hooks import CharacterHooks
+    return CharacterHooks(order=hooks.HOOK_ORDER,
+        after_healing=hooks.after_healing,
+        after_hit=hooks.after_hit,
+        before_hit=hooks.before_hit,
+        buffs=hooks.buffs,
+        initialize=hooks.initialize,
+        modify_healing=hooks.modify_healing,
+        on_event=hooks.on_event,
+        prepare_healing=hooks.prepare_healing,
+        statuses=hooks.statuses)

@@ -48,16 +48,7 @@ def main():
         (furina.cast_crabaletta(), 0),
     ]:
         # Each row explicitly represents an eligible new trigger window.
-        request = request.model_copy(
-            deep=True,
-            update=dict(
-                action=action,
-                caster_index=caster,
-                active_index=1,
-                furina_triggers=FurinaTriggers(c4_ready=True),
-                splendor_triggers={identity: SplendorTriggers(self_ready=True, teammate_ready=True)},
-            ),
-        )
+        request = request.model_copy(deep=True, update=dict(action=action, caster_index=caster, active_index=1, character_inputs={10000089: FurinaTriggers(c4_ready=True)}, equipment_inputs={identity: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}}))
         result = calculate_action(request)
         request = apply_action_result(request, result)
         print(

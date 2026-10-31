@@ -1,3 +1,4 @@
+from gi_simulator import AzurelightState, FinaleState
 """Equipment dispatch, pure reads, explicit switches and independent owner states."""
 import pytest
 
@@ -31,7 +32,7 @@ def golden_request():
 @pytest.mark.parametrize('off_field,recent', [(False, False), (True, False), (False, True), (True, True)])
 @pytest.mark.parametrize('kind', ['skill', 'burst'])
 def test_golden_conditions_and_piece_threshold(count, off_field, recent, kind):
-    state = EquipmentState(golden_troupe=GoldenTroupeState(recent_switch=recent))
+    state = EquipmentState(effects={'artifact:goldentroupe': GoldenTroupeState(recent_switch=recent)})
     character = load_character('escoffier')
     result = calculate_damage(SimulationRequest(
         character=character, artifacts=build(count=count), off_field=off_field, equipment_state=state,
@@ -47,21 +48,21 @@ def test_switch_is_explicit_and_same_member_does_not_refresh():
     switched, events = switch_active_member(request, 1)
     assert request == original
     assert switched.active_index == 1
-    assert switched.equipment_states[10000015].golden_troupe.recent_switch
-    assert not switched.equipment_states[10000112].golden_troupe.recent_switch
+    assert switched.equipment_states[10000015].effect('artifact:goldentroupe').recent_switch
+    assert not switched.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch
     assert [(e.source_id, e.operation, e.duration) for e in events] == [
         (10000112, 'clear', None), (10000015, 'refresh', 2)]
     # No automatic timeout; the caller explicitly clears the incoming window.
-    switched.equipment_states[10000015].golden_troupe.recent_switch = False
+    switched.equipment_states[10000015].effect('artifact:goldentroupe').recent_switch = False
     same, events = switch_active_member(switched, 1)
     assert events == []
-    assert not same.equipment_states[10000015].golden_troupe.recent_switch
+    assert not same.equipment_states[10000015].effect('artifact:goldentroupe').recent_switch
     returned, events = switch_active_member(same, 0)
-    assert returned.equipment_states[10000112].golden_troupe.recent_switch
+    assert returned.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch
     result = calculate_action(returned)
     assert result.damages[0].breakdown.damage_bonus_multiplier == pytest.approx(2.166)
     assert '黄金剧团后台/登场2秒内' in result.buff_log[0]
-    returned.equipment_states[10000112].golden_troupe.recent_switch = False
+    returned.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch = False
     expired = calculate_action(returned)
     assert expired.damages[0].breakdown.damage_bonus_multiplier == pytest.approx(1.916)
     assert '黄金剧团后台/登场2秒内' not in expired.buff_log[0]
@@ -114,33 +115,33 @@ def test_azurelight_and_finale_changes_merge_without_crossing_owners():
     assert request == before  # Dispatch only describes an activation.
     assert changes.state_changes[0].state == AzurelightState(active=True)
     result = calculate_action(request)
-    assert result.equipment_states[10000015].azurelight.active
-    assert not result.equipment_states[10000114].azurelight.active
+    assert result.equipment_states[10000015].effect('weapon:azurelight').active
+    assert not result.equipment_states[10000114].effect('weapon:azurelight').active
     next_request = apply_action_result(request, result)
     next_request.action = Skill(name='normal', element='cryo', multiplier=100, damage_type='normal')
     result = calculate_action(next_request)
-    assert result.equipment_states[10000015].azurelight.active
-    assert result.equipment_states[10000015].finale.burst_blocked
+    assert result.equipment_states[10000015].effect('weapon:azurelight').active
+    assert result.equipment_states[10000015].effect('artifact:finaleofthedeepgalleries').burst_blocked
     assert result.equipment_states[10000015].energy == 0
-    assert result.equipment_states[10000114] == EquipmentState()
+    assert result.equipment_states[10000114] == EquipmentState(effects={'weapon:azurelight': AzurelightState()})
     # Applying a description copies its state; it never shares the handler's object.
     apply_equipment_changes(next_request, changes, ActionEffects())
-    next_request.equipment_states[10000015].azurelight.active = False
+    next_request.equipment_states[10000015].effect('weapon:azurelight').active = False
     assert changes.state_changes[0].state.active
     assert request == before
 
 
-def test_typed_state_round_trip_legacy_input_and_no_shared_defaults():
-    state = EquipmentState(energy=0, azurelight_active=True, finale_burst_blocked=True)
-    assert state.azurelight == AzurelightState(active=True)
-    assert state.finale == FinaleState(burst_blocked=True)
+def test_typed_state_round_trip_and_no_shared_defaults():
+    state = EquipmentState(energy=0, effects={
+        'weapon:azurelight': AzurelightState(active=True),
+        'artifact:finaleofthedeepgalleries': FinaleState(burst_blocked=True)})
+    assert state.effect('weapon:azurelight') == AzurelightState(active=True)
+    assert state.effect('artifact:finaleofthedeepgalleries') == FinaleState(burst_blocked=True)
     assert EquipmentState.model_validate_json(state.model_dump_json()) == state
-    assert 'azurelight_active' not in state.model_dump()
-    state.azurelight_active = False
-    assert not state.azurelight.active
-    assert not EquipmentState().finale.burst_blocked
-    with pytest.raises(ValueError, match='Conflicting'):
-        EquipmentState(azurelight_active=True, azurelight=AzurelightState(active=False))
+    state.effect('weapon:azurelight').active = False
+    assert not EquipmentState().effect('artifact:finaleofthedeepgalleries').burst_blocked
+    with pytest.raises(ValueError):
+        EquipmentState(effects={'weapon:azurelight': FinaleState()})
 
 
 def test_finale_does_not_require_energy_for_irrelevant_damage():

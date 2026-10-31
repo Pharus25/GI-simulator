@@ -32,7 +32,10 @@ def record_combat_events(request, events):
     sync_health(updated)
     effects = ActionEffects()
     updated = dispatch_events(updated, events, effects)
-    return ActionResult(character_states=updated.character_states, equipment_states=updated.equipment_states,
+    result = ActionResult(character_states=updated.character_states, equipment_states=updated.equipment_states,
         health_states=updated.health_states, applied_effects=effects.applied_effects, state_events=effects.state_events,
-        energy_events=effects.energy_events, stellar_modifiers=effects.stellar_modifiers,
+        energy_events=effects.energy_events, character_reports=effects.character_reports,
         combat_statuses=collect_party_values(updated, 'statuses'), buff_log=event_log(effects))
+
+    result.validate_sources(updated)
+    return result

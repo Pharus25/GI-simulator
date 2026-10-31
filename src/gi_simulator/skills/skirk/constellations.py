@@ -1,3 +1,4 @@
+from gi_simulator.registry import character_input
 """Skirk constellation rules grouped by constellation and trigger.
 
 The state flow owns ordering and supplies event/follow-up writers. These helpers
@@ -5,7 +6,6 @@ operate on its working state; they do not schedule time or calculate damage.
 """
 from gi_simulator.models.actions import SkillAction
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.constellations import burst_first_talent_level as talent_level
 
 
 def validate_state(state, cons):
@@ -35,10 +35,10 @@ def c2_on_extinction(state, effects, cons, *, event):
         event(effects, 'c2_active', 'refresh', duration=12.5)
 
 
-def c2_attack_buffs(state, followup):
+def c2_attack_buffs(state, inputs):
     active = state.c2_active
-    if followup and followup.c2_active_override is not None:
-        active = followup.c2_active_override
+    if inputs and inputs.c2_active_override is not None:
+        active = inputs.c2_active_override
     return [Buff(name='坠渊·攻击力', attack_percent=70)] if active else []
 
 
@@ -62,9 +62,9 @@ def c6_on_absorb(state, effects, cons, count, *, event):
 def c6_after_normal_hit(state, effects, key, context, *, event, enqueue):
     # initialize() has already validated that stacks require C6.
     if key in ('flash_normal_attack_3', 'flash_normal_attack_3_hit_1', 'flash_normal_attack_3_hit_2', 'flash_normal_attack_5') and state.c6_stacks:
-        if context.c6_ready is None:
+        if character_input(context, 10000114, hit=True).c6_ready is None:
             raise ValueError('Supply HitContext.c6_ready to confirm coordinated attack trigger eligibility')
-        if context.c6_ready:
+        if character_input(context, 10000114, hit=True).c6_ready:
             state.c6_stacks -= 1
             event(effects, 'c6_stacks', 'consume', amount=1)
             enqueue(effects, 'c6_normal', 3, key)

@@ -237,7 +237,7 @@ backstage_result = calculate_action(request)
 request = apply_action_result(request, backstage_result)
 request, switch_events = switch_active_member(request, 0)
 # 调用方确认登场两秒已经结束后：
-request.equipment_states[10000112].golden_troupe.recent_switch = False
+request.equipment_states[10000112].effect('artifact:goldentroupe').recent_switch = False
 ```
 
 切人不会改变施法者或动作，不会自动执行攻击；切到当前角色不会刷新窗口。直接赋值 `active_index` 只适合构造前后台快照，不产生切人事件。
@@ -257,7 +257,7 @@ request.equipment_states[10000112].golden_troupe.recent_switch = False
 ```python
 from gi_simulator import EquipmentState, GoldenTroupeState
 
-state = EquipmentState(golden_troupe=GoldenTroupeState(recent_switch=True))
+state = EquipmentState(effects={'artifact:goldentroupe': GoldenTroupeState(recent_switch=True)})
 snapshot_result = calculate_damage(SimulationRequest(
     character=character, weapon=weapon, artifacts=artifacts,
     skill=escoffier.skill_tick(), equipment_state=state,
@@ -269,9 +269,9 @@ snapshot_result = calculate_damage(SimulationRequest(
 | 效果类型 | 到期操作 |
 | --- | --- |
 | 普通持续 `AppliedEffect` | 从成员 `buffs` 或 `enemy_buffs` 删除对应来源/效果 |
-| 黄金剧团登场窗口 | `state.golden_troupe.recent_switch = False` |
-| 苍耀窗口 | `state.azurelight.active = False` |
-| 深廊终曲某类禁用窗口 | 将 `state.finale.normal_blocked` 或 `burst_blocked` 设为 `False` |
+| 黄金剧团登场窗口 | `state.effect('artifact:goldentroupe').recent_switch = False` |
+| 苍耀窗口 | `state.effect('weapon:azurelight').active = False` |
+| 深廊终曲某类禁用窗口 | 将 `state.effect('artifact:finaleofthedeepgalleries').normal_blocked` 或 `burst_blocked` 设为 `False` |
 | 静水增伤/生命窗口 | `expire_splendor(request, 持有者ID, "skill"或"hp")`，接收返回的新请求 |
 | 角色专属效果 | 使用角色文档中的状态字段或到期助手 |
 
@@ -313,3 +313,23 @@ python -m examples.vodyanitsa
 角色专属参数与运行方式：[爱可菲](docs/escoffier.md) · [丝柯克](docs/skirk.md) · [芙宁娜](docs/furina.md) · [沃雅妮莎](docs/vodyanitsa.md)。
 
 统一反应类型、回能结果与角色扩展接口：[事件说明](docs/events.md)。
+
+
+## 10. 属性快照与角色状态
+
+队伍角色状态统一放在 `character_states[角色ID]`；爱可菲使用 `EscoffierState`。
+使用 `apply_action_result()` 传递完整结果。命座报告只描述本次消耗，不保存持续状态。
+
+需要独立读取面板时，使用 `gi_simulator.engine.stats.resolve_combat_stats()`；
+返回快照的 `stats` 是面板，`buffs` 是实际使用的修正，`totals` 是汇总。
+该入口统一加入装备效果；底层 `resolve_stats()` 只处理传入修正与装备基础属性。
+治疗日志使用计算时的施法者与目标快照，并显示额外治疗倍率。
+
+
+角色专属动作输入使用 `character_inputs[角色ID]`，装备动作输入使用
+`equipment_inputs[持有者ID]["weapon:武器键"或"artifact:套装键"]`。
+逐段输入放在 `HitContext` 的同名容器中，`apply_action_result()` 会清空一次性资格。
+装备状态放在 `EquipmentState.effects[装备键]`；`state.effect(装备键)` 可显式创建默认状态槽。
+爱可菲命座报告位于 `result.character_reports[10000112]`；
+沃雅妮莎星扩散报告位于 `result.character_reports[10000140].stellar_modifiers`。
+新增内容的注册、状态模型和通知约定见 [扩展开发说明](docs/extensions.md)。

@@ -72,11 +72,14 @@ def main():
             parser.error(f'Cannot update Enka assets; genshin-db files have not been changed: {exc}')
     # Import after pip finishes so validation uses the newly installed Enka.
     from gi_simulator.data.upstream import character_properties, validate_skill_arrays, read_character_data, read_skill_parameters
-    from gi_simulator.skills import CHARACTER_SKILLS
+    from gi_simulator.registry import characters, resolve
+    CHARACTER_SKILLS = characters()
     from gi_simulator.asset_paths import genshindb_directory
     from gi_simulator.data.artifacts import ARTIFACT_SETS, validate_artifact_data
-    from gi_simulator.data.weapons import WEAPON_PATHS, validate_weapon_data
-    from gi_simulator.data.constellations import CONSTELLATION_PATHS, validate_constellation_data
+    from gi_simulator.data.weapons import weapon_paths, validate_weapon_data
+    WEAPON_PATHS = weapon_paths()
+    from gi_simulator.data.constellations import constellation_paths, validate_constellation_data
+    CONSTELLATION_PATHS = constellation_paths()
 
     args.output = args.output or genshindb_directory()
 
@@ -125,7 +128,8 @@ def main():
             dict(repository='theBowja/genshin-db', ref=args.genshindb_ref, sources=sources),
             ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         for module in CHARACTER_SKILLS.values():
-            module.validate_data(stage)
+            if module.validate_data is not None:
+                resolve(module.validate_data)(stage)
         validate_artifact_data(stage)
         validate_weapon_data(stage)
         validate_constellation_data(stage)

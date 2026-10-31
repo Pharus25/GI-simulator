@@ -8,7 +8,7 @@ from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 
 def _context(character, *, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
     validate_weapon_target(character, weapon)
-    return EquipmentContext(character, weapon, artifacts, state or EquipmentState(), off_field, damage_type)
+    return EquipmentContext(character, weapon, artifacts, state.model_copy(deep=True) if state is not None else EquipmentState(), off_field, damage_type)
 
 
 def _handlers(context):
@@ -89,4 +89,28 @@ def on_switch(request, next_active_index):
             effects.extend(handler.on_switch(context, entering=entering))
             if not entering:
                 effects.extend(handler.on_transition(context, request, next_active_index))
+    return effects
+
+
+def party_dispatch(request, hook, event):
+    """Read a separate event/context snapshot for every equipment observer."""
+    from gi_simulator.registry import equipment_registration
+    observers = []
+    for index, member in enumerate(request.party):
+        keys = ([f'weapon:{member.weapon.key}'] if member.weapon else [])
+        keys += [f'artifact:{key}' for key, count in (member.artifacts.sets.items() if member.artifacts else [])
+                 if count >= equipment_registration(f'artifact:{key}').min_pieces]
+        for key in keys:
+            registration = equipment_registration(key)
+            handler = registration.effect()
+            from .types import EquipmentEffect
+            if getattr(type(handler), hook) is getattr(EquipmentEffect, hook):
+                continue
+            observers.append((handler.hook_order.get(hook, 100), index,
+                              0 if registration.kind == 'weapon' else 1, key, handler))
+    effects = EquipmentEffects()
+    for _, index, _, _, handler in sorted(observers, key=lambda item: item[:4]):
+        context = _member_context(request, index)
+        snapshot = [e.model_copy(deep=True) for e in event] if isinstance(event, list) else event.model_copy(deep=True)
+        effects.extend(getattr(handler, hook)(context, request.model_copy(deep=True), snapshot))
     return effects

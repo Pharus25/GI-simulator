@@ -5,25 +5,24 @@ import re
 from .upstream import read_json
 
 
-WEAPONS = {'symphonistofscents': 13514, 'azurelight': 11517, 'splendoroftranquilwaters': 11513,
-           'favoniussword': 11401, 'thrillingtalesofdragonslayers': 14302}
-WEAPON_IDENTITIES = {
-    'splendoroftranquilwaters': ('静水流涌之辉', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT'),
-    'symphonistofscents': ('香韵奏者', 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT'),
-    'azurelight': ('苍耀', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL'),
-    'favoniussword': ('西风剑', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY'),
-    'thrillingtalesofdragonslayers': ('讨龙英杰谭', 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT'),
-}
-WEAPON_RARITIES = {key: (4 if key == 'favoniussword' else
-                        3 if key == 'thrillingtalesofdragonslayers' else 5) for key in WEAPONS}
-WEAPON_PATHS = ('stats/weapons.json', 'curve/weapons.json',
-                *(f'ChineseSimplified/weapons/{key}.json' for key in WEAPONS))
-HEALING_BUFF_DURATION = 3
+from gi_simulator.registry import EquipmentCatalog, equipment_registration, resolve
+
+WEAPONS = EquipmentCatalog('weapon', lambda r: r.identity)
+WEAPON_IDENTITIES = EquipmentCatalog('weapon', lambda r: (r.metadata.name, r.metadata.weapon_type, r.metadata.main_stat))
+WEAPON_RARITIES = EquipmentCatalog('weapon', lambda r: r.metadata.rarity)
+
+
+def weapon_paths():
+    return ('stats/weapons.json', 'curve/weapons.json',
+            *(f'ChineseSimplified/weapons/{key}.json' for key in WEAPONS))
+
+
+WEAPON_PATHS = weapon_paths()
 
 
 def resolve_weapon(key):
     for name, identity in WEAPONS.items():
-        if type(key) in (str, int) and str(key).casefold() in (name, WEAPON_IDENTITIES[name][0], str(identity)):
+        if type(key) in (str, int) and str(key).casefold() in (name.casefold(), WEAPON_IDENTITIES[name][0].casefold(), str(identity)):
             return name
     raise ValueError(f'Unsupported weapon: {key}')
 
@@ -73,42 +72,8 @@ def read_weapon_data(key, directory=None):
             raise ValueError('Unexpected weapon promotion stages')
         for p in promotion:
             _number(p['attack'])
-        ranks = []
-        for rank in range(1, 6):
-            entry = meta[f'r{rank}']
-            values = entry['values']
-            if key in ('favoniussword', 'thrillingtalesofdragonslayers'):
-                expected_values = ([f'{50 + rank * 10}%', str(13.5 - rank * 1.5).removesuffix('.0')]
-                                   if key == 'favoniussword' else [f'{18 + rank * 6}%'])
-                if values != expected_values:
-                    raise ValueError('Weapon refinement parameters changed')
-                expected = (f'攻击造成暴击时，有{values[0]}的几率产生少量元素微粒，能为角色恢复6点元素能量。该效果每{values[1]}秒只能触发一次。'
-                            if key == 'favoniussword' else
-                            f'主动切换角色时，新登场的角色攻击力提升{values[0]}，持续10秒。该效果每20秒只能触发一次。')
-                if entry['description'] != expected:
-                    raise ValueError('Weapon passive description changed; review calculation rules')
-                ranks.append([float(value.rstrip('%')) for value in values])
-                continue
-            if not isinstance(values, list) or len(values) != (2 if key == 'splendoroftranquilwaters' else 3) or any(
-                not isinstance(v, str) or not re.fullmatch(r'\d+(?:\.\d+)?%', v) for v in values
-            ):
-                raise ValueError('Expected three refinement percentages')
-            parsed = [_number(float(v[:-1])) for v in values]
-            if key == 'splendoroftranquilwaters':
-                expected = (f'装备者的当前生命值提升或降低时，元素战技造成的伤害提升{values[0]}，该效果持续6秒，至多叠加3次，每0.2秒至多触发一次；队伍中其他角色的当前生命值提升或降低时，装备者的生命值上限提升{values[1]}，该效果持续6秒，至多叠加2次，每0.2秒至多触发一次。装备者处于队伍后台时，依然能触发上述效果。')
-                if entry['description'] != expected:
-                    raise ValueError('Weapon passive description changed')
-                ranks.append(parsed)
-                continue
-            expected = (f'攻击力提升{values[0]}；当装备此武器的角色处于队伍后台时，攻击力额外提升{values[1]}。'
-                        f'进行治疗后，装备者与受到治疗的角色会获得「甘美回奏」的效果，攻击力提升{values[2]}，'
-                        f'持续{HEALING_BUFF_DURATION}秒。装备者处于队伍后台时，依然能触发上述效果。')
-            if key == 'azurelight':
-                expected = (f'施放元素战技后的12秒内，攻击力提升{values[0]}。持续期间，装备者的元素能量为0时，'
-                            f'攻击力还会提升{values[1]}，且暴击伤害提升{values[2]}。')
-            if entry['description'] != expected:
-                raise ValueError('Weapon passive description changed; review calculation rules')
-            ranks.append(parsed)
+        validator = resolve(equipment_registration(f'weapon:{key}').passive_validator)
+        ranks = [validator(meta[f'r{rank}'], rank) if validator else [] for rank in range(1, 6)]
     except (KeyError, TypeError, ValueError, IndexError, OverflowError) as exc:
         raise ValueError(f'Invalid genshin-db weapon record: {key}: {exc}') from exc
     return meta, record, curves, ranks

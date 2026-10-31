@@ -5,7 +5,7 @@ from typing import Any, Mapping, Optional, Tuple
 from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
-from gi_simulator.engine.stats import fight_value, resolve_stats, sum_buffs
+from gi_simulator.engine.stats import fight_value, resolve_combat_stats
 from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
@@ -35,15 +35,13 @@ def _element_damage_bonus(
     character: Character,
     element: Element,
     buff_totals: Mapping[str, Any],
+    stats: Mapping[str, float],
 ) -> float:
     """Resolve physical or matching elemental damage bonuses."""
     bonuses = buff_totals.get("elemental_damage_bonus", {})
     if element == Element.NONE:
         # Physical damage uses Element.NONE; all-elemental bonuses do not apply.
-        return (
-            fight_value(character, FightPropType.FIGHT_PROP_PHYSICAL_ADD_HURT)
-            + bonuses.get(Element.NONE, 0.0)
-        )
+        return stats['physical_damage_bonus']
 
     character_bonus = fight_value(character, ELEMENT_DAMAGE_PROPS[element])
     all_elemental_bonus = buff_totals.get("all_elemental_damage_bonus", 0.0)
@@ -55,11 +53,11 @@ def _damage_bonus_multiplier(
     character: Character,
     skill: Skill,
     buff_totals: Mapping[str, Any],
+    stats: Mapping[str, float],
 ) -> float:
     """Add applicable damage bonuses into the game's damage-bonus multiplier."""
-    element_bonus = _element_damage_bonus(character, skill.element, buff_totals)
-    # Character-specific elemental bonuses and all team damage buffs are
-    # combined in this stage; resolve_stats only returns scaling combat stats.
+    element_bonus = _element_damage_bonus(character, skill.element, buff_totals, stats)
+    # Elemental bonuses are combined here; physical bonuses use the stat snapshot.
     return (
         1.0
         + buff_totals.get("damage_bonus", 0.0)
@@ -134,14 +132,10 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     character = request.character
 
     # 1. Merge active buffs and resolve the attacker's final combat stats.
-    from gi_simulator.equipment import collect_buffs
-    buffs = [*request.buffs, *collect_buffs(
-        character, weapon=request.weapon, artifacts=request.artifacts,
-        equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type)]
-    buff_totals = sum_buffs(buffs, skill.damage_type)
-    stats = resolve_stats(character, buff_totals, weapon=request.weapon, include_weapon_buffs=False)
-    used_buffs = [b.model_copy(deep=True) for b in buffs
-                  if not b.damage_types or skill.damage_type in b.damage_types]
+    resolved = resolve_combat_stats(
+        character, request.buffs, weapon=request.weapon, artifacts=request.artifacts,
+        equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type)
+    buff_totals, stats = resolved.totals, resolved.stats
 
     # 2. Calculate the skill's raw damage before damage multipliers.
     scaling_value = _scaling_stat_value(skill, stats)
@@ -149,7 +143,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
 
     # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
     damage_bonus = _damage_bonus_multiplier(
-        character, skill, buff_totals
+        character, skill, buff_totals, stats
     )
     reaction = _reaction_multiplier(
         request.reaction,
@@ -179,7 +173,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     )
 
     if buff_trace is not None:
-        buff_trace.extend(used_buffs)
+        buff_trace.extend(resolved.buffs)
     return DamageResult(
         non_critical=non_critical,
         critical=critical,

@@ -1,3 +1,4 @@
+from gi_simulator import CharacterStates
 """Health batches, Furina mechanics and mixed-party integration."""
 
 import pytest
@@ -48,10 +49,10 @@ def step(req, action, **kwargs):
 @pytest.mark.parametrize("key", list(furina._DAMAGE_COMPONENTS))
 @pytest.mark.parametrize("level", [1, 10, 15])
 def test_parameters(key, level):
-    rule = furina._DAMAGE_COMPONENTS[key]
+    rule = furina.DEFINITION.components[key].rule
     value = furina.damage(key, level)
     assert value.multiplier == pytest.approx(furina.parameter(rule[0], rule[1], level))
-    assert value.damage_type == rule[4]
+    assert value.damage_type == furina.DEFINITION.components[key].damage_type
 
 
 @pytest.mark.parametrize("cons", [0, 1, 2, 3, 4, 5, 6])
@@ -102,12 +103,8 @@ def test_splendor_batch_and_ratio(refinement):
     req.party[0].weapon = load_weapon("splendoroftranquilwaters", refinement=refinement)
     req, _ = step(req, furina.cast_burst())
     req, _ = step(req, furina.cast_skill())
-    req, result = step(
-        req,
-        furina.cast_usher(),
-        splendor_triggers={ID: SplendorTriggers(self_ready=True, teammate_ready=True)},
-    )
-    weapon = req.equipment_states[ID].splendor
+    req, result = step(req, furina.cast_usher(), equipment_inputs={ID: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}})
+    weapon = req.equipment_states[ID].effect('weapon:splendoroftranquilwaters')
     assert weapon.skill_stacks == 1 and weapon.hp_stacks == 1
     assert req.health_states[ID].current / req.health_states[ID].maximum == pytest.approx(
         1 - furina.parameter("combat2", "param6", 10)
@@ -145,7 +142,7 @@ def test_c6_pneuma_uses_and_miss():
     req.character_states[ID].alignment = "pneuma"
     req, _ = step(req, furina.cast_skill())
     for remaining in range(5, -1, -1):
-        req, result = step(req, furina.cast_normal_attack_1(), furina_triggers=FurinaTriggers(c6_ready=True))
+        req, result = step(req, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
         assert req.character_states[ID].c6_remaining == remaining
         assert result.damages[0].breakdown.additive_base_damage > 0
         assert len(result.health_events) == 4
@@ -155,7 +152,7 @@ def test_c6_pneuma_uses_and_miss():
 
 def test_c6_ousia_healing_survives_window_end():
     req, _ = step(request(6), furina.cast_skill())
-    req, result = step(req, furina.cast_normal_attack_1(), furina_triggers=FurinaTriggers(c6_ready=True))
+    req, result = step(req, furina.cast_normal_attack_1(), character_inputs={10000089: FurinaTriggers(c6_ready=True)})
     req = expire_furina(req, "c6")
     req, result = step(req, furina.cast_c6_healing_tick())
     assert len(result.healings) == 4
@@ -167,7 +164,7 @@ def test_c4_energy_and_confirmation():
     with pytest.raises(ValueError, match="C4"):
         step(req, furina.cast_usher())
     req.equipment_states[ID] = EquipmentState(energy=59)
-    req, result = step(req, furina.cast_usher(), furina_triggers=FurinaTriggers(c4_ready=True))
+    req, result = step(req, furina.cast_usher(), character_inputs={10000089: FurinaTriggers(c4_ready=True)})
     assert req.equipment_states[ID].energy == 60
 
 
@@ -215,7 +212,7 @@ def test_miss_and_arkhe_do_not_consume_c6():
     req, _ = step(request(6), furina.cast_skill())
     req, result = step(req, furina.cast_normal_attack_1(), hit=False)
     assert req.character_states[ID].c6_remaining == 6 and not result.damages
-    req, result = step(req, furina.cast_arkhe(), hit=True, furina_triggers=FurinaTriggers(arkhe_ready=True))
+    req, result = step(req, furina.cast_arkhe(), hit=True, character_inputs={10000089: FurinaTriggers(arkhe_ready=True)})
     assert req.character_states[ID].c6_remaining == 6
     assert result.damages[0].breakdown.additive_base_damage == 0
 
@@ -243,16 +240,16 @@ def test_splendor_expiry_and_zero_effective_healing():
     req, _, _ = apply_health_changes(
         req, [HealthChange(source_id=ID, target_id=ID, amount=100, reason="healing")]
     )
-    assert req.equipment_states[ID].splendor.skill_stacks == 0
-    req.splendor_triggers = {ID: SplendorTriggers(self_ready=True, teammate_ready=True)}
+    assert req.equipment_states[ID].effect('weapon:splendoroftranquilwaters').skill_stacks == 0
+    req.equipment_inputs = {ID: {'weapon:splendoroftranquilwaters': SplendorTriggers(self_ready=True, teammate_ready=True)}}
     req, _, _ = apply_health_changes(
         req, [HealthChange(source_id=ID, target_id=i, amount=-100, reason="drain") for i in req.health_states]
     )
     ratio = req.health_states[ID].current / req.health_states[ID].maximum
     expired = expire_splendor(req, ID, "hp")
-    assert expired.equipment_states[ID].splendor.hp_stacks == 0
+    assert expired.equipment_states[ID].effect('weapon:splendoroftranquilwaters').hp_stacks == 0
     assert expired.health_states[ID].current / expired.health_states[ID].maximum == pytest.approx(ratio)
-    assert req.equipment_states[ID].splendor.hp_stacks == 1
+    assert req.equipment_states[ID].effect('weapon:splendoroftranquilwaters').hp_stacks == 1
 
 
 def test_state_roundtrip_and_wrong_identity():
@@ -260,8 +257,8 @@ def test_state_roundtrip_and_wrong_identity():
 
     req = request()
     from pydantic import TypeAdapter
-    from gi_simulator import SkirkState
-    adapter = TypeAdapter(dict[int, SkirkState | FurinaState])
+    from gi_simulator import CharacterState
+    adapter = TypeAdapter(CharacterStates)
     assert adapter.validate_json(adapter.dump_json(req.character_states)) == req.character_states
     with pytest.raises(ValueError):
         req.character_states = {10000114: FurinaState()}

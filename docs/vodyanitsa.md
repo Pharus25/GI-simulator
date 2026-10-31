@@ -13,6 +13,7 @@ python -m examples.vodyanitsa
 ## 动作与状态
 
 ```python
+from gi_simulator import SkirkInputs, SkirkHitInputs, FavoniusInputs, TenacityInputs
 from gi_simulator import (
     ActionRequest, PartyMember, HitContext, load_character, load_weapon,
     calculate_action, apply_action_result, switch_active_member, initialize_health,
@@ -58,13 +59,13 @@ request = apply_action_result(request, result)
 
 ## 西风、千岩与切人
 
-- 西风：逐段传入 `HitContext(critical=True, favonius_ready=True, favonius_proc=True)`。
-  精炼5默认概率成功，无须 `favonius_proc`；精炼1～4须显式给出概率判定结果。
+- 西风：逐段传入 `HitContext(critical=True, equipment_inputs={owner_id: {"weapon:favoniussword": FavoniusInputs(ready=True, proc=True)}})`。
+  精炼5默认概率成功，无须 `proc`；精炼1～4须显式给出概率判定结果。
   持有者必须前台且命中。输出3枚无元素微粒事件，**不修改能量**；调用方处理拾取、充能和前后台分配。
-- 千岩四件：战技命中传入 `HitContext(tenacity_ready=True)` 确认0.5秒触发资格；
+- 千岩四件：战技命中传入 `HitContext(equipment_inputs={owner_id: {"artifact:tenacityofthemillelith": TenacityInputs(ready=True)}})` 确认0.5秒触发资格；
   `False` 跳过触发，缺省时报错。后台可触发，产生全队3秒攻击与护盾强效增益。
 - 讨龙：持有者通过 `switch_active_member()` 切出时，直接登场者获得10秒增攻。
-  冷却记录为 `equipment_states[持有者ID].thrilling_tales.ready=False`。
+  冷却记录为 `equipment_states[持有者ID].effect('weapon:thrillingtalesofdragonslayers').ready=False`。
   确认20秒冷却结束后，将其设回 `True`；增攻到期与冷却结束是两件事。
 - `energy_events` 统一报告 `particles`、`direct_energy`、`expected_energy`。
   `applied=True` 表示对应回能已经写入返回的能量状态；期望值只用于统计。
@@ -107,7 +108,7 @@ result = record_combat_events(request, [
     StellarDamageEvent(source_id=10000143, base_damage=1000),
 ])
 request = apply_action_result(request, result)
-print(result.stellar_modifiers)
+print(result.character_reports[10000140].stellar_modifiers)
 request = expire_vodyanitsa(request, 'song')
 ```
 

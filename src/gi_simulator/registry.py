@@ -1,0 +1,183 @@
+"""Explicit, lazy extension registrations. Importing this module reads no assets."""
+from dataclasses import dataclass, field
+from collections.abc import Mapping
+from importlib import import_module
+from typing import Callable, Literal, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pydantic import BaseModel
+    from .skills.definitions import CharacterDefinition
+    from .skills.hooks import CharacterHooks
+    from .equipment.types import EquipmentEffect
+
+
+def resolve(reference):
+    if isinstance(reference, str):
+        module, name = reference.split(':')
+        return getattr(import_module(module), name)
+    return reference
+
+
+@dataclass(frozen=True)
+class CharacterRegistration:
+    key: str
+    character_id: int
+    module: str | object | None = None
+    definition_loader: str | Callable[[], 'CharacterDefinition'] | None = None
+    hooks_loader: str | Callable[[], 'CharacterHooks'] | None = None
+    state_model: str | type['BaseModel'] | None = None
+    input_model: str | type['BaseModel'] | None = None
+    hit_input_model: str | type['BaseModel'] | None = None
+    report_model: str | type['BaseModel'] | None = None
+    validate_data: str | Callable | None = None
+    energy_max: float | None = None
+    constellation_id: int | None = None
+
+    def load_module(self):
+        return import_module(self.module) if isinstance(self.module, str) else self.module
+
+    def definition(self):
+        value = resolve(self.definition_loader)
+        definition = value() if callable(value) else value
+        if definition is not None and (definition.key != self.key or definition.character_id != self.character_id):
+            raise ValueError('Character definition does not match its registration')
+        return definition
+
+    def hooks(self):
+        from .skills.hooks import CharacterHooks
+        hooks = resolve(self.hooks_loader)() if self.hooks_loader else CharacterHooks()
+        if not isinstance(hooks, CharacterHooks):
+            raise ValueError('Character hook loader must return CharacterHooks')
+        return hooks
+
+
+@dataclass(frozen=True)
+class WeaponMetadata:
+    name: str
+    weapon_type: str
+    main_stat: str
+    rarity: int = 5
+
+
+@dataclass(frozen=True)
+class EquipmentRegistration:
+    kind: Literal['weapon', 'artifact']
+    key: str
+    identity: int
+    effect_loader: str | Callable[[], 'EquipmentEffect'] | None = None
+    state_model: str | type['BaseModel'] | None = None
+    input_model: str | type['BaseModel'] | None = None
+    hit_input_model: str | type['BaseModel'] | None = None
+    min_pieces: int = 0
+    metadata: WeaponMetadata | None = None
+    passive_validator: str | Callable | None = None
+    summary_builder: str | Callable | None = None
+    artifact_rules: dict = field(default_factory=dict)
+
+    @property
+    def qualified_key(self):
+        return f'{self.kind}:{self.key}'
+
+    def effect(self):
+        from .equipment.types import EquipmentEffect
+        return resolve(self.effect_loader)() if self.effect_loader else EquipmentEffect()
+
+
+CHARACTERS: dict[str, CharacterRegistration] = {}
+EQUIPMENT: dict[str, EquipmentRegistration] = {}
+_initialized = False
+
+
+def ensure_builtins():
+    global _initialized
+    if not _initialized:
+        _initialized = True
+        from .builtin_registrations import install
+        install()
+
+
+def register_character(registration: CharacterRegistration):
+    ensure_builtins()
+    if type(registration.character_id) is not int or registration.character_id <= 0 or not registration.key or ':' in registration.key:
+        raise ValueError('Character registration requires a valid key and positive integer ID')
+    if registration.key in CHARACTERS or any(r.character_id == registration.character_id for r in CHARACTERS.values()):
+        raise ValueError(f'Duplicate character registration: {registration.key}')
+    CHARACTERS[registration.key] = registration
+
+
+def register_equipment(registration: EquipmentRegistration):
+    ensure_builtins()
+    if type(registration.identity) is not int or registration.identity <= 0 or not registration.key or ':' in registration.key:
+        raise ValueError('Equipment registration requires a valid key and positive integer ID')
+    if registration.kind == 'weapon' and registration.metadata is None:
+        raise ValueError('Weapon registration requires metadata')
+    if type(registration.min_pieces) is not int or not 0 <= registration.min_pieces <= 5:
+        raise ValueError('Artifact trigger count must be in 0..5')
+    if registration.kind not in ('weapon', 'artifact'):
+        raise ValueError('Equipment kind must be weapon or artifact')
+    if registration.qualified_key in EQUIPMENT or any(
+            r.kind == registration.kind and r.identity == registration.identity for r in EQUIPMENT.values()):
+        raise ValueError(f'Duplicate equipment registration: {registration.qualified_key}')
+    EQUIPMENT[registration.qualified_key] = registration
+
+
+def characters():
+    ensure_builtins()
+    return CHARACTERS
+
+
+def equipment():
+    ensure_builtins()
+    return EQUIPMENT
+
+
+def character_registration(identity):
+    for registration in characters().values():
+        if str(identity) in (registration.key, str(registration.character_id)):
+            return registration
+    raise ValueError(f'Unknown character registration: {identity}')
+
+
+def equipment_registration(key):
+    try:
+        return equipment()[key]
+    except KeyError as exc:
+        raise ValueError(f'Unknown equipment registration: {key}') from exc
+
+
+def character_input(request, identity, *, hit=False):
+    entries = request.character_inputs
+    if identity in entries:
+        from .models.registered import validate_payload
+        return validate_payload(character_registration(identity), 'hit_input_model' if hit else 'input_model', entries[identity])
+    registration = character_registration(identity)
+    model = resolve(registration.hit_input_model if hit else registration.input_model)
+    return model() if model else None
+
+
+def equipment_input(request, identity, key, *, hit=False):
+    entries = request.equipment_inputs.get(identity, {})
+    if key in entries:
+        from .models.registered import validate_payload
+        return validate_payload(equipment_registration(key), 'hit_input_model' if hit else 'input_model', entries[key])
+    registration = equipment_registration(key)
+    model = resolve(registration.hit_input_model if hit else registration.input_model)
+    return model() if model else None
+
+
+class EquipmentCatalog(Mapping):
+    """Live data view: late registrations require no cache/schema rebuild."""
+    def __init__(self, kind, project):
+        self.kind, self.project = kind, project
+
+    def __iter__(self):
+        return (r.key for r in equipment().values() if r.kind == self.kind)
+
+    def __len__(self):
+        return sum(r.kind == self.kind for r in equipment().values())
+
+    def __getitem__(self, key):
+        registration = equipment().get(f'{self.kind}:{key}')
+        if registration is None:
+            raise KeyError(key)
+        return self.project(registration)

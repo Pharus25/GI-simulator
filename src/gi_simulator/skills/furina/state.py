@@ -1,3 +1,4 @@
+from gi_simulator.registry import character_input
 """Furina action ordering and dynamic team modifiers."""
 
 from gi_simulator.skills.furina.models import FurinaState
@@ -73,7 +74,6 @@ def periodic(effects, key, duration, target="party", interval=None):
 
 def build_effects(request):
     from gi_simulator.engine.health import require_health
-    from .. import team_skill_bonus
 
     require_health(request)
     m = member(request)
@@ -84,14 +84,7 @@ def build_effects(request):
     combat = (
         "combat2" if key in (*SALON, "skill", "singer_tick") else "combat3" if key == "burst" else "combat1"
     )
-    level = furina.talent_level(
-        combat,
-        min(
-            15, a.level + (team_skill_bonus(request) if combat == "combat2" and a.level_mode == "base" else 0)
-        ),
-        cons,
-        a.level_mode,
-    )
+    level = furina.DEFINITION.action_level(request, combat)
     effects = ActionEffects()
     if key == "skill":
         state.salon_active = True
@@ -149,7 +142,7 @@ def build_effects(request):
                 )
             ]
     elif key in furina._DAMAGE_COMPONENTS and key != "skill_initial":
-        if key == "arkhe" and not c.gate(request.furina_triggers.arkhe_ready, "Arkhe"):
+        if key == "arkhe" and not c.gate(character_input(request, 10000089).arkhe_ready, "Arkhe"):
             return effects
         effects.damages = [furina.damage(key, level, "final")]
     else:
@@ -157,11 +150,12 @@ def build_effects(request):
     return effects
 
 
-def before_hit(request, skill):
+def before_hit(request, resolution, context, effects):
+    skill = resolution.skill
     from gi_simulator.engine.member_stats import resolve_member_stats
 
     if request.party[request.caster_index].character.id != ID:
-        return skill, [], 1, 0
+        return
     from gi_simulator.engine.health import require_health
     require_health(request)
     state = request.character_states[ID]
@@ -181,14 +175,18 @@ def before_hit(request, skill):
     if state.c6_remaining and key != "arkhe" and skill.damage_type in ("normal", "charged", "plunge"):
         skill = skill.model_copy(deep=True, update={"element": Element.HYDRO})
         addition = hp * (0.18 + (0.25 if state.alignment == "pneuma" and key != "plunge_collision" else 0))
-    return skill, extra, factor, addition
+    resolution.skill = skill
+    resolution.buffs.extend(extra)
+    resolution.talent_multiplier *= factor
+    resolution.additive_base_damage += addition
 
 
-def after_hit(request, skill, effects):
+def after_hit(request, resolution, context, effects, health_events):
+    skill = resolution.skill
     from gi_simulator.engine.health import settle_health
 
     if request.party[request.caster_index].character.id != ID:
-        return []
+        return
     state = request.character_states[ID]
     cons = constellation_level(member(request).character, member(request).constellation)
     key = skill.source.key if skill.source else ""
@@ -213,7 +211,8 @@ def after_hit(request, skill, effects):
             ]
         else:
             periodic(effects, "c6_healing_tick", state.c6_healing_duration, interval=1)
-    return settle_health(request, changes, effects) if changes else []
+    if changes:
+        health_events.extend(settle_health(request, changes, effects))
 
 
 def after_action(request, effects):
@@ -228,7 +227,7 @@ def after_action(request, effects):
     elif key == "burst":
         state.burst_active = True
         a = request.action
-        state.burst_level = furina.talent_level("combat3", a.level, cons, a.level_mode)
+        state.burst_level = furina.DEFINITION.action_level(request, "combat3")
         c.c1_on_burst(state, cons)
         effects.state_events.append(
             StateEvent(
@@ -286,3 +285,6 @@ def expire_furina(request, window):
 
     sync_health(updated)
     return updated
+
+
+HOOK_ORDER = {'before_hit': 20, 'after_hit': 30}

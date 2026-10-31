@@ -12,7 +12,7 @@ from gi_simulator import (
     calculate_damage, calculate_healing, load_character, load_weapon,
 )
 from gi_simulator.data import weapons as data
-from gi_simulator.engine.stats import resolve_stats, sum_buffs
+from gi_simulator.engine.stats import resolve_combat_stats, sum_buffs
 from gi_simulator.skills import escoffier
 
 FIXTURES = Path(__file__).with_name('fixtures') / 'weapons'
@@ -69,10 +69,10 @@ def test_level_one_and_all_ascension_boundaries():
 def test_refinement_and_off_field_stats(rank, permanent, healing):
     character = load_character('escoffier')
     weapon = load_weapon(13514, refinement=rank)
-    naked = resolve_stats(character, {})
+    naked = resolve_combat_stats(character, []).stats
     base = naked['attack'] + 608.0745972
-    assert resolve_stats(character, {}, weapon=weapon)['attack'] == pytest.approx(base * (1 + permanent / 100))
-    assert resolve_stats(character, {}, weapon=weapon, off_field=True)['attack'] == pytest.approx(base * (1 + permanent / 50))
+    assert resolve_combat_stats(character, [], weapon=weapon).stats['attack'] == pytest.approx(base * (1 + permanent / 100))
+    assert resolve_combat_stats(character, [], weapon=weapon, off_field=True).stats['attack'] == pytest.approx(base * (1 + permanent / 50))
     assert weapon.to_display_dict()['passive']['healing_attack_percent'] == healing
 
 
@@ -85,7 +85,7 @@ def test_weapon_artifacts_buffs_damage_and_healing_share_stats_without_mutation(
     )
     buffs = [Buff(name='additional', attack_percent=30, flat_attack=100)]
     before = deepcopy((character, weapon, artifacts, buffs))
-    base = resolve_stats(character, {})['attack'] + 608.0745972
+    base = resolve_combat_stats(character, []).stats['attack'] + 608.0745972
     expected = base * (1 + .466 + .2 + .3 + .12) + 311 + 100
     damage = calculate_damage(SimulationRequest(character=character, weapon=weapon, artifacts=artifacts,
                                                buffs=buffs, skill=escoffier.skill_tick()))
@@ -122,7 +122,7 @@ def test_burst_triggers_once_per_target_after_calculation_and_refreshes(rank, hi
     assert all(e.source_id == 10000112 and e.duration == 3 for e in effects)
     assert all(e.buff.attack_percent == pytest.approx((32 + 8 * (rank - 1)) / 100) for e in effects)
     assert len(result.damages) == int(hit)
-    expected = resolve_stats(request.party[0].character, {}, weapon=request.party[0].weapon)['attack']
+    expected = resolve_combat_stats(request.party[0].character, [], weapon=request.party[0].weapon).stats['attack']
     assert all(h.healing.scaling_stat_value == pytest.approx(expected) for h in result.healings)
     updated = apply_effects(request, result.applied_effects)
     subsequent = calculate_action(updated)
@@ -179,7 +179,7 @@ def test_reject_wrong_type_existing_weapon_and_final_panel():
     with pytest.raises(ValueError, match='final attack panel'):
         HealingRequest(caster=character, target=character, caster_weapon=weapon,
                        healing=Healing(name='test', multiplier=100))
-    assert resolve_stats(character, sum_buffs([Buff(name='buff', attack_percent=20)]))['attack'] == pytest.approx(
+    assert resolve_combat_stats(character, [Buff(name='buff', attack_percent=20)]).stats['attack'] == pytest.approx(
         2222 + character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value * .2)
 
 

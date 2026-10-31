@@ -4,7 +4,7 @@ Run: python -m examples.constellations
 Each follow-up below is assumed to occur inside its effect's active window.
 """
 from gi_simulator import (
-    ActionRequest, PartyMember, Skill, apply_effects, calculate_action,
+    ActionRequest, PartyMember, Skill, apply_action_result, calculate_action,
     load_character, load_constellations,
 )
 from gi_simulator.skills import escoffier
@@ -24,9 +24,8 @@ def main():
     )
     skill = calculate_action(request)
     print('战技伤害：', skill.damages[0].expected)
-    print('新触发窗口（秒）：', skill.constellations.activated_durations)
-    request = apply_effects(request, skill.applied_effects)
-    request.constellation_context = skill.constellations.context
+    print('新触发窗口（秒）：', skill.character_reports.get(10000112).activated_durations)
+    request = apply_action_result(request, skill)
 
     # 二命：由前台队友造成一次冰伤；手工 Skill 不要求该角色已有专属动作模块。
     request.action = Skill(name='队友的一次冰元素普通攻击', multiplier=100,
@@ -34,31 +33,30 @@ def main():
     request.caster_index = request.active_index = 1
     hit = calculate_action(request)
     print('二命基础附加伤害：', hit.damages[0].breakdown.additive_base_damage)
-    print('二命剩余层数：', hit.constellations.context.c2_stacks)
-    request.constellation_context = hit.constellations.context
+    print('二命剩余层数：', hit.character_states[10000112].c2_stacks)
+    request = apply_action_result(request, hit)
 
     # 爆发初始化四命次数；五命自动提升爆发伤害及初始治疗的技能等级。
     request.caster_index = 0
     request.action = escoffier.cast_burst(level=10)
     burst = calculate_action(request)
-    request = apply_effects(request, burst.applied_effects)
-    request.constellation_context = burst.constellations.context
+    request = apply_action_result(request, burst)
     request.action = escoffier.recovery_tick()
     expected = calculate_action(request)
     print('四命单次期望治疗：', expected.healings[0].healing.amount)
-    print('四命期望回能：', expected.constellations.expected_energy)
+    print('四命期望回能：', expected.character_reports.get(10000112).expected_energy)
     # 期望结果没有消耗实际次数。下面明确选择一次成功触发的实际分支。
-    request.constellation_context.c4_mode = 'triggered'
+    request.character_states[10000112].c4_mode = 'triggered'
     triggered = calculate_action(request)
-    print('四命实际触发回能：', triggered.constellations.energy_restored)
-    request.constellation_context = triggered.constellations.context
+    print('四命实际触发回能：', triggered.character_reports.get(10000112).energy_restored)
+    request = apply_action_result(request, triggered)
 
     # 调用方确认：机关仍有效、前台普攻/重击/下落已命中、距离上次触发至少0.5秒。
-    request.constellation_context.c6_ready = True
+    request.character_states[10000112].c6_ready = True
     request.action = escoffier.cast_c6_followup()
     followup = calculate_action(request)
     print('六命追加伤害：', followup.damages[0].expected)
-    print('六命剩余次数：', followup.constellations.context.c6_remaining)
+    print('六命剩余次数：', followup.character_states[10000112].c6_remaining)
 
 
 if __name__ == '__main__':

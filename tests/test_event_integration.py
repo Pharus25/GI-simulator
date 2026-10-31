@@ -1,3 +1,5 @@
+from gi_simulator import CharacterHooks, CharacterRegistration
+from gi_simulator.registry import characters
 """Shared reaction types, registry hooks, energy reporting and import compatibility."""
 from types import SimpleNamespace
 import pytest
@@ -6,7 +8,7 @@ from enka.enums.gi import Element
 from gi_simulator import (
     ActionRequest, PartyMember, SimulationRequest, Skill, Reaction, ReactionEvent,
     EquipmentState, StateEvent, EnergyEvent, VortexEvent, StellarDamageEvent,
-    StellarModifier, HealthChange, ConstellationContext, FurinaTriggers,
+    StellarModifier, HealthChange, EscoffierState, FurinaTriggers,
     load_character, calculate_action, apply_action_result, initialize_health,
     apply_health_changes, record_combat_events,
 )
@@ -57,13 +59,13 @@ def test_public_exports_match_canonical_models():
 def test_hit_context_wire_format_survives_relocation():
     from gi_simulator.models.actions import HitContext
     from gi_simulator import HitContext as PublicHitContext
-    payload = '[{"hit": false, "wither_ready": true}, {"critical": true, "favonius_ready": true, "favonius_proc": false}]'
+    payload = '[{"hit": false, "character_inputs": {"10000114": {"wither_ready": true}}}, {"critical": true, "equipment_inputs": {"10000114": {"weapon:favoniussword": {"ready": true, "proc": false}}}}]'
     contexts = TypeAdapter(list[PublicHitContext]).validate_json(payload)
     req = ActionRequest(action=Skill(name='hit', element='pyro', multiplier=100),
-                        party=[PartyMember(character=make_character())], hit_contexts=contexts)
+                        party=[PartyMember(character=load_character('skirk'), weapon=__import__('gi_simulator').load_weapon('favoniussword'))], hit_contexts=contexts)
     assert all(type(context) is HitContext for context in req.hit_contexts)
-    assert not contexts[0].hit and contexts[0].wither_ready
-    assert contexts[1].critical and contexts[1].favonius_proc is False
+    assert not contexts[0].hit and contexts[0].character_inputs[10000114].wither_ready
+    assert contexts[1].critical and contexts[1].equipment_inputs[10000114]['weapon:favoniussword'].proc is False
     assert TypeAdapter(list[HitContext]).validate_json(TypeAdapter(list[PublicHitContext]).dump_json(contexts)) == contexts
 
 
@@ -83,9 +85,9 @@ def test_registry_extension_receives_events_and_settled_health_batches(monkeypat
         calls.append(('health', len(events)))
         effects.state_events.append(StateEvent(source_id=1, key='health_batch', operation='refresh', amount=len(events)))
 
-    hooks = SimpleNamespace(initialize=initialize, on_event=on_event, on_health_events=on_health_events)
-    monkeypatch.setitem(character_skills(), 'extension', SimpleNamespace(CHARACTER_ID=1, combat_hooks=lambda: hooks))
-    monkeypatch.setitem(character_skills(), 'absent', SimpleNamespace(CHARACTER_ID=999, combat_hooks=lambda: pytest.fail('Absent member was dispatched')))
+    hooks = CharacterHooks(initialize=initialize, on_event=on_event, on_health_events=on_health_events)
+    monkeypatch.setitem(characters(), 'extension', CharacterRegistration('extension', 1, hooks_loader=lambda: hooks))
+    monkeypatch.setitem(characters(), 'absent', CharacterRegistration('absent', 999, hooks_loader=lambda: pytest.fail('Absent member was dispatched')))
     a, b = make_character(), make_character()
     b.id = 2
     req = ActionRequest(action=Skill(name='unused', element='pyro', multiplier=100),
@@ -108,13 +110,13 @@ def test_registry_extension_receives_events_and_settled_health_batches(monkeypat
 def test_escoffier_energy_uses_one_event_with_compatible_summary(mode, kind):
     req = ActionRequest(action=escoffier.recovery_tick(),
         party=[PartyMember(character=load_character('escoffier'), constellation=4)],
-        constellation_context=ConstellationContext(c4_remaining=7, c4_mode=mode),
+        character_states={10000112: EscoffierState(c4_remaining=7, c4_mode=mode)},
         equipment_states={10000112: EquipmentState(energy=30)})
     result = calculate_action(req)
     assert len(result.energy_events) == 1
     event = result.energy_events[0]
     assert event.kind == kind and not event.applied
-    summary = result.constellations.energy_restored if mode == 'triggered' else result.constellations.expected_energy
+    summary = result.character_reports.get(10000112).energy_restored if mode == 'triggered' else result.character_reports.get(10000112).expected_energy
     assert summary == event.amount
     carried = apply_action_result(req, result)
     assert carried.equipment_states[10000112].energy == 30
@@ -128,7 +130,7 @@ def test_furina_already_applied_energy_cannot_be_counted_twice():
     req = initialize_health(req)
     req = apply_action_result(req, calculate_action(req))
     req.action = furina.cast_usher()
-    req.furina_triggers = FurinaTriggers(c4_ready=True)
+    req.character_inputs = {10000089: FurinaTriggers(c4_ready=True)}
     result = calculate_action(req)
     assert len(result.energy_events) == 1
     event = result.energy_events[0]

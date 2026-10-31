@@ -52,18 +52,16 @@ def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> A
 
 def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     """Carry an action's effects and states forward. Never executes pending follow-ups."""
+    result.validate_sources(request)
     updated = apply_effects(request, result.applied_effects)
     updated.health_states = {key: state.model_copy(deep=True) for key, state in result.health_states.items()}
-    from gi_simulator.skills.furina.models import FurinaTriggers
-    updated.furina_triggers = FurinaTriggers()
-    updated.splendor_triggers = {}
+    from gi_simulator.skills.runtime import dispatch_party_hook
+    updated.character_inputs = {}
+    updated.equipment_inputs = {}
     updated.character_states = {key: state.model_copy(deep=True) for key, state in result.character_states.items()}
     updated.equipment_states = {key: state.model_copy(deep=True) for key, state in result.equipment_states.items()}
-    if result.constellations is not None:
-        updated.constellation_context = result.constellations.context.model_copy(deep=True)
     # Per-action input is not a persistent trigger.
     updated.hit_contexts = None
-    updated.rift_created = False
     updated.incoming_damage = None
     updated.cast_type = None
     updated.followup = None
@@ -86,7 +84,9 @@ def make_followup_request(request: ActionRequest, followup, *, hit_context=None)
         'action': followup.skill.model_copy(deep=True), 'caster_index': index,
         'followup': followup.model_copy(deep=True), 'cast_type': None,
         'hit_contexts': [hit_context.model_copy(deep=True)] if hit_context is not None else None,
-        'hit': True, 'rift_created': False, 'incoming_damage': None,
+        'hit': True, 'incoming_damage': None,
+        'character_inputs': {k: v.model_copy(deep=True) for k, v in followup.character_inputs.items()},
+        'equipment_inputs': {},
         'combat_events': [],
     })
     updated.validate_context()
@@ -100,9 +100,23 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     without replacing the owner's energy or other equipment state.
     """
     from gi_simulator.equipment.models import EquipmentState
+    from gi_simulator.models.registered import validate_payload, require_equipped
+    from gi_simulator.registry import equipment_registration
+    ids = {m.character.id for m in request.party}
     for change in equipment_effects.state_changes:
+        if change.source_id not in ids:
+            raise ValueError('Equipment state source must belong to the party')
+        require_equipped(request, change.source_id, change.key)
+        registration = equipment_registration(change.key)
         state = request.equipment_states.setdefault(change.source_id, EquipmentState())
-        setattr(state, change.state.equipment_key, change.state.model_copy(deep=True))
+        state.effects[change.key] = validate_payload(registration, 'state_model', change.state)
+    for change in equipment_effects.input_changes:
+        if change.source_id not in ids:
+            raise ValueError('Equipment input source must belong to the party')
+        require_equipped(request, change.source_id, change.key)
+        registration = equipment_registration(change.key)
+        request.equipment_inputs.setdefault(change.source_id, {})[change.key] = validate_payload(
+            registration, 'input_model', change.value)
     action_effects.state_events.extend(equipment_effects.state_events)
     action_effects.applied_effects.extend(equipment_effects.applied_effects)
     action_effects.energy_events.extend(equipment_effects.energy_events)
@@ -118,9 +132,8 @@ def switch_active_member(request: ActionRequest, active_index: int):
     from gi_simulator.models.actions import ActionEffects
     changes = on_switch(request, active_index)
     updated = request.model_copy(deep=True)
-    for identity, state in updated.character_states.items():
-        if getattr(state, 'stance', None) == 'flash' and updated.party[active_index].character.id != identity:
-            raise ValueError('End Skirk flash stance explicitly before switching off field')
+    from gi_simulator.skills.runtime import dispatch_party_hook
+    dispatch_party_hook(updated, 'validate_switch', active_index)
     updated.active_index = active_index
     effects = ActionEffects()
     apply_equipment_changes(updated, changes, effects)

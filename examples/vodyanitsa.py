@@ -1,3 +1,5 @@
+from gi_simulator import FavoniusInputs, TenacityInputs
+from gi_simulator.skills.vodyanitsa.models import VodyanitsaReport
 """Run with python -m examples.vodyanitsa. Times and trigger gates are explicit."""
 from gi_simulator import (
     ActionRequest, PartyMember, HitContext, Skill, load_character, load_weapon,
@@ -9,13 +11,7 @@ from gi_simulator.skills import vodyanitsa
 
 
 def main():
-    request = ActionRequest(action=vodyanitsa.cast_skill(), party=[
-        PartyMember(character=load_character('vodyanitsa'), constellation=6,
-            weapon=load_weapon('讨龙英杰谭', refinement=5),
-            artifacts=artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'),
-                                           substats={'hp_percent': 30}, sets={'千岩牢固': 4})),
-        PartyMember(character=load_character('kaeya'), weapon=load_weapon('西风剑', refinement=5)),
-    ], hit_contexts=[HitContext(tenacity_ready=True)])
+    request = ActionRequest(action=vodyanitsa.cast_skill(), party=[PartyMember(character=load_character('vodyanitsa'), constellation=6, weapon=load_weapon('讨龙英杰谭', refinement=5), artifacts=artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'), substats={'hp_percent': 30}, sets={'千岩牢固': 4})), PartyMember(character=load_character('kaeya'), weapon=load_weapon('西风剑', refinement=5))], hit_contexts=[HitContext(equipment_inputs={10000140: {'artifact:tenacityofthemillelith': TenacityInputs(ready=True)}})])
     request = initialize_health(request, {10000015: .35})
     result = calculate_action(request, print_buffs=True)
     request = apply_action_result(request, result)
@@ -26,12 +22,10 @@ def main():
     request = apply_action_result(request, result)
     # The caller confirms that the next horn attack and its 0.5s equipment gate are due.
     request.action = vodyanitsa.cast_horn_tick()
-    request.hit_contexts = [HitContext(tenacity_ready=True)]
+    request.hit_contexts = [HitContext(equipment_inputs={10000140: {'artifact:tenacityofthemillelith': TenacityInputs(ready=True)}})]
     result = calculate_action(request, print_buffs=True)
     request = apply_action_result(request, result)
-    request = request.model_copy(update={'caster_index': 1,
-        'action': Skill(name='队友冰伤', multiplier=100, element='cryo', damage_type='skill'),
-        'hit_contexts': [HitContext(critical=True, favonius_ready=True)]})
+    request = request.model_copy(update={'caster_index': 1, 'action': Skill(name='队友冰伤', multiplier=100, element='cryo', damage_type='skill'), 'hit_contexts': [HitContext(critical=True, equipment_inputs={10000015: {'weapon:favoniussword': FavoniusInputs(ready=True)}})]})
     result = calculate_action(request, print_buffs=True)
     print('西风产球（尚未拾取）:', result.energy_events)
 
@@ -55,7 +49,7 @@ def main():
         VortexEvent(kind='vortex_created', source_id=10000143),
         StellarDamageEvent(source_id=10000143, base_damage=1000),
     ])
-    print('外部星扩散计算所需修正:', result.stellar_modifiers)
+    print('外部星扩散计算所需修正:', result.character_reports.get(10000140, VodyanitsaReport()).stellar_modifiers)
 
 
 if __name__ == '__main__':

@@ -1,52 +1,47 @@
 """丝柯克的单段技能与动作。数值来自固定版本 genshin-db；不内置时钟。"""
-from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
-from gi_simulator.models.actions import ActionEffects, SkillAction
-from gi_simulator.models.skill import Skill, SkillSource
-from gi_simulator.models.constellations import constellation_level
-from .constellations import talent_level
+from gi_simulator.models.actions import SkillAction
+from gi_simulator.models.skill import Skill
+
+from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 CHARACTER_ID = 10000114
-_DAMAGE_COMPONENTS = {'normal_attack_1': ('combat1', 'param1', 'none', 'attack', 'normal'),
- 'normal_attack_2': ('combat1', 'param2', 'none', 'attack', 'normal'),
- 'normal_attack_3_hit_1': ('combat1', 'param3', 'none', 'attack', 'normal'),
- 'normal_attack_3_hit_2': ('combat1', 'param4', 'none', 'attack', 'normal'),
- 'normal_attack_4': ('combat1', 'param5', 'none', 'attack', 'normal'),
- 'normal_attack_5': ('combat1', 'param6', 'none', 'attack', 'normal'),
- 'charged_attack_hit': ('combat1', 'param7', 'none', 'attack', 'charged'),
- 'plunge_collision': ('combat1', 'param9', 'none', 'attack', 'plunge'),
- 'low_plunge': ('combat1', 'param10', 'none', 'attack', 'plunge'),
- 'high_plunge': ('combat1', 'param11', 'none', 'attack', 'plunge'),
- 'flash_normal_attack_1': ('combat2', 'param1', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_2': ('combat2', 'param2', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_3_hit_1': ('combat2', 'param3', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_3_hit_2': ('combat2', 'param4', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_4_hit_1': ('combat2', 'param5', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_4_hit_2': ('combat2', 'param6', 'cryo', 'attack', 'normal'),
- 'flash_normal_attack_5': ('combat2', 'param7', 'cryo', 'attack', 'normal'),
- 'flash_charged_attack_hit': ('combat2', 'param8', 'cryo', 'attack', 'charged'),
- 'flash_plunge_collision': ('combat2', 'param10', 'cryo', 'attack', 'plunge'),
- 'flash_low_plunge': ('combat2', 'param11', 'cryo', 'attack', 'plunge'),
- 'flash_high_plunge': ('combat2', 'param12', 'cryo', 'attack', 'plunge'),
- 'burst_slash': ('combat3', 'param1', 'cryo', 'attack', 'burst'),
- 'burst_final': ('combat3', 'param2', 'cryo', 'attack', 'burst')}
 
-def _damage(key, level=None, level_mode='base'):
-    selected = 10 if level is None else level
-    source = SkillSource(character_id=CHARACTER_ID, character_key='skirk', key=key,
-                         level=selected, level_mode=level_mode)
-    fixed = {'c1_blade': (500, 'charged'), 'c6_normal': (180, 'normal'),
-             'c6_burst': (750, 'burst'), 'c6_counter': (180, 'charged')}
-    if key in fixed:
-        multiplier, kind = fixed[key]
-        return Skill(name={'c1_blade': '湮远·晶刃', 'c6_normal': '极恶技·斩·普攻',
-                           'c6_burst': '极恶技·斩·爆发', 'c6_counter': '极恶技·斩·反击'}[key],
-                     source=source, multiplier=multiplier, element='cryo', damage_type=kind)
-    combat, param, element, scaling, kind = _DAMAGE_COMPONENTS[key]
-    skill = read_damage_skill('skirk', (combat, param, element, scaling), level=selected)
-    skill.source = source
-    skill.damage_type = kind
-    return skill
+DEFINITION = CharacterDefinition('skirk', CHARACTER_ID, {
+    'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
+    'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
+    'normal_attack_3_hit_1': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
+    'normal_attack_3_hit_2': DamageComponent('combat1', 'param4', 'none', 'attack', 'normal'),
+    'normal_attack_4': DamageComponent('combat1', 'param5', 'none', 'attack', 'normal'),
+    'normal_attack_5': DamageComponent('combat1', 'param6', 'none', 'attack', 'normal'),
+    'charged_attack_hit': DamageComponent('combat1', 'param7', 'none', 'attack', 'charged'),
+    'plunge_collision': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
+    'low_plunge': DamageComponent('combat1', 'param10', 'none', 'attack', 'plunge'),
+    'high_plunge': DamageComponent('combat1', 'param11', 'none', 'attack', 'plunge'),
+    'flash_normal_attack_1': DamageComponent('combat2', 'param1', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_2': DamageComponent('combat2', 'param2', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_3_hit_1': DamageComponent('combat2', 'param3', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_3_hit_2': DamageComponent('combat2', 'param4', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_4_hit_1': DamageComponent('combat2', 'param5', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_4_hit_2': DamageComponent('combat2', 'param6', 'cryo', 'attack', 'normal'),
+    'flash_normal_attack_5': DamageComponent('combat2', 'param7', 'cryo', 'attack', 'normal'),
+    'flash_charged_attack_hit': DamageComponent('combat2', 'param8', 'cryo', 'attack', 'charged'),
+    'flash_plunge_collision': DamageComponent('combat2', 'param10', 'cryo', 'attack', 'plunge'),
+    'flash_low_plunge': DamageComponent('combat2', 'param11', 'cryo', 'attack', 'plunge'),
+    'flash_high_plunge': DamageComponent('combat2', 'param12', 'cryo', 'attack', 'plunge'),
+    'burst_slash': DamageComponent('combat3', 'param1', 'cryo', 'attack', 'burst'),
+    'burst_final': DamageComponent('combat3', 'param2', 'cryo', 'attack', 'burst'),
+    'c1_blade': DamageComponent(None, None, 'cryo', damage_type='charged', fixed_multiplier=500, name='湮远·晶刃'),
+    'c6_normal': DamageComponent(None, None, 'cryo', damage_type='normal', fixed_multiplier=180, name='极恶技·斩·普攻'),
+    'c6_burst': DamageComponent(None, None, 'cryo', damage_type='burst', fixed_multiplier=750, name='极恶技·斩·爆发'),
+    'c6_counter': DamageComponent(None, None, 'cryo', damage_type='charged', fixed_multiplier=180, name='极恶技·斩·反击'),
+}, talent_upgrades={'combat2': 5, 'combat3': 3})
+_DAMAGE_COMPONENTS = DEFINITION.components
+talent_level = DEFINITION.talent_level
+
+
+def _damage(key, level=10, level_mode='base'):
+    return DEFINITION.damage(key, level, level_mode)
 
 
 def _action(key, level=10, level_mode='base'):
@@ -338,20 +333,11 @@ def build_effects(request):
 
 
 def resolve_constellation_skill(skill, character, override=None):
-    source = skill.source
-    if source is None or source.character_key != 'skirk' or source.character_id != character.id:
-        return skill
-    SkillSource.model_validate(source.model_dump())
-    if source.key not in _DAMAGE_COMPONENTS:
-        return skill
-    combat = _DAMAGE_COMPONENTS[source.key][0]
-    level = talent_level(combat, source.level, constellation_level(character, override), source.level_mode)
-    return skill.model_copy(deep=True, update={'multiplier': _damage(source.key, level, 'final').multiplier})
+    return DEFINITION.resolve_skill(skill, character, override)
 
 
 def validate_data(directory):
-    for combat, param, element, scaling, _ in _DAMAGE_COMPONENTS.values():
-        read_damage_skill('skirk', (combat, param, element, scaling), directory=directory)
+    DEFINITION.validate_components(directory)
     values = read_json('stats/talents.json', directory)['skirk']
     validate_skill_arrays({**{f'e_{key}': value for key, value in values['combat2'].items()},
                            **{f'q_{key}': value for key, value in values['combat3'].items()}})
@@ -417,5 +403,14 @@ __all__ += ['cast_normal_attack_3_hit_1', 'cast_normal_attack_3_hit_2', 'cast_ch
 
 
 def combat_hooks():
-    from . import state
-    return state
+    from . import state as hooks
+    from gi_simulator.skills.hooks import CharacterHooks
+    return CharacterHooks(order=hooks.HOOK_ORDER,
+        after_damage_phase=hooks.after_damage_phase,
+        after_hit=hooks.after_hit,
+        before_hit=hooks.before_hit,
+        initialize=hooks.initialize,
+        skill_level_bonuses=hooks.skill_level_bonuses,
+        validate_action=hooks.validate_action,
+        validate_request=hooks.validate_request,
+        validate_switch=hooks.validate_switch)

@@ -1,3 +1,4 @@
+from gi_simulator.registry import character_input
 """Furina constellations grouped by trigger; caller owns timing gates."""
 
 from gi_simulator.models.events import StateEvent
@@ -24,7 +25,7 @@ def c2_on_health_change(state, cons, points, cap):
 
 
 def c4_on_trigger(request, effects, cons):
-    if cons >= 4 and gate(request.furina_triggers.c4_ready, "Furina C4"):
+    if cons >= 4 and gate(character_input(request, 10000089).c4_ready, "Furina C4"):
         state = request.equipment_states.setdefault(10000089, EquipmentState())
         if state.energy is None:
             raise ValueError("C4 requires explicit current energy")
@@ -45,7 +46,7 @@ def c6_on_skill(state, cons):
 def c6_after_hit(request, state, key):
     if not state.c6_remaining or key == "arkhe" or key == "plunge_collision":
         return False
-    if not gate(request.furina_triggers.c6_ready, "Furina C6"):
+    if not gate(character_input(request, 10000089).c6_ready, "Furina C6"):
         return False
     state.c6_remaining -= 1
     if state.alignment == "ousia":

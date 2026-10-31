@@ -1,18 +1,23 @@
 """Validated native constellation descriptions for implemented characters."""
 from .upstream import read_json
 
-CONSTELLATIONS = {'escoffier': (10000112, 11201), 'skirk': (10000114, 11401), 'furina': (10000089, 8901),
-                 'vodyanitsa': (10000140, 14001)}
-CONSTELLATION_PATHS = tuple(f'ChineseSimplified/constellations/{key}.json' for key in CONSTELLATIONS)
+from gi_simulator.registry import characters, resolve
+CONSTELLATIONS = {r.key: (r.character_id, r.constellation_id) for r in characters().values() if r.constellation_id is not None}
+def constellation_paths():
+    return tuple(f'ChineseSimplified/constellations/{r.key}.json' for r in characters().values() if r.constellation_id is not None)
+
+
+CONSTELLATION_PATHS = constellation_paths()
 
 
 def load_constellations(key: str | int, *, directory=None) -> dict:
-    name = next((name for name, (identity, _) in CONSTELLATIONS.items() if str(key) in (name, str(identity))), None)
+    registered = {r.key: (r.character_id, r.constellation_id) for r in characters().values() if r.constellation_id is not None}
+    name = next((name for name, (identity, _) in registered.items() if str(key) in (name, str(identity))), None)
     if name is None:
         raise KeyError(f'Unsupported constellation data: {key}')
     data = read_json(f'ChineseSimplified/constellations/{name}.json', directory)
     try:
-        if type(data['id']) is not int or data['id'] != CONSTELLATIONS[name][1]:
+        if type(data['id']) is not int or data['id'] != registered[name][1]:
             raise ValueError('Unexpected constellation record ID')
         if not isinstance(data['name'], str) or not data['name'].strip():
             raise ValueError('Missing character name')
@@ -27,5 +32,6 @@ def load_constellations(key: str | int, *, directory=None) -> dict:
 
 
 def validate_constellation_data(directory):
-    for key in CONSTELLATIONS:
-        load_constellations(key, directory=directory)
+    for registration in characters().values():
+        if registration.constellation_id is not None:
+            load_constellations(registration.key, directory=directory)

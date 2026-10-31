@@ -58,3 +58,9 @@ class HealingResult(StrictModel):
     flat: float
     healing_bonus: float
     incoming_healing_bonus: float
+
+
+class TargetHealingResult(StrictModel):
+    target_index: int
+    target_id: int
+    healing: HealingResult

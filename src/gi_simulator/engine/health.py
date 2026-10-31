@@ -70,11 +70,9 @@ def settle_health(request, changes, effects):
         h.current = after
     from gi_simulator.skills.runtime import dispatch_party_hook
     dispatch_party_hook(request, 'on_health_events', events, effects)
-    from gi_simulator.equipment.registry import WEAPON_EFFECTS
-
-    for index, m in enumerate(request.party):
-        if m.weapon is not None:
-            WEAPON_EFFECTS[m.weapon.key].on_health_events(request, index, events, effects)
+    from gi_simulator.equipment.runtime import party_dispatch
+    from .effects import apply_equipment_changes
+    apply_equipment_changes(request, party_dispatch(request, 'on_health_events', events), effects)
     sync_health(request)
     return events
 

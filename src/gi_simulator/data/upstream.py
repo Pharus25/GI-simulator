@@ -34,23 +34,26 @@ def read_json(path, directory=None):
 def read_skill_parameters(character_key, directory=None):
     """Return the supported semantic aliases without loading character records."""
     if character_key == 'vodyanitsa':
-        from gi_simulator.skills.vodyanitsa import _DAMAGE_COMPONENTS
+        from gi_simulator.skills.vodyanitsa import DEFINITION
         values = read_json('stats/talents.json', directory)['vodyanitsa']
-        result = {key: values[rule[0]][rule[1]] for key, rule in _DAMAGE_COMPONENTS.items()}
+        result = {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
         result.update(heal_flat=values['combat2']['param5'], heal_percent=values['combat2']['param6'])
         return result
     if character_key == 'furina':
-        from gi_simulator.skills.furina import _DAMAGE_COMPONENTS
+        from gi_simulator.skills.furina import DEFINITION
         values = read_json('stats/talents.json', directory)['furina']
-        return {key: values[rule[0]][rule[1]] for key, rule in _DAMAGE_COMPONENTS.items()}
+        return {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
     if character_key == 'skirk':
-        from gi_simulator.skills.skirk import _DAMAGE_COMPONENTS
+        from gi_simulator.skills.skirk import DEFINITION
         values = read_json('stats/talents.json', directory)['skirk']
-        result = {key: values[rule[0]][rule[1]] for key, rule in _DAMAGE_COMPONENTS.items()}
+        result = {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
         result.update({f'burst_{key}': values['combat3'][key] for key in ('param3', 'param4', 'param5', 'param6', 'param7')})
         return result
     if character_key != 'escoffier':
-        raise KeyError(f'No semantic skill parameter mapping for {character_key}')
+        from gi_simulator.registry import character_registration
+        definition = character_registration(character_key).definition()
+        values = read_json('stats/talents.json', directory)[character_key]
+        return {key: values[c.combat][c.parameter] for key, c in definition.components.items() if c.fixed_multiplier is None}
     return skill_parameters(read_json('stats/talents.json', directory)[character_key])
 
 

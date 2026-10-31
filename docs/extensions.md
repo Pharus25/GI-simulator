@@ -1,0 +1,118 @@
+# 角色与装备扩展
+
+扩展通过 `register_character()`、`register_equipment()` 显式注册。
+角色和装备的持续状态、动作输入、逐段输入及报告均根据注册项选择具体模型。
+注册后无需修改请求的联合类型，也无需调用 `model_rebuild()`。
+
+## 新增角色
+
+在角色模块中定义 `CharacterDefinition`、技能构造函数和 `build_effects(request)`。
+需要持久状态、动作输入或报告时，分别定义继承 `StrictModel` 的模型；无须声明空模型。
+内置角色在 `builtin_registrations.py` 中注册。应用自行提供的扩展需在构造请求前调用注册函数。
+
+```python
+from gi_simulator import CharacterRegistration, register_character
+
+register_character(CharacterRegistration(
+    key="my_character",
+    character_id=12345678,  # 使用已导入游戏数据中的真实角色 ID
+    module="my_package.actions",  # 提供 build_effects(request)
+    definition_loader="my_package.actions:DEFINITION",
+    hooks_loader="my_package.actions:combat_hooks",
+    state_model="my_package.models:MyState",
+    input_model="my_package.models:MyInputs",
+    hit_input_model="my_package.models:MyHitInputs",
+    report_model="my_package.models:MyReport",
+    validate_data="my_package.actions:validate_data",
+))
+```
+
+字符串引用使用 `模块:属性` 格式，模块和回调延迟加载。也可以直接传模型类及加载回调。
+`module` 提供动作构造；`definition_loader` 返回 `CharacterDefinition`，复用倍率、来源和等级解析。
+`validate_data` 接收下载后的资源目录，仅在数据校验时调用。
+`energy_max` 可选，用于验证角色能量上限；特殊资源约束放在角色的 `validate_request` 中。
+
+钩子使用类型明确的 `CharacterHooks`：
+
+```python
+from gi_simulator import CharacterHooks
+
+def combat_hooks():
+    return CharacterHooks(
+        initialize=initialize,
+        before_hit=before_hit,
+        on_party_damage=on_party_damage,
+        order={"before_hit": 50, "on_party_damage": 50},
+    )
+```
+
+只提供需要的回调。`initialize` 可以通过 `setdefault` 初始化默认角色状态。
+普通角色钩子接收引擎拥有的请求副本和结果累加器；可更新角色状态、报告与效果。
+完整阶段与参数见 [事件说明](events.md)。
+
+## 新增装备
+
+声明 `EquipmentRegistration(kind="weapon"或"artifact", ...)`。
+实现继承 `EquipmentEffect` 的效果类，仅覆盖需要的钩子；默认钩子返回空结果。
+
+- 武器注册提供 `WeaponMetadata`，包含名称、类型、主属性和稀有度。
+  副属性支持攻击、防御、生命百分比、精通、充能、双暴及物理增伤；精通摘要保持固定数值。
+- `passive_validator(entry, rank)` 验证每个精炼档位并返回参数列表。
+- `summary_builder(ranks)` 返回该精炼档位的被动摘要字段。
+- 圣遗物注册提供 `min_pieces`、静态 `artifact_rules`，可用 `passive_validator(data)` 验证描述。
+- `effect_loader` 可以是效果类或 `模块:类名`，每次分发构造独立无状态处理器。
+- `state_model`、`input_model`、`hit_input_model` 均可省略。
+
+装备键统一使用注册键：`weapon:azurelight`、`artifact:goldentroupe` 等。
+在效果钩子中，`context.state.effect(装备键)` 读取或初始化上下文副本的默认状态槽。
+通过 `EquipmentEffects.state_changes` 返回 `StateChange(持有者ID, 装备键, 新状态)`；
+消费触发资格时通过 `input_changes` 返回 `InputChange(持有者ID, 装备键, 新输入)`。
+状态、资格和 Buff 由引擎统一应用，处理器不得直接修改请求。
+
+## 输入、状态与报告
+
+```python
+from gi_simulator import (
+    EquipmentState, GoldenTroupeState, FurinaTriggers, HitContext, SkirkHitInputs,
+)
+
+# 动作输入：每次应用动作结果后清空。
+request.character_inputs = {10000089: FurinaTriggers(c4_ready=True)}
+
+# 逐段输入：角色 ID 必须属于队伍。
+context = HitContext(character_inputs={
+    10000114: SkirkHitInputs(wither_ready=True, c6_ready=False),
+})
+
+# 装备持有者、注册键必须与实际配装相符。
+state = EquipmentState(effects={
+    "artifact:goldentroupe": GoldenTroupeState(recent_switch=True),
+})
+```
+
+| 容器 | 内容 |
+| --- | --- |
+| `character_states[角色ID]` | 持续角色状态 |
+| `character_inputs[角色ID]` | 本次动作的角色资格和输入 |
+| `equipment_states[持有者ID].effects[装备键]` | 持续装备状态 |
+| `equipment_inputs[持有者ID][装备键]` | 本次动作的装备输入 |
+| `HitContext.character_inputs[角色ID]` | 当前伤害段的角色输入 |
+| `HitContext.equipment_inputs[持有者ID][装备键]` | 当前伤害段的装备输入 |
+| `character_reports[角色ID]` | 本次计算报告，不作为持续状态传递 |
+
+未知注册标识、错误模型、队伍外来源和未装备物品的输入会报错。
+容器完整保留具体模型的字段；可使用导出的 `CharacterStates`、`CharacterInputs`、
+`CharacterHitInputs`、`CharacterReports`、`EquipmentInputs`、`EquipmentHitInputs` 配合
+`pydantic.TypeAdapter` 做校验与 JSON 往返。持续状态通过 `apply_action_result()` 独立复制。
+手工嵌套修改也会在计算入口重新校验。
+
+## 队伍通知
+
+`on_party_damage`、`on_party_healing` 面向全队已注册角色及已装备的武器和圣遗物，
+包括后台持有者。原有施法者装备命中、治疗钩子继续处理自身机制。
+实现同一个触发时只选择一条路径，避免重复触发。
+
+每个观察者收到独立的事件快照；通知描述已完成的计算，不能回写原结果。
+生命变化通知在整批目标结算后执行，先角色、后全队武器和圣遗物。
+装备观察者可通过 `hook_order` 设置阶段优先级，角色通过 `CharacterHooks.order` 设置。
+伤害、治疗通知不接受外部注入，不推进时间，不执行追加动作。

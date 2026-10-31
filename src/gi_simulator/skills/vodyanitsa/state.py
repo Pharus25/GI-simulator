@@ -1,3 +1,4 @@
+from .models import VodyanitsaReport
 """Vodyanitsa state transitions. Only engine-owned copies are mutated here."""
 from enka.enums.gi import Element
 from gi_simulator.models import Buff, AppliedEffect, SkillAction
@@ -74,10 +75,8 @@ def build_effects(request):
             raise ValueError('Vodyanitsa periodic actions require active song')
         level = state.skill_level
     else:
-        combat = 'combat2' if key == 'skill' else a._DAMAGE_COMPONENTS[key][0]
-        from gi_simulator.skills import team_skill_bonus
-        base = min(15, action.level + (team_skill_bonus(request) if combat == 'combat2' and action.level_mode == 'base' else 0))
-        level = a.talent_level(combat, base, cons, action.level_mode)
+        combat = 'combat2' if key == 'skill' else a.DEFINITION.components[key].combat
+        level = a.DEFINITION.action_level(request, combat)
     if key == 'skill':
         state.song_active = True
         state.skill_level = level
@@ -124,10 +123,11 @@ def consume(request, index, effects, *, stellar=False):
     return addition
 
 
-def before_hit(request, skill, effects):
+def before_hit(request, resolution, context, effects):
+    skill = resolution.skill
     state = request.character_states.get(ID)
     if state is None:
-        return [], 0
+        return
     bonuses = []
     if skill.source and skill.source.character_id == ID and skill.source.key == 'burst' and state.song_active:
         from gi_simulator.skills import effective_talent_level
@@ -138,10 +138,12 @@ def before_hit(request, skill, effects):
     addition = 0
     if skill.element in (Element.HYDRO, Element.CRYO) and skill.damage_type in ('normal', 'charged', 'plunge', 'skill', 'burst'):
         addition = consume(request, request.caster_index, effects)
-    return bonuses, addition
+    resolution.buffs.extend(bonuses)
+    resolution.additive_base_damage += addition
 
 
-def after_hit(request, skill, effects):
+def after_hit(request, resolution, context, effects, health_events):
+    skill = resolution.skill
     state = request.character_states.get(ID)
     if state is None or not skill.source or skill.source.character_id != ID:
         return
@@ -174,7 +176,8 @@ def healing_snapshot(request):
     return hp, ratio, cons
 
 
-def after_healing(request, snapshot, effects):
+def after_healing(request, phase, effects):
+    snapshot = phase.snapshots.get(ID)
     if snapshot is None:
         return
     hp, ratio, cons = snapshot
@@ -211,11 +214,14 @@ def on_event(request, event, effects):
         index = next(i for i, m in enumerate(request.party) if m.character.id == event.source_id)
         from gi_simulator.engine.effects import active_buffs
         anemo_shred = sum(b.elemental_resistance_shred.get(Element.ANEMO, 0) for b in active_buffs(request.enemy_buffs))
-        effects.stellar_modifiers.append(StellarModifier(source_id=event.source_id, base_damage=event.base_damage,
+        effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(StellarModifier(source_id=event.source_id, base_damage=event.base_damage,
             additive_base_damage=consume(request, index, effects, stellar=True),
             crit_damage_bonus=.6 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
             elevation=.25 if cons >= 6 and state.song_active else 0,
             anemo_resistance_shred=anemo_shred))
+        modifier = effects.character_reports[ID].stellar_modifiers[-1]
+        effects.report_log.append(f'星扩散[{modifier.source_id}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
+            f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
     elif event.kind == 'starlight_created':
         if state.song_active and member.character.ascension >= 1:
             create_vortex(request, effects)
@@ -273,3 +279,18 @@ def expire_vodyanitsa(request, effect, *, layer_id=None):
     sync_health(updated)
     updated.validate_context()
     return updated
+
+
+HOOK_ORDER = {'before_hit': 30, 'after_hit': 10}
+
+
+def prepare_healing(request, phase, effects):
+    phase.snapshots[ID] = healing_snapshot(request)
+
+
+def modify_healing(request, phase, healing, target_index, effects):
+    snapshot = phase.snapshots.get(ID)
+    if snapshot is not None and snapshot[1] is not None and snapshot[1] < .4:
+        healing.amount *= 1.5
+        state_event(effects, 'c4.healing', 'activate', amount=50,
+                    target_id=request.party[target_index].character.id)

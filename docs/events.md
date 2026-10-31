@@ -44,29 +44,54 @@ request = apply_action_result(request, result)
 与对应的 `energy_events` 表达同一次结果，不能再次累计。
 `apply_action_result()` 携带已计算的能量状态，不自行拾取微粒或执行待处理回能，也不重复处理已应用事件。
 
-## 角色扩展与结算顺序
+## 角色扩展与队伍通知
 
-角色复用 `CHARACTER_SKILLS` 注册表。在角色动作模块中提供可选的 `combat_hooks()`，返回实现所需回调的模块或对象：
+队伍结算通知 `DamageResolvedEvent`、`HealingResolvedEvent` 与外部事件统一定义在
+`models/events.py`；面向目标的治疗结果 `TargetHealingResult` 定义在 `models/healing.py`。
 
-```python
-def combat_hooks():
-    from . import state
-    return state
-```
+角色与装备通过显式注册接入，见 [扩展开发说明](extensions.md)。
+`CharacterHooks` 声明类型明确的可选回调；各阶段优先级放在 `order` 字段。
+同优先级的角色按 ID 排序，装备按队伍位置、武器/圣遗物类别和键排序。
+角色现有命中前顺序为丝柯克、芙宁娜、沃雅妮莎、爱可菲，命中后顺序保持不变。
 
-回调仅对队伍中已登记的角色分发，接收引擎拥有的请求副本；未实现的回调自动跳过。
+| 钩子 | 附加参数 | 时机 |
+| --- | --- | --- |
+| `initialize` | 无 | 初始化和验证角色状态 |
+| `validate_request` | 无 | 检查角色专属请求约束，不初始化状态 |
+| `prepare_action` | `effects` | 构建动作后、应用立即效果前 |
+| `validate_action` | `contexts` | 主体伤害段与命中信息对应后 |
+| `before_hit` | `resolution, context, effects` | 已确认命中的每段伤害前 |
+| `after_hit` | `resolution, context, effects, health_events` | 施法者装备命中后处理之后 |
+| `after_damage_phase` | `effects` | 所有主体伤害结束后 |
+| `prepare_healing` | `phase, effects` | 保存整批治疗前快照 |
+| `modify_healing` | `phase, healing, target_index, effects` | 每个目标的理论治疗计算后 |
+| `after_healing` | `phase, effects` | 整批血量结算后 |
+| `after_action` | `effects` | 角色治疗后处理之后 |
+| `finalize_action` | `effects` | 外部事件处理后生成报告 |
+| `validate_switch` | `active_index` | 切换前台前 |
+| `on_party_damage` | `event, effects` | 原有命中后处理之后，应用本段新 Buff 之前 |
+| `on_party_healing` | `event, effects` | 原有角色、装备治疗后处理之后，外部事件之前 |
+| `on_health_events` | `events, effects` | 同批血量结算完成后，先角色再全队装备 |
+| `on_event` | `event, effects` | 处理显式外部战斗事件 |
+| `buffs` | `index` | 只读返回成员当前 Buff 列表 |
+| `statuses` | 无 | 只读返回战斗状态列表 |
+| `skill_level_bonuses` | 无 | 返回队伍战技等级加成列表 |
 
-| 回调 | 时机与返回值 |
-| --- | --- |
-| `initialize(request)` | 初始化／校验角色状态 |
-| `on_event(request, event, effects)` | 观察一个显式战斗事件，将新效果写入 `effects` |
-| `on_health_events(request, events, effects)` | 全批血量变化结算后通知，先通知角色，再通知装备 |
-| `buffs(request, index)` | 只读收集该队员的当前增益，返回列表 |
-| `statuses(request)` | 只读收集当前战斗状态，返回列表 |
+`HitResolution` 的技能依次传递，Buff 追加，天赋倍率相乘，附加基础伤害相加。
+`HealingPhase.snapshots` 按角色 ID 保存治疗前快照。
 
-生命值事件保持批量结算，角色和装备会观察到同一批已完成的结果。
-普通命中的专属逻辑继续按各自的命中前／命中后阶段处理；此次整合不改变其先后顺序。
+`DamageResolvedEvent` 每个成功命中的主体伤害段产生一次，包括零伤害；未命中不产生。
+`hit_index` 是从零开始的原始段序号，保留跳过的未命中位置。
+`critical` 是调用方确认的实际暴击，不从期望伤害推断。
+通知中的技能和结果是独立副本，不能回写已完成的计算。
 
-状态、回能与星扩散输出统一由 `engine/action_log.py` 格式化，不按角色名筛选。
-`buff_log` 中“伤害段”“治疗”记录本次使用的增益，“状态”“新增效果”“能量事件”记录触发结果。
-新增效果的日志不表示该效果回溯参与了先前的伤害计算。
+`HealingResolvedEvent` 按整个动作的治疗目标广播一次。`healings` 保留理论治疗；
+`health_events=None` 表示未启用实际血量，空列表与未知血量含义不同。
+治疗通知中新产生的持续 Buff 用于下一次动作，不能倒灌至本次治疗。
+
+这两个通知仅由队伍动作计算产生，不属于 `CombatEvent`，不能通过
+`record_combat_events()` 手工注入。独立伤害和治疗计算不触发队伍通知。
+`StateEvent` 是状态变化日志，不会递归触发其他事件；追加攻击仍由调用方显式执行。
+
+`buff_log` 中伤害与治疗行记录实际使用的增益，状态、新增效果和能量行记录触发结果。
+角色专属报告位于 `character_reports[角色ID]`；报告不作为持续状态传递。

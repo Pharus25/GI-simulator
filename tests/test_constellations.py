@@ -7,7 +7,7 @@ from enka.models.gi import Constellation
 from pydantic import ValidationError
 
 from gi_simulator import (
-    ActionRequest, Buff, ConstellationContext, Element, PartyMember, SimulationRequest,
+    ActionRequest, Buff, EscoffierState, Element, PartyMember, SimulationRequest,
     Skill, Reaction, apply_effects, calculate_action, calculate_damage, load_character,
     load_weapon, artifacts_from_stats,
 )
@@ -150,7 +150,7 @@ def test_c1_conditions(condition):
 
 def c2_request(**kwargs):
     return request(2, Skill(name='team hit', element='ice', damage_type='normal', multiplier=200),
-        caster_index=1, active_index=1, constellation_context=ConstellationContext(c2_stacks=5), **kwargs)
+        caster_index=1, active_index=1, character_states={10000112: EscoffierState(c2_stacks=5)}, **kwargs)
 
 
 def test_c2_source_current_attack_recipient_multipliers_and_consumption():
@@ -166,7 +166,7 @@ def test_c2_source_current_attack_recipient_multipliers_and_consumption():
         buffs=active_buffs(req.party[1].buffs), additive_base_damage=addition, reaction=Reaction.MELT))
     assert actual.damages[0] == manual
     assert actual.damages[0].breakdown.additive_base_damage == addition
-    assert actual.constellations.c2_consumed == 1 and actual.constellations.context.c2_stacks == 4
+    assert actual.character_reports.get(10000112).c2_consumed == 1 and actual.character_states[10000112].c2_stacks == 4
     req.party[0].buffs.append(Buff(name='changed', flat_attack=200))
     assert calculate_action(req).damages[0].breakdown.additive_base_damage == pytest.approx(addition + 480)
 
@@ -179,9 +179,9 @@ def test_c2_ineligible_hits_do_not_consume(condition):
     if condition == 'off_field': req.active_index = 0
     if condition == 'element': req.action.element = Element.PYRO
     if condition == 'type': req.action.damage_type = None
-    if condition == 'empty': req.constellation_context.c2_stacks = 0
+    if condition == 'empty': req.character_states[10000112].c2_stacks = 0
     result = calculate_action(req)
-    assert result.constellations.c2_consumed == 0
+    assert result.character_reports.get(10000112).c2_consumed == 0
     assert all(d.breakdown.additive_base_damage == 0 for d in result.damages)
 
 
@@ -189,12 +189,12 @@ def test_c2_sequential_targets_and_refresh():
     req = c2_request()
     for remaining in (4, 3, 2, 1, 0, 0):
         result = calculate_action(req)
-        assert result.constellations.context.c2_stacks == remaining
-        req.constellation_context = result.constellations.context
-    assert result.constellations.c2_consumed == 0
+        assert result.character_states[10000112].c2_stacks == remaining
+        req.character_states[10000112] = result.character_states[10000112]
+    assert result.character_reports.get(10000112).c2_consumed == 0
     req.caster_index = 0
     req.action = escoffier.cast_skill()
-    assert calculate_action(req).constellations.context.c2_stacks == 5
+    assert calculate_action(req).character_states[10000112].c2_stacks == 5
 
 
 @pytest.mark.parametrize('mode,factor,consumed,energy,expected', [
@@ -202,13 +202,13 @@ def test_c2_sequential_targets_and_refresh():
 ])
 def test_c4_modes(mode, factor, consumed, energy, expected):
     req = request(4, escoffier.recovery_tick(), active_index=1,
-        constellation_context=ConstellationContext(c4_remaining=7, c4_mode=mode))
+        character_states={10000112: EscoffierState(c4_remaining=7, c4_mode=mode)})
     before = copy.deepcopy(req)
     result = calculate_action(req)
     base = calculate_action(request(0, escoffier.recovery_tick(), active_index=1))
     assert result.healings[0].healing.amount == pytest.approx(base.healings[0].healing.amount * factor)
-    report = result.constellations
-    assert report.c4_consumed == consumed and report.context.c4_remaining == 7 - consumed
+    report = result.character_reports.get(10000112)
+    assert report.c4_consumed == consumed and result.character_states[10000112].c4_remaining == 7 - consumed
     assert report.energy_restored == energy and report.expected_energy == pytest.approx(expected)
     assert req == before
 
@@ -216,26 +216,26 @@ def test_c4_modes(mode, factor, consumed, energy, expected):
 def test_c4_duration_limit_probability_and_damage_only_buffs():
     result = calculate_action(request(4, escoffier.cast_burst()))
     assert result.periodic_effects[0].duration == 15
-    assert result.constellations.context.c4_remaining == 7
-    assert result.constellations.activated_durations == {'c4': 15}
+    assert result.character_states[10000112].c4_remaining == 7
+    assert result.character_reports.get(10000112).activated_durations == {'c4': 15}
     req = request(4, escoffier.recovery_tick(),
-                  constellation_context=ConstellationContext(c4_remaining=1))
+                  character_states={10000112: EscoffierState(c4_remaining=1)})
     for bonus, probability in [(-100, 0), (200, 1)]:
         req.party[0].buffs = [Buff(name='crit', crit_rate=bonus),
             Buff(name='damage only', damage_types=['skill'], crit_rate=1000),
             Buff(name='C1', elemental_crit_damage={'ice': 60})]
-        report = calculate_action(req).constellations
+        report = calculate_action(req).character_reports.get(10000112)
         assert report.c4_probability == probability and report.expected_energy == 2 * probability
-    req.constellation_context.c4_remaining = 0
-    assert calculate_action(req).constellations.expected_energy == 0
-    req.constellation_context.c4_mode = 'triggered'
+    req.character_states[10000112].c4_remaining = 0
+    assert calculate_action(req).character_reports.get(10000112).expected_energy == 0
+    req.character_states[10000112].c4_mode = 'triggered'
     with pytest.raises(ValueError, match='remaining'):
         calculate_action(req)
-    req.constellation_context.c4_remaining = 7
+    req.character_states[10000112].c4_remaining = 7
     for remaining in reversed(range(7)):
         result = calculate_action(req)
-        assert result.constellations.context.c4_remaining == remaining
-        req.constellation_context = result.constellations.context
+        assert result.character_states[10000112].c4_remaining == remaining
+        req.character_states[10000112] = result.character_states[10000112]
     with pytest.raises(ValueError, match='remaining'):
         calculate_action(req)
 
@@ -243,38 +243,38 @@ def test_c4_duration_limit_probability_and_damage_only_buffs():
 def test_c6_fixed_damage_qualification_consumption_and_shred():
     req = request(6)
     initial = calculate_action(req)
-    assert initial.constellations.context.c6_remaining == 6
-    assert initial.constellations.activated_durations == {'c2': 15, 'c6': 20}
-    req.constellation_context = initial.constellations.context
+    assert initial.character_states[10000112].c6_remaining == 6
+    assert initial.character_reports.get(10000112).activated_durations == {'c2': 15, 'c6': 20}
+    req.character_states[10000112] = initial.character_states[10000112]
     req.action = escoffier.cast_c6_followup()
     with pytest.raises(ValueError, match='c6_ready'):
         calculate_action(req)
     for remaining in reversed(range(6)):
-        req.constellation_context.c6_ready = True
+        req.character_states[10000112].c6_ready = True
         result = calculate_action(req)
         assert result.damages[0].breakdown.skill_multiplier == 5
-        assert result.constellations.c6_consumed == 1
-        assert result.constellations.context.c6_remaining == remaining
-        assert not result.constellations.context.c6_ready
+        assert result.character_reports.get(10000112).c6_consumed == 1
+        assert result.character_states[10000112].c6_remaining == remaining
+        assert not result.character_states[10000112].c6_ready
         assert [e.effect_id for e in result.applied_effects] == ['escoffier.inspiration']
-        req.constellation_context = result.constellations.context
-    req.constellation_context.c6_ready = True
+        req.character_states[10000112] = result.character_states[10000112]
+    req.character_states[10000112].c6_ready = True
     with pytest.raises(ValueError, match='remaining'):
         calculate_action(req)
     req = request(6, escoffier.cast_c6_followup(), hit=False,
-                  constellation_context=ConstellationContext(c6_remaining=1, c6_ready=True))
+                  character_states={10000112: EscoffierState(c6_remaining=1, c6_ready=True)})
     result = calculate_action(req)
     assert not result.damages and not result.applied_effects
-    assert result.constellations.c6_consumed == 1
+    assert result.character_reports.get(10000112).c6_consumed == 1
 
 
 @pytest.mark.parametrize('cons,context', [
-    (1, ConstellationContext(c2_stacks=1)), (3, ConstellationContext(c4_remaining=1)),
-    (5, ConstellationContext(c6_remaining=1)),
+    (1, EscoffierState(c2_stacks=1)), (3, EscoffierState(c4_remaining=1)),
+    (5, EscoffierState(c6_remaining=1)),
 ])
 def test_context_requires_matching_constellation(cons, context):
     with pytest.raises(ValueError, match='requires'):
-        calculate_action(request(cons, constellation_context=context))
+        calculate_action(request(cons, character_states={10000112: context}))
 
 
 @pytest.mark.parametrize('field,value', [
@@ -284,25 +284,26 @@ def test_context_requires_matching_constellation(cons, context):
 ])
 def test_context_validation(field, value):
     with pytest.raises(ValidationError):
-        ConstellationContext(**{field: value})
+        EscoffierState(**{field: value})
 
 
 def test_context_source_ascension_and_nested_copy_validation():
     with pytest.raises(ValidationError, match='source'):
         ActionRequest(action=Skill(name='hit', multiplier=100, element='ice'),
                       party=[PartyMember(character=load_character('kaeya'))],
-                      constellation_context=ConstellationContext(c2_stacks=1))
+                      character_states={10000112: EscoffierState(c2_stacks=1)})
     req = request(4, escoffier.recovery_tick(),
-                  constellation_context=ConstellationContext(c4_mode='triggered', c4_remaining=1))
+                  character_states={10000112: EscoffierState(c4_mode='triggered', c4_remaining=1)})
     req.party[0].character.ascension = 0
     with pytest.raises(ValueError, match='ascension'):
         calculate_action(req)
     req = request(2)
-    invalid = ConstellationContext().model_copy(update={'c2_stacks': True})
+    invalid = EscoffierState().model_copy(update={'c2_stacks': True})
     with pytest.raises(ValidationError):
-        req.constellation_context = invalid
+        req.character_states[10000112] = invalid
+        calculate_action(req)
     req = request(0, escoffier.recovery_tick(),
-                  constellation_context=ConstellationContext(c4_mode='triggered'))
+                  character_states={10000112: EscoffierState(c4_mode='triggered')})
     with pytest.raises(ValueError, match='constellation 4'):
         calculate_action(req)
 
@@ -335,8 +336,8 @@ def test_constellations_combine_with_weapon_artifacts_and_shred():
     req.active_index = 1
     req.action = escoffier.cast_skill()
     skill = calculate_action(req)
-    req.constellation_context = skill.constellations.context
-    req.constellation_context.c6_ready = True
+    req.character_states[10000112] = skill.character_states[10000112]
+    req.character_states[10000112].c6_ready = True
     req.action = escoffier.cast_c6_followup()
     actual = calculate_action(req).damages[0]
     caster = req.party[0]

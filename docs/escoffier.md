@@ -38,7 +38,7 @@ healing_result = calculate_action(request)
 
 一命在四人全水冰且爱可菲突破四后，施放战技或爆发时为全队产生十五秒的冰元素暴击伤害加成；对本次施放生效，未命中也会产生。同来源只刷新，不叠加。后续动作使用 `apply_action_result` 同时传递增益和命座状态。
 
-二、四、六命通过 `ConstellationContext` 显式管理。调用方确认持续时间；上下文没有计时器，剩余次数为零表示该效果不可触发。战技和爆发返回初始化后的上下文，以及 `activated_durations` 中本次新激活效果的持续秒数：
+二、四、六命通过 `EscoffierState`（存放于 `character_states[10000112]`） 显式管理。调用方确认持续时间；上下文没有计时器，剩余次数为零表示该效果不可触发。战技和爆发返回初始化后的角色状态，以及 `activated_durations` 中本次新激活效果的持续秒数：
 
 ```python
 from gi_simulator import ActionRequest, PartyMember, load_character, calculate_action, apply_action_result
@@ -49,10 +49,10 @@ member = PartyMember(character=load_character("escoffier"), constellation=6)
 request = ActionRequest(party=[member], action=escoffier.cast_skill())
 result = calculate_action(request)
 request = apply_action_result(request, result)
-print(result.constellations.activated_durations)  # 六命时 {'c2': 15, 'c6': 20}
+print(result.character_reports[10000112].activated_durations)  # 六命时 {'c2': 15, 'c6': 20}
 ```
 
-每次计算返回独立结果，不修改输入。计算后将 `result.constellations.context` 传入下一次请求；重复计算同一请求不会自动消耗输入中的次数。上下文的 `source_id` 为爱可菲角色 ID，来源必须在队伍中，且配置的命座与突破必须满足对应条件。
+每次计算返回独立结果，不修改输入。计算后使用 `apply_action_result(request, result)` 传递 `result.character_states`；重复计算同一请求不会自动消耗输入中的次数。状态的 `source_id` 为爱可菲角色 ID，来源必须在队伍中，且配置的命座与突破必须满足对应条件。
 
 | 效果 | 输入与返回规则 |
 | --- | --- |

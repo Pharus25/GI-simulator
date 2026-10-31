@@ -17,6 +17,7 @@ python -m examples.skirk --constellation 6 --refinement 5 --print-buffs
 ## 最小用法
 
 ```python
+from gi_simulator import SkirkInputs, SkirkHitInputs, FavoniusInputs, TenacityInputs
 from gi_simulator import (
     ActionRequest, HitContext, PartyMember, SkirkState,
     apply_action_result, artifacts_from_stats, calculate_action,
@@ -44,7 +45,7 @@ request.action = skirk.cast_burst_extinction()
 result = calculate_action(request)
 request = apply_action_result(request, result)
 request.action = skirk.cast_flash_normal_attack_1()
-request.hit_contexts = [HitContext(wither_ready=True)]  # 明确确认本次满足 0.1 秒间隔
+request.hit_contexts = [HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=True)})]  # 明确确认本次满足 0.1 秒间隔
 result = calculate_action(request, print_buffs=True)
 ```
 
@@ -60,7 +61,7 @@ result = calculate_action(request, print_buffs=True)
 - `absorb_rifts()` 用于长按移动期间再次吸收；强化重击命中、特殊爆发施放也会吸收当前裂隙。
 - `end_stance()` 结束姿态。结束七相一闪时清除资源、凋尽和二命攻击窗口；结束长按移动保留资源。切出七相一闪之前必须显式结束姿态。
 - `cast_burst()` 根据姿态选择爆发；也可用 `cast_burst_ruin()` / `cast_burst_extinction()` 明确选择。
-- `record_rift()` 配合 `rift_created=True` 记录已确认的反应事件与 2.5 秒触发间隔。队友 action 也可携带该标记，事件在其结算后记录，不计算反应附着过程。
+- `record_rift()` 配合 `character_inputs={10000114: SkirkInputs(rift_created=True)}` 记录已确认的反应事件与 2.5 秒触发间隔。队友 action 也可携带该标记，事件在其结算后记录，不计算反应附着过程。
 - `receive_hit()` 配合 `incoming_damage` 处理六命受击分支；返回减伤后的数值和三次重击类追击，不改变角色生命值。
 
 所有等级默认按基础天赋处理。丝柯克 C3 提升爆发，C5 提升战技；符合纯水冰且两种元素都存在的队伍条件时，战技额外 +1。`level_mode='final'` 表示已经包含这些加级，最高 15 级。七相一闪的普攻、重击、下落攻击读取战技倍率，伤害分类仍分别是普攻、重击、下落攻击。
@@ -81,7 +82,7 @@ result = calculate_action(request, print_buffs=True)
 
 队友符合条件的水/冰命中会更新死河渡断来源。队伍里存在某角色不会自动产生该角色的层数。`state_events` 返回各次刷新、消耗和持续时间；调用者按每个来源/每次获得的层数管理独立到期。六命满层时新增层数应按新层替换旧层理解，不能把所有旧层持续时间一起刷新。
 
-有凋尽的每次普攻命中必须提供 `HitContext.wither_ready`；可能触发六命的强化第三/第五段必须提供 `c6_ready`。`False` 表示此次不触发，`None` 表示未声明并会报错。每段的 `hit=False` 不消耗命中触发次数。提供 `hit_contexts` 时，其长度必须与主体伤害段数一致，并取代请求的整体 `hit`。
+有凋尽的每次普攻命中必须提供 `HitContext.character_inputs[10000114].wither_ready`；可能触发六命的强化第三/第五段必须提供 `c6_ready`。`False` 表示此次不触发，`None` 表示未声明并会报错。每段的 `hit=False` 不消耗命中触发次数。提供 `hit_contexts` 时，其长度必须与主体伤害段数一致，并取代请求的整体 `hit`。
 
 普通爆发施放即消耗资源，即使全部未命中。凋尽与六命命中触发则只在命中时消耗；六命普通爆发协同层数在施放时消费。
 
@@ -93,9 +94,7 @@ result = calculate_action(request, print_buffs=True)
 request = apply_action_result(request, result)
 for followup in result.followups:
     # 每次都使用最新回填的状态；此处资格必须由调用者按实际间隔决定。
-    next_request = make_followup_request(
-        request, followup, hit_context=HitContext(wither_ready=False),
-    )
+    next_request = make_followup_request(request, followup, hit_context=HitContext(character_inputs={10000114: SkirkHitInputs(wither_ready=False)}))
     hit = calculate_action(next_request)
     request = apply_action_result(request, hit)
 ```
@@ -159,7 +158,7 @@ hold, result = advance(hold, skirk.cast_hold_skill())
 for followup in result.followups:
     followup_request = make_followup_request(hold, followup)
     hold = apply_action_result(hold, calculate_action(followup_request))
-hold, _ = advance(hold, skirk.record_rift(), rift_created=True)
+hold, _ = advance(hold, skirk.record_rift(), character_inputs={10000114: SkirkInputs(rift_created=True)})
 hold, absorption = advance(hold, skirk.absorb_rifts())
 for followup in absorption.followups:
     followup_request = make_followup_request(hold, followup)
@@ -198,7 +197,7 @@ for followup in result.followups:
 | C2 | 战技额外资源自动获得；特殊爆发开启攻击窗口；普通爆发的额外资源计入上限自动提高 |
 | C3/C5 | 爆发/战技基础等级分别 +3；最终等级使用 `level_mode="final"` |
 | C4 | `crossing_sources` 有效时自动计算攻击力加成，无需另添 Buff |
-| C6 | 吸收叠层；强化第三/第五段通过 `HitContext(c6_ready=...)` 确认触发；普通爆发或 `receive_hit()` 消耗对应层数并返回追击 |
+| C6 | 吸收叠层；强化第三/第五段通过 `HitContext(character_inputs={10000114: SkirkHitInputs(c6_ready=...)})` 确认触发；普通爆发或 `receive_hit()` 消耗对应层数并返回追击 |
 
 ### 到期与资源更新
 

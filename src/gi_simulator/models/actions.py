@@ -7,35 +7,33 @@ from enka.models.gi import Character
 
 from .base import StrictModel
 from .health import HealthState, HealthEvent
-from gi_simulator.skills.furina.models import FurinaState, FurinaTriggers
-from gi_simulator.equipment.models import SplendorTriggers
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
-from gi_simulator.skills.skirk.models import SkirkState
-from gi_simulator.skills.vodyanitsa.models import VodyanitsaState, StellarModifier
 from .events import CombatEvent, CombatStatus, StateEvent, EnergyEvent
 from .damage import DamageResult
 from .enemy import Enemy
 from .enums import AmplifyingReaction
 from .skill import Skill
-from .healing import Healing, HealingResult
+from .healing import Healing, TargetHealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
 from .constellations import (
-    ConstellationContext, ConstellationLevel, ConstellationResult, LevelMode,
+    ConstellationLevel, LevelMode,
     constellation_level,
 )
+
+
+from .registered import (CharacterState, CharacterStates, CharacterInputs, CharacterHitInputs,
+                         CharacterReports, EquipmentInputs, EquipmentHitInputs, EquipmentStates)
 
 
 class HitContext(StrictModel):
     """Explicit confirmation of hit and timing gates, one entry per damage component."""
     hit: bool = True
     critical: bool = False
-    favonius_ready: bool | None = None
-    favonius_proc: bool | None = None
-    tenacity_ready: bool | None = None
-    wither_ready: bool | None = None
-    c6_ready: bool | None = None
+    character_inputs: CharacterHitInputs = Field(default_factory=dict)
+    equipment_inputs: EquipmentHitInputs = Field(default_factory=dict)
+
 
 
 class SkillAction(StrictModel):
@@ -89,24 +87,22 @@ class FollowupAction(StrictModel):
     reason: str
     phase: Literal['before_new_effects', 'after_cast', 'after_hit']
     # Only the triggering action's new C2 window is excluded. This is not a stat snapshot.
-    c2_active_override: bool | None = None
+    character_inputs: CharacterInputs = Field(default_factory=dict)
 
 
 class ActionRequest(StrictModel):
     health_states: dict[int, HealthState] = Field(default_factory=dict)
-    furina_triggers: FurinaTriggers = Field(default_factory=FurinaTriggers)
-    splendor_triggers: dict[int, SplendorTriggers] = Field(default_factory=dict)
-    character_states: dict[int, SkirkState | FurinaState | VodyanitsaState] = Field(default_factory=dict)
+    character_inputs: CharacterInputs = Field(default_factory=dict)
+    equipment_inputs: EquipmentInputs = Field(default_factory=dict)
+    character_states: CharacterStates = Field(default_factory=dict)
     combat_events: list[CombatEvent] = Field(default_factory=list)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     hit_contexts: list[HitContext] | None = None
     cast_type: Literal['skill', 'burst'] | None = None
     followup: FollowupAction | None = None
-    rift_created: bool = False  # Caller confirms a qualifying reaction and the 2.5s gate.
     incoming_damage: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
     action: SkillAction | Skill
-    constellation_context: ConstellationContext | None = None
     party: list[PartyMember] = Field(min_length=1, max_length=4)
     caster_index: int = Field(default=0, ge=0, strict=True)
     active_index: int = Field(default=0, ge=0, strict=True)
@@ -131,38 +127,67 @@ class ActionRequest(StrictModel):
             type(event).model_validate(event.model_dump())
             if event.source_id not in ids:
                 raise ValueError('Combat event source must belong to the party')
+        from pydantic import TypeAdapter
+        for field, schema in (('character_states', CharacterStates), ('character_inputs', CharacterInputs),
+                              ('equipment_inputs', EquipmentInputs)):
+            checked = TypeAdapter(schema).validate_python(getattr(self, field))
+            if set(checked) - set(ids):
+                raise ValueError('Payload source must belong to the party')
+        def check_equipment(owners):
+            for owner, entries in owners.items():
+                if owner not in ids:
+                    raise ValueError('Equipment input source must belong to the party')
+                member = self.party[ids.index(owner)]
+                for key in entries:
+                    kind, name = key.split(':', 1)
+                    if (kind == 'weapon' and (member.weapon is None or member.weapon.key != name)) or (
+                            kind == 'artifact' and (member.artifacts is None or name not in member.artifacts.sets)):
+                        raise ValueError('Equipment payload does not match equipped item')
+        check_equipment(self.equipment_inputs)
+        check_equipment({owner: state.effects for owner, state in self.equipment_states.items()})
+        for context in self.hit_contexts or []:
+            TypeAdapter(CharacterHitInputs).validate_python(context.character_inputs)
+            TypeAdapter(EquipmentHitInputs).validate_python(context.equipment_inputs)
+            if set(context.character_inputs) - set(ids):
+                raise ValueError('Hit input source must belong to the party')
+            check_equipment(context.equipment_inputs)
+        if self.followup is not None:
+            TypeAdapter(CharacterInputs).validate_python(self.followup.character_inputs)
+            if set(self.followup.character_inputs) - {self.followup.source_id}:
+                raise ValueError('Follow-up input must match its source')
         for identity, state in self.character_states.items():
             type(state).model_validate(state.model_dump())
-            if identity != state.source_id or identity not in ids:
+            if identity != getattr(state, 'source_id', identity) or identity not in ids:
                 raise ValueError('Character state source must belong to the party')
-            for source in (state.crossing_sources if isinstance(state, SkirkState) else []):
-                member = next((m for m in self.party if m.character.id == source), None)
-                if member is None or member.character.element.name not in ('HYDRO', 'CRYO'):
-                    raise ValueError('Death crossing requires a Hydro/Cryo teammate source')
         for identity, state in self.health_states.items():
             if identity not in ids:
                 raise ValueError('Health source must belong to party')
             HealthState.model_validate(state.model_dump())
         for identity, state in self.equipment_states.items():
+            TypeAdapter(EquipmentStates).validate_python(state.effects)
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
-            if identity in (10000089, 10000140) and state.energy is not None and state.energy > 60:
-                raise ValueError('Character energy exceeds maximum 60')
-            if identity == 10000114 and state.energy not in (None, 0):
-                raise ValueError('Skirk elemental energy is zero; subtlety is a separate resource')
+            from gi_simulator.registry import character_registration
+            try:
+                maximum = character_registration(identity).energy_max
+            except ValueError:
+                maximum = None
+            if maximum is not None and state.energy is not None and state.energy > maximum:
+                raise ValueError(f'Character energy exceeds maximum {maximum:g}')
         if self.hit_contexts is not None:
             for context in self.hit_contexts:
                 HitContext.model_validate(context.model_dump())
         if self.followup is not None:
             if not isinstance(self.action, Skill) or self.followup.skill != self.action or self.followup.source_id != ids[self.caster_index]:
                 raise ValueError('Follow-up must match its source and skill')
+        if isinstance(self.action, SkillAction):
+            from gi_simulator.registry import character_registration
+            registration = character_registration(self.action.character_key)
+            if registration.character_id != self.action.character_id:
+                raise ValueError('Action character does not match its registration')
         if isinstance(self.action, SkillAction) and ids[self.caster_index] != self.action.character_id:
             raise ValueError('Action does not belong to the selected caster')
-        if self.constellation_context is not None:
-            ConstellationContext.model_validate(self.constellation_context.model_dump())
-            if self.constellation_context.source_id not in ids:
-                raise ValueError('Constellation source must belong to the party')
         for index, member in enumerate(self.party):
             member.check_equipment()
             for buff in member.buffs:
@@ -172,6 +197,8 @@ class ActionRequest(StrictModel):
         for buff in self.enemy_buffs:
             if isinstance(buff, AppliedEffect) and buff.target != 'enemy':
                 raise ValueError('Only enemy effects belong in enemy_buffs')
+        from gi_simulator.skills.runtime import dispatch_party_hook
+        dispatch_party_hook(self, 'validate_request')
         return self
 
 
@@ -197,9 +224,10 @@ class ActionEffects(StrictModel):
     """Resolved role rules, consumed by the generic action calculator."""
     followups: list[FollowupAction] = Field(default_factory=list)
     energy_events: list[EnergyEvent] = Field(default_factory=list)
-    stellar_modifiers: list[StellarModifier] = Field(default_factory=list)
+    character_reports: CharacterReports = Field(default_factory=dict)
     combat_statuses: list[CombatStatus] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)
+    report_log: list[str] = Field(default_factory=list)
     incoming_damage_multiplier: float = 1
     resource_multiplier: float = 0
     damages: list[Skill] = Field(default_factory=list)
@@ -208,22 +236,15 @@ class ActionEffects(StrictModel):
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)
     immediate_effects: list[AppliedEffect] = Field(default_factory=list)
     healing_multiplier: float = 1
-    constellations: ConstellationResult | None = None
-
-
-class TargetHealingResult(StrictModel):
-    target_index: int
-    target_id: int
-    healing: HealingResult
 
 
 class ActionResult(StrictModel):
     energy_events: list[EnergyEvent] = Field(default_factory=list)
-    stellar_modifiers: list[StellarModifier] = Field(default_factory=list)
+    character_reports: CharacterReports = Field(default_factory=dict)
     combat_statuses: list[CombatStatus] = Field(default_factory=list)
     health_states: dict[int, HealthState] = Field(default_factory=dict)
     health_events: list[HealthEvent] = Field(default_factory=list)
-    character_states: dict[int, SkirkState | FurinaState | VodyanitsaState] = Field(default_factory=dict)
+    character_states: CharacterStates = Field(default_factory=dict)
     equipment_states: dict[int, EquipmentState] = Field(default_factory=dict)
     followups: list[FollowupAction] = Field(default_factory=list)
     state_events: list[StateEvent] = Field(default_factory=list)
@@ -231,8 +252,18 @@ class ActionResult(StrictModel):
     incoming_damage_after_reduction: float | None = None
 
     buff_log: list[str] = Field(default_factory=list)
-    constellations: ConstellationResult | None = None
     damages: list[DamageResult] = Field(default_factory=list)
     healings: list[TargetHealingResult] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)
+
+
+    def validate_sources(self, request):
+        from .registered import require_equipped
+        identities = {m.character.id for m in request.party}
+        for entries in (self.character_states, self.equipment_states, self.character_reports, self.health_states):
+            if set(entries) - identities:
+                raise ValueError('Result source must belong to the party')
+        for owner, state in self.equipment_states.items():
+            for key in state.effects:
+                require_equipped(request, owner, key)

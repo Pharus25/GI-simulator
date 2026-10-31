@@ -1,0 +1,36 @@
+"""Typed optional role callbacks; implementations need no inheritance."""
+from __future__ import annotations
+from dataclasses import dataclass, field
+from typing import Callable, TYPE_CHECKING
+if TYPE_CHECKING:
+    from gi_simulator.models.actions import ActionRequest, ActionEffects, HitContext
+    from gi_simulator.models.buffs import Buff
+    from gi_simulator.models.health import HealthEvent
+    from gi_simulator.models.healing import HealingResult
+    from gi_simulator.models.events import CombatStatus, CombatEvent, DamageResolvedEvent, HealingResolvedEvent
+    from .runtime import HitResolution, HealingPhase
+
+
+@dataclass(frozen=True)
+class CharacterHooks:
+    order: dict[str, int] = field(default_factory=dict)
+    initialize: Callable[[ActionRequest], None] | None = None
+    prepare_action: Callable[[ActionRequest, ActionEffects], None] | None = None
+    validate_action: Callable[[ActionRequest, list[HitContext]], None] | None = None
+    validate_request: Callable[[ActionRequest], None] | None = None
+    before_hit: Callable[[ActionRequest, HitResolution, HitContext, ActionEffects], None] | None = None
+    after_hit: Callable[[ActionRequest, HitResolution, HitContext, ActionEffects, list[HealthEvent]], None] | None = None
+    after_damage_phase: Callable[[ActionRequest, ActionEffects], None] | None = None
+    prepare_healing: Callable[[ActionRequest, HealingPhase, ActionEffects], None] | None = None
+    modify_healing: Callable[[ActionRequest, HealingPhase, HealingResult, int, ActionEffects], None] | None = None
+    after_healing: Callable[[ActionRequest, HealingPhase, ActionEffects], None] | None = None
+    after_action: Callable[[ActionRequest, ActionEffects], None] | None = None
+    finalize_action: Callable[[ActionRequest, ActionEffects], None] | None = None
+    validate_switch: Callable[[ActionRequest, int], None] | None = None
+    buffs: Callable[[ActionRequest, int], list[Buff]] | None = None
+    statuses: Callable[[ActionRequest], list[CombatStatus]] | None = None
+    skill_level_bonuses: Callable[[ActionRequest], list[int]] | None = None
+    on_event: Callable[[ActionRequest, CombatEvent, ActionEffects], None] | None = None
+    on_health_events: Callable[[ActionRequest, list[HealthEvent], ActionEffects], None] | None = None
+    on_party_damage: Callable[[ActionRequest, DamageResolvedEvent, ActionEffects], None] | None = None
+    on_party_healing: Callable[[ActionRequest, HealingResolvedEvent, ActionEffects], None] | None = None

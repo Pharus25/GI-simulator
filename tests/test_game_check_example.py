@@ -6,13 +6,13 @@ import pytest
 from examples.escoffier import (
     make_request, panel, position, prepared_request, damage_rows, healing_rows,
 )
-from gi_simulator.engine.stats import resolve_stats
+from gi_simulator.engine.stats import resolve_combat_stats
 
 
 def test_exact_aggregate_artifact_contributions_and_build():
     req = make_request()
     member = req.party[0]
-    bare = resolve_stats(member.character, {}, weapon=member.weapon)
+    bare = resolve_combat_stats(member.character, weapon=member.weapon).stats
     equipped = panel(req)
     expected = {'hp': 4780, 'attack': 1197, 'defense': 16,
                 'crit_rate': .583, 'crit_damage': 1.352, 'energy_recharge': .279}

@@ -25,3 +25,13 @@ class SkirkState(StrictModel):
         if self.stance != 'flash' and (self.wither_remaining or self.c2_active):
             raise ValueError('Wither and C2 attack window require flash stance')
         return self
+
+
+class SkirkInputs(StrictModel):
+    rift_created: bool = False
+    c2_active_override: bool | None = None
+
+
+class SkirkHitInputs(StrictModel):
+    wither_ready: bool | None = None
+    c6_ready: bool | None = None

@@ -1,9 +1,13 @@
-"""Combat observations and shared state outputs, with compatibility exports."""
+"""External combat inputs, engine-produced notifications and shared outputs."""
 from typing import Annotated, Literal
 from enka.enums.gi import Element
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 from .base import StrictModel, _parse_element
 from .enums import Reaction
+from .damage import DamageResult
+from .healing import TargetHealingResult
+from .health import HealthEvent
+from .skill import Skill
 from gi_simulator.skills.vodyanitsa.models import VortexEvent, StellarDamageEvent, StellarModifier
 
 
@@ -50,6 +54,26 @@ class NightsoulBurstEvent(StrictModel):
 
 CombatEvent = Annotated[ReactionEvent | NightsoulBurstEvent | VortexEvent | StellarDamageEvent,
                         Field(discriminator='kind')]
+
+
+class DamageResolvedEvent(StrictModel):
+    """Engine-produced hit snapshot; not accepted as an external CombatEvent."""
+    model_config = ConfigDict(frozen=True)
+    source_id: int
+    active_id: int
+    hit_index: int  # Original zero-based primary component index, including misses.
+    critical: bool
+    skill: Skill
+    result: DamageResult
+
+
+class HealingResolvedEvent(StrictModel):
+    """Engine-produced healing batch; not accepted as an external CombatEvent."""
+    model_config = ConfigDict(frozen=True)
+    source_id: int
+    active_id: int
+    healings: list[TargetHealingResult]
+    health_events: list[HealthEvent] | None = None  # None means actual health is unknown.
 
 
 class StateEvent(StrictModel):

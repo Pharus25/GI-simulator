@@ -1,3 +1,5 @@
+from .models import SkirkInputs
+from gi_simulator.registry import character_input
 """Explicit Skirk state transitions and per-hit modifiers; no scheduling or random rolls."""
 from enka.enums.gi import Element
 from gi_simulator.models.actions import ActionEffects, FollowupAction, SkillAction
@@ -36,14 +38,14 @@ def initialize(request):
 
 
 def parameter(combat, param, level):
-    return read_json('stats/talents.json')['skirk'][combat][param][level - 1]
+    return skirk.DEFINITION.parameter(combat, param, level)
 
 
 def create_rift(request, effects):
     source = member(request)
     if source is None or source.character.ascension < 1:
         raise ValueError('Void Rift creation requires Skirk ascension 1')
-    if not request.rift_created:
+    if not character_input(request, ID).rift_created:
         raise ValueError('Confirm qualifying reaction and 2.5s gate with rift_created=True')
     state = request.character_states[ID]
     state.void_rifts = min(3, state.void_rifts + 1)
@@ -55,7 +57,7 @@ def enqueue(effects, key, count, reason, *, c2_override=None, phase='after_hit')
         effects.followups.append(FollowupAction(
             source_id=ID, skill=skirk._damage(key, level_mode='final'), reason=reason,
             phase='before_new_effects' if c2_override is not None else phase,
-            c2_active_override=c2_override,
+            character_inputs={ID: SkirkInputs(c2_active_override=c2_override)},
         ))
 
 
@@ -85,10 +87,8 @@ def build_effects(request):
     state = request.character_states[ID]
     key = action.key
     cons = constellation_level(source.character, source.constellation)
-    from .. import team_skill_bonus
     combat = skirk.action_combat(key)
-    bonus = team_skill_bonus(request) if combat == 'combat2' and action.level_mode == 'base' else 0
-    level = skirk.talent_level(combat, min(15, action.level + bonus), cons, action.level_mode)
+    level = skirk.DEFINITION.action_level(request, combat)
     effects = ActionEffects()
     if key == 'record_rift':
         create_rift(request, effects)
@@ -167,10 +167,11 @@ def build_effects(request):
     return effects
 
 
-def before_hit(request, skill, context, effects):
+def before_hit(request, resolution, context, effects):
+    skill = resolution.skill
     """Return attack-specific bonuses. Trigger gates never consume on a missed hit."""
     if request.party[request.caster_index].character.id != ID:
-        return [], 1.0
+        return
     source = member(request)
     state = request.character_states[ID]
     cons = constellation_level(source.character, source.constellation)
@@ -184,19 +185,21 @@ def before_hit(request, skill, context, effects):
         elif key in ('burst_slash', 'burst_final', 'c6_burst'):
             multiplier = (1, 1.05, 1.15, 1.6)[count]
         buffs.extend(constellations.c4_attack_buffs(cons, count))
-    buffs.extend(constellations.c2_attack_buffs(state, request.followup))
+    buffs.extend(constellations.c2_attack_buffs(state, character_input(request, ID)))
     if state.stance == 'flash' and state.wither_remaining and skill.damage_type == 'normal':
-        if context.wither_ready is None:
+        if character_input(context, 10000114, hit=True).wither_ready is None:
             raise ValueError('Supply HitContext.wither_ready to confirm the 0.1s gate for each normal hit')
-        if context.wither_ready:
+        if character_input(context, 10000114, hit=True).wither_ready:
             value = parameter('combat3', f'param{4 + state.wither_rifts}', state.wither_level)
             buffs.append(Buff(name='凋尽', damage_bonus=value * 100, damage_types=['normal']))
             state.wither_remaining -= 1
             event(effects, 'wither_remaining', 'consume', amount=1)
-    return buffs, multiplier
+    resolution.buffs.extend(buffs)
+    resolution.talent_multiplier *= multiplier
 
 
-def after_hit(request, skill, context, effects):
+def after_hit(request, resolution, context, effects, health_events):
+    skill = resolution.skill
     source = member(request)
     if source is None:
         return
@@ -213,3 +216,40 @@ def after_hit(request, skill, context, effects):
     if key in ('flash_charged_attack', 'flash_charged_attack_hit'):
         absorb(request, effects)
     constellations.c6_after_normal_hit(state, effects, key, context, event=event, enqueue=enqueue)
+
+
+HOOK_ORDER = {'before_hit': 10, 'after_hit': 20}
+
+
+def validate_action(request, contexts):
+    state = request.character_states.get(ID)
+    if (isinstance(request.action, SkillAction) and request.action.character_key == 'skirk'
+            and request.action.key == 'flash_normal_attack_3' and state is not None
+            and state.wither_remaining and state.c6_stacks
+            and any(c.hit and character_input(c, ID, hit=True).c6_ready for c in contexts[:-1])):
+        raise ValueError('Use single-hit actions to interleave C6 follow-ups and Wither consumption')
+
+
+def after_damage_phase(request, effects):
+    if character_input(request, ID).rift_created and not (isinstance(request.action, SkillAction) and request.action.key == 'record_rift'):
+        create_rift(request, effects)
+
+
+def validate_switch(request, active_index):
+    state = request.character_states.get(ID)
+    if state is not None and state.stance == 'flash' and request.party[active_index].character.id != ID:
+        raise ValueError('End Skirk flash stance explicitly before switching off field')
+
+
+def skill_level_bonuses(request):
+    return [1] if {m.character.element.name for m in request.party} == {"CRYO", "HYDRO"} else []
+
+
+def validate_request(request):
+    state = request.character_states.get(ID)
+    if state is None:
+        return
+    for source in state.crossing_sources:
+        teammate = next((m for m in request.party if m.character.id == source), None)
+        if teammate is None or teammate.character.element.name not in ('HYDRO', 'CRYO'):
+            raise ValueError('Death crossing requires a Hydro/Cryo teammate source')

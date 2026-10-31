@@ -1,40 +1,38 @@
 """Furina skill definitions; explicit actions, without automatic scheduling."""
 
 from gi_simulator.data.upstream import read_json
-from gi_simulator.data.skill_data import read_damage_skill
 from gi_simulator.models.actions import SkillAction
-from gi_simulator.models.skill import SkillSource
-from gi_simulator.models.constellations import constellation_level
-from gi_simulator.models.constellations import burst_first_talent_level as talent_level
+
+from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 CHARACTER_ID = 10000089
-_DAMAGE_COMPONENTS = {
-    **{f"normal_attack_{i}": ("combat1", f"param{i}", "none", "attack", "normal") for i in range(1, 5)},
-    "charged_attack": ("combat1", "param5", "none", "attack", "charged"),
-    "plunge_collision": ("combat1", "param7", "none", "attack", "plunge"),
-    "low_plunge": ("combat1", "param8", "none", "attack", "plunge"),
-    "high_plunge": ("combat1", "param9", "none", "attack", "plunge"),
-    "arkhe": ("combat1", "param10", "hydro", "attack", "normal"),
-    "skill_initial": ("combat2", "param1", "hydro", "hp", "skill"),
-    "usher": ("combat2", "param3", "hydro", "hp", "skill"),
-    "chevalmarin": ("combat2", "param4", "hydro", "hp", "skill"),
-    "crabaletta": ("combat2", "param5", "hydro", "hp", "skill"),
-    "burst": ("combat3", "param1", "hydro", "hp", "burst"),
-}
+
+DEFINITION = CharacterDefinition('furina', CHARACTER_ID, {
+    'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
+    'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
+    'normal_attack_3': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
+    'normal_attack_4': DamageComponent('combat1', 'param4', 'none', 'attack', 'normal'),
+    'charged_attack': DamageComponent('combat1', 'param5', 'none', 'attack', 'charged'),
+    'plunge_collision': DamageComponent('combat1', 'param7', 'none', 'attack', 'plunge'),
+    'low_plunge': DamageComponent('combat1', 'param8', 'none', 'attack', 'plunge'),
+    'high_plunge': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
+    'arkhe': DamageComponent('combat1', 'param10', 'hydro', 'attack', 'normal'),
+    'skill_initial': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'skill'),
+    'usher': DamageComponent('combat2', 'param3', 'hydro', 'hp', 'skill'),
+    'chevalmarin': DamageComponent('combat2', 'param4', 'hydro', 'hp', 'skill'),
+    'crabaletta': DamageComponent('combat2', 'param5', 'hydro', 'hp', 'skill'),
+    'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
+}, talent_upgrades={'combat2': 5, 'combat3': 3})
+_DAMAGE_COMPONENTS = DEFINITION.components
+talent_level = DEFINITION.talent_level
 
 
 def parameter(combat, param, level):
-    return read_json("stats/talents.json")["furina"][combat][param][level - 1]
+    return DEFINITION.parameter(combat, param, level)
 
 
-def damage(key, level=10, level_mode="base"):
-    rule = _DAMAGE_COMPONENTS[key]
-    skill = read_damage_skill("furina", rule[:4], level=level)
-    skill.damage_type = rule[4]
-    skill.source = SkillSource(
-        character_id=CHARACTER_ID, character_key="furina", key=key, level=level, level_mode=level_mode
-    )
-    return skill
+def damage(key, level=10, level_mode='base'):
+    return DEFINITION.damage(key, level, level_mode)
 
 
 def action(key, level=10, level_mode="base"):
@@ -44,13 +42,7 @@ def action(key, level=10, level_mode="base"):
 
 
 def resolve_constellation_skill(skill, character, override=None):
-    source = skill.source
-    if source is None or source.character_id != character.id or source.character_key != "furina":
-        return skill
-    SkillSource.model_validate(source.model_dump())
-    rule = _DAMAGE_COMPONENTS[source.key]
-    level = talent_level(rule[0], source.level, constellation_level(character, override), source.level_mode)
-    return skill.model_copy(deep=True, update={"multiplier": damage(source.key, level, "final").multiplier})
+    return DEFINITION.resolve_skill(skill, character, override)
 
 
 def build_effects(request):
@@ -60,8 +52,7 @@ def build_effects(request):
 
 
 def validate_data(directory):
-    for rule in _DAMAGE_COMPONENTS.values():
-        read_damage_skill("furina", rule[:4], directory=directory)
+    DEFINITION.validate_components(directory)
     import hashlib, json
 
     for kind, signature in RULE_SIGNATURES.items():
@@ -207,5 +198,12 @@ def cast_c6_healing_tick(*, level=10, level_mode="base"):
 
 
 def combat_hooks():
-    from . import state
-    return state
+    from . import state as hooks
+    from gi_simulator.skills.hooks import CharacterHooks
+    return CharacterHooks(order=hooks.HOOK_ORDER,
+        after_action=hooks.after_action,
+        after_hit=hooks.after_hit,
+        before_hit=hooks.before_hit,
+        buffs=hooks.buffs,
+        initialize=hooks.initialize,
+        on_health_events=hooks.on_health_events)

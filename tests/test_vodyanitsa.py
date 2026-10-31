@@ -1,3 +1,5 @@
+from gi_simulator import TenacityInputs
+from gi_simulator.skills.vodyanitsa.models import VodyanitsaReport
 """Role mechanics and ordering against independent arithmetic and pinned fixtures."""
 import hashlib
 import json
@@ -38,7 +40,9 @@ def step(r, action, **kwargs):
 @pytest.mark.parametrize('level', [1, 10, 15])
 def test_components_from_pinned_fixture(key, level):
     data = json.loads((FIXTURES / 'stats/talents.json').read_text())['vodyanitsa']
-    combat, param, element, scaling, dtype = v._DAMAGE_COMPONENTS[key]
+    component = v.DEFINITION.components[key]
+    combat, param, element, scaling = component.rule
+    dtype = component.damage_type
     s = v.damage(key, level)
     assert s.multiplier == pytest.approx(data[combat][param][level - 1])
     assert s.scaling_stat.value == scaling and s.damage_type == dtype
@@ -169,7 +173,7 @@ def test_stellar_branch_external_damage_and_order():
     before = r.model_copy(deep=True)
     result = record_combat_events(r, events)
     assert r == before
-    modifier = result.stellar_modifiers[0]
+    modifier = result.character_reports.get(10000140, VodyanitsaReport()).stellar_modifiers[0]
     assert modifier.base_damage == 1000 and modifier.additive_base_damage == 6500
     assert modifier.crit_damage_bonus == .6 and modifier.elevation == .25
     assert modifier.anemo_resistance_shred == pytest.approx(.35)
@@ -211,10 +215,10 @@ def test_party_skill_bonus_and_furina_health_integration():
     r = initialize_health(r, {10000015: .5})
     r, _ = step(r, furina.cast_burst(), caster_index=2)
     r, _ = step(r, v.cast_skill(), caster_index=0, active_index=1)
-    r, result = step(r, v.cast_healing_tick(), splendor_triggers={10000089: SplendorTriggers(teammate_ready=True)})
+    r, result = step(r, v.cast_healing_tick(), equipment_inputs={10000089: {'weapon:splendoroftranquilwaters': SplendorTriggers(teammate_ready=True)}})
     assert result.health_events[0].effective > 0
     assert r.character_states[10000089].fanfare > 0
-    assert r.equipment_states[10000089].splendor.hp_stacks == 1
+    assert r.equipment_states[10000089].effect('weapon:splendoroftranquilwaters').hp_stacks == 1
 
 
 @pytest.mark.parametrize('set_key', ['千岩牢固', '烬城勇者绘卷'])
@@ -231,7 +235,7 @@ def test_four_member_team_with_equipment(set_key):
     r = initialize_health(r, {10000114: .5})
     r = apply_action_result(r, calculate_action(r))
     r, _ = switch_active_member(r, 0)
-    r, _ = step(r, v.cast_skill(), caster_index=0, hit_contexts=[HitContext(tenacity_ready=True)])
+    r, _ = step(r, v.cast_skill(), caster_index=0, hit_contexts=[HitContext(equipment_inputs={10000140: {'artifact:tenacityofthemillelith': TenacityInputs(ready=True)}} if set_key == '千岩牢固' else {})])
     r, _ = switch_active_member(r, 1)
     r, result = step(r, v.cast_healing_tick())
     assert result.healings[0].target_id == 10000114 and result.health_events[0].effective > 0

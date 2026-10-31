@@ -1,3 +1,4 @@
+from gi_simulator import FavoniusInputs, TenacityInputs
 """Explicit triggers, independent expiry and non-stacking equipment effects."""
 import json
 from pathlib import Path
@@ -62,7 +63,7 @@ def test_weapon_stats_affect_hp_and_energy_not_crit():
 def test_favonius_explicit_conditions(hit, critical, ready, proc, active, expected):
     r = party()
     r.active_index = active
-    r.hit_contexts = [HitContext(hit=hit, critical=critical, favonius_ready=ready, favonius_proc=proc)]
+    r.hit_contexts = [HitContext(hit=hit, critical=critical, equipment_inputs={10000015: {'weapon:favoniussword': FavoniusInputs(ready=ready, proc=proc)}})]
     before = r.model_copy(deep=True)
     result = calculate_action(r)
     assert r == before and len(result.energy_events) == expected
@@ -80,7 +81,7 @@ def test_favonius_r5_needs_no_random_outcome_but_requires_gate():
     r.hit_contexts = [HitContext(critical=True)]
     with pytest.raises(ValueError, match='favonius_ready'):
         calculate_action(r)
-    r.hit_contexts = [HitContext(critical=True, favonius_ready=True)]
+    r.hit_contexts = [HitContext(critical=True, equipment_inputs={10000015: {'weapon:favoniussword': FavoniusInputs(ready=True)}})]
     assert len(calculate_action(r).energy_events) == 1
 
 
@@ -98,10 +99,10 @@ def test_thrilling_tales_target_cooldown_and_no_transfer():
     r, _ = switch_active_member(r, 2)
     r, _ = switch_active_member(r, 1)
     assert not r.party[1].buffs
-    r.equipment_states[10000140].thrilling_tales.ready = True
+    r.equipment_states[10000140].effect('weapon:thrillingtalesofdragonslayers').ready = True
     r, _ = switch_active_member(r, 2)
     same, events = switch_active_member(r, 2)
-    assert not events and same.equipment_states[10000140].thrilling_tales.ready
+    assert not events and same.equipment_states[10000140].effect('weapon:thrillingtalesofdragonslayers').ready
     r, _ = switch_active_member(r, 1)
     assert sum_buffs(active_buffs(r.party[1].buffs))['attack_percent'] == .48
 
@@ -113,9 +114,9 @@ def test_tenacity_static_hp_and_hit_gate():
     r.active_index = 1
     with pytest.raises(ValueError, match='tenacity_ready'):
         calculate_action(r)
-    r.hit_contexts = [HitContext(tenacity_ready=False)]
+    r.hit_contexts = [HitContext(equipment_inputs={10000015: {'artifact:tenacityofthemillelith': TenacityInputs(ready=False)}})]
     assert not calculate_action(r).applied_effects
-    r.hit_contexts = [HitContext(tenacity_ready=True)]
+    r.hit_contexts = [HitContext(equipment_inputs={10000015: {'artifact:tenacityofthemillelith': TenacityInputs(ready=True)}})]
     result = calculate_action(r)
     assert len(result.applied_effects) == 2
     assert all(e.duration == 3 and e.buff.shield_strength == .3 for e in result.applied_effects)
