@@ -5,6 +5,9 @@ from gi_simulator.models.character_state import OwnedCharacterState
 from gi_simulator.catalog.characters import CharacterIdentity, VODYANITSA
 from gi_simulator.catalog.references import CharacterId
 
+LEAD_CHARGES = 25
+CHORUS_CHARGES = 10
+
 
 class VortexEvent(StrictModel):
     kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered', 'starlight_created']
@@ -33,8 +36,8 @@ class VodyanitsaState(OwnedCharacterState):
     source_id: CharacterId = VODYANITSA.character_id
     song_active: bool = False
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
-    lead_remaining: int = Field(default=0, ge=0, le=25, strict=True)
-    chorus_remaining: int = Field(default=0, ge=0, le=10, strict=True)
+    lead_remaining: int = Field(default=0, ge=0, le=LEAD_CHARGES, strict=True)
+    chorus_remaining: int = Field(default=0, ge=0, le=CHORUS_CHARGES, strict=True)
     starlight_present: bool = False
     vortex_present: bool = False
     vortex_afterglow: bool = False

@@ -66,6 +66,11 @@ def test_levels_and_periodic_no_double_upgrade(cons):
     assert {e.interval for e in result.periodic_effects} == {1.5, 3}
     assert {e.duration for e in result.periodic_effects} == {25 if cons >= 2 else 16}
     assert r.character_states[ID].lead_remaining == 25
+    assert r.character_states[ID].chorus_remaining == 10
+    assert {event.key: (event.duration, event.amount) for event in result.state_events
+            if event.key in ('vodyanitsa.lead', 'vodyanitsa.chorus')} == {
+        'vodyanitsa.lead': (30, 25), 'vodyanitsa.chorus': (30, 10),
+    }
     assert not result.applied_effects
     r, tick = step(r, result.periodic_effects[0].action)
     assert tick.damages[0].breakdown.effective_talent_level == level
@@ -201,6 +206,8 @@ def test_starlight_conversion_radiance_and_state_roundtrip():
     assert VodyanitsaState.model_validate_json(state.model_dump_json()) == state
     with pytest.raises(ValueError):
         VodyanitsaState(lead_remaining=26)
+    with pytest.raises(ValueError):
+        VodyanitsaState(chorus_remaining=11)
 
 
 def test_party_skill_bonus_and_furina_health_integration():

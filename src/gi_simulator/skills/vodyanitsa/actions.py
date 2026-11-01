@@ -1,7 +1,6 @@
 """Vodyanitsa's single components and explicit actions, backed by pinned data."""
 import hashlib
 import json
-from importlib.resources import files
 from gi_simulator.data.upstream import read_json, validate_skill_arrays
 
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
@@ -9,6 +8,13 @@ from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 from gi_simulator.catalog.characters import VODYANITSA
 
 CHARACTER_ID = VODYANITSA.character_id
+
+# Linked talent reference: https://www.miyoushe.com/ys/article/78372560
+LINKED_TALENT_IDS = ('N11400001', 'N11400002')
+DESCRIPTION_HASHES = {
+    'talents': '06d7d57ac68dc5c8a5e96cb0fb77a9c52ce0cf73ed2ab062a7f4d1971fd142ff',
+    'constellations': '1d3044a6cd3aeefe158a7b86da2d4d852490f77f4569d18eaa5fa1993f0384f1',
+}
 
 DEFINITION = CharacterDefinition.for_character(VODYANITSA, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'hydro', 'attack', 'normal'),
@@ -53,22 +59,12 @@ def build_effects(request):
     return build_effects(request)
 
 
-def linked_rules():
-    rules = json.loads(files('gi_simulator').joinpath('data/vodyanitsa_rules.json').read_text(encoding='utf-8'))
-    if rules['linked_ids'] != ['N11400001', 'N11400002'] or rules['charges'] != dict(
-            hp_threshold=40000, hp_cap=65000, elemental_per_hp=.14, stellar_per_hp=.26,
-            lead=25, chorus=10, duration=30):
-        raise ValueError('Vodyanitsa linked talent rules changed; review mechanics')
-    return rules
-
-
 def validate_data(directory):
-    rules = linked_rules()
-    for kind, signature in rules['description_hashes'].items():
+    for kind, signature in DESCRIPTION_HASHES.items():
         record = read_json(f'ChineseSimplified/{kind}/vodyanitsa.json', directory)
         if record['id'] != 14001 or record['name'] != '沃雅妮莎':
             raise ValueError('Unexpected Vodyanitsa identity')
-        if kind == 'talents' and any(f'LINK#{link}' not in record['passive2']['descriptionRaw'] for link in rules['linked_ids']):
+        if kind == 'talents' and any(f'LINK#{link}' not in record['passive2']['descriptionRaw'] for link in LINKED_TALENT_IDS):
             raise ValueError('Vodyanitsa linked talent references changed; review mechanics')
         descriptions = {k: v['description'] for k, v in record.items()
                         if isinstance(v, dict) and 'description' in v}

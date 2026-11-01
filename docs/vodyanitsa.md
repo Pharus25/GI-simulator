@@ -130,5 +130,5 @@ request = expire_vodyanitsa(request, 'song')
 绘卷效果ID为 `scroll.12.hydro` 等，12%和28%须分别到期；千岩为 `tenacity`，讨龙为 `thrilling_tales`。
 `combat_statuses` 中的抗打断和面板 `shield_strength` 仅描述状态，不执行受击硬直或护盾消耗模拟。
 
-数据来自固定的 genshin-db 提交；链接词条的独立规则与来源保存在
-`src/gi_simulator/data/vodyanitsa_rules.json`，离线数据和来源哈希位于测试 fixtures。
+数据来自固定的 genshin-db 提交；链接词条的补充机制直接实现于角色的 `state.py`，
+参考来源和描述校验哈希保存在 `actions.py`。离线数据和来源哈希位于测试 fixtures。

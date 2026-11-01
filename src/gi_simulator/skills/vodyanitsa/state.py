@@ -8,10 +8,18 @@ from gi_simulator.models.events import StateEvent
 from gi_simulator.models.events import ReactionEvent, CombatStatus
 from gi_simulator.models.enums import Reaction
 from gi_simulator.models.constellations import constellation_level
-from .models import VodyanitsaState, StellarDamageEvent, StellarModifier
+from .models import (
+    VodyanitsaState, StellarDamageEvent, StellarModifier, LEAD_CHARGES, CHORUS_CHARGES,
+)
 from . import actions as a
 
 ID = a.CHARACTER_ID
+HP_THRESHOLD = 40_000
+HP_CAP = 65_000
+ELEMENTAL_PER_HP = 0.14
+STELLAR_PER_HP = 0.26
+CHARGE_DURATION = 30
+VORTEX_AFTERGLOW_DURATION = 5
 
 
 def owner(request):
@@ -83,9 +91,9 @@ def build_effects(request):
         duration = a.parameter('combat2', 'param2', level) + (9 if cons >= 2 else 0)
         state_event(effects, 'song', 'refresh', duration=duration)
         if member.character.ascension >= 4:
-            state.lead_remaining, state.chorus_remaining = 25, 10
-            state_event(effects, 'lead', 'refresh', duration=30, amount=25)
-            state_event(effects, 'chorus', 'refresh', duration=30, amount=10)
+            state.lead_remaining, state.chorus_remaining = LEAD_CHARGES, CHORUS_CHARGES
+            state_event(effects, 'lead', 'refresh', duration=CHARGE_DURATION, amount=LEAD_CHARGES)
+            state_event(effects, 'chorus', 'refresh', duration=CHARGE_DURATION, amount=CHORUS_CHARGES)
         if member.character.ascension >= 1 and state.starlight_present:
             state.starlight_present = False
             create_vortex(request, effects)
@@ -114,10 +122,9 @@ def consume(request, index, effects, *, stellar=False):
     if not count:
         return 0
     from gi_simulator.engine.member_stats import resolve_member_stats
-    rules = a.linked_rules()['charges']
     hp = resolve_member_stats(request, source_index)['hp']
-    excess = min(rules['hp_cap'] - rules['hp_threshold'], max(0, hp - rules['hp_threshold']))
-    addition = excess * rules['stellar_per_hp' if stellar else 'elemental_per_hp']
+    excess = min(HP_CAP - HP_THRESHOLD, max(0, hp - HP_THRESHOLD))
+    addition = excess * (STELLAR_PER_HP if stellar else ELEMENTAL_PER_HP)
     setattr(state, field, count - 1)
     state_event(effects, 'lead' if field == 'lead_remaining' else 'chorus', 'consume',
                 amount=1, target_id=request.party[index].character.id)
@@ -241,7 +248,7 @@ def on_event(request, event, effects):
         state.vortex_present = False
         state.vortex_afterglow = True
         state_event(effects, 'vortex', 'clear')
-        state_event(effects, 'vortex_afterglow', 'refresh', duration=5)
+        state_event(effects, 'vortex_afterglow', 'refresh', duration=VORTEX_AFTERGLOW_DURATION)
         shred(effects, ('anemo',), 35, 6, 'anemo_shred')
     elif event.kind == 'radiance_entered' and state.song_active and member.character.ascension >= 1:
         state_event(effects, 'radiance_extension', 'activate', duration=4, amount=4, target_id=event.source_id)
