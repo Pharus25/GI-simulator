@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import subprocess
 from urllib.error import URLError
@@ -110,3 +111,139 @@ def test_resolution_failure_leaves_output_untouched(monkeypatch, tmp_path):
     assert exc.value.code == 2
     assert marker.read_text(encoding='utf-8') == 'existing data'
     assert list(tmp_path.iterdir()) == [marker]
+
+
+@pytest.fixture
+def upstream_files(monkeypatch):
+    files = dict.fromkeys([
+        'ChineseSimplified/characters/futurehero.json',
+        'ChineseSimplified/talents/futurehero.json',
+        'ChineseSimplified/constellations/futurehero.json',
+        'ChineseSimplified/weapons/futuresword.json',
+        'ChineseSimplified/artifacts/futureset.json',
+        'stats/characters.json', 'stats/talents.json', 'stats/weapons.json',
+        'curve/characters.json', 'curve/weapons.json',
+        'image/characters.json', 'image/talents.json', 'image/constellations.json',
+        'image/weapons.json', 'image/artifacts.json',
+        'url/characters.json', 'version/artifacts.json',
+        'index/ChineseSimplified/characters.json', 'index/ChineseSimplified/weapons.json',
+    ], b'{"downloaded": true}')
+    unrelated = ['ChineseSimplified/foods/apple.json', 'stats/enemies.json',
+                 'image/foods.json', 'index/English/characters.json']
+    directories = ('ChineseSimplified', 'stats', 'curve', 'image', 'url', 'version', 'index')
+
+    def github_json(path):
+        if path == f'contents/src/data?ref={"ab" * 20}':
+            return [{'name': name, 'type': 'dir', 'sha': f'{name}_sha'} for name in directories]
+        for directory in directories:
+            if path == f'git/trees/{directory}_sha?recursive=1':
+                return dict(truncated=False, tree=[
+                    {'path': item.removeprefix(f'{directory}/'), 'type': 'blob'}
+                    for item in [*files, *unrelated] if item.startswith(f'{directory}/')])
+        pytest.fail(f'Unexpected GitHub request: {path}')
+
+    def raw_file(url, **kwargs):
+        prefix = f'https://raw.githubusercontent.com/theBowja/genshin-db/{"ab" * 20}/src/data/'
+        assert url.startswith(prefix)
+        return io.BytesIO(files[url.removeprefix(prefix)])
+
+    monkeypatch.setattr(updater, 'github_json', github_json)
+    monkeypatch.setattr(updater.urllib.request, 'urlopen', raw_file)
+    return files
+
+
+def test_discovery_includes_unregistered_entries_and_related_tables(upstream_files, monkeypatch):
+    from gi_simulator.extensions import registry
+
+    monkeypatch.setattr(registry, 'characters', lambda: pytest.fail('Download scope must not use registrations'))
+    assert updater.discover_paths('ab' * 20) == sorted(upstream_files)
+
+
+@pytest.mark.parametrize('directory', ['ChineseSimplified', 'index'])
+def test_truncated_directory_is_rejected(upstream_files, monkeypatch, directory):
+    original = updater.github_json
+
+    def truncated(path):
+        result = original(path)
+        if path == f'git/trees/{directory}_sha?recursive=1':
+            result['truncated'] = True
+        return result
+
+    monkeypatch.setattr(updater, 'github_json', truncated)
+    with pytest.raises(ValueError, match='Incomplete upstream directory listing'):
+        updater.discover_paths('ab' * 20)
+
+
+@pytest.mark.parametrize('missing', ['stats/weapons.json', 'ChineseSimplified/artifacts/futureset.json'])
+def test_incomplete_download_scope_is_rejected(upstream_files, missing):
+    del upstream_files[missing]
+    with pytest.raises(ValueError, match='Missing upstream numeric tables|Empty upstream data category'):
+        updater.discover_paths('ab' * 20)
+
+
+@pytest.mark.parametrize('path', [
+    'ChineseSimplified/characters/../../outside.json',
+    '/ChineseSimplified/characters/hero.json',
+    'ChineseSimplified/characters/C:/outside.json',
+    'ChineseSimplified/characters/..\\outside.json',
+])
+def test_unsafe_upstream_paths_are_rejected(path):
+    with pytest.raises(ValueError, match='Unsafe upstream data path'):
+        updater.related_json(path)
+
+
+def test_full_update_installs_all_files_with_provenance(upstream_files, monkeypatch, tmp_path):
+    output = tmp_path / 'data'
+    output.mkdir()
+    marker = output / 'manifest.json'
+    marker.write_text('old manifest', encoding='utf-8')
+    validated = []
+
+    def validate(stage):
+        assert marker.read_text(encoding='utf-8') == 'old manifest'
+        for path, raw in upstream_files.items():
+            assert (stage / path).read_bytes() == raw
+        validated.append(True)
+
+    monkeypatch.setattr(updater, 'validate_data', validate)
+    monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka',
+                        '--genshindb-ref', 'ab' * 20, '--output', str(output)])
+    updater.main()
+    assert validated == [True]
+    manifest = json.loads(marker.read_text(encoding='utf-8'))
+    assert manifest['ref'] == 'ab' * 20
+    assert [item['path'] for item in manifest['sources']] == sorted(upstream_files)
+    for source in manifest['sources']:
+        raw = (output / source['path']).read_bytes()
+        assert raw == upstream_files[source['path']]
+        assert source['sha256'] == hashlib.sha256(raw).hexdigest()
+        assert f'/{"ab" * 20}/src/data/{source["path"]}' in source['url']
+
+
+@pytest.mark.parametrize('failure', ['invalid_json', 'network', 'validation'])
+def test_failed_full_update_preserves_installed_files(upstream_files, monkeypatch, tmp_path, failure):
+    output = tmp_path / 'data'
+    output.mkdir()
+    marker = output / 'manifest.json'
+    marker.write_text('old manifest', encoding='utf-8')
+
+    def validate(stage):
+        if failure == 'validation':
+            raise ValueError('mechanics changed')
+        pytest.fail('Invalid download must not reach validation')
+
+    if failure == 'invalid_json':
+        upstream_files['ChineseSimplified/weapons/futuresword.json'] = b'broken JSON'
+    elif failure == 'network':
+        def unavailable(*args, **kwargs):
+            raise URLError('unavailable')
+        monkeypatch.setattr(updater.urllib.request, 'urlopen', unavailable)
+    monkeypatch.setattr(updater, 'validate_data', validate)
+    monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka',
+                        '--genshindb-ref', 'ab' * 20, '--output', str(output)])
+    with pytest.raises(SystemExit) as exc:
+        updater.main()
+    assert exc.value.code == 2
+    assert marker.read_text(encoding='utf-8') == 'old manifest'
+    assert list(output.iterdir()) == [marker]
+    assert list(tmp_path.iterdir()) == [output]

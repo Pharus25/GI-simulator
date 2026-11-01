@@ -26,6 +26,16 @@ python scripts/update_game_data.py --genshindb-ref 49a6544a6c6ae36089cb42fa591fc
 
 省略 `--genshindb-ref` 更新到上游最新版本；描述校验失败时需先核对机制变化，不能跳过校验。更新前关闭运行中的模拟。genshin-db 默认保存在 `assets/genshindb/`，Enka 资源在 `.enka_py/assets/`。
 
+每次更新都会从上游目录发现并下载**全部角色、武器和圣遗物**，包括未注册战斗机制的条目。同步范围为简体中文的角色资料、天赋、命座、武器、圣遗物，以及对应的 `stats` 数值表、`curve` 成长曲线、`index` 索引、`image` 图片映射、`url` 链接和 `version` 版本 JSON。上游新增条目会在下次更新时自动下载，无需先注册到模拟器；数据齐全后，技能和装备的战斗机制仍需在项目中实现。
+
+以后只更新这批 genshin-db 数据，运行：
+
+```bash
+python scripts/update_game_data.py --skip-enka
+```
+
+所有文件使用同一上游提交，来源和 SHA-256 写入 `manifest.json`。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
+
 使用自定义资源目录时，在更新和计算前都设置：
 
 ```powershell
