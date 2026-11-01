@@ -49,17 +49,16 @@ def test_missing_upstream_base_mastery_is_preserved(key, expected):
 
 
 def test_native_genshindb_skill_mapping():
-    from gi_simulator.data.upstream import skill_parameters
     raw = {combat: {f'param{i}': [i + offset] * 15 for i in range(1, 10)}
            for combat, offset in [('combat1', 0), ('combat2', 100), ('combat3', 200)]}
-    mapped = skill_parameters(raw)
+    mapped = escoffier.DEFINITION.export_parameters(raw)
     assert mapped['attack'][2] == [[3] * 15, [4] * 15]
     assert mapped['skillDot'] == [102] * 15
     assert mapped['burstHealPer'] == [202] * 15
     assert mapped['burstHealFlat'] == [203] * 15
     del raw['combat3']['param3']
     with pytest.raises(KeyError):
-        skill_parameters(raw)
+        escoffier.DEFINITION.export_parameters(raw)
 
 
 def test_skill_levels_healing_and_multi_hit():

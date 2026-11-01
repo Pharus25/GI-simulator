@@ -75,6 +75,7 @@ def main():
     from gi_simulator.extensions.registry import characters, resolve
     CHARACTER_SKILLS = characters()
     from gi_simulator.data.paths import genshindb_directory
+    from gi_simulator.data import clear_data_cache
     from gi_simulator.data.artifacts import ARTIFACT_SETS, validate_artifact_data
     from gi_simulator.data.weapons import weapon_paths, validate_weapon_data
     WEAPON_PATHS = weapon_paths()
@@ -143,6 +144,7 @@ def main():
             destination = args.output / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             (stage / path).replace(destination)
+    clear_data_cache()
     print(f'Downloaded {len(downloads)} native JSON files to {args.output}')
 
 

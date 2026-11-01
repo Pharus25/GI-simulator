@@ -41,6 +41,22 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
     'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', None),
     'burst': DamageComponent('combat3', 'param1', 'ice', 'attack', 'burst'),
     'c6_followup': DamageComponent(None, None, 'ice', damage_type='skill', fixed_multiplier=500, name='特级冻霜芭菲'),
+}, extra_parameters={
+    'burstHealPer': ('combat3', 'param2'),
+    'burstHealFlat': ('combat3', 'param3'),
+}, parameter_layout={
+    'attack': [['normal_attack_1'], ['normal_attack_2'],
+               ['normal_attack_3_hit_1', 'normal_attack_3_hit_2']],
+    'charge': 'charged_attack',
+    'collision': 'plunge_collision',
+    'lowPlunge': 'low_plunge',
+    'highPlunge': 'high_plunge',
+    'skillInital': 'skill_initial',
+    'skillDot': 'skill_tick',
+    'arkhe': 'arkhe',
+    'burst': 'burst',
+    'burstHealPer': 'burstHealPer',
+    'burstHealFlat': 'burstHealFlat',
 })
 _DAMAGE_COMPONENTS = DEFINITION.components
 talent_level = DEFINITION.talent_level
@@ -224,8 +240,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key == 'burst':
         effects.healings.append(HealingEffect(
             healing=Healing(name=text['combat3']['name'],
-                            multiplier=parameter('combat3', 'param2') * 100,
-                            flat=parameter('combat3', 'param3')),
+                            multiplier=DEFINITION.named_parameter('burstHealPer', level) * 100,
+                            flat=DEFINITION.named_parameter('burstHealFlat', level)),
             target='party',
         ))
         if ascension >= 1:
@@ -263,8 +279,6 @@ def validate_data(directory) -> None:
     DEFINITION.validate_components(directory)
     values = read_json('stats/talents.json', directory)['escoffier']
     validate_skill_arrays({
-        'healing_ratio': values['combat3']['param2'],
-        'healing_flat': values['combat3']['param3'],
         'skill_duration': values['combat2']['param3'],
     })
     text = read_json('ChineseSimplified/talents/escoffier.json', directory)

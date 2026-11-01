@@ -4,27 +4,25 @@ import math
 from importlib.resources import files
 from enka.enums.gi import FightPropType
 from gi_simulator.data.paths import genshindb_directory
+from .json_cache import read_cached_json
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
             'CRYO': 'Ice', 'GEO': 'Rock', 'ELECTRO': 'Electric', 'DENDRO': 'Grass'}
 
 
-def skill_parameters(talents):
-    """Keep semantic parameter names for callers, without Go parsing."""
-    a, e, q = (talents[key] for key in ('combat1', 'combat2', 'combat3'))
-    return dict(attack=[[a['param1']], [a['param2']], [a['param3'], a['param4']]],
-                charge=a['param5'], collision=a['param7'], lowPlunge=a['param8'],
-                highPlunge=a['param9'], skillInital=e['param1'], skillDot=e['param2'],
-                arkhe=e['param4'], burst=q['param1'], burstHealPer=q['param2'],
-                burstHealFlat=q['param3'])
+def read_json(path, directory=None, *, keys=None):
+    """Read JSON, optionally sharing snapshots for repeated subtree queries.
 
-
-def read_json(path, directory=None):
-    """Read one upstream file, including from an unpacked validation directory."""
+    Keys select a cached subtree before copying it. Full-file consumers retain fresh
+    reads, avoiding the overhead of copying large character/stat snapshots.
+    """
     root = directory or genshindb_directory()
     try:
-        return json.loads(root.joinpath(*path.split('/')).read_text(encoding='utf-8'))
+        source = root.joinpath(*path.split('/'))
+        if keys is None:
+            return json.loads(source.read_text(encoding='utf-8'))
+        return read_cached_json(source, keys=keys)
     except FileNotFoundError as exc:
         raise FileNotFoundError(
             f'Missing asset {root / path}; run python scripts/update_game_data.py --skip-enka'
@@ -32,29 +30,14 @@ def read_json(path, directory=None):
 
 
 def read_skill_parameters(character_key, directory=None):
-    """Return the supported semantic aliases without loading character records."""
-    if character_key == 'vodyanitsa':
-        from gi_simulator.skills.vodyanitsa import DEFINITION
-        values = read_json('stats/talents.json', directory)['vodyanitsa']
-        result = {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
-        result.update(heal_flat=values['combat2']['param5'], heal_percent=values['combat2']['param6'])
-        return result
-    if character_key == 'furina':
-        from gi_simulator.skills.furina import DEFINITION
-        values = read_json('stats/talents.json', directory)['furina']
-        return {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
-    if character_key == 'skirk':
-        from gi_simulator.skills.skirk import DEFINITION
-        values = read_json('stats/talents.json', directory)['skirk']
-        result = {key: values[component.combat][component.parameter] for key, component in DEFINITION.components.items() if component.fixed_multiplier is None}
-        result.update({f'burst_{key}': values['combat3'][key] for key in ('param3', 'param4', 'param5', 'param6', 'param7')})
-        return result
-    if character_key != 'escoffier':
-        from gi_simulator.extensions.registry import character_registration
-        definition = character_registration(character_key).definition()
-        values = read_json('stats/talents.json', directory)[character_key]
-        return {key: values[c.combat][c.parameter] for key, c in definition.components.items() if c.fixed_multiplier is None}
-    return skill_parameters(read_json('stats/talents.json', directory)[character_key])
+    """Read each character's declared aliases and grouping without role-specific branches."""
+    from gi_simulator.extensions.registry import character_registration
+    registration = character_registration(character_key)
+    definition = registration.definition()
+    if definition is None:
+        raise ValueError(f'Character {registration.key} has no skill definition')
+    values = read_json('stats/talents.json', directory, keys=(definition.key,))
+    return definition.export_parameters(values)
 
 
 def read_character_data(directory=None):

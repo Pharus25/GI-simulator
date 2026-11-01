@@ -142,7 +142,7 @@ def build_effects(request):
     if key == 'burst_ruin':
         if state.stance == 'flash' or state.subtlety < 50:
             raise ValueError('Havoc Ruin requires non-flash stance and at least 50 subtlety')
-        effects.resource_multiplier = min(state.subtlety - 50, constellations.c2_burst_resource_cap(cons)) * parameter('combat3', 'param3', level)
+        effects.resource_multiplier = min(state.subtlety - 50, constellations.c2_burst_resource_cap(cons)) * skirk.DEFINITION.named_parameter('burst_param3', level)
         effects.damages = [skirk.burst_slash(level=level, level_mode='final') for _ in range(5)]
         effects.damages.append(skirk.burst_final(level=level, level_mode='final'))
         event(effects, 'subtlety', 'consume', amount=state.subtlety)
@@ -190,7 +190,7 @@ def before_hit(request, resolution, context, effects):
         if character_input(context, ID, hit=True).wither_ready is None:
             raise ValueError('Supply HitContext.wither_ready to confirm the 0.1s gate for each normal hit')
         if character_input(context, ID, hit=True).wither_ready:
-            value = parameter('combat3', f'param{4 + state.wither_rifts}', state.wither_level)
+            value = skirk.DEFINITION.named_parameter(f'burst_param{4 + state.wither_rifts}', state.wither_level)
             buffs.append(Buff(name='凋尽', damage_bonus=value * 100, damage_types=['normal']))
             state.wither_remaining -= 1
             event(effects, 'wither_remaining', 'consume', amount=1)

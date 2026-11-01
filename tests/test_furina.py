@@ -2,6 +2,8 @@ from gi_simulator import CharacterStates
 """Health batches, Furina mechanics and mixed-party integration."""
 
 import pytest
+import json
+from pathlib import Path
 from gi_simulator import (
     ActionRequest,
     PartyMember,
@@ -16,6 +18,7 @@ from gi_simulator import (
     SplendorTriggers,
     EquipmentState,
     expire_furina,
+    load_skill_parameters,
 )
 from gi_simulator.skills import furina, escoffier
 from gi_simulator.engine.member_stats import resolve_member_stats
@@ -156,6 +159,7 @@ def test_c6_ousia_healing_survives_window_end():
     req = expire_furina(req, "c6")
     req, result = step(req, furina.cast_c6_healing_tick())
     assert len(result.healings) == 4
+    assert all(item.healing.multiplier == pytest.approx(0.04) for item in result.healings)
     assert req.character_states[ID].c6_healing_duration == 2.9
 
 
@@ -231,6 +235,33 @@ def test_singer_and_target_scaled_passive():
         maximum = req.health_states[item.target_id].maximum
         assert item.healing.scaling_stat_value == pytest.approx(maximum)
         assert item.healing.amount == pytest.approx(0.02 * maximum)
+
+
+@pytest.mark.parametrize('level', [1, 10, 15])
+def test_singer_healing_parameters_are_exported_from_pinned_data(level):
+    values = json.loads((Path(__file__).with_name('fixtures') /
+                         'furina/stats/talents.json').read_text(encoding='utf-8'))['furina']['combat2']
+    parameters = load_skill_parameters('furina', level=level)
+    assert parameters['singer_heal_percent'] == pytest.approx(values['param9'][level - 1])
+    assert parameters['singer_heal_flat'] == pytest.approx(values['param10'][level - 1])
+    assert set(furina.DEFINITION.components) <= parameters.keys()
+
+
+@pytest.mark.parametrize('cons,level,final_level', [
+    (0, 1, 1), (0, 10, 10), (0, 15, 15), (5, 10, 13), (5, 13, 15),
+])
+def test_singer_healing_uses_shared_parameters_at_effective_talent_level(cons, level, final_level):
+    values = json.loads((Path(__file__).with_name('fixtures') /
+                         'furina/stats/talents.json').read_text(encoding='utf-8'))['furina']['combat2']
+    req = request(cons, ratios={ID: 0.5})
+    req.character_states[ID].alignment = 'pneuma'
+    req, _ = step(req, furina.cast_skill(level=level))
+    assert req.character_states[ID].skill_level == final_level
+    req, result = step(req, furina.cast_singer_tick(),
+                       character_inputs={'furina': FurinaTriggers(c4_ready=False)})
+    healing = result.healings[0].healing
+    assert healing.multiplier == pytest.approx(values['param9'][final_level - 1])
+    assert healing.flat == pytest.approx(values['param10'][final_level - 1])
 
 
 def test_splendor_expiry_and_zero_effective_healing():

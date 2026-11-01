@@ -43,11 +43,18 @@ from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 DEFINITION = CharacterDefinition.for_character(CHARACTER, {
     "skill_hit": DamageComponent("combat2", "param1", "cryo", damage_type="skill"),
+}, extra_parameters={
+    "heal_percent": ("combat2", "param2"),
+    "heal_flat": ("combat2", "param3"),
 })
 
 def cast_skill(level=10):
     return DEFINITION.action("skill", level=level)
 ```
+
+示例中的参数位置需要按该角色的上游技能标签核对。`extra_parameters` 声明治疗、资源等额外系数的位置；实际结算可用 `DEFINITION.named_parameter("heal_percent", level)` 读取，`load_skill_parameters()` 也会从同一份声明导出该参数，通用数据读取器无需增加角色名判断。伤害组件已声明的倍率会自动导出，固定倍率组件不从上游导出。
+
+需要兼容旧字段名或多段分组时，可选填 `parameter_layout`：值用组件名或额外参数名引用来源，也可以是这些名称组成的嵌套列表。指定后仅导出该布局中的字段；省略时导出全部上游伤害组件和额外参数。爱可菲的旧字段名与普攻分组通过该布局保持兼容。
 
 动作 key 的合法性与效果结算仍由角色模块负责；定义统一生成动作的角色 key/ID。内置角色状态通过 `OwnedCharacterState` 校验其共享身份，仍拒绝其他角色作为来源。旧的 `CharacterRegistration(key, character_id, ...)` 和 `CharacterDefinition(key, character_id, ...)` 构造方式继续兼容。
 

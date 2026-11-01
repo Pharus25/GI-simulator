@@ -35,6 +35,8 @@ python scripts/update_game_data.py --skip-enka
 
 数据会写入该目录下的 `genshindb/`。
 
+技能参数查询按资源文件的完整路径和版本复用 JSON 解析结果，只复制所需角色或系数的数据。每次查询都会检查文件时间、大小和文件标识；修改或替换文件后自动重新加载，切换 `GI_SIMULATOR_ASSETS` 也会读取对应目录的数据。返回的字典和列表相互独立，修改查询结果不会影响后续计算。需要主动释放缓存，或手工编辑时保留了文件元数据，可调用 `from gi_simulator import clear_data_cache; clear_data_cache()`。更新脚本成功完成后也会清空缓存。
+
 ## 2. 选择角色、武器和圣遗物
 
 后续示例按顺序运行，共用本节的 `character`、`weapon` 和 `artifacts`。
@@ -179,6 +181,8 @@ final_level_action = escoffier.cast_burst(level=13, level_mode="final")
 ```
 
 `constellation` 接受整数 0～6，放在 `PartyMember` 或 `SimulationRequest` 上。省略时读取 Enka 已解锁命座；本地加载角色默认零命。
+
+参数查询统一使用角色 `DEFINITION` 中的声明。伤害倍率来自 `components`，治疗等额外参数来自 `extra_parameters`；角色结算可通过 `named_parameter()` 读取同一映射。新增角色参数无需修改通用读取器，旧字段名和嵌套多段结构由角色自己的 `parameter_layout` 描述。
 
 角色技能的 `level` 默认是基础等级，命座加级自动处理；已经包含加级时传 `level_mode="final"`。手工 `Skill`/`Healing` 直接使用给定倍率。`load_skill_parameters()` 返回小数比例，例如 `1.5` 表示 150%，传给倍率参数前需要乘 100。
 

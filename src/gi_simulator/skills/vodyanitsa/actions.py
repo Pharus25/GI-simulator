@@ -22,6 +22,9 @@ DEFINITION = CharacterDefinition.for_character(VODYANITSA, {
     'skill_initial': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'skill'),
     'horn_tick': DamageComponent('combat2', 'param4', 'hydro', 'hp', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
+}, extra_parameters={
+    'heal_flat': ('combat2', 'param5'),
+    'heal_percent': ('combat2', 'param6'),
 })
 _DAMAGE_COMPONENTS = DEFINITION.components
 talent_level = DEFINITION.talent_level

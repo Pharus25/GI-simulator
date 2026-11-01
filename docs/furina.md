@@ -2,6 +2,8 @@
 
 支持 C0～C6、荒芒形态、三位沙龙成员、歌者、战斗固有天赋和静水流涌之辉 R1～R5。倍率来自项目 manifest 固定版本；技能/命座描述有指纹校验。
 
+歌者治疗参数集中声明在角色 `DEFINITION.extra_parameters` 中：`singer_heal_percent` 对应 `combat2/param9`，`singer_heal_flat` 对应 `combat2/param10`。`load_skill_parameters("furina", level=10)` 可查询这两个字段，实际治疗也通过同一映射按生效战技等级读取。比例字段使用小数比例；传给 `Healing.multiplier` 时转换为百分数。固有天赋和六命的固定治疗系数分别使用角色常量 `PASSIVE_HEAL_PERCENT = 2`、`C6_HEAL_PERCENT = 4`，单位为百分数。
+
 ## 调用方式
 
 先构造 `ActionRequest`，再调用 `initialize_health(request, ratios={"furina": 比例})`，也可使用角色 ID，未指定的队员满血。返回独立请求；当前生命值保存在 `health_states`。`calculate_action()` 返回结果后，通过 `apply_action_result()` 携带全部状态到下一动作。

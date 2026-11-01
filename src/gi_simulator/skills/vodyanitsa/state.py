@@ -97,7 +97,8 @@ def build_effects(request):
         effects.damages.append(a.damage('skill_initial', level, 'final'))
     elif key == 'healing_tick':
         effects.healings.append(HealingEffect(target='active', healing=Healing(name='遥久之歌', scaling_stat='hp',
-            multiplier=a.parameter('combat2', 'param6', level) * 100, flat=a.parameter('combat2', 'param5', level))))
+            multiplier=a.DEFINITION.named_parameter('heal_percent', level) * 100,
+            flat=a.DEFINITION.named_parameter('heal_flat', level))))
     else:
         effects.damages.append(a.damage(key, level, 'final'))
     return effects

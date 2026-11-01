@@ -119,8 +119,8 @@ def build_effects(request):
             healing = Healing(
                 name="众水的歌者",
                 scaling_stat="hp",
-                multiplier=furina.parameter("combat2", "param9", state.skill_level) * 100,
-                flat=furina.parameter("combat2", "param10", state.skill_level),
+                multiplier=furina.DEFINITION.named_parameter("singer_heal_percent", state.skill_level) * 100,
+                flat=furina.DEFINITION.named_parameter("singer_heal_flat", state.skill_level),
             )
             effects.healings = [HealingEffect(healing=healing, target="active")]
         elif key == "c6_healing_tick":
@@ -128,7 +128,8 @@ def build_effects(request):
                 raise ValueError("No C6 healing window")
             effects.healings = [
                 HealingEffect(
-                    healing=Healing(name="万众瞩目治疗", scaling_stat="hp", multiplier=4), target="party"
+                    healing=Healing(name="万众瞩目治疗", scaling_stat="hp",
+                                    multiplier=furina.C6_HEAL_PERCENT), target="party"
                 )
             ]
         else:
@@ -136,7 +137,8 @@ def build_effects(request):
                 raise ValueError("No passive healing window")
             effects.healings = [
                 HealingEffect(
-                    healing=Healing(name="止不住的独舞", scaling_stat="hp", multiplier=2),
+                    healing=Healing(name="止不住的独舞", scaling_stat="hp",
+                                    multiplier=furina.PASSIVE_HEAL_PERCENT),
                     target="party",
                     scaling_owner="target",
                 )

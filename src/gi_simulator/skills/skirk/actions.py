@@ -37,7 +37,9 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
     'c6_normal': DamageComponent(None, None, 'cryo', damage_type='normal', fixed_multiplier=180, name='极恶技·斩·普攻'),
     'c6_burst': DamageComponent(None, None, 'cryo', damage_type='burst', fixed_multiplier=750, name='极恶技·斩·爆发'),
     'c6_counter': DamageComponent(None, None, 'cryo', damage_type='charged', fixed_multiplier=180, name='极恶技·斩·反击'),
-}, talent_upgrades={'combat2': 5, 'combat3': 3})
+}, talent_upgrades={'combat2': 5, 'combat3': 3}, extra_parameters={
+    f'burst_param{i}': ('combat3', f'param{i}') for i in range(3, 8)
+})
 _DAMAGE_COMPONENTS = DEFINITION.components
 talent_level = DEFINITION.talent_level
 

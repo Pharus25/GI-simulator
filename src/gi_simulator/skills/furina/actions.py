@@ -8,6 +8,10 @@ from gi_simulator.catalog.characters import FURINA
 
 CHARACTER_ID = FURINA.character_id
 
+# Percentage points, matching Healing.multiplier's public input units.
+PASSIVE_HEAL_PERCENT = 2
+C6_HEAL_PERCENT = 4
+
 DEFINITION = CharacterDefinition.for_character(FURINA, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
@@ -23,7 +27,10 @@ DEFINITION = CharacterDefinition.for_character(FURINA, {
     'chevalmarin': DamageComponent('combat2', 'param4', 'hydro', 'hp', 'skill'),
     'crabaletta': DamageComponent('combat2', 'param5', 'hydro', 'hp', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
-}, talent_upgrades={'combat2': 5, 'combat3': 3})
+}, talent_upgrades={'combat2': 5, 'combat3': 3}, extra_parameters={
+    'singer_heal_percent': ('combat2', 'param9'),
+    'singer_heal_flat': ('combat2', 'param10'),
+})
 _DAMAGE_COMPONENTS = DEFINITION.components
 talent_level = DEFINITION.talent_level
 

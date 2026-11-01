@@ -7,7 +7,7 @@ from gi_simulator.catalog.references import resolve_character_id
 from gi_simulator.catalog.characters import CharacterIdentity, get_character_identity
 from gi_simulator.engine.state_access import get_character_state, get_equipment_state, get_health_state, get_character_report
 
-from gi_simulator.data import load_character, load_skill_parameters
+from gi_simulator.data import load_character, load_skill_parameters, clear_data_cache
 from gi_simulator.equipment.weapons.builds import load_weapon
 from gi_simulator.data.constellations import load_constellations
 from gi_simulator.models.constellations import ConstellationResult
@@ -30,7 +30,7 @@ __all__ = [
     "get_character_state", "get_equipment_state", "get_health_state", "get_character_report",
     "Buff", "Character", "DamageBreakdown", "DamageResult",
     "Element", "Enemy", "Reaction", "ScalingStat", "SimulationRequest", "Skill",
-    "calculate_damage", "load_character", "load_skill_parameters",
+    "calculate_damage", "load_character", "load_skill_parameters", "clear_data_cache",
     "calculate_healing", "calculate_action", "active_buffs", "apply_effects",
     "Healing", "HealingRequest", "HealingResult", "ActionRequest", "ActionResult",
     "AppliedEffect", "PartyMember", "PeriodicEffect", "SkillAction",
