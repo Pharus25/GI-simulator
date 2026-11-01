@@ -40,6 +40,27 @@ def read_skill_parameters(character_key, directory=None):
     return definition.export_parameters(values)
 
 
+def read_character_metadata(character_id, *, name=None):
+    """Read compatibility metadata without loading stats or growth curves."""
+    root = genshindb_directory()
+    if not root.is_dir():
+        raise FileNotFoundError(
+            f'Missing asset {root}; run python scripts/update_game_data.py --skip-enka')
+    index = root / 'index/ChineseSimplified/characters.json'
+    if name is not None and index.is_file():
+        names = read_cached_json(index, keys=('names',))
+        key = names.get(name)
+        if key is not None:
+            record = read_json(f'ChineseSimplified/characters/{key}.json', keys=())
+            if record['id'] == character_id:
+                return record
+    # Support older assets and characters whose display names were changed.
+    for path in (root / 'ChineseSimplified/characters').glob('*.json'):
+        if read_cached_json(path, keys=('id',)) == character_id:
+            return read_cached_json(path)
+    return None
+
+
 def read_character_data(directory=None):
     """Read only character attributes, metadata and growth curves."""
     def read(path):

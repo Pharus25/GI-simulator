@@ -2,7 +2,7 @@
 from pydantic import TypeAdapter
 from gi_simulator.models.actions import ActionEffects, ActionResult
 from gi_simulator.models.events import CombatEvent
-from .effects import apply_effects, apply_equipment_changes
+from .effects import apply_effects_in_place, apply_equipment_changes
 from .action_log import event_log  # Compatibility export.
 from gi_simulator.skills.runtime import dispatch_party_hook, initialize_party, collect_party_values
 
@@ -19,7 +19,7 @@ def dispatch_events(request, events, effects):
         dispatch_party_hook(request, 'on_event', event, effects)
         apply_equipment_changes(request, on_event(request, event), effects)
         if len(effects.applied_effects) > first:
-            request = apply_effects(request, effects.applied_effects[first:])
+            apply_effects_in_place(request, effects.applied_effects[first:])
     return request
 
 

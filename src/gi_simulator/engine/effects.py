@@ -35,21 +35,27 @@ def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> A
     updated = request.model_copy(deep=True)
     from gi_simulator.models.registered import normalize_extensions
     normalize_extensions(updated)
+    apply_effects_in_place(updated, effects)
+    return updated
+
+
+def apply_effects_in_place(request: ActionRequest, effects: Iterable[AppliedEffect]) -> None:
+    """Route effects on a normalized engine-owned request, preserving hit order."""
+    identities = {member.character.id for member in request.party}
     for effect in effects:
         effect.validate_target()
-        if effect.source_id not in {member.character.id for member in updated.party}:
+        if effect.source_id not in identities:
             raise ValueError('Effect source must belong to the party')
         if effect.target == 'enemy':
-            entries = updated.enemy_buffs
+            entries = request.enemy_buffs
         else:
-            if effect.target_index is None or effect.target_index >= len(updated.party):
+            if effect.target_index is None or effect.target_index >= len(request.party):
                 raise ValueError('Effect target must belong to the party')
-            entries = updated.party[effect.target_index].buffs
+            entries = request.party[effect.target_index].buffs
         entries[:] = [entry for entry in entries
                       if not isinstance(entry, AppliedEffect) or entry.identity != effect.identity]
         entries.append(effect.model_copy(deep=True))
-    updated.validate_context()
-    return updated
+    request.validate_context()
 
 
 def apply_action_result(request: ActionRequest, result) -> ActionRequest:
@@ -57,7 +63,6 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     result.validate_sources(request)
     updated = apply_effects(request, result.applied_effects)
     updated.health_states = {key: state.model_copy(deep=True) for key, state in result.health_states.items()}
-    from gi_simulator.skills.runtime import dispatch_party_hook
     updated.character_inputs = {}
     updated.equipment_inputs = {}
     updated.character_states = {key: state.model_copy(deep=True) for key, state in result.character_states.items()}
@@ -143,6 +148,5 @@ def switch_active_member(request: ActionRequest, active_index: int):
     updated.active_index = active_index
     effects = ActionEffects()
     apply_equipment_changes(updated, changes, effects)
-    updated = apply_effects(updated, effects.applied_effects)
-    updated.validate_context()
+    apply_effects_in_place(updated, effects.applied_effects)
     return updated, effects.state_events

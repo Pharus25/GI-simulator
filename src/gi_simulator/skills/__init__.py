@@ -60,9 +60,10 @@ def apply_party_talent_bonus(request):
     registration = characters().get(action.source.character_key)
     definition = registration.definition() if registration else None
     rule = definition.components.get(action.source.key) if definition else None
-    if rule and rule.combat == 'combat2' and team_skill_bonus(request):
+    bonus = team_skill_bonus(request) if rule and rule.combat == 'combat2' else 0
+    if bonus:
         request.action = action.model_copy(deep=True)
-        request.action.source.level = min(15, action.source.level + 1)
+        request.action.source.level = min(15, action.source.level + bonus)
 
 
 def effective_talent_level(skill, character, override=None):

@@ -275,7 +275,7 @@ def test_pinned_skirk_rules_reject_changed_descriptions(tmp_path):
     shutil.copytree(fixtures,tmp_path,dirs_exist_ok=True)
     skirk.validate_data(tmp_path)
     path=tmp_path/'ChineseSimplified/constellations/skirk.json'
-    data=json.loads(path.read_text());data['c1']['description']=data['c1']['description'].replace('500%','600%')
+    data=json.loads(path.read_text(encoding="utf-8"));data['c1']['description']=data['c1']['description'].replace('500%','600%')
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError,match='descriptions changed'):
         skirk.validate_data(tmp_path)

@@ -132,3 +132,20 @@ def test_fixed_component_does_not_gain_talent_levels():
     assert definition.effective_level(skill, make_character(), 6) is None
     assert definition.talent_level('combat2', 10, 6, 'base', team_bonus=1) == 14
     assert definition.talent_level('combat2', 14, 6, 'final', team_bonus=1) == 14
+
+
+@pytest.mark.parametrize('level,mode,expected', [(10, 'base', 12), (14, 'base', 15), (10, 'final', 10)])
+def test_party_talent_bonus_matches_single_hit_and_action(monkeypatch, level, mode, expected):
+    from gi_simulator import load_character, register_character
+    from gi_simulator.skills import escoffier
+    import gi_simulator.extensions.registry as registry
+    monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
+    register_character(CharacterRegistration('bonus_provider', 10000015,
+        hooks_loader=lambda: CharacterHooks(skill_level_bonuses=lambda request: [2])))
+    party = [PartyMember(character=load_character('escoffier'), constellation=0),
+             PartyMember(character=load_character('kaeya'), constellation=0)]
+    results = [calculate_action(ActionRequest(action=action, party=party)).damages[0]
+               for action in (escoffier.skill_initial(level=level, level_mode=mode),
+                              escoffier.cast_skill(level=level, level_mode=mode))]
+    assert [result.breakdown.effective_talent_level for result in results] == [expected, expected]
+    assert results[0].breakdown.skill_multiplier == results[1].breakdown.skill_multiplier

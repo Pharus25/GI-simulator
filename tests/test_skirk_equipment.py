@@ -140,7 +140,7 @@ def test_invalid_azurelight_upstream_passive_is_rejected(tmp_path):
     fixture=Path(__file__).with_name('fixtures')/'weapons'
     shutil.copytree(fixture,tmp_path,dirs_exist_ok=True)
     path=tmp_path/'ChineseSimplified/weapons/azurelight.json'
-    data=json.loads(path.read_text());data['r1']['description']=data['r1']['description'].replace('12秒','15秒')
+    data=json.loads(path.read_text(encoding="utf-8"));data['r1']['description']=data['r1']['description'].replace('12秒','15秒')
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError,match='description changed'):
         read_weapon_data('azurelight',tmp_path)

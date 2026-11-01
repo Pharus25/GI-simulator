@@ -1,6 +1,5 @@
 """Versioned constellation downloads fail before replacing installed files."""
 import hashlib
-import io
 import json
 from pathlib import Path
 from urllib.error import URLError
@@ -12,7 +11,6 @@ from gi_simulator.data.constellations import CONSTELLATION_PATHS
 from scripts import update_game_data as updater
 
 FIXTURES = Path(__file__).with_name('fixtures')
-LOCAL_DATA = Path(__file__).resolve().parents[1] / 'assets/genshindb'
 PATH = CONSTELLATION_PATHS[0]
 
 
@@ -49,20 +47,11 @@ def test_invalid_constellation_records(tmp_path, mutation):
 
 
 @pytest.mark.parametrize('failure', [None, 'network', 'invalid'])
-def test_update_hash_and_failure_preserves_all_files(tmp_path, monkeypatch, failure):
-    calls = []
+def test_update_hash_and_failure_preserves_all_files(tmp_path, monkeypatch, failure, mock_upstream_downloads):
     prefix = 'https://raw.githubusercontent.com/theBowja/genshin-db/' + 'ab' * 20 + '/src/data/'
     raw = (FIXTURES / 'constellations' / PATH).read_bytes()
-    def fetch(url, **kwargs):
-        assert url.startswith(prefix)
-        relative = url.removeprefix(prefix)
-        calls.append(relative)
-        if relative == PATH:
-            if failure == 'network': raise URLError('offline')
-            return io.BytesIO(b'{}' if failure == 'invalid' else raw)
-        weapon = FIXTURES / 'weapons' / relative
-        return io.BytesIO((weapon if weapon.is_file() else LOCAL_DATA / relative).read_bytes())
-    monkeypatch.setattr(updater.urllib.request, 'urlopen', fetch)
+    payload = URLError('offline') if failure == 'network' else b'{}' if failure == 'invalid' else raw
+    calls = mock_upstream_downloads({PATH: payload})
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka',
         '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
     (tmp_path / 'manifest.json').write_bytes(b'previous')
@@ -71,8 +60,9 @@ def test_update_hash_and_failure_preserves_all_files(tmp_path, monkeypatch, fail
     target.write_bytes(b'previous constellation')
     if failure:
         before = {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
-        with pytest.raises((URLError, ValueError)):
+        with pytest.raises(SystemExit) as error:
             updater.main()
+        assert error.value.code == 2
         assert {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()} == before
     else:
         updater.main()

@@ -1,6 +1,5 @@
 """Native weapon format validation and safe, versioned data updates."""
 import hashlib
-import io
 import json
 from pathlib import Path
 import shutil
@@ -12,7 +11,6 @@ from gi_simulator.data import weapons as data
 from scripts import update_game_data as updater
 
 FIXTURES = Path(__file__).with_name('fixtures') / 'weapons'
-LOCAL_DATA = Path(__file__).resolve().parents[1] / 'assets/genshindb'
 META = 'ChineseSimplified/weapons/symphonistofscents.json'
 
 
@@ -48,31 +46,8 @@ def test_malformed_upstream_rejected(tmp_path, part, change):
         data.validate_weapon_data(tmp_path)
 
 
-def mock_downloads(monkeypatch, *, failure=None):
-    calls = []
-    prefix = 'https://raw.githubusercontent.com/theBowja/genshin-db/' + 'ab' * 20 + '/src/data/'
-    def fetch(url, **kwargs):
-        assert url.startswith(prefix)
-        path = url.removeprefix(prefix)
-        calls.append(path)
-        constellation_fixture = FIXTURES.parent / 'constellations' / path
-        if constellation_fixture.is_file():
-            return io.BytesIO(constellation_fixture.read_bytes())
-        raw = ((FIXTURES if path in data.WEAPON_PATHS else LOCAL_DATA) / path).read_bytes()
-        if path == META:
-            if failure == 'network':
-                raise URLError('offline')
-            if failure == 'validation':
-                meta = json.loads(raw)
-                meta['r1']['description'] = 'changed passive'
-                raw = json.dumps(meta).encode()
-        return io.BytesIO(raw)
-    monkeypatch.setattr(updater.urllib.request, 'urlopen', fetch)
-    return calls
-
-
-def test_updater_records_same_revision_and_hashes(tmp_path, monkeypatch):
-    calls = mock_downloads(monkeypatch)
+def test_updater_records_same_revision_and_hashes(tmp_path, monkeypatch, mock_upstream_downloads):
+    calls = mock_upstream_downloads()
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
     updater.main()
     manifest = json.loads((tmp_path / 'manifest.json').read_text(encoding='utf-8'))
@@ -86,15 +61,18 @@ def test_updater_records_same_revision_and_hashes(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize('failure', ['network', 'validation'])
-def test_failed_update_preserves_all_existing_data(tmp_path, monkeypatch, failure):
+def test_failed_update_preserves_all_existing_data(tmp_path, monkeypatch, failure, mock_upstream_downloads):
     for path in (*data.WEAPON_PATHS, 'manifest.json', 'stats/characters.json'):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b'old installed data')
     before = {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
-    mock_downloads(monkeypatch, failure=failure)
+    meta = json.loads((FIXTURES / META).read_text(encoding='utf-8'))
+    meta['r1']['description'] = 'changed passive'
+    mock_upstream_downloads({META: URLError('offline') if failure == 'network' else json.dumps(meta).encode()})
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
-    with pytest.raises((ValueError, URLError)):
+    with pytest.raises(SystemExit) as error:
         updater.main()
+    assert error.value.code == 2
     after = {str(p.relative_to(tmp_path)): p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
     assert after == before

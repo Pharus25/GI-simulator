@@ -3,7 +3,7 @@ from gi_simulator.models.actions import ActionRequest, ActionResult, HitContext
 from gi_simulator.models.damage import SimulationRequest
 from gi_simulator.models.healing import HealingRequest, TargetHealingResult
 from .damage import calculate_damage
-from .effects import active_buffs, apply_effects, apply_equipment_changes
+from .effects import active_buffs, apply_effects_in_place, apply_equipment_changes
 from .healing import calculate_healing
 
 
@@ -27,7 +27,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     apply_party_talent_bonus(request)
     effects = resolve_action(request)
     if effects.immediate_effects:
-        request = apply_effects(request, effects.immediate_effects)
+        apply_effects_in_place(request, effects.immediate_effects)
     apply_equipment_changes(request, on_cast(request), effects)
     caster = request.party[request.caster_index]
     contexts = request.hit_contexts
@@ -67,7 +67,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
         observe_party(request, 'on_party_damage', observation, effects)
         apply_equipment_changes(request, party_dispatch(request, 'on_party_damage', observation), effects)
         if len(effects.applied_effects) > new_effect_start:
-            request = apply_effects(request, effects.applied_effects[new_effect_start:])
+            apply_effects_in_place(request, effects.applied_effects[new_effect_start:])
             caster = request.party[request.caster_index]
 
     dispatch_party_hook(request, 'after_damage_phase', effects)

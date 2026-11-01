@@ -1,6 +1,5 @@
 """Data updates use the existing versioned genshin-db download path."""
 import hashlib
-import io
 import json
 from pathlib import Path
 from urllib.error import URLError
@@ -13,7 +12,6 @@ from scripts import update_game_data as updater
 
 ARTIFACT_PATH = 'ChineseSimplified/artifacts/goldentroupe.json'
 FIXTURE = Path(__file__).with_name('fixtures') / 'goldentroupe.json'
-LOCAL_DATA = Path(__file__).resolve().parents[1] / 'assets/genshindb'
 
 
 def test_metadata_and_alias_fields(tmp_path):
@@ -57,29 +55,9 @@ def test_scatter_build_does_not_require_artifact_metadata(monkeypatch):
     assert config.to_display_dict()['set_effects'] == []
 
 
-def mock_downloads(monkeypatch, artifact_payload, *, failure=None):
-    calls = []
-    prefix = 'https://raw.githubusercontent.com/theBowja/genshin-db/' + 'ab' * 20 + '/src/data/'
-    def fetch(url, **kwargs):
-        assert url.startswith(prefix)
-        relative = url.removeprefix(prefix)
-        calls.append(relative)
-        constellation_fixture = Path(__file__).with_name('fixtures') / 'constellations' / relative
-        if constellation_fixture.is_file():
-            return io.BytesIO(constellation_fixture.read_bytes())
-        if relative == ARTIFACT_PATH:
-            if failure:
-                raise failure
-            return io.BytesIO(artifact_payload)
-        weapon_fixture = FIXTURE.parent / 'weapons' / relative
-        return io.BytesIO((weapon_fixture if weapon_fixture.is_file() else LOCAL_DATA / relative).read_bytes())
-    monkeypatch.setattr(updater.urllib.request, 'urlopen', fetch)
-    return calls
-
-
-def test_updater_downloads_artifact_at_same_revision_and_records_hash(tmp_path, monkeypatch):
+def test_updater_downloads_artifact_at_same_revision_and_records_hash(tmp_path, monkeypatch, mock_upstream_downloads):
     payload = FIXTURE.read_bytes()
-    calls = mock_downloads(monkeypatch, payload)
+    calls = mock_upstream_downloads({ARTIFACT_PATH: payload})
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
     updater.main()
     assert calls.count(ARTIFACT_PATH) == 1
@@ -92,7 +70,7 @@ def test_updater_downloads_artifact_at_same_revision_and_records_hash(tmp_path, 
 
 
 @pytest.mark.parametrize('failure_kind', ['network', 'validation'])
-def test_failed_update_preserves_previous_data(tmp_path, monkeypatch, failure_kind):
+def test_failed_update_preserves_previous_data(tmp_path, monkeypatch, failure_kind, mock_upstream_downloads):
     marker = tmp_path / 'manifest.json'
     marker.write_text('previous manifest')
     path = tmp_path / ARTIFACT_PATH
@@ -101,10 +79,11 @@ def test_failed_update_preserves_previous_data(tmp_path, monkeypatch, failure_ki
     before = path.read_bytes()
     malformed = json.loads(FIXTURE.read_text(encoding='utf-8'))
     malformed['id'] = 1
-    mock_downloads(monkeypatch, json.dumps(malformed).encode(),
-                   failure=URLError('offline') if failure_kind == 'network' else None)
+    mock_upstream_downloads({ARTIFACT_PATH: URLError('offline')
+                             if failure_kind == 'network' else json.dumps(malformed).encode()})
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
-    with pytest.raises((URLError, ValueError)):
+    with pytest.raises(SystemExit) as error:
         updater.main()
+    assert error.value.code == 2
     assert marker.read_text() == 'previous manifest'
     assert path.read_bytes() == before

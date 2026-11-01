@@ -189,3 +189,38 @@ def test_runtime_revalidates_mutated_equipment():
     request.character.stats[prop] = FightProp(type=prop, value=9999)
     with pytest.raises(ValueError, match='final attack panel'):
         calculate_damage(request)
+
+
+def test_damage_weapon_validation_reads_only_current_character_metadata(monkeypatch):
+    from gi_simulator.data.json_cache import clear_data_cache
+    request = SimulationRequest(character=load_character('escoffier'),
+        weapon=load_weapon('symphonistofscents'), skill=escoffier.skill_initial())
+    clear_data_cache()
+    reads = []
+    original = Path.read_text
+
+    def track(path, *args, **kwargs):
+        reads.append(path.as_posix())
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'read_text', track)
+    calculate_damage(request)
+    metadata = [path for path in reads if '/ChineseSimplified/characters/' in path]
+    assert len(metadata) == 1 and metadata[0].endswith('/escoffier.json')
+    assert not any(path.endswith(('/stats/characters.json', '/curve/characters.json')) for path in reads)
+
+
+def test_weapon_metadata_fallback_tracks_edits_without_name_index(monkeypatch, tmp_path):
+    import json
+    from gi_simulator.data.upstream import read_character_metadata
+    folder = tmp_path / 'genshindb/ChineseSimplified/characters'
+    folder.mkdir(parents=True)
+    path = folder / 'custom.json'
+    record = dict(id=12345, weaponType='WEAPON_SWORD_ONE_HAND')
+    path.write_text(json.dumps(record), encoding='utf-8')
+    monkeypatch.setenv('GI_SIMULATOR_ASSETS', str(tmp_path))
+    assert read_character_metadata(12345, name='renamed') == record
+    record['weaponType'] = 'WEAPON_POLE'
+    path.write_text(json.dumps(record), encoding='utf-8')
+    assert read_character_metadata(12345)['weaponType'] == 'WEAPON_POLE'
+    assert read_character_metadata(67890) is None
