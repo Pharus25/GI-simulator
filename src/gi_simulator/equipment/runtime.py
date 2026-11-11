@@ -3,6 +3,7 @@ from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.weapons import validate_weapon_target
 from .types import EquipmentContext, EquipmentEffects
+from gi_simulator.models.trace import trace_scope
 from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 
 
@@ -46,7 +47,9 @@ def _dispatch(request, hook, *args):
     context = _member_context(request, request.caster_index)
     effects = EquipmentEffects()
     for handler in _handlers(context):
-        effects.extend(getattr(handler, hook)(context, *args))
+        with trace_scope(phase={'on_cast': 'cast', 'after_damage': 'damage', 'on_hit': 'hit',
+                                'after_healing': 'healing'}.get(hook, hook)):
+            effects.extend(getattr(handler, hook)(context, *args))
     return effects
 
 
@@ -66,7 +69,8 @@ def on_event(request, event):
     for index in range(len(request.party)):
         context = _member_context(request, index)
         for handler in _handlers(context):
-            effects.extend(handler.on_event(context, request, event))
+            with trace_scope(phase='event'):
+                effects.extend(handler.on_event(context, request, event))
     return effects
 
 
@@ -86,9 +90,10 @@ def on_switch(request, next_active_index):
     for index, entering in ((request.active_index, False), (next_active_index, True)):
         context = _member_context(request, index)
         for handler in _handlers(context):
-            effects.extend(handler.on_switch(context, entering=entering))
-            if not entering:
-                effects.extend(handler.on_transition(context, request, next_active_index))
+            with trace_scope(phase='switch'):
+                effects.extend(handler.on_switch(context, entering=entering))
+                if not entering:
+                    effects.extend(handler.on_transition(context, request, next_active_index))
     return effects
 
 
@@ -112,5 +117,7 @@ def party_dispatch(request, hook, event):
     for _, index, _, _, handler in sorted(observers, key=lambda item: item[:4]):
         context = _member_context(request, index)
         snapshot = [e.model_copy(deep=True) for e in event] if isinstance(event, list) else event.model_copy(deep=True)
-        effects.extend(getattr(handler, hook)(context, request.model_copy(deep=True), snapshot))
+        with trace_scope(phase={'on_health_events': 'health', 'on_energy_event': 'energy',
+                                'on_reaction': 'reaction'}.get(hook, hook.removeprefix('on_'))):
+            effects.extend(getattr(handler, hook)(context, request.model_copy(deep=True), snapshot))
     return effects

@@ -30,7 +30,7 @@ def read_json(path, directory=None, *, keys=None):
 
 
 def read_skill_parameters(character_key, directory=None):
-    """Read each character's declared aliases and grouping without role-specific branches."""
+    """Read each character's semantic parameter declarations."""
     from gi_simulator.extensions.registry import character_registration
     registration = character_registration(character_key)
     definition = registration.definition()
@@ -41,7 +41,7 @@ def read_skill_parameters(character_key, directory=None):
 
 
 def read_character_metadata(character_id, *, name=None):
-    """Read compatibility metadata without loading stats or growth curves."""
+    """Read weapon/artifact eligibility metadata without loading stats or growth curves."""
     root = genshindb_directory()
     if not root.is_dir():
         raise FileNotFoundError(
@@ -54,7 +54,7 @@ def read_character_metadata(character_id, *, name=None):
             record = read_json(f'ChineseSimplified/characters/{key}.json', keys=())
             if record['id'] == character_id:
                 return record
-    # Support older assets and characters whose display names were changed.
+    # Resolve by stable ID when no display name is supplied or the name has changed.
     for path in (root / 'ChineseSimplified/characters').glob('*.json'):
         if read_cached_json(path, keys=('id',)) == character_id:
             return read_cached_json(path)
@@ -82,10 +82,7 @@ def validate_skill_arrays(parameters):
     def check(values):
         if not isinstance(values, list) or not values:
             raise ValueError('Expected a non-empty skill array')
-        if isinstance(values[0], list):
-            for value in values:
-                check(value)
-        elif len(values) != 15 or not all(
+        if len(values) != 15 or not all(
             type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values
         ):
             raise ValueError('Expected 15 finite non-negative talent level values')

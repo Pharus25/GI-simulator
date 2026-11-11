@@ -1,4 +1,5 @@
 """Batch health settlement, separate from theoretical healing and max-HP sync."""
+from gi_simulator.models.trace import explained, emit_trace, trace_scope
 
 from gi_simulator.models.health import HealthState, HealthEvent
 from gi_simulator.models.actions import ActionEffects
@@ -22,6 +23,7 @@ def sync_health(request):
             )
 
 
+@explained('initialize_health')
 def initialize_health(request, ratios=None):
     from .member_stats import resolve_member_stats
     from gi_simulator.skills.runtime import initialize_party
@@ -68,16 +70,23 @@ def settle_health(request, changes, effects):
                 overflow=max(0, before + change.amount - h.maximum) if change.reason == "healing" else 0,
             )
         )
+        emit_trace('health_changed', str(change.source_id), target_id=change.target_id,
+                   reason=change.reason, before=before, after=after,
+                   theoretical=abs(change.amount), effective=abs(after - before),
+                   overflow=events[-1].overflow)
         h.current = after
     from gi_simulator.skills.runtime import dispatch_party_hook
-    dispatch_party_hook(request, 'on_health_events', events, effects)
+    with trace_scope(phase='on_health_events', hit_index=None):
+        dispatch_party_hook(request, 'on_health_events', events, effects)
     from gi_simulator.equipment.runtime import party_dispatch
     from .effects import apply_equipment_changes
-    apply_equipment_changes(request, party_dispatch(request, 'on_health_events', events), effects)
+    with trace_scope(phase='on_health_events', hit_index=None):
+        apply_equipment_changes(request, party_dispatch(request, 'on_health_events', events), effects)
     sync_health(request)
     return events
 
 
+@explained('apply_health_changes')
 def apply_health_changes(request, changes):
     from gi_simulator.skills.runtime import initialize_party
 

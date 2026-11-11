@@ -1,5 +1,5 @@
-from gi_simulator import FavoniusInputs, TenacityInputs
 """Explicit triggers, independent expiry and non-stacking equipment effects."""
+from gi_simulator import FavoniusInputs, TenacityInputs
 import json
 from pathlib import Path
 import pytest

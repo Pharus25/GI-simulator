@@ -6,7 +6,7 @@
 
 ```python
 from gi_simulator import ActionRequest, PartyMember, load_character, calculate_action, apply_action_result, get_character_report
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 request = ActionRequest(
     action=escoffier.cast_burst(level=10),
@@ -42,7 +42,7 @@ healing_result = calculate_action(request)
 
 ```python
 from gi_simulator import ActionRequest, PartyMember, load_character, calculate_action, apply_action_result
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 member = PartyMember(character=load_character("escoffier"), constellation=6)
 
@@ -60,10 +60,10 @@ print(get_character_report(result, "escoffier").activated_durations)  # 六命�
 | 四命 | 爆发重置 `c4_remaining=7`，康复食疗持续十五秒。`c4_mode='none'` 算普通治疗；`'triggered'` 算双倍治疗并消耗一次、实际回能两点；默认 `'expected'` 算单次期望治疗和回能，不消耗实际次数。 |
 | 六命 | 战技重置 `c6_remaining=6`。调用 `escoffier.cast_c6_followup()` 前，设 `c6_ready=True`，确认机关仍有效、前台普攻/重击/下落已命中且零点五秒冷却已结束；计算一次 500% 攻击力冰元素战技伤害。 |
 
-结果的 `c2_consumed`、`c4_consumed`、`c6_consumed` 为本次实际消耗；`energy_restored` 为实际回能，`expected_energy` 为期望回能。四命期望概率按当前暴击率限制到 0～100%，每次只计算给定剩余次数下的一次治疗，不能用期望结果代替随机过程的实际次数消耗。次数耗尽时计算普通治疗，强制成功触发会报错。
+结果的 `c2_consumed`、`c4_consumed`、`c6_consumed` 为本次实际消耗。四命期望概率按当前暴击率限制到 0～100%，每次只计算给定剩余次数下的一次治疗，不能用期望结果代替随机过程的实际次数消耗。次数耗尽时计算普通治疗，强制成功触发会报错。
 
-回能同时统一报告在 `ActionResult.energy_events`：实际回能为 `direct_energy`，期望值为 `expected_energy`。
-上述两个旧字段是同一次结果的兼容摘要，不应与事件再次累计；当前能量不会自动增加。详见[事件说明](events.md)。
+回能统一报告在 `ActionResult.energy_events`：实际回能为 `direct_energy`，期望值为 `expected_energy`。
+当前能量不会自动增加。详见[事件说明](events.md)。
 
 六命追加攻击发射后就消耗一次，即使该次追加攻击 `hit=False`；此时不产生伤害或命中减抗。输出会清除 `c6_ready`，下一次需重新确认。六命不会重置二命层数或再次触发一命。
 

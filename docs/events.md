@@ -40,8 +40,7 @@ request = apply_action_result(request, result)
 芙宁娜四命保留原有即时更新能量状态的行为，并输出 `applied=True` 的实际回能事件；
 达到能量上限时没有新的回能事件。
 
-爱可菲的 `constellations.energy_restored`、`expected_energy` 保留为兼容摘要，
-与对应的 `energy_events` 表达同一次结果，不能再次累计。
+爱可菲回能统一从 `energy_events` 读取。
 `apply_action_result()` 携带已计算的能量状态，不自行拾取微粒或执行待处理回能，也不重复处理已应用事件。
 
 ## 角色扩展与队伍通知

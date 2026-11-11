@@ -1,24 +1,17 @@
+"""Shared reaction types, registry hooks, energy reporting and event serialization."""
 from gi_simulator import CharacterHooks, CharacterRegistration
 from gi_simulator.extensions.registry import characters
-"""Shared reaction types, registry hooks, energy reporting and import compatibility."""
-from types import SimpleNamespace
 import pytest
 from pydantic import TypeAdapter, ValidationError
-from enka.enums.gi import Element
-from gi_simulator import (
-    ActionRequest, PartyMember, SimulationRequest, Skill, Reaction, ReactionEvent,
-    EquipmentState, StateEvent, EnergyEvent, VortexEvent, StellarDamageEvent,
-    StellarModifier, HealthChange, EscoffierState, FurinaTriggers,
-    load_character, calculate_action, apply_action_result, initialize_health,
-    apply_health_changes, record_combat_events,
-)
-from gi_simulator.skills import character_skills, escoffier, furina
+from gi_simulator import ActionRequest, PartyMember, SimulationRequest, Skill, Reaction, ReactionEvent, EquipmentState, StateEvent, EnergyEvent, HealthChange, EscoffierState, FurinaTriggers, load_character, calculate_action, apply_action_result, initialize_health, apply_health_changes, record_combat_events
+from gi_simulator.skills.escoffier import actions as escoffier
+from gi_simulator.skills.furina import actions as furina
 from gi_simulator.models.actions import ActionEffects
 from enka_helpers import make_character
 
 
 @pytest.mark.parametrize('value', ['freeze', Reaction.FREEZE])
-def test_shared_reaction_and_json_compatibility(value):
+def test_shared_reaction_and_json_roundtrip(value):
     event = ReactionEvent(source_id=1, reaction=value, elements=['hydro', 'cryo'])
     assert event.reaction is Reaction.FREEZE
     assert event.model_dump(mode='json')['reaction'] == 'freeze'
@@ -44,29 +37,16 @@ def test_amplifying_strings_still_normalize_to_the_shared_enum():
     assert req.reaction is Reaction.VAPORIZE
 
 
-def test_public_exports_match_canonical_models():
-    from gi_simulator import HitContext
-    from gi_simulator.models import HitContext as ModelHitContext
-    from gi_simulator.models.actions import HitContext as CanonicalHitContext
-    from gi_simulator.models.events import StateEvent as CanonicalStateEvent, EnergyEvent as CanonicalEnergyEvent
-    from gi_simulator.skills.vodyanitsa.models import VortexEvent as Vortex, StellarDamageEvent as Damage, StellarModifier as Modifier
-    assert StateEvent is CanonicalStateEvent
-    assert EnergyEvent is CanonicalEnergyEvent
-    assert HitContext is CanonicalHitContext is ModelHitContext
-    assert (VortexEvent, StellarDamageEvent, StellarModifier) == (Vortex, Damage, Modifier)
-
-
-def test_hit_context_wire_format_survives_relocation():
+def test_hit_context_json_roundtrip():
     from gi_simulator.models.actions import HitContext
-    from gi_simulator import HitContext as PublicHitContext
     payload = '[{"hit": false, "character_inputs": {"10000114": {"wither_ready": true}}}, {"critical": true, "equipment_inputs": {"10000114": {"weapon:favoniussword": {"ready": true, "proc": false}}}}]'
-    contexts = TypeAdapter(list[PublicHitContext]).validate_json(payload)
+    contexts = TypeAdapter(list[HitContext]).validate_json(payload)
     req = ActionRequest(action=Skill(name='hit', element='pyro', multiplier=100),
                         party=[PartyMember(character=load_character('skirk'), weapon=__import__('gi_simulator').load_weapon('favoniussword'))], hit_contexts=contexts)
     assert all(type(context) is HitContext for context in req.hit_contexts)
     assert not contexts[0].hit and contexts[0].character_inputs[10000114].wither_ready
     assert contexts[1].critical and contexts[1].equipment_inputs[10000114]['weapon:favoniussword'].proc is False
-    assert TypeAdapter(list[HitContext]).validate_json(TypeAdapter(list[PublicHitContext]).dump_json(contexts)) == contexts
+    assert TypeAdapter(list[HitContext]).validate_json(TypeAdapter(list[HitContext]).dump_json(contexts)) == contexts
 
 
 def test_registry_extension_receives_events_and_settled_health_batches(monkeypatch):
@@ -107,7 +87,7 @@ def test_registry_extension_receives_events_and_settled_health_batches(monkeypat
 
 
 @pytest.mark.parametrize('mode,kind', [('triggered', 'direct_energy'), ('expected', 'expected_energy')])
-def test_escoffier_energy_uses_one_event_with_compatible_summary(mode, kind):
+def test_escoffier_energy_is_reported_once_without_implicit_application(mode, kind):
     req = ActionRequest(action=escoffier.recovery_tick(),
         party=[PartyMember(character=load_character('escoffier'), constellation=4)],
         character_states={10000112: EscoffierState(c4_remaining=7, c4_mode=mode)},
@@ -116,8 +96,6 @@ def test_escoffier_energy_uses_one_event_with_compatible_summary(mode, kind):
     assert len(result.energy_events) == 1
     event = result.energy_events[0]
     assert event.kind == kind and not event.applied
-    summary = result.character_reports.get(10000112).energy_restored if mode == 'triggered' else result.character_reports.get(10000112).expected_energy
-    assert summary == event.amount
     carried = apply_action_result(req, result)
     assert carried.equipment_states[10000112].energy == 30
     assert any(kind in line for line in result.buff_log)
@@ -154,13 +132,11 @@ def test_energy_kinds_reject_ambiguous_settlement(fields):
 
 def test_event_logging_includes_every_source_and_labels_new_effects():
     from gi_simulator.engine.action_log import event_log
-    from gi_simulator.engine.events import event_log as old_event_log
     from gi_simulator import AppliedEffect, Buff
     effects = ActionEffects(state_events=[
         StateEvent(source_id=1, key='unregistered.future_state', operation='consume', amount=1)],
         applied_effects=[AppliedEffect(source_id=1, effect_id='future', target='member', target_index=0,
                                       buff=Buff(name='future buff', damage_bonus=20))])
-    assert old_event_log is event_log
     lines = event_log(effects)
     assert any('unregistered.future_state' in line for line in lines)
     assert any(line.startswith('新增效果') and 'future buff' in line for line in lines)

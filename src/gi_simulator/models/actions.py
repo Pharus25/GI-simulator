@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
+from .trace import TraceEntry, BuffOrigin, buff_source
 from gi_simulator.catalog.references import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
@@ -24,7 +25,7 @@ from .constellations import (
 )
 
 
-from .registered import (CharacterState, CharacterStates, CharacterInputs, CharacterHitInputs,
+from .registered import (CharacterStates, CharacterInputs, CharacterHitInputs,
                          CharacterReports, EquipmentInputs, EquipmentHitInputs, EquipmentStates)
 
 
@@ -55,11 +56,17 @@ class AppliedEffect(StrictModel):
     target_index: int | None = Field(default=None, ge=0, strict=True)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     buff: Buff
+    origin: 'BuffOrigin | None' = None
 
     @model_validator(mode='after')
     def validate_target(self):
         if (self.target == 'member') != (self.target_index is not None):
             raise ValueError('Member effects require target_index; enemy effects must omit it')
+        if self.origin is None:
+            source, mechanism_id = buff_source(self.buff)
+            if source != 'external':
+                object.__setattr__(self, 'origin', BuffOrigin(
+                    source=source, mechanism_id=mechanism_id, owner_id=self.source_id))
         return self
 
     @property
@@ -254,6 +261,7 @@ class ActionEffects(StrictModel):
 
 
 class ActionResult(StrictModel):
+    trace: list[TraceEntry] = Field(default_factory=list)
     energy_events: list[EnergyEvent] = Field(default_factory=list)
     character_reports: CharacterReports = Field(default_factory=dict)
     combat_statuses: list[CombatStatus] = Field(default_factory=list)

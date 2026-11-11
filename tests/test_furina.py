@@ -1,5 +1,8 @@
-from gi_simulator import CharacterStates
 """Health batches, Furina mechanics and mixed-party integration."""
+from gi_simulator.skills.furina.definition import DEFINITION
+from gi_simulator.skills.furina.mechanics import collect_buffs
+from gi_simulator.skills.furina.validation import validate_data as validate_furina_data
+from gi_simulator import CharacterStates
 
 import pytest
 import json
@@ -20,7 +23,8 @@ from gi_simulator import (
     expire_furina,
     load_skill_parameters,
 )
-from gi_simulator.skills import furina, escoffier
+from gi_simulator.skills.furina import actions as furina
+from gi_simulator.skills.escoffier import actions as escoffier
 from gi_simulator.engine.member_stats import resolve_member_stats
 
 ID = 10000089
@@ -49,13 +53,13 @@ def step(req, action, **kwargs):
     return apply_action_result(req, result), result
 
 
-@pytest.mark.parametrize("key", list(furina._DAMAGE_COMPONENTS))
+@pytest.mark.parametrize("key", list(DEFINITION.components))
 @pytest.mark.parametrize("level", [1, 10, 15])
 def test_parameters(key, level):
-    rule = furina.DEFINITION.components[key].rule
+    rule = DEFINITION.components[key].rule
     value = furina.damage(key, level)
-    assert value.multiplier == pytest.approx(furina.parameter(rule[0], rule[1], level))
-    assert value.damage_type == furina.DEFINITION.components[key].damage_type
+    assert value.multiplier == pytest.approx(DEFINITION.parameter(rule[0], rule[1], level))
+    assert value.damage_type == DEFINITION.components[key].damage_type
 
 
 @pytest.mark.parametrize("cons", [0, 1, 2, 3, 4, 5, 6])
@@ -82,7 +86,7 @@ def test_salon_threshold_and_batch(count):
     assert result.damages[0].breakdown.talent_multiplier == pytest.approx(1 + 0.1 * count)
     assert len(result.health_events) == count
     assert result.character_states[ID].fanfare == pytest.approx(
-        count * furina.parameter("combat2", "param6", 10) * 100
+        count * DEFINITION.parameter("combat2", "param6", 10) * 100
     )
 
 
@@ -110,7 +114,7 @@ def test_splendor_batch_and_ratio(refinement):
     weapon = req.equipment_states[ID].effect('weapon:splendoroftranquilwaters')
     assert weapon.skill_stacks == 1 and weapon.hp_stacks == 1
     assert req.health_states[ID].current / req.health_states[ID].maximum == pytest.approx(
-        1 - furina.parameter("combat2", "param6", 10)
+        1 - DEFINITION.parameter("combat2", "param6", 10)
     )
     assert len(result.health_events) == 4
 
@@ -185,7 +189,7 @@ def test_health_initialization_required_and_signs():
 def test_pinned_data():
     from pathlib import Path
 
-    furina.validate_data(Path("tests/fixtures/furina"))
+    validate_furina_data(Path("tests/fixtures/furina"))
 
 
 def test_c2_overflow_cap_and_no_recursive_events():
@@ -208,7 +212,7 @@ def test_c2_overflow_cap_and_no_recursive_events():
     assert len(events_total) == 12
     assert any(
         b.hp_percent == pytest.approx(1.4)
-        for b in __import__("gi_simulator.skills.furina.state", fromlist=["buffs"]).buffs(req, 0)
+        for b in collect_buffs(req, 0)
     )
 
 
@@ -244,7 +248,7 @@ def test_singer_healing_parameters_are_exported_from_pinned_data(level):
     parameters = load_skill_parameters('furina', level=level)
     assert parameters['singer_heal_percent'] == pytest.approx(values['param9'][level - 1])
     assert parameters['singer_heal_flat'] == pytest.approx(values['param10'][level - 1])
-    assert set(furina.DEFINITION.components) <= parameters.keys()
+    assert set(DEFINITION.components) <= parameters.keys()
 
 
 @pytest.mark.parametrize('cons,level,final_level', [

@@ -9,7 +9,7 @@ from gi_simulator import (
     calculate_action,
     load_character,
 )
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 def main() -> None:

@@ -6,7 +6,7 @@ from gi_simulator import (
     ArtifactBuild, SimulationRequest, artifacts_from_enka, artifacts_from_rolls,
     artifacts_from_stats, calculate_damage, fetch_enka_characters, load_character,
 )
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 MAINS = {'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_damage'}
 

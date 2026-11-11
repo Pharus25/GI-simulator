@@ -7,7 +7,7 @@ from gi_simulator import (
     ActionRequest, PartyMember, Skill, apply_action_result, calculate_action,
     load_character, load_constellations, get_character_state, get_character_report,
 )
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 def main():
@@ -44,11 +44,11 @@ def main():
     request.action = escoffier.recovery_tick()
     expected = calculate_action(request)
     print('四命单次期望治疗：', expected.healings[0].healing.amount)
-    print('四命期望回能：', get_character_report(expected, 'escoffier').expected_energy)
+    print('四命期望回能：', sum(e.amount for e in expected.energy_events if e.kind == 'expected_energy'))
     # 期望结果没有消耗实际次数。下面明确选择一次成功触发的实际分支。
     get_character_state(request, 'escoffier').c4_mode = 'triggered'
     triggered = calculate_action(request)
-    print('四命实际触发回能：', get_character_report(triggered, 'escoffier').energy_restored)
+    print('四命实际触发回能：', sum(e.amount for e in triggered.energy_events if e.kind == 'direct_energy'))
     request = apply_action_result(request, triggered)
 
     # 调用方确认：机关仍有效、前台普攻/重击/下落已命中、距离上次触发至少0.5秒。

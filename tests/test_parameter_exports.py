@@ -49,19 +49,6 @@ def test_unseen_role_shares_named_parameters_with_public_query(custom_role, leve
             definition.key, level=level)[name]
 
 
-def test_nested_export_layout_preserves_grouping_and_aliases(custom_role, monkeypatch):
-    import gi_simulator.extensions.registry as registry
-    definition, _, _ = custom_role
-    grouped = replace(definition, parameter_layout={
-        'attack': [['hit'], ['hit', 'hit']], 'healing': 'heal_flat',
-    })
-    monkeypatch.setitem(registry.CHARACTERS, definition.key,
-        replace(registry.character_registration(definition.key), definition_loader=lambda: grouped))
-    assert load_skill_parameters(definition.key, level=10) == {
-        'attack': [[10], [10, 10]], 'healing': 1010,
-    }
-
-
 def test_query_results_do_not_mutate_later_exports(custom_role):
     definition, _, _ = custom_role
     arrays = read_skill_parameters(definition.key)
@@ -80,8 +67,6 @@ def test_extra_parameters_are_validated_in_staged_data(custom_role):
 
 def test_invalid_bindings_fail_instead_of_silently_exporting_wrong_data(custom_role):
     definition, root, raw = custom_role
-    with pytest.raises(KeyError):
-        replace(definition, parameter_layout={'wrong': 'unknown'}).export_parameters(raw)
     with pytest.raises(ValueError, match='Fixed damage'):
         definition.named_parameter('fixed', 10, directory=root)
     with pytest.raises(ValueError, match='Duplicate parameter'):

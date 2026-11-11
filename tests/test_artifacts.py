@@ -18,7 +18,7 @@ from gi_simulator.integrations import enka as api
 from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.data import artifacts as artifact_data
 from gi_simulator.engine.stats import resolve_stats, sum_buffs
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 from enka_helpers import make_character
 
 MAINS = dict(sands='attack_percent', goblet='cryo_damage_bonus', circlet='crit_damage')

@@ -1,47 +1,8 @@
 """丝柯克的单段技能与动作。数值来自固定版本 genshin-db；不内置时钟。"""
-from gi_simulator.data.upstream import read_json, validate_skill_arrays
+
+from .definition import DEFINITION
 from gi_simulator.models.actions import SkillAction
 from gi_simulator.models.skill import Skill
-
-from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
-
-from gi_simulator.catalog.characters import SKIRK
-
-CHARACTER_ID = SKIRK.character_id
-
-DEFINITION = CharacterDefinition.for_character(SKIRK, {
-    'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
-    'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
-    'normal_attack_3_hit_1': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
-    'normal_attack_3_hit_2': DamageComponent('combat1', 'param4', 'none', 'attack', 'normal'),
-    'normal_attack_4': DamageComponent('combat1', 'param5', 'none', 'attack', 'normal'),
-    'normal_attack_5': DamageComponent('combat1', 'param6', 'none', 'attack', 'normal'),
-    'charged_attack_hit': DamageComponent('combat1', 'param7', 'none', 'attack', 'charged'),
-    'plunge_collision': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
-    'low_plunge': DamageComponent('combat1', 'param10', 'none', 'attack', 'plunge'),
-    'high_plunge': DamageComponent('combat1', 'param11', 'none', 'attack', 'plunge'),
-    'flash_normal_attack_1': DamageComponent('combat2', 'param1', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_2': DamageComponent('combat2', 'param2', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_3_hit_1': DamageComponent('combat2', 'param3', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_3_hit_2': DamageComponent('combat2', 'param4', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_4_hit_1': DamageComponent('combat2', 'param5', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_4_hit_2': DamageComponent('combat2', 'param6', 'cryo', 'attack', 'normal'),
-    'flash_normal_attack_5': DamageComponent('combat2', 'param7', 'cryo', 'attack', 'normal'),
-    'flash_charged_attack_hit': DamageComponent('combat2', 'param8', 'cryo', 'attack', 'charged'),
-    'flash_plunge_collision': DamageComponent('combat2', 'param10', 'cryo', 'attack', 'plunge'),
-    'flash_low_plunge': DamageComponent('combat2', 'param11', 'cryo', 'attack', 'plunge'),
-    'flash_high_plunge': DamageComponent('combat2', 'param12', 'cryo', 'attack', 'plunge'),
-    'burst_slash': DamageComponent('combat3', 'param1', 'cryo', 'attack', 'burst'),
-    'burst_final': DamageComponent('combat3', 'param2', 'cryo', 'attack', 'burst'),
-    'c1_blade': DamageComponent(None, None, 'cryo', damage_type='charged', fixed_multiplier=500, name='湮远·晶刃'),
-    'c6_normal': DamageComponent(None, None, 'cryo', damage_type='normal', fixed_multiplier=180, name='极恶技·斩·普攻'),
-    'c6_burst': DamageComponent(None, None, 'cryo', damage_type='burst', fixed_multiplier=750, name='极恶技·斩·爆发'),
-    'c6_counter': DamageComponent(None, None, 'cryo', damage_type='charged', fixed_multiplier=180, name='极恶技·斩·反击'),
-}, talent_upgrades={'combat2': 5, 'combat3': 3}, extra_parameters={
-    f'burst_param{i}': ('combat3', f'param{i}') for i in range(3, 8)
-})
-_DAMAGE_COMPONENTS = DEFINITION.components
-talent_level = DEFINITION.talent_level
 
 
 def _damage(key, level=10, level_mode='base'):
@@ -322,80 +283,33 @@ __all__ = ['normal_attack_1',
  'receive_hit',
  'record_rift']
 
-def action_combat(key):
-    if key.startswith('flash_') or key in ('skill', 'skill_hold'):
-        return 'combat2'
-    if key.startswith('burst'):
-        return 'combat3'
-    return 'combat1'
-
-
-def build_effects(request):
-    from .state import build_effects as build
-    return build(request)
-
-
-def resolve_constellation_skill(skill, character, override=None):
-    return DEFINITION.resolve_skill(skill, character, override)
-
-
-def validate_data(directory):
-    DEFINITION.validate_components(directory)
-    values = read_json('stats/talents.json', directory)['skirk']
-    validate_skill_arrays({**{f'e_{key}': value for key, value in values['combat2'].items()},
-                           **{f'q_{key}': value for key, value in values['combat3'].items()}})
-    text = read_json('ChineseSimplified/talents/skirk.json', directory)
-    import hashlib
-    import json
-    for kind, expected in _RULE_SIGNATURES.items():
-        record = read_json(f'ChineseSimplified/{kind}/skirk.json', directory)
-        keys = ('combat2', 'combat3', 'passive1', 'passive2', 'passive3') if kind == 'talents' else tuple(f'c{i}' for i in range(1, 7))
-        actual = hashlib.sha256(json.dumps({key: record[key]['description'] for key in keys},
-                                          ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        if actual != expected:
-            raise ValueError('Skirk mechanics descriptions changed; review calculation rules')
-    for key in ('passive1', 'passive2', 'passive3'):
-        if not text[key]['name'] or not text[key]['description']:
-            raise ValueError(f'Missing Skirk {key}')
-
-
-# Fixed description fingerprints guard handwritten resource, duration and constellation rules.
-_RULE_SIGNATURES = {'talents': 'd82a5cd2f32413603eb0fcf548293e67065cb95f42a466c38a3f8642103e896a', 'constellations': '8374f5c2db01989a3378bf15dbaf11eab01f2923e4cc9b65805aaaf60db1eb50'}
-
 
 def cast_normal_attack_3_hit_1(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('normal_attack_3_hit_1', level, level_mode)
-
 
 
 def cast_normal_attack_3_hit_2(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('normal_attack_3_hit_2', level, level_mode)
 
 
-
 def cast_charged_attack_hit(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('charged_attack_hit', level, level_mode)
-
 
 
 def cast_flash_normal_attack_3_hit_1(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('flash_normal_attack_3_hit_1', level, level_mode)
 
 
-
 def cast_flash_normal_attack_3_hit_2(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('flash_normal_attack_3_hit_2', level, level_mode)
-
 
 
 def cast_flash_normal_attack_4_hit_1(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('flash_normal_attack_4_hit_1', level, level_mode)
 
 
-
 def cast_flash_normal_attack_4_hit_2(*, level: int = 10, level_mode='base') -> SkillAction:
     return _action('flash_normal_attack_4_hit_2', level, level_mode)
-
 
 
 def cast_flash_charged_attack_hit(*, level: int = 10, level_mode='base') -> SkillAction:
@@ -403,17 +317,3 @@ def cast_flash_charged_attack_hit(*, level: int = 10, level_mode='base') -> Skil
 
 
 __all__ += ['cast_normal_attack_3_hit_1', 'cast_normal_attack_3_hit_2', 'cast_charged_attack_hit', 'cast_flash_normal_attack_3_hit_1', 'cast_flash_normal_attack_3_hit_2', 'cast_flash_normal_attack_4_hit_1', 'cast_flash_normal_attack_4_hit_2', 'cast_flash_charged_attack_hit']
-
-
-def combat_hooks():
-    from . import state as hooks
-    from gi_simulator.skills.hooks import CharacterHooks
-    return CharacterHooks(order=hooks.HOOK_ORDER,
-        after_damage_phase=hooks.after_damage_phase,
-        after_hit=hooks.after_hit,
-        before_hit=hooks.before_hit,
-        initialize=hooks.initialize,
-        skill_level_bonuses=hooks.skill_level_bonuses,
-        validate_action=hooks.validate_action,
-        validate_request=hooks.validate_request,
-        validate_switch=hooks.validate_switch)

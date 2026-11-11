@@ -18,7 +18,7 @@ from gi_simulator import (
     ActionRequest, PartyMember, HitContext, load_character, load_weapon,
     calculate_action, apply_action_result, switch_active_member, initialize_health,
 )
-from gi_simulator.skills import vodyanitsa
+from gi_simulator.skills.vodyanitsa import actions as vodyanitsa
 
 request = ActionRequest(
     action=vodyanitsa.cast_skill(),

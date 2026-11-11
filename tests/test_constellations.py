@@ -12,16 +12,16 @@ from gi_simulator import (
     load_weapon, artifacts_from_stats,
 )
 from gi_simulator.engine.effects import active_buffs
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 from gi_simulator.engine.member_stats import resolve_member_stats
 
 
 @pytest.fixture(autouse=True)
 def constellation_descriptions(monkeypatch):
     from gi_simulator.data.constellations import load_constellations
-    from gi_simulator.skills.escoffier import constellations as escoffier_constellations
+    from gi_simulator.skills.escoffier import mechanics as escoffier_mechanics
     root = Path(__file__).with_name('fixtures') / 'constellations'
-    monkeypatch.setattr(escoffier_constellations, 'load_constellations',
+    monkeypatch.setattr(escoffier_mechanics, 'load_constellations',
                         lambda key: load_constellations(key, directory=root))
 
 
@@ -51,7 +51,7 @@ def test_config_is_per_request_and_supports_other_characters(cons):
     assert member.constellation == cons and char == before
 
 
-def test_enka_defaults_override_and_zero_compatibility():
+def test_enka_defaults_and_explicit_constellation_override():
     req = request(None)
     char = req.party[0].character
     zero = calculate_action(req)
@@ -209,7 +209,8 @@ def test_c4_modes(mode, factor, consumed, energy, expected):
     assert result.healings[0].healing.amount == pytest.approx(base.healings[0].healing.amount * factor)
     report = result.character_reports.get(10000112)
     assert report.c4_consumed == consumed and result.character_states[10000112].c4_remaining == 7 - consumed
-    assert report.energy_restored == energy and report.expected_energy == pytest.approx(expected)
+    assert sum(e.amount for e in result.energy_events if e.kind == 'direct_energy') == energy
+    assert sum(e.amount for e in result.energy_events if e.kind == 'expected_energy') == pytest.approx(expected)
     assert req == before
 
 
@@ -224,10 +225,12 @@ def test_c4_duration_limit_probability_and_damage_only_buffs():
         req.party[0].buffs = [Buff(name='crit', crit_rate=bonus),
             Buff(name='damage only', damage_types=['skill'], crit_rate=1000),
             Buff(name='C1', elemental_crit_damage={'ice': 60})]
-        report = calculate_action(req).character_reports.get(10000112)
-        assert report.c4_probability == probability and report.expected_energy == 2 * probability
+        result = calculate_action(req)
+        report = result.character_reports.get(10000112)
+        assert report.c4_probability == probability
+        assert sum(e.amount for e in result.energy_events if e.kind == 'expected_energy') == 2 * probability
     req.character_states[10000112].c4_remaining = 0
-    assert calculate_action(req).character_reports.get(10000112).expected_energy == 0
+    assert not calculate_action(req).energy_events
     req.character_states[10000112].c4_mode = 'triggered'
     with pytest.raises(ValueError, match='remaining'):
         calculate_action(req)

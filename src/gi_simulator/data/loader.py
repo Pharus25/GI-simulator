@@ -31,19 +31,14 @@ def load_skill_parameters(character_key: str | int, *, level: int = 10) -> dict:
     """Read imported skill parameters at one talent level; ratios stay ratios.
 
     Includes healing coefficients/flat values without treating healing as damage.
-    Nested attack lists preserve the attack-sequence/hit grouping.
+    Each damage component and extra parameter has its own semantic key.
     """
     if type(level) is not int or not 1 <= level <= 15:
         raise ValueError("Skill level must be an integer from 1 to 15")
     from gi_simulator.extensions.registry import character_registration
     character_key = character_registration(character_key).key
 
-    def select(values):
-        if isinstance(values[0], list):
-            return [select(item) for item in values]
-        return values[level - 1]
-
-    return {key: select(values) for key, values in
+    return {key: values[level - 1] for key, values in
             read_skill_parameters(character_key).items()}
 
 

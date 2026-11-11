@@ -1,5 +1,7 @@
 # GI Simulator
 
+要查看每个 Buff 的来源和机制触发顺序，可先阅读 [机制索引](docs/mechanisms.md) 与 [运行解释](docs/explanation.md)。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。完整运行示例：`python -m examples.explanation`。
+
 源码按职责放在 `src/gi_simulator/`：`catalog/` 管理角色身份与名称解析，`extensions/` 管理机制注册，`engine/` 负责计算与状态访问，`data/` 负责数据加载和资源路径。模型、角色机制、装备与外部服务分别位于 `models/`、`skills/`、`equipment/`、`integrations/`。公开接口继续通过 `from gi_simulator import ...` 导入。
 
 独立工具位于 `scripts/`。原根目录 `gi.py` 已移至 `scripts/showcase.py`，可用 `python -m scripts.showcase` 运行；该展柜展示工具沿用原有的 Rich 和 Enka Redis 缓存依赖及 UID 配置。
@@ -53,7 +55,7 @@ python scripts/update_game_data.py --skip-enka
 
 ```python
 from gi_simulator import load_character, load_weapon, artifacts_from_stats
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 character = load_character("escoffier", level=90, ascension=6)
 weapon = load_weapon("香韵奏者", level=90, ascension=6, refinement=1)
@@ -67,7 +69,7 @@ artifacts = artifacts_from_stats(
 
 角色可用中文名、英文键或 ID 加载，默认 90 级、突破 6。角色英文键忽略大小写和首尾空格，例如 `" Furina "`。武器可用中文名、英文键或 ID，默认 90 级、突破 6、精炼 1；武器类型须与角色匹配。
 
-血量、角色/装备状态、触发输入及外部事件的角色参数也接受英文键，例如 `"furina"`、`"skirk"`、`"kaeya"`；旧数字 ID 和数字字符串继续兼容。入口统一转换为整数 ID，结果和序列化中的角色标识保持 ID。同一容器同时传角色名和对应 ID 会报重复来源错误。`resolve_character_id("kaeya")` 可显式取得 ID；已注册角色无需读取资源，其他英文键按需读取本地角色元数据。
+血量、角色/装备状态、触发输入及外部事件的角色参数也接受英文键，例如 `"furina"`、`"skirk"`、`"kaeya"`；也支持数字 ID 和 JSON 中的数字字符串。入口统一转换为整数 ID，结果和序列化中的角色标识保持 ID。同一容器同时传角色名和对应 ID 会报重复来源错误。`resolve_character_id("kaeya")` 可显式取得 ID；已注册角色无需读取资源，其他英文键按需读取本地角色元数据。
 
 目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
 
@@ -192,7 +194,7 @@ final_level_action = escoffier.cast_burst(level=13, level_mode="final")
 
 `constellation` 接受整数 0～6，放在 `PartyMember` 或 `SimulationRequest` 上。省略时读取 Enka 已解锁命座；本地加载角色默认零命。
 
-参数查询统一使用角色 `DEFINITION` 中的声明。伤害倍率来自 `components`，治疗等额外参数来自 `extra_parameters`；角色结算可通过 `named_parameter()` 读取同一映射。新增角色参数无需修改通用读取器，旧字段名和嵌套多段结构由角色自己的 `parameter_layout` 描述。
+参数查询统一使用角色 `DEFINITION` 中的声明。伤害倍率来自 `components`，治疗等额外参数来自 `extra_parameters`；角色结算可通过 `named_parameter()` 读取同一映射。导出键直接使用组件名和额外参数名，多段伤害分别导出；新增角色参数无需修改通用读取器。
 
 角色技能的 `level` 默认是基础等级，命座加级自动处理；已经包含加级时传 `level_mode="final"`。手工 `Skill`/`Healing` 直接使用给定倍率。`load_skill_parameters()` 返回小数比例，例如 `1.5` 表示 150%，传给倍率参数前需要乘 100。
 
@@ -209,8 +211,8 @@ healing_result = calculate_healing(HealingRequest(
     target=load_character("kaeya"),
     caster_weapon=weapon,
     caster_artifacts=artifacts,
-    healing=Healing(name="爆发治疗", multiplier=parameters["burstHealPer"] * 100,
-                    flat=parameters["burstHealFlat"]),
+    healing=Healing(name="爆发治疗", multiplier=parameters["burst_heal_percent"] * 100,
+                    flat=parameters["burst_heal_flat"]),
     caster_buffs=[Buff(name="治疗加成", healing_bonus=20)],
     target_buffs=[Buff(name="受治疗加成", incoming_healing_bonus=10)],
 ))

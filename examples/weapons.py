@@ -3,7 +3,7 @@ from gi_simulator import (
     ActionRequest, PartyMember, SimulationRequest, apply_effects,
     calculate_action, calculate_damage, load_character, load_weapon,
 )
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 def main():

@@ -1,5 +1,5 @@
-from gi_simulator import AzurelightState, FinaleState
 """Equipment dispatch, pure reads, explicit switches and independent owner states."""
+from gi_simulator import AzurelightState, FinaleState
 import pytest
 
 from gi_simulator import (
@@ -12,7 +12,7 @@ from gi_simulator.equipment import collect_buffs, on_cast, after_healing, on_swi
 from gi_simulator.equipment.registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 from gi_simulator.engine.effects import apply_equipment_changes
 from gi_simulator.models import ActionEffects
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 def build(key='goldentroupe', count=4):

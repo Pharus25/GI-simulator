@@ -47,7 +47,7 @@ def test_builtin_definition_actions_and_data_share_identity(key):
     assert (action.character_key, action.character_id) == (identity.key, identity.character_id)
     assert action.level == 8
     assert load_character(key).id == identity.character_id
-    assert registration.load_module().cast_skill().character_id == identity.character_id
+    assert registration.action_loader == f"gi_simulator.skills.{key}.mechanics:build_effects"
 
 
 def test_shared_identity_builders_support_late_extensions_and_reject_mismatch(monkeypatch):

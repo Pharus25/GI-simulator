@@ -9,9 +9,10 @@ from gi_simulator import (
     ActionRequest, HitContext, PartyMember, SkirkState, apply_action_result,
     artifacts_from_stats, calculate_action, load_character, load_weapon, make_followup_request,
 )
-from gi_simulator.skills import skirk
+from gi_simulator.skills.skirk import actions as skirk
+from gi_simulator.catalog.characters import SKIRK
 
-ID = skirk.CHARACTER_ID
+ID = SKIRK.character_id
 
 
 def setup(constellation=0, refinement=1):

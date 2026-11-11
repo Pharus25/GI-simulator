@@ -1,0 +1,93 @@
+"""Named combat rules; return descriptions without mutating caller state."""
+from gi_simulator.extensions.registry import equipment_input
+from gi_simulator.models.events import EnergyEvent, StateEvent
+from ..builds import _properties
+from ...types import EquipmentEffects
+from .definition import SOURCE, PARTICLE_COUNT
+from ...explanation import explain
+
+
+def trigger_critical_particles(context, request, skill, result, hit_context):
+    effects = EquipmentEffects()
+    reason = 'holder_off_field' if context.off_field else 'hit_missed' if not hit_context.hit else 'hit_not_critical' if not hit_context.critical else None
+    if reason:
+        explain(
+            SOURCE,
+            'critical_particles',
+            owner_id=context.character.id,
+            triggered=False,
+            reason=reason
+        )
+        return effects
+    probability_percent, cooldown = _properties(context.weapon)[3]
+    if equipment_input(
+        hit_context,
+        context.character.id,
+        'weapon:favoniussword',
+        hit=True
+    ).ready is None:
+        raise ValueError('Favonius critical hit requires explicit favonius_ready')
+    if not equipment_input(
+        hit_context,
+        context.character.id,
+        'weapon:favoniussword',
+        hit=True
+    ).ready:
+        explain(
+            SOURCE,
+            'critical_particles',
+            owner_id=context.character.id,
+            triggered=False,
+            reason='cooldown_not_ready'
+        )
+        return effects
+    if probability_percent < 100 and equipment_input(
+        hit_context,
+        context.character.id,
+        'weapon:favoniussword',
+        hit=True
+    ).proc is None:
+        raise ValueError('Favonius requires an explicit probability outcome')
+    if equipment_input(
+        hit_context,
+        context.character.id,
+        'weapon:favoniussword',
+        hit=True
+    ).proc is False:
+        explain(
+            SOURCE,
+            'critical_particles',
+            owner_id=context.character.id,
+            triggered=False,
+            reason='probability_failed'
+        )
+        return effects
+    identity = context.character.id
+    explain(
+        SOURCE,
+        'critical_particles',
+        owner_id=identity,
+        particles=PARTICLE_COUNT,
+        cooldown=cooldown,
+        probability=probability_percent / 100
+    )
+    effects.energy_events.append(
+        EnergyEvent(
+            kind='particles',
+            source_id=identity,
+            amount=PARTICLE_COUNT,
+            element='neutral',
+            reason='西风剑·顺风而行',
+            cooldown=cooldown,
+            probability=probability_percent / 100
+        )
+    )
+    effects.state_events.append(
+        StateEvent(
+            source_id=identity,
+            key='favonius.cooldown',
+            operation='activate',
+            duration=cooldown
+        )
+    )
+    return effects

@@ -1,4 +1,4 @@
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 import pytest
 from pydantic import ValidationError
 

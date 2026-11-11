@@ -1,43 +1,7 @@
-"""Caller-owned equipment states and explicit trigger gates."""
+"""Generic equipment state container; item models live beside their mechanisms."""
 from pydantic import Field
 from gi_simulator.models.base import StrictModel
 from gi_simulator.models.registered import EquipmentStates
-
-
-class AzurelightState(StrictModel):
-    active: bool = False
-
-
-class FinaleState(StrictModel):
-    normal_blocked: bool = False
-    burst_blocked: bool = False
-
-
-class GoldenTroupeState(StrictModel):
-    recent_switch: bool = False
-
-
-class SplendorState(StrictModel):
-    skill_stacks: int = Field(default=0, ge=0, le=3, strict=True)
-    hp_stacks: int = Field(default=0, ge=0, le=2, strict=True)
-
-
-class SplendorTriggers(StrictModel):
-    self_ready: bool | None = None
-    teammate_ready: bool | None = None
-
-
-class ThrillingTalesState(StrictModel):
-    ready: bool = True
-
-
-class FavoniusInputs(StrictModel):
-    ready: bool | None = None
-    proc: bool | None = None
-
-
-class TenacityInputs(StrictModel):
-    ready: bool | None = None
 
 
 class EquipmentState(StrictModel):

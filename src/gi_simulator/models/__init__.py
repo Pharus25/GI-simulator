@@ -33,11 +33,13 @@ from gi_simulator.models.events import StateEvent
 from gi_simulator.models.actions import FollowupAction, HitContext
 __all__ += ["SkirkState", "EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
 
-from gi_simulator.equipment.models import AzurelightState, FinaleState, GoldenTroupeState
+from gi_simulator.equipment.weapons.azurelight.models import AzurelightState
+from gi_simulator.equipment.artifacts.finale_of_deep_galleries.models import FinaleState
+from gi_simulator.equipment.artifacts.golden_troupe.models import GoldenTroupeState
 __all__ += ["AzurelightState", "FinaleState", "GoldenTroupeState"]
 
 from gi_simulator.skills.vodyanitsa.models import VodyanitsaState
-from gi_simulator.equipment.models import ThrillingTalesState
+from gi_simulator.equipment.weapons.thrilling_tales.models import ThrillingTalesState
 from .events import CombatEvent, ReactionEvent, NightsoulBurstEvent, VortexEvent, StellarDamageEvent, EnergyEvent, StellarModifier, CombatStatus
 __all__ += ['VodyanitsaState', 'ThrillingTalesState', 'CombatEvent', 'ReactionEvent',
             'NightsoulBurstEvent', 'VortexEvent', 'StellarDamageEvent', 'EnergyEvent',
@@ -46,5 +48,5 @@ __all__ += ['VodyanitsaState', 'ThrillingTalesState', 'CombatEvent', 'ReactionEv
 from gi_simulator.skills.escoffier.models import EscoffierState
 __all__ += ["EscoffierState"]
 
-from gi_simulator.models.actions import CharacterState
+from gi_simulator.models.registered import CharacterState
 __all__ += ["CharacterState"]

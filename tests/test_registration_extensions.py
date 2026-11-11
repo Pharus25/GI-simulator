@@ -1,8 +1,6 @@
 """Extensions exercise public registration without editing an engine schema."""
 from copy import deepcopy
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Literal
 import json
 import subprocess
 import sys
@@ -89,7 +87,7 @@ def extension(monkeypatch):
 
     hooks = CharacterHooks(initialize=initialize, on_party_damage=observe_damage,
                            on_party_healing=observe_healing, on_health_events=observe_health)
-    registration = CharacterRegistration('testrole', ID, module=SimpleNamespace(build_effects=build),
+    registration = CharacterRegistration('testrole', ID, action_loader=build,
         definition_loader=lambda: definition, hooks_loader=lambda: hooks, state_model=RoleState,
         input_model=RoleInput, hit_input_model=RoleHitInput, report_model=RoleReport)
     register_character(registration)
@@ -166,7 +164,7 @@ def extension(monkeypatch):
         summary_builder=lambda ranks: {'rank': ranks[0]}))
     register_equipment(EquipmentRegistration('artifact', 'testartifact', 15999,
         effect_loader=Artifact, state_model=EffectState, min_pieces=4,
-        artifact_rules={'id': 15999, 'automatic': (), 'manual': ()}))
+        artifact_rules_loader=lambda: {'id': 15999, 'automatic': (), 'manual': ()}))
     weapon = load_weapon('Test weapon')
     artifacts = artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'),
                                      substats={}, sets={'testartifact': 4})
@@ -259,8 +257,9 @@ def test_registry_validation_and_pure_calculators(extension):
 
 def test_zero_damage_still_notifies_but_misses_do_not(extension):
     request, calls, _ = extension
-    module = characters()['testrole'].load_module()
-    module.build_effects = lambda request: ActionEffects(damages=[Skill(name='zero', multiplier=0, element='cryo')] * 3)
+    from dataclasses import replace
+    characters()['testrole'] = replace(characters()['testrole'], action_loader=lambda request:
+        ActionEffects(damages=[Skill(name='zero', multiplier=0, element='cryo')] * 3))
     calls.clear()
     result = calculate_action(request)
     assert len(result.damages) == 2 and all(d.expected == 0 for d in result.damages)

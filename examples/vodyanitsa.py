@@ -6,7 +6,7 @@ from gi_simulator import (
     switch_active_member, record_combat_events, ReactionEvent, NightsoulBurstEvent,
     VortexEvent, StellarDamageEvent, get_character_report,
 )
-from gi_simulator.skills import vodyanitsa
+from gi_simulator.skills.vodyanitsa import actions as vodyanitsa
 
 
 def main():

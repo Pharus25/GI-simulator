@@ -51,7 +51,8 @@ from gi_simulator import (
     calculate_action, load_character, load_weapon, artifacts_from_stats,
     expire_furina, expire_splendor,
 )
-from gi_simulator.skills import furina, escoffier
+from gi_simulator.skills.furina import actions as furina
+from gi_simulator.skills.escoffier import actions as escoffier
 
 from gi_simulator import resolve_character_id
 FURINA_ID = resolve_character_id("furina")

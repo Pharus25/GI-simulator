@@ -14,7 +14,8 @@ from gi_simulator import (
     artifacts_from_stats,
     get_character_state,
 )
-from gi_simulator.skills import furina, escoffier
+from gi_simulator.skills.furina import actions as furina
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 def main():

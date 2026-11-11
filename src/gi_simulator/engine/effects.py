@@ -1,4 +1,5 @@
 """Explicit application and refresh of effects, without a clock or input mutation."""
+from gi_simulator.models.trace import explained, emit_trace, trace_scope, copy_buff_source, buff_source, register_buff_source
 from collections.abc import Iterable
 
 from gi_simulator.models.actions import ActionRequest, AppliedEffect
@@ -11,6 +12,15 @@ def active_buffs(entries: Iterable[Buff | AppliedEffect]) -> list[Buff]:
     effects = {}
     for entry in entries:
         if isinstance(entry, AppliedEffect):
+            if entry.origin is not None:
+                register_buff_source(entry.buff, entry.origin.source, entry.origin.mechanism_id,
+                                     owner_id=entry.origin.owner_id)
+            else:
+                register_buff_source(entry.buff, 'external', owner_id=entry.source_id)
+            previous = effects.get(entry.identity)
+            if previous is not None:
+                emit_trace('buff_filtered', buff_source(previous.buff)[0], status='skipped',
+                           reason='同来源效果由后一个实例刷新', effect_id=previous.effect_id)
             effects[entry.identity] = entry
         else:
             plain.append(entry)
@@ -22,10 +32,17 @@ def active_buffs(entries: Iterable[Buff | AppliedEffect]) -> list[Buff]:
         else:
             group = (entry.exclusive_group, entry.target, entry.target_index)
             if group not in grouped or entry.strength >= grouped[group].strength:
+                if group in grouped:
+                    emit_trace('buff_filtered', buff_source(grouped[group].buff)[0], status='skipped',
+                               reason='同互斥组采用较强或较新的效果', exclusive_group=entry.exclusive_group)
                 grouped[group] = entry
+            else:
+                emit_trace('buff_filtered', buff_source(entry.buff)[0], status='skipped',
+                           reason='同互斥组已有更强效果', exclusive_group=entry.exclusive_group)
     return [*plain, *ordinary, *(entry.buff for entry in grouped.values())]
 
 
+@explained('apply_effects')
 def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> ActionRequest:
     """Return an independent request with effects routed and refreshed explicitly.
 
@@ -42,7 +59,9 @@ def apply_effects(request: ActionRequest, effects: Iterable[AppliedEffect]) -> A
 def apply_effects_in_place(request: ActionRequest, effects: Iterable[AppliedEffect]) -> None:
     """Route effects on a normalized engine-owned request, preserving hit order."""
     identities = {member.character.id for member in request.party}
-    for effect in effects:
+    for original in effects:
+        effect = original.model_copy(deep=True)
+        copy_buff_source(original.buff, effect.buff)
         effect.validate_target()
         if effect.source_id not in identities:
             raise ValueError('Effect source must belong to the party')
@@ -54,10 +73,19 @@ def apply_effects_in_place(request: ActionRequest, effects: Iterable[AppliedEffe
             entries = request.party[effect.target_index].buffs
         entries[:] = [entry for entry in entries
                       if not isinstance(entry, AppliedEffect) or entry.identity != effect.identity]
-        entries.append(effect.model_copy(deep=True))
+        copied = effect
+        if effect.origin is not None:
+            register_buff_source(copied.buff, effect.origin.source, effect.origin.mechanism_id,
+                                 owner_id=effect.source_id)
+        entries.append(copied)
+        emit_trace('effect_applied', buff_source(copied.buff)[0],
+                   mechanism_id=buff_source(copied.buff)[1], owner_id=effect.source_id, effect_id=effect.effect_id,
+                   target=effect.target, target_index=effect.target_index,
+                   buff=effect.buff.model_dump(mode='json'))
     request.validate_context()
 
 
+@explained('apply_action_result')
 def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     """Carry an action's effects and states forward. Never executes pending follow-ups."""
     result.validate_sources(request)
@@ -67,6 +95,11 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     updated.equipment_inputs = {}
     updated.character_states = {key: state.model_copy(deep=True) for key, state in result.character_states.items()}
     updated.equipment_states = {key: state.model_copy(deep=True) for key, state in result.equipment_states.items()}
+    emit_trace('state_carried', character_ids=list(updated.character_states),
+               equipment_ids=list(updated.equipment_states), health_ids=list(updated.health_states))
+    for followup in result.followups:
+        emit_trace('followup_pending', str(followup.source_id), reason=followup.reason,
+                   followup_phase=followup.phase, skill=followup.skill.name)
     # Per-action input is not a persistent trigger.
     updated.hit_contexts = None
     updated.incoming_damage = None
@@ -76,6 +109,7 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     return updated
 
 
+@explained('make_followup_request')
 def make_followup_request(request: ActionRequest, followup, *, hit_context=None) -> ActionRequest:
     """Build the next follow-up from the caller's latest carried state.
 
@@ -131,6 +165,7 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     action_effects.energy_events.extend(equipment_effects.energy_events)
 
 
+@explained('switch_active_member')
 def switch_active_member(request: ActionRequest, active_index: int):
     """Return (independent request, state events) for an explicit switch; advance no time.
 
@@ -142,11 +177,15 @@ def switch_active_member(request: ActionRequest, active_index: int):
     updated = request.model_copy(deep=True)
     from gi_simulator.models.registered import normalize_extensions
     normalize_extensions(updated)
-    changes = on_switch(updated, active_index)
+    with trace_scope(phase='on_switch', hit_index=None):
+        changes = on_switch(updated, active_index)
     from gi_simulator.skills.runtime import dispatch_party_hook
-    dispatch_party_hook(updated, 'validate_switch', active_index)
+    with trace_scope(phase='validate_switch', hit_index=None):
+        dispatch_party_hook(updated, 'validate_switch', active_index)
     updated.active_index = active_index
     effects = ActionEffects()
     apply_equipment_changes(updated, changes, effects)
     apply_effects_in_place(updated, effects.applied_effects)
+    emit_trace('active_member_switched' if active_index != request.active_index else 'active_member_unchanged', str(updated.party[active_index].character.id),
+               previous_index=request.active_index, active_index=active_index)
     return updated, effects.state_events

@@ -1,3 +1,4 @@
+from gi_simulator.models.trace import emit_trace, buff_source, buff_owner
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable
 
@@ -45,7 +46,8 @@ class ResolvedStats:
 
 
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
-                         off_field=False, equipment_state=None, damage_type=None) -> ResolvedStats:
+                         off_field=False, equipment_state=None, damage_type=None,
+                         usage_fields=None, element=None) -> ResolvedStats:
     """Collect equipment once and share the same filtered modifiers with logs."""
     from gi_simulator.equipment import collect_buffs
     from .effects import active_buffs
@@ -54,8 +56,35 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
         equipment_state=equipment_state, damage_type=damage_type)]
     used = tuple(b.model_copy(deep=True) for b in collected
                  if not b.damage_types or damage_type in b.damage_types)
+    _explain_collected_buffs(character, collected, damage_type=damage_type,
+                             usage_fields=usage_fields, element=element)
     totals = sum_buffs(used, damage_type)
     return ResolvedStats(used, totals, resolve_stats(character, totals, weapon=weapon))
+
+
+def _explain_collected_buffs(character, buffs, *, damage_type, usage_fields, element):
+    """Describe modifiers from this snapshot without collecting or evaluating again."""
+    for buff in buffs:
+        applicable = not buff.damage_types or damage_type in buff.damage_types
+        used_fields = []
+        if applicable:
+            for field in usage_fields or ():
+                value = getattr(buff, field, 0)
+                if isinstance(value, dict):
+                    value = value.get(element, 0)
+                if value:
+                    used_fields.append(field)
+        if not applicable:
+            kind, status, reason = 'buff_filtered', 'skipped', 'damage type does not match'
+        elif used_fields:
+            kind, status, reason = 'buff_used', 'triggered', 'used by calculation'
+        else:
+            kind, status, reason = 'buff_read', 'info', 'available in stat snapshot'
+        source, mechanism_id = buff_source(buff)
+        emit_trace(kind, source, mechanism_id=mechanism_id,
+                   owner_id=buff_owner(buff), buff_name=buff.name, status=status,
+                   used_fields=used_fields, reason=reason, character_id=character.id,
+                   damage_type=damage_type, buff=buff.model_dump(mode='json'))
 
 
 def resolve_stats(character: Character, buffs: Dict[str, Any], *, weapon=None) -> Dict[str, float]:

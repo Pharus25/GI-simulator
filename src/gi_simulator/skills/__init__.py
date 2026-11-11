@@ -6,14 +6,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from gi_simulator.models.actions import ActionEffects, ActionRequest
 
-__all__ = ['escoffier', 'skirk', 'furina', 'vodyanitsa']
-
-
-def character_skills():
-    from gi_simulator.extensions.registry import characters
-    return {r.key: r.load_module() for r in characters().values() if r.module is not None}
-
-
 def resolve_action(request: ActionRequest) -> ActionEffects:
     from gi_simulator.models.actions import ActionEffects
     from gi_simulator.models.skill import Skill
@@ -24,10 +16,10 @@ def resolve_action(request: ActionRequest) -> ActionEffects:
     else:
         try:
             from gi_simulator.extensions.registry import character_registration
-            module = character_registration(request.action.character_key).load_module()
+            registration = character_registration(request.action.character_key)
         except (KeyError, ValueError) as exc:
             raise ValueError(f'Unsupported action character: {request.action.character_key}') from exc
-        effects = module.build_effects(request)
+        effects = registration.build_action(request)
     dispatch_party_hook(request, 'prepare_action', effects)
     return effects
 

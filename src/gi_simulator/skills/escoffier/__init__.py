@@ -1,7 +1,1 @@
-"""Escoffier skill entry points and constellation effects."""
-from importlib import import_module
-
-
-def __getattr__(name):
-    actions = import_module(f"{__name__}.actions")
-    return getattr(actions, name)
+"""escoffier：动作、定义、机制、阶段编排与状态模型。"""

@@ -23,7 +23,7 @@ from gi_simulator import (
     apply_action_result, artifacts_from_stats, calculate_action,
     load_character, load_weapon, make_followup_request,
 )
-from gi_simulator.skills import skirk
+from gi_simulator.skills.skirk import actions as skirk
 
 request = ActionRequest(
     action=skirk.cast_skill(),
@@ -105,7 +105,7 @@ for followup in result.followups:
 
 ## 装备条件
 
-`equipment_states[角色ID]` 保存 `EquipmentState`，直接伤害/治疗接口也可传入装备状态快照。装备状态按 `azurelight`、`finale`、`golden_troupe` 分组；旧的扁平字段仍兼容读取、赋值与输入，新序列化输出使用分组结构。通用配装、切人和到期操作见 [README](../README.md#7-装备条件切人与效果到期)。
+`equipment_states[角色ID]` 保存 `EquipmentState`，直接伤害/治疗接口也可传入装备状态快照。装备状态保存在 `EquipmentState.effects` 中，按注册键 `weapon:azurelight`、`artifact:finaleofthedeepgalleries`、`artifact:goldentroupe` 分组。通用配装、切人和到期操作见 [README](../README.md#7-装备条件切人与效果到期)。
 
 - 苍耀是暴击率单手剑；合法单手剑角色都能装备。战技施放刷新 12 秒窗口，窗口内实时检查元素能量是否为零。通用自定义 `Skill` 若代表施放战技，在 action 请求上显式传 `cast_type='skill'`，不能仅凭 `damage_type='skill'` 推断施放事件。
 - 深廊终曲二件套自动提供冰伤；四件套实时检查零能量和两个禁用标记。普攻造成正伤害后设置 `finale.burst_blocked=True`，爆发造成正伤害后设置 `finale.normal_blocked=True`，各返回六秒刷新事件。未命中、无伤害施放和重击不触发这两个禁用效果。
@@ -141,7 +141,7 @@ for followup in result.followups:
 ```python
 from gi_simulator import (ActionRequest, PartyMember, SkirkState, HitContext,
     calculate_action, apply_action_result, load_character, make_followup_request)
-from gi_simulator.skills import skirk
+from gi_simulator.skills.skirk import actions as skirk
 
 from gi_simulator import resolve_character_id
 SKIRK_ID = resolve_character_id("skirk")

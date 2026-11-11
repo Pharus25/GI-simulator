@@ -1,5 +1,5 @@
 """Explicit, lazy extension registrations. Importing this module reads no assets."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
 from typing import Callable, Literal, TYPE_CHECKING
@@ -24,7 +24,7 @@ class CharacterRegistration:
     """Implemented combat behavior; data-only characters need no registration."""
     key: str
     character_id: int
-    module: str | object | None = None
+    action_loader: str | Callable | None = None
     definition_loader: str | Callable[[], 'CharacterDefinition'] | None = None
     hooks_loader: str | Callable[[], 'CharacterHooks'] | None = None
     state_model: str | type['BaseModel'] | None = None
@@ -34,14 +34,18 @@ class CharacterRegistration:
     validate_data: str | Callable | None = None
     energy_max: float | None = None
     constellation_id: int | None = None
+    mechanisms_loader: str | Callable | None = None
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):
-        """Bind lazy combat loaders to a shared identity; legacy construction remains valid."""
+        """Bind lazy combat loaders to a shared character identity."""
         return cls(key=character.key, character_id=character.character_id, **implementation)
 
-    def load_module(self):
-        return import_module(self.module) if isinstance(self.module, str) else self.module
+    def build_action(self, request):
+        builder = resolve(self.action_loader)
+        if builder is None:
+            raise ValueError(f'Character {self.key} has no action builder')
+        return builder(request)
 
     def definition(self):
         value = resolve(self.definition_loader)
@@ -79,7 +83,13 @@ class EquipmentRegistration:
     metadata: WeaponMetadata | None = None
     passive_validator: str | Callable | None = None
     summary_builder: str | Callable | None = None
-    artifact_rules: dict = field(default_factory=dict)
+    mechanisms_loader: str | Callable | None = None
+    artifact_rules_loader: str | Callable | None = None
+
+    def rules(self) -> dict:
+        """Load the set rules from their canonical definition."""
+        value = resolve(self.artifact_rules_loader) if self.artifact_rules_loader else {}
+        return value() if callable(value) else value
 
     @property
     def qualified_key(self):

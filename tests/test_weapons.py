@@ -13,7 +13,7 @@ from gi_simulator import (
 )
 from gi_simulator.data import weapons as data
 from gi_simulator.engine.stats import resolve_combat_stats, sum_buffs
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 FIXTURES = Path(__file__).with_name('fixtures') / 'weapons'
 

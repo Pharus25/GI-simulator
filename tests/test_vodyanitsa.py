@@ -1,20 +1,22 @@
+"""Role mechanics and ordering against independent arithmetic and pinned fixtures."""
+from gi_simulator.skills.vodyanitsa.definition import DEFINITION
+from gi_simulator.skills.vodyanitsa.validation import validate_data as validate_vodyanitsa_data
 from gi_simulator import TenacityInputs
 from gi_simulator.skills.vodyanitsa.models import VodyanitsaReport
-"""Role mechanics and ordering against independent arithmetic and pinned fixtures."""
 import hashlib
 import json
 from pathlib import Path
 import pytest
-from pydantic import TypeAdapter
 from gi_simulator import (
     ActionRequest, PartyMember, Skill, Buff, VodyanitsaState, load_character,
     calculate_action, apply_action_result, initialize_health, switch_active_member,
     expire_vodyanitsa, record_combat_events, StellarDamageEvent, VortexEvent,
     load_skill_parameters, load_constellations, SplendorTriggers, load_weapon,
 )
-from gi_simulator.skills import vodyanitsa as v, furina, skirk
+from gi_simulator.skills.vodyanitsa import actions as v
+from gi_simulator.skills.furina import actions as furina
+from gi_simulator.skills.skirk import actions as skirk
 from gi_simulator.engine.member_stats import resolve_member_stats
-from gi_simulator.models.actions import ActionEffects
 
 ID = 10000140
 FIXTURES = Path(__file__).with_name('fixtures') / 'vodyanitsa'
@@ -36,11 +38,11 @@ def step(r, action, **kwargs):
     return apply_action_result(r, result), result
 
 
-@pytest.mark.parametrize('key', list(v._DAMAGE_COMPONENTS))
+@pytest.mark.parametrize('key', list(DEFINITION.components))
 @pytest.mark.parametrize('level', [1, 10, 15])
 def test_components_from_pinned_fixture(key, level):
     data = json.loads((FIXTURES / 'stats/talents.json').read_text())['vodyanitsa']
-    component = v.DEFINITION.components[key]
+    component = DEFINITION.components[key]
     combat, param, element, scaling = component.rule
     dtype = component.damage_type
     s = v.damage(key, level)
@@ -50,9 +52,9 @@ def test_components_from_pinned_fixture(key, level):
 
 
 def test_fixture_validation_and_sources():
-    v.validate_data(FIXTURES)
+    validate_vodyanitsa_data(FIXTURES)
     assert load_constellations(ID)['name'] == '沃雅妮莎'
-    assert load_skill_parameters('vodyanitsa')['heal_percent'] == v.parameter('combat2', 'param6', 10)
+    assert load_skill_parameters('vodyanitsa')['heal_percent'] == DEFINITION.parameter('combat2', 'param6', 10)
     provenance = json.loads((FIXTURES / 'provenance.json').read_text())
     for source in provenance['sources']:
         assert hashlib.sha256((FIXTURES / source['path']).read_bytes()).hexdigest() == source['sha256']
@@ -148,7 +150,7 @@ def test_c4_preheal_boundary_c1_uses_preheal_hp(ratio, boost, layers):
     r, _ = switch_active_member(r, 1)
     maximum = resolve_member_stats(r, 0)['hp']
     r, result = step(r, v.cast_healing_tick())
-    base = v.parameter('combat2', 'param5', 13) + maximum * v.parameter('combat2', 'param6', 13)
+    base = DEFINITION.parameter('combat2', 'param5', 13) + maximum * DEFINITION.parameter('combat2', 'param6', 13)
     assert result.healings[0].healing.amount == pytest.approx(base * boost)
     assert result.healings[0].target_id == 10000015
     assert len(r.character_states[ID].c4_layers) == layers
@@ -231,7 +233,7 @@ def test_party_skill_bonus_and_furina_health_integration():
 @pytest.mark.parametrize('set_key', ['千岩牢固', '烬城勇者绘卷'])
 def test_four_member_team_with_equipment(set_key):
     from gi_simulator import artifacts_from_stats, HitContext, ReactionEvent
-    from gi_simulator.skills import escoffier
+    from gi_simulator.skills.escoffier import actions as escoffier
     r = ActionRequest(action=furina.cast_burst(), caster_index=2, active_index=2, party=[
         PartyMember(character=load_character('vodyanitsa'), weapon=load_weapon('讨龙英杰谭', refinement=5),
             artifacts=artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'),
@@ -269,4 +271,4 @@ def test_changed_role_descriptions_rejected(tmp_path, kind):
         record['combat2' if kind == 'talents' else 'c1']['description'] = 'changed'
     path.write_text(json.dumps(record), encoding='utf-8')
     with pytest.raises(ValueError, match='changed'):
-        v.validate_data(tmp_path)
+        validate_vodyanitsa_data(tmp_path)

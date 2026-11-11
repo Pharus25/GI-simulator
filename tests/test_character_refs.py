@@ -16,7 +16,8 @@ from gi_simulator import (
     load_skill_parameters, load_weapon, record_combat_events, resolve_character_id,
     select_enka_character, switch_active_member, ThrillingTalesState,
 )
-from gi_simulator.skills import escoffier, furina
+from gi_simulator.skills.escoffier import actions as escoffier
+from gi_simulator.skills.furina import actions as furina
 
 
 @pytest.mark.parametrize('reference', ['furina', ' FURINA ', 10000089, ' 10000089 '])

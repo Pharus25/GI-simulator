@@ -13,7 +13,7 @@ from gi_simulator import (
     calculate_action, load_character, load_weapon, get_character_state, resolve_character_id,
 )
 from gi_simulator.engine.stats import fight_value
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 ARTIFACT_TOTALS = {

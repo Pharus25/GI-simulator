@@ -21,8 +21,8 @@ def main() -> None:
         healing=Healing(
             name="花刀技法",
             # 上游倍率为小数比例；Healing 的倍率以百分数输入。
-            multiplier=parameters["burstHealPer"] * 100,
-            flat=parameters["burstHealFlat"],
+            multiplier=parameters["burst_heal_percent"] * 100,
+            flat=parameters["burst_heal_flat"],
         ),
         caster_buffs=[
             Buff(name="固定攻击力加成", flat_attack=1000),

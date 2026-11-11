@@ -1,7 +1,7 @@
+"""Behavioral regression coverage for shared snapshots and character hooks."""
 from gi_simulator import CharacterHooks, CharacterRegistration
 from gi_simulator.extensions.registry import characters
 from gi_simulator import CharacterStates
-"""Behavioral regression coverage for shared snapshots and character hooks."""
 from types import SimpleNamespace
 
 import pytest
@@ -13,7 +13,6 @@ from gi_simulator import (
 )
 from gi_simulator.engine.stats import resolve_combat_stats, resolve_stats, sum_buffs
 from gi_simulator.models.actions import ActionEffects, AppliedEffect, HealingEffect
-from gi_simulator.skills import character_skills
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
 
@@ -103,7 +102,7 @@ def test_registered_character_composes_hits_healing_and_switch_without_engine_ed
         build_effects=build_effects)), ('extension_two', SimpleNamespace(CHARACTER_ID=2,
         combat_hooks=lambda: second))]
     for key, module in reversed(modules) if reverse else modules:
-        monkeypatch.setitem(characters(), key, CharacterRegistration(key, module.CHARACTER_ID, module=module, hooks_loader=module.combat_hooks))
+        monkeypatch.setitem(characters(), key, CharacterRegistration(key, module.CHARACTER_ID, action_loader=getattr(module, "build_effects", None), hooks_loader=module.combat_hooks))
     a, b = make_character(), make_character()
     b.id = 2
     request = ActionRequest(action=SkillAction(character_key='extension_one', character_id=1, key='cast'),
@@ -137,7 +136,7 @@ def test_fixed_component_does_not_gain_talent_levels():
 @pytest.mark.parametrize('level,mode,expected', [(10, 'base', 12), (14, 'base', 15), (10, 'final', 10)])
 def test_party_talent_bonus_matches_single_hit_and_action(monkeypatch, level, mode, expected):
     from gi_simulator import load_character, register_character
-    from gi_simulator.skills import escoffier
+    from gi_simulator.skills.escoffier import actions as escoffier
     import gi_simulator.extensions.registry as registry
     monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
     register_character(CharacterRegistration('bonus_provider', 10000015,

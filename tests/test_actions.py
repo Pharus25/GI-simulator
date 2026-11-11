@@ -10,7 +10,7 @@ from gi_simulator import (
     PartyMember, SimulationRequest, Skill, active_buffs, apply_effects,
     calculate_action, calculate_damage, calculate_healing, load_character,
 )
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 from gi_simulator.data.upstream import read_json
 from enka_helpers import make_character
 

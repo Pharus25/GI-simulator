@@ -1,4 +1,5 @@
 """Single-hit damage calculation, split into one helper per damage stage."""
+from gi_simulator.models.trace import explained, emit_trace
 
 from typing import Any, Mapping, Optional, Tuple
 
@@ -123,6 +124,7 @@ def _critical_results(
     return effective_crit_rate, critical, expected
 
 
+@explained('calculate_damage')
 def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = None) -> DamageResult:
     """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
     from gi_simulator.skills import resolve_damage_skill, effective_talent_level
@@ -134,7 +136,12 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     # 1. Merge active buffs and resolve the attacker's final combat stats.
     resolved = resolve_combat_stats(
         character, request.buffs, weapon=request.weapon, artifacts=request.artifacts,
-        equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type)
+        equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type, element=skill.element,
+        usage_fields=[f'{skill.scaling_stat.value}_percent', f'flat_{skill.scaling_stat.value}',
+            'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred',
+            'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage',
+            *(['all_elemental_damage_bonus'] if skill.element != Element.NONE else []),
+            *(['elemental_mastery', 'reaction_bonus'] if request.reaction else [])])
     buff_totals, stats = resolved.totals, resolved.stats
 
     # 2. Calculate the skill's raw damage before damage multipliers.
@@ -172,6 +179,12 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         non_critical, stats["crit_rate"], stats["crit_damage"]
     )
 
+    talent_level = effective_talent_level(request.skill, character, request.constellation)
+    emit_trace('damage_resolved', str(character.id), skill=skill.name,
+               effective_talent_level=talent_level,
+               non_critical=non_critical, critical=critical, expected=expected,
+               raw_damage=raw_damage, damage_bonus=damage_bonus, reaction=reaction,
+               defense=defense, resistance=resistance)
     if buff_trace is not None:
         buff_trace.extend(resolved.buffs)
     return DamageResult(
@@ -181,7 +194,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         effective_crit_rate=crit_rate,
         effective_crit_damage=stats["crit_damage"],
         breakdown=DamageBreakdown(
-            effective_talent_level=effective_talent_level(request.skill, character, request.constellation),
+            effective_talent_level=talent_level,
             resource_multiplier=request.resource_multiplier, talent_multiplier=request.talent_multiplier,
             additive_base_damage=request.additive_base_damage,
             scaling_stat=skill.scaling_stat,

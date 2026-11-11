@@ -1,5 +1,5 @@
-from gi_simulator import AzurelightState, FinaleState
 """Equipment conditions use current snapshots and post-damage state transitions."""
+from gi_simulator import AzurelightState, FinaleState
 import json
 from pathlib import Path
 import pytest
@@ -8,7 +8,7 @@ from gi_simulator import (
     apply_action_result, artifacts_from_stats, calculate_action, calculate_damage, load_character,
     load_weapon, make_followup_request,
 )
-from gi_simulator.skills import skirk
+from gi_simulator.skills.skirk import actions as skirk
 from gi_simulator.engine.stats import resolve_combat_stats
 from gi_simulator.data.weapons import read_weapon_data
 

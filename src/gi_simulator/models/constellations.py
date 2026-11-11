@@ -16,9 +16,6 @@ class ConstellationResult(StrictModel):
     c6_consumed: int = 0
     c4_mode: Literal['none', 'triggered', 'expected'] | None = None
     c4_probability: float = 0
-    # Compatibility summaries of ActionResult.energy_events, not extra energy grants.
-    energy_restored: float = Field(default=0, description='回能事件的兼容摘要，勿重复结算')
-    expected_energy: float = Field(default=0, description='期望回能事件的兼容摘要，不能当作实际回能')
 
 
 def constellation_level(character, override: int | None = None) -> int:

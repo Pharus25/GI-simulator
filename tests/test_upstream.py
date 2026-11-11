@@ -1,4 +1,5 @@
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier.definition import DEFINITION
+from gi_simulator.skills.escoffier import actions as escoffier
 import pytest
 
 from gi_simulator import load_character, load_skill_parameters
@@ -51,14 +52,15 @@ def test_missing_upstream_base_mastery_is_preserved(key, expected):
 def test_native_genshindb_skill_mapping():
     raw = {combat: {f'param{i}': [i + offset] * 15 for i in range(1, 10)}
            for combat, offset in [('combat1', 0), ('combat2', 100), ('combat3', 200)]}
-    mapped = escoffier.DEFINITION.export_parameters(raw)
-    assert mapped['attack'][2] == [[3] * 15, [4] * 15]
-    assert mapped['skillDot'] == [102] * 15
-    assert mapped['burstHealPer'] == [202] * 15
-    assert mapped['burstHealFlat'] == [203] * 15
+    mapped = DEFINITION.export_parameters(raw)
+    assert mapped['normal_attack_3_hit_1'] == [3] * 15
+    assert mapped['normal_attack_3_hit_2'] == [4] * 15
+    assert mapped['skill_tick'] == [102] * 15
+    assert mapped['burst_heal_percent'] == [202] * 15
+    assert mapped['burst_heal_flat'] == [203] * 15
     del raw['combat3']['param3']
     with pytest.raises(KeyError):
-        escoffier.DEFINITION.export_parameters(raw)
+        DEFINITION.export_parameters(raw)
 
 
 def test_skill_levels_healing_and_multi_hit():
@@ -67,9 +69,10 @@ def test_skill_levels_healing_and_multi_hit():
     assert escoffier.skill_tick(level=10).multiplier == pytest.approx(2.16)
     assert escoffier.burst(level=10).multiplier == pytest.approx(10.6704)
     params = load_skill_parameters('escoffier', level=10)
-    assert params['attack'][2] == pytest.approx([0.652316, 0.797274])
-    assert params['burstHealPer'] == pytest.approx(3.096576)
-    assert params['burstHealFlat'] == pytest.approx(2372.936)
+    assert params['normal_attack_3_hit_1'] == pytest.approx(0.652316)
+    assert params['normal_attack_3_hit_2'] == pytest.approx(0.797274)
+    assert params['burst_heal_percent'] == pytest.approx(3.096576)
+    assert params['burst_heal_flat'] == pytest.approx(2372.936)
 
 
 @pytest.mark.parametrize('level', [0, 16, 1.5, True])
@@ -107,6 +110,6 @@ def test_native_files_match_source_hashes():
 def test_skill_array_validation():
     from gi_simulator.data.upstream import validate_skill_arrays
     validate_skill_arrays(read_skill_parameters('escoffier'))
-    for values in ([], [1] * 14, [float('nan')] * 15):
+    for values in ([], [1] * 14, [float('nan')] * 15, [[1] * 15]):
         with pytest.raises(ValueError):
             validate_skill_arrays({'burst': values})

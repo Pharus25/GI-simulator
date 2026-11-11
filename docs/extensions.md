@@ -8,7 +8,7 @@
 
 `load_character("kaeya")` 加载角色基础数据，`get_character_identity("kaeya")` 查询英文键和 ID；这两项都不要求实现或注册凯亚的技能。角色目录位于 `catalog/characters.py`，普通角色身份按需读取本地元数据，内置机制角色的身份在此集中声明，导入时不读取资源。
 
-`CharacterRegistration` 只登记已经实现的战斗机制，包括技能模块、钩子和状态/输入/报告模型。只有基础数据的队友无需注册。`resolve_character_id()` 还兼容已注册扩展的自定义英文键。
+`CharacterRegistration` 只登记已经实现的战斗机制，包括技能模块、钩子和状态/输入/报告模型。只有基础数据的队友无需注册。`resolve_character_id()` 还支持已注册扩展的自定义英文键。
 
 ## 新增角色机制
 
@@ -24,14 +24,14 @@ CHARACTER = CharacterIdentity("my_character", 12345678)  # 真实角色 ID
 
 register_character(CharacterRegistration.for_character(
     CHARACTER,
-    module="my_package.actions",  # 提供 build_effects(request)
-    definition_loader="my_package.actions:DEFINITION",
-    hooks_loader="my_package.actions:combat_hooks",
+    action_loader="my_package.mechanics:build_effects",
+    definition_loader="my_package.definition:DEFINITION",
+    hooks_loader="my_package.hooks:combat_hooks",
     state_model="my_package.models:MyState",
     input_model="my_package.models:MyInputs",
     hit_input_model="my_package.models:MyHitInputs",
     report_model="my_package.models:MyReport",
-    validate_data="my_package.actions:validate_data",
+    validate_data="my_package.validation:validate_data",
 ))
 ```
 
@@ -54,12 +54,12 @@ def cast_skill(level=10):
 
 示例中的参数位置需要按该角色的上游技能标签核对。`extra_parameters` 声明治疗、资源等额外系数的位置；实际结算可用 `DEFINITION.named_parameter("heal_percent", level)` 读取，`load_skill_parameters()` 也会从同一份声明导出该参数，通用数据读取器无需增加角色名判断。伤害组件已声明的倍率会自动导出，固定倍率组件不从上游导出。
 
-需要兼容旧字段名或多段分组时，可选填 `parameter_layout`：值用组件名或额外参数名引用来源，也可以是这些名称组成的嵌套列表。指定后仅导出该布局中的字段；省略时导出全部上游伤害组件和额外参数。爱可菲的旧字段名与普攻分组通过该布局保持兼容。
+参数导出直接使用 `components` 和 `extra_parameters` 中的语义名称；多段伤害分别导出，例如 `normal_attack_3_hit_1`、`normal_attack_3_hit_2`。
 
-动作 key 的合法性与效果结算仍由角色模块负责；定义统一生成动作的角色 key/ID。内置角色状态通过 `OwnedCharacterState` 校验其共享身份，仍拒绝其他角色作为来源。旧的 `CharacterRegistration(key, character_id, ...)` 和 `CharacterDefinition(key, character_id, ...)` 构造方式继续兼容。
+动作 key 的合法性与效果结算仍由角色模块负责；定义统一生成动作的角色 key/ID。内置角色状态通过 `OwnedCharacterState` 校验其共享身份，仍拒绝其他角色作为来源。
 
 字符串引用使用 `模块:属性` 格式，模块和回调延迟加载。也可以直接传模型类及加载回调。
-`module` 提供动作构造；`definition_loader` 返回 `CharacterDefinition`，复用倍率、来源和等级解析。
+`action_loader` 指向接收 `ActionRequest` 并返回 `ActionEffects` 的结算函数；`definition_loader` 返回 `CharacterDefinition`，复用倍率、来源和等级解析。
 `validate_data` 接收下载后的资源目录，仅在数据校验时调用。
 `energy_max` 可选，用于验证角色能量上限；特殊资源约束放在角色的 `validate_request` 中。
 
@@ -90,7 +90,7 @@ def combat_hooks():
   副属性支持攻击、防御、生命百分比、精通、充能、双暴及物理增伤；精通摘要保持固定数值。
 - `passive_validator(entry, rank)` 验证每个精炼档位并返回参数列表。
 - `summary_builder(ranks)` 返回该精炼档位的被动摘要字段。
-- 圣遗物注册提供 `min_pieces`、静态 `artifact_rules`，可用 `passive_validator(data)` 验证描述。
+- 圣遗物注册提供 `min_pieces`、`artifact_rules_loader`，可用 `passive_validator(data)` 验证描述。
 - `effect_loader` 可以是效果类或 `模块:类名`，每次分发构造独立无状态处理器。
 - `state_model`、`input_model`、`hit_input_model` 均可省略。
 
@@ -153,3 +153,32 @@ get_character_state(request, "skirk").subtlety = 45
 生命变化通知在整批目标结算后执行，先角色、后全队武器和圣遗物。
 装备观察者可通过 `hook_order` 设置阶段优先级，角色通过 `CharacterHooks.order` 设置。
 伤害、治疗通知不接受外部注入，不推进时间，不执行追加动作。
+
+## 机制声明与追踪
+
+新增实现按 `definition.py`、`buffs.py`、`mechanics.py`、`hooks.py`、`models.py`、`validation.py` 分工。
+纯 Buff 工厂放在 `buffs.py`；业务条件及变化放在具名机制函数；`hooks.py` 负责阶段顺序。
+角色动作统一从 `skills.<角色>.actions` 导入，状态和触发输入从 `models` 导入，独立机制从 `mechanics` 导入，数据检查从 `validation` 导入。武器、圣遗物也使用各自目录中的对应模块。
+
+```python
+from gi_simulator.skills.furina import actions as furina
+from gi_simulator.skills.furina.models import FurinaState
+from gi_simulator.skills.furina.mechanics import expire_furina
+from gi_simulator.equipment.weapons.azurelight.models import AzurelightState
+from gi_simulator.equipment.weapons.azurelight.hooks import Azurelight
+```
+
+角色与装备注册项均支持可选 `mechanisms_loader="my_package.definition:MECHANISMS"`。
+每条声明提供 `id`、`name`、`phase`、`condition`、`effect`、`implementation`。
+标识以注册来源为前缀，例如 `character:my_character.hp_conversion`；实现使用 `模块:函数`。
+`list_mechanisms()` 汇总这些声明；未提供机制声明的扩展不出现在目录中。
+圣遗物使用 `artifact_rules_loader="my_package.definition:ARTIFACT_RULES"` 延迟加载属性规则。
+
+追踪工具位于 `models.trace`。实际分支执行后调用 `emit_trace`，未满足相关条件时用
+`status="skipped"` 记录第一个失败原因。属性读取用 `status="info"`，不得仅因钩子被调用便记作触发。
+`register_buff_source(buff, source, mechanism_id, owner_id=...)` 关联实际 Buff 对象，
+无需改变 `collect_buffs()` 的返回类型；持久效果通过 `AppliedEffect.origin` 延续来源。
+
+可参考角色 `skills/furina/`、武器 `equipment/weapons/azurelight/`、圣遗物
+`equipment/artifacts/scroll/` 的完整分工。修改声明后运行
+`python scripts/generate_mechanism_docs.py`，并用 `--check` 验证文档同步。

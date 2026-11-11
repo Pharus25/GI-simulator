@@ -1,10 +1,11 @@
+from gi_simulator.skills.escoffier.validation import validate_data as validate_escoffier_data
 import importlib
 import json
 from pathlib import Path
 
 import pytest
 
-from gi_simulator.skills import escoffier
+from gi_simulator.skills.escoffier import actions as escoffier
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ RECORDS = [
 @pytest.mark.parametrize('character,name,rule', RECORDS)
 @pytest.mark.parametrize('level', [None, 1, 10, 15])
 def test_character_api_loads_upstream_skill(character, name, rule, level):
-    module = importlib.import_module(f'gi_simulator.skills.{character}')
+    module = importlib.import_module(f'gi_simulator.skills.{character}.actions')
     skill = getattr(module, name)(level=level)
     combat, param, element, scaling = rule
     upstream = json.loads((DATA / 'genshindb/stats/talents.json').read_text(encoding='utf-8'))
@@ -40,14 +41,6 @@ def test_character_api_loads_upstream_skill(character, name, rule, level):
 def test_typed_api_preserves_level_validation():
     with pytest.raises(ValueError, match='Skill level'):
         escoffier.burst(level=16)
-
-
-def test_string_skill_api_is_not_public():
-    import gi_simulator
-    from gi_simulator import data
-
-    assert not hasattr(gi_simulator, 'load_skill')
-    assert not hasattr(data, 'load_skill')
 
 
 def test_damage_and_cast_interfaces_share_one_character_module():
@@ -62,7 +55,7 @@ def test_damage_and_cast_interfaces_share_one_character_module():
 
 def test_handwritten_character_validates_downloaded_data():
     from gi_simulator.data.paths import genshindb_directory
-    escoffier.validate_data(genshindb_directory())
+    validate_escoffier_data(genshindb_directory())
 
 
 def test_data_reader_handles_another_character_and_rejects_missing_label(tmp_path):
