@@ -83,7 +83,7 @@ def test_invalid_skill_level(level):
         load_skill_parameters('escoffier', level=level)
 
 
-def test_snapshot_curve_coverage_and_provenance():
+def test_snapshot_curve_coverage():
     snapshot = read_character_data()
     assert 'curve_types' not in snapshot and 'character_curves' not in snapshot
     assert snapshot['characters']['10000112']['curve']['attack'] == 'GROW_CURVE_ATTACK_S5'
@@ -92,24 +92,32 @@ def test_snapshot_curve_coverage_and_provenance():
         assert props['1'] > 0 and props['4'] > 0 and props['7'] > 0
 
 
-def test_native_files_match_source_hashes():
-    import hashlib
-    import json
-    from importlib.resources import files
-
-    from gi_simulator.data.paths import genshindb_directory
-    root = genshindb_directory()
-    manifest = json.loads(root.joinpath('manifest.json').read_text(encoding='utf-8'))
-    for source in manifest['sources']:
-        assert '/theBowja/genshin-db/' in source['url']
-        raw = root.joinpath(*source['path'].split('/')).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == source['sha256']
-    assert not files('gi_simulator').joinpath('data', 'upstream.json').is_file()
-
-
 def test_skill_array_validation():
     from gi_simulator.data.upstream import validate_skill_arrays
     validate_skill_arrays(read_skill_parameters('escoffier'))
     for values in ([], [1] * 14, [float('nan')] * 15, [[1] * 15]):
         with pytest.raises(ValueError):
             validate_skill_arrays({'burst': values})
+
+
+@pytest.mark.parametrize('character', ['furina', 'skirk', 'vodyanitsa'])
+def test_description_edits_do_not_block_numeric_validation(tmp_path, character):
+    import json
+    import shutil
+    from pathlib import Path
+    from gi_simulator.extensions.registry import characters, resolve
+
+    shutil.copytree(Path(__file__).with_name('fixtures') / character, tmp_path, dirs_exist_ok=True)
+    for kind, key in [('talents', 'combat2'), ('constellations', 'c1')]:
+        path = tmp_path / f'ChineseSimplified/{kind}/{character}.json'
+        record = json.loads(path.read_text(encoding='utf-8'))
+        record[key]['description'] += '（说明文字修订）'
+        path.write_text(json.dumps(record), encoding='utf-8')
+    validate = resolve(characters()[character].validate_data)
+    validate(tmp_path)
+    path = tmp_path / 'stats/talents.json'
+    record = json.loads(path.read_text(encoding='utf-8'))
+    record[character]['combat2']['param1'] = []
+    path.write_text(json.dumps(record), encoding='utf-8')
+    with pytest.raises(ValueError):
+        validate(tmp_path)

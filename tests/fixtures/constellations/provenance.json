@@ -4,13 +4,11 @@
   "sources": [
     {
       "path": "ChineseSimplified/constellations/escoffier.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/escoffier.json",
-      "sha256": "33109fc96a67d719c6138ec9ec5b37da7336742172415358c1700a4e6b2daba8"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/escoffier.json"
     },
     {
       "path": "ChineseSimplified/constellations/skirk.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/skirk.json",
-      "sha256": "376f944f92ac420f18b81c81936fd141962c86c1973b368d25f7ff6696d1ee41"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/skirk.json"
     }
   ]
 }

@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -80,7 +79,7 @@ def download_data(ref):
             raw = response.read()
         # Unimplemented entries also need valid JSON before anything is installed.
         json.loads(raw)
-        return path, raw, dict(path=path, url=url, sha256=hashlib.sha256(raw).hexdigest())
+        return path, raw, dict(path=path, url=url)
 
     downloads = {}
     sources = []

@@ -1,5 +1,4 @@
 """Skirk's explicit state and damage arithmetic, including mixed-party interactions."""
-from gi_simulator.skills.skirk.validation import validate_data as validate_skirk_data
 from gi_simulator import SkirkInputs, SkirkHitInputs
 import copy
 import json
@@ -7,9 +6,9 @@ from pathlib import Path
 
 import pytest
 from gi_simulator import (
-    ActionRequest, Buff, EscoffierState, EquipmentState, HitContext, PartyMember,
-    SimulationRequest, SkirkState, Skill, apply_action_result, calculate_action,
-    calculate_damage, load_character, load_weapon, make_followup_request,
+    ActionRequest, EscoffierState, HitContext, PartyMember,
+    SimulationRequest, SkirkState, apply_action_result, calculate_action,
+    calculate_damage, load_character, make_followup_request,
 )
 from gi_simulator.skills.skirk import actions as skirk
 from gi_simulator.skills.escoffier import actions as escoffier
@@ -270,18 +269,6 @@ def test_explicit_single_hits_allow_c6_wither_interleaving():
         req=apply_action_result(req,step)
     req.action=skirk.cast_flash_normal_attack_3_hit_2()
     assert '凋尽' not in calculate_action(req).buff_log[0]
-
-
-def test_pinned_skirk_rules_reject_changed_descriptions(tmp_path):
-    import shutil
-    fixtures=Path(__file__).with_name('fixtures')/'skirk'
-    shutil.copytree(fixtures,tmp_path,dirs_exist_ok=True)
-    validate_skirk_data(tmp_path)
-    path=tmp_path/'ChineseSimplified/constellations/skirk.json'
-    data=json.loads(path.read_text(encoding="utf-8"));data['c1']['description']=data['c1']['description'].replace('500%','600%')
-    path.write_text(json.dumps(data))
-    with pytest.raises(ValueError,match='descriptions changed'):
-        validate_skirk_data(tmp_path)
 
 
 def test_party_skill_bonus_does_not_accumulate_in_periodic_actions():

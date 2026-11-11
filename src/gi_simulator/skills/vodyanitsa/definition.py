@@ -6,11 +6,6 @@ CHARACTER_ID = VODYANITSA.character_id
 
 LINKED_TALENT_IDS = ('N11400001', 'N11400002')
 
-DESCRIPTION_HASHES = {
-    'talents': '06d7d57ac68dc5c8a5e96cb0fb77a9c52ce0cf73ed2ab062a7f4d1971fd142ff',
-    'constellations': '1d3044a6cd3aeefe158a7b86da2d4d852490f77f4569d18eaa5fa1993f0384f1',
-}
-
 DEFINITION = CharacterDefinition.for_character(VODYANITSA, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'hydro', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'hydro', 'attack', 'normal'),

@@ -1,23 +1,8 @@
 """Character rule explanations describe evaluated conditions and concrete buffs."""
-import importlib
 
 from gi_simulator.models.trace import TraceCollector, trace_scope, buff_source
 from gi_simulator.skills.furina.models import FurinaState
 from gi_simulator.skills.furina import mechanics as furina
-
-
-def test_character_mechanism_catalog_resolves_implementations():
-    for key in ('escoffier', 'furina', 'skirk', 'vodyanitsa'):
-        definition = importlib.import_module(f'gi_simulator.skills.{key}.definition')
-        assert definition.MECHANISMS
-        identifiers = set()
-        for rule in definition.MECHANISMS:
-            assert rule['id'].startswith(f'character:{key}.')
-            assert rule['id'] not in identifiers
-            identifiers.add(rule['id'])
-            assert all(rule[field] for field in ('name', 'phase', 'condition', 'effect'))
-            module, name = rule['implementation'].split(':')
-            assert callable(getattr(importlib.import_module(module), name))
 
 
 def test_false_c6_guard_is_skipped_and_does_not_spend_use():

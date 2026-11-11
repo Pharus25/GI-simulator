@@ -1,6 +1,6 @@
 # GI Simulator
 
-要查看每个 Buff 的来源和机制触发顺序，可先阅读 [机制索引](docs/mechanisms.md) 与 [运行解释](docs/explanation.md)。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。完整运行示例：`python -m examples.explanation`。
+机制文档按 [角色](docs/characters/)、[武器](docs/weapons/)、[圣遗物](docs/artifacts/) 分类，每个条目单独生成。运行 `python scripts/generate_mechanism_docs.py` 更新文档，运行 `python scripts/generate_mechanism_docs.py --check` 检查是否同步；`docs/` 仅存放生成文件，重新生成时会清理过期 Markdown。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。
 
 源码按职责放在 `src/gi_simulator/`：`catalog/` 管理角色身份与名称解析，`extensions/` 管理机制注册，`engine/` 负责计算与状态访问，`data/` 负责数据加载和资源路径。模型、角色机制、装备与外部服务分别位于 `models/`、`skills/`、`equipment/`、`integrations/`。公开接口继续通过 `from gi_simulator import ...` 导入。
 
@@ -8,7 +8,7 @@
 
 原神伤害、治疗与显式队伍动作计算工具。支持未暴击/暴击/期望伤害、配装、命座效果、生命值变化和逐段 Buff 日志。
 
-本页以**爱可菲**为例说明项目功能。角色特有的技能、触发条件和完整示例见 [爱可菲](docs/escoffier.md)、[丝柯克](docs/skirk.md)、[芙宁娜](docs/furina.md)、[沃雅妮莎](docs/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。
+本页以**爱可菲**为例说明项目功能。角色机制见 [爱可菲](docs/characters/escoffier.md)、[丝柯克](docs/characters/skirk.md)、[芙宁娜](docs/characters/furina.md)、[沃雅妮莎](docs/characters/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。
 
 ## 1. 安装与准备数据
 
@@ -17,7 +17,7 @@
 ```bash
 python -m pip install -e .
 python scripts/update_game_data.py --skip-enka --genshindb-ref 49a6544a6c6ae36089cb42fa591fc46f01de8bcf
-python -m examples.single_hit
+python -m examples.escoffier
 ```
 
 固定版本便于复现。首次使用必须下载数据；之后计算使用本地资源。需要 Enka 展柜导入时，运行完整更新命令下载 Enka 资源：
@@ -26,7 +26,7 @@ python -m examples.single_hit
 python scripts/update_game_data.py --genshindb-ref 49a6544a6c6ae36089cb42fa591fc46f01de8bcf
 ```
 
-省略 `--genshindb-ref` 更新到上游最新版本；描述校验失败时需先核对机制变化，不能跳过校验。更新前关闭运行中的模拟。genshin-db 默认保存在 `assets/genshindb/`，Enka 资源在 `.enka_py/assets/`。
+省略 `--genshindb-ref` 更新到上游最新版本；数值或必要字段校验失败时需先核对数据与机制变化。更新前关闭运行中的模拟。genshin-db 默认保存在 `assets/genshindb/`，Enka 资源在 `.enka_py/assets/`。
 
 每次更新都会从上游目录发现并下载**全部角色、武器和圣遗物**，包括未注册战斗机制的条目。同步范围为简体中文的角色资料、天赋、命座、武器、圣遗物，以及对应的 `stats` 数值表、`curve` 成长曲线、`index` 索引、`image` 图片映射、`url` 链接和 `version` 版本 JSON。上游新增条目会在下次更新时自动下载，无需先注册到模拟器；数据齐全后，技能和装备的战斗机制仍需在项目中实现。
 
@@ -36,7 +36,7 @@ python scripts/update_game_data.py --genshindb-ref 49a6544a6c6ae36089cb42fa591fc
 python scripts/update_game_data.py --skip-enka
 ```
 
-所有文件使用同一上游提交，来源和 SHA-256 写入 `manifest.json`。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
+所有文件使用同一上游提交，版本和来源链接写入 `manifest.json`。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
 
 使用自定义资源目录时，在更新和计算前都设置：
 
@@ -244,7 +244,7 @@ health_request, events, effects = apply_health_changes(health_request, [
 ])
 ```
 
-`source_id` 和 `target_id` 必须属于队伍，`amount` 为实际输入变化量：伤害/扣血负数，治疗正数。该接口不计算敌方攻击公式；返回的额外效果需由调用方保存和处理。生命值联动及专武资格的具体使用见 [芙宁娜](docs/furina.md)。
+`source_id` 和 `target_id` 必须属于队伍，`amount` 为实际输入变化量：伤害/扣血负数，治疗正数。该接口不计算敌方攻击公式；返回的额外效果需由调用方保存和处理。生命值联动及专武资格的具体使用见 [芙宁娜](docs/characters/furina.md)。
 
 ## 7. 装备条件、切人与效果到期
 
@@ -320,23 +320,16 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 `to_display_json()`/`to_display_dict()` 用于阅读；`model_dump()` 是原始结构。保存武器和圣遗物配置使用 `model_dump_json()`，不要拿包含额外说明字段的展示摘要反向构造配置。
 
-## 9. 运行更多示例
+## 9. 运行角色示例
 
 ```bash
-python -m examples.single_hit
-python -m examples.healing
-python -m examples.skill_action
-python -m examples.artifacts
-python -m examples.weapons
-python -m examples.constellations
 python -m examples.escoffier
+python -m examples.skirk
+python -m examples.furina
 python -m examples.vodyanitsa
 ```
 
-角色专属参数与运行方式：[爱可菲](docs/escoffier.md) · [丝柯克](docs/skirk.md) · [芙宁娜](docs/furina.md) · [沃雅妮莎](docs/vodyanitsa.md)。
-
-统一反应类型、回能结果与角色扩展接口：[事件说明](docs/events.md)。
-
+角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md)。示例代码位于 `examples/` 对应角色文件中。
 
 ## 10. 属性快照与角色状态
 
@@ -365,6 +358,5 @@ report = get_character_report(action_result, "escoffier")
 ```
 
 状态助手可读取 `ActionRequest` 或 `ActionResult`，报告助手读取 `ActionResult`。它们返回现有对象，未初始化的状态或未产生的报告抛出 `KeyError`。底层字典仍以整数 ID 为键，直接下标访问时使用 ID；输入可写 `character_states={"escoffier": state}`。沃雅妮莎星扩散修正可用 `get_character_report(result, "vodyanitsa").stellar_modifiers` 读取。
-新增内容的注册、状态模型和通知约定见 [扩展开发说明](docs/extensions.md)。
 
 角色数据与战斗机制分开管理：`get_character_identity("kaeya")` 查询身份，`load_character("kaeya")` 加载基础面板，均不要求技能注册。内置机制的身份集中声明；注册项和技能定义通过 `for_character()` 引用同一身份，动作由 `CharacterDefinition.action()` 构造。只有实现了专属机制的角色才需要注册。

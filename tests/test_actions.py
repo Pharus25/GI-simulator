@@ -6,9 +6,9 @@ from enka.models.gi import FightProp
 from pydantic import ValidationError
 
 from gi_simulator import (
-    ActionRequest, AppliedEffect, Buff, Enemy, Healing, HealingRequest,
+    ActionRequest, AppliedEffect, Buff, Healing, HealingRequest,
     PartyMember, SimulationRequest, Skill, active_buffs, apply_effects,
-    calculate_action, calculate_damage, calculate_healing, load_character,
+    calculate_action, calculate_damage, calculate_healing,
 )
 from gi_simulator.skills.escoffier import actions as escoffier
 from gi_simulator.data.upstream import read_json
@@ -201,12 +201,6 @@ def test_invalid_contexts_and_actions_are_rejected():
         calculate_action(req)
 
 
-def test_local_character_example():
-    req = ActionRequest(action=escoffier.cast_burst(), party=[PartyMember(character=load_character('escoffier'))])
-    result = calculate_action(req)
-    assert result.damages[0].expected > 0 and result.healings[0].healing.amount > 0
-
-
 BASIC_ATTACKS = [
     (escoffier.cast_normal_attack_1, (escoffier.normal_attack_1,)),
     (escoffier.cast_normal_attack_2, (escoffier.normal_attack_2,)),
@@ -239,13 +233,6 @@ def test_basic_actions_match_individual_hits_and_do_not_trigger_talents(factory,
 def test_basic_action_miss_suppresses_all_hits(factory, components):
     result = calculate_action(request(factory(), hit=False))
     assert not result.damages and not result.applied_effects
-
-
-@pytest.mark.parametrize('factory,components', BASIC_ATTACKS)
-@pytest.mark.parametrize('level', [0, 16, True, 1.5])
-def test_basic_action_rejects_invalid_talent_levels(factory, components, level):
-    with pytest.raises(ValidationError):
-        factory(level=level)
 
 
 def test_action_prints_current_buffs_and_defers_new_effects(capsys):

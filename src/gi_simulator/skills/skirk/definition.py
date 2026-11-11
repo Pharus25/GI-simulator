@@ -66,11 +66,6 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
 
 talent_level = DEFINITION.talent_level
 
-_RULE_SIGNATURES = {
-    'talents': 'd82a5cd2f32413603eb0fcf548293e67065cb95f42a466c38a3f8642103e896a',
-    'constellations': '8374f5c2db01989a3378bf15dbaf11eab01f2923e4cc9b65805aaaf60db1eb50'
-}
-
 # 业务代码只引用语义名，上游 param 位置集中维护。
 PARAMETERS = {
     'flash_duration': ('combat2', 'param13'),

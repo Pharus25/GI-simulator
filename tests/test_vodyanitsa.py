@@ -3,7 +3,6 @@ from gi_simulator.skills.vodyanitsa.definition import DEFINITION
 from gi_simulator.skills.vodyanitsa.validation import validate_data as validate_vodyanitsa_data
 from gi_simulator import TenacityInputs
 from gi_simulator.skills.vodyanitsa.models import VodyanitsaReport
-import hashlib
 import json
 from pathlib import Path
 import pytest
@@ -51,13 +50,10 @@ def test_components_from_pinned_fixture(key, level):
     assert s.element.name == 'HYDRO'
 
 
-def test_fixture_validation_and_sources():
+def test_fixture_validation_and_parameters():
     validate_vodyanitsa_data(FIXTURES)
     assert load_constellations(ID)['name'] == '沃雅妮莎'
     assert load_skill_parameters('vodyanitsa')['heal_percent'] == DEFINITION.parameter('combat2', 'param6', 10)
-    provenance = json.loads((FIXTURES / 'provenance.json').read_text())
-    for source in provenance['sources']:
-        assert hashlib.sha256((FIXTURES / source['path']).read_bytes()).hexdigest() == source['sha256']
 
 
 @pytest.mark.parametrize('cons', range(7))
@@ -258,17 +254,12 @@ def test_four_member_team_with_equipment(set_key):
     assert r.character_states[10000089].fanfare > 0
 
 
-@pytest.mark.parametrize('kind', ['talents', 'constellations', 'linked_reference'])
-def test_changed_role_descriptions_rejected(tmp_path, kind):
+def test_changed_linked_talent_reference_rejected(tmp_path):
     import shutil
     shutil.copytree(FIXTURES, tmp_path, dirs_exist_ok=True)
-    folder = 'talents' if kind == 'linked_reference' else kind
-    path = tmp_path / f'ChineseSimplified/{folder}/vodyanitsa.json'
+    path = tmp_path / 'ChineseSimplified/talents/vodyanitsa.json'
     record = json.loads(path.read_text(encoding='utf-8'))
-    if kind == 'linked_reference':
-        record['passive2']['descriptionRaw'] = record['passive2']['descriptionRaw'].replace('N11400001', 'N00000000')
-    else:
-        record['combat2' if kind == 'talents' else 'c1']['description'] = 'changed'
+    record['passive2']['descriptionRaw'] = record['passive2']['descriptionRaw'].replace('N11400001', 'N00000000')
     path.write_text(json.dumps(record), encoding='utf-8')
-    with pytest.raises(ValueError, match='changed'):
+    with pytest.raises(ValueError, match='linked talent references changed'):
         validate_vodyanitsa_data(tmp_path)

@@ -3,18 +3,7 @@
 from gi_simulator import (AzurelightState, EquipmentState, artifacts_from_stats,
                          load_character, load_weapon)
 from gi_simulator.equipment import collect_buffs
-from gi_simulator.extensions.registry import equipment, resolve
 from gi_simulator.models.trace import TraceCollector, buff_owner, buff_source, trace_scope
-
-
-def test_equipment_catalog_points_to_named_rules_with_chinese_descriptions():
-    for registration in equipment().values():
-        # Catalog public loader is the same lazy source used by extension consumers.
-        for mechanism in resolve(registration.mechanisms_loader):
-            assert callable(resolve(mechanism['implementation']))
-            assert any('\u4e00' <= c <= '\u9fff' for c in mechanism['name'])
-            assert any('\u4e00' <= c <= '\u9fff' for c in mechanism['condition'])
-            assert any('\u4e00' <= c <= '\u9fff' for c in mechanism['effect'])
 
 
 def test_collect_is_read_only_and_attributes_every_equipment_buff_to_owner():

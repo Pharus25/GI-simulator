@@ -1,14 +1,11 @@
-"""Data updates use the existing versioned genshin-db download path."""
-import hashlib
+"""Artifact metadata validation and builds without set effects."""
 import json
 from pathlib import Path
-from urllib.error import URLError
 
 import pytest
 
 from gi_simulator import artifacts_from_stats
 from gi_simulator.data import artifacts as artifact_data
-from scripts import update_game_data as updater
 
 ARTIFACT_PATH = 'ChineseSimplified/artifacts/goldentroupe.json'
 FIXTURE = Path(__file__).with_name('fixtures') / 'goldentroupe.json'
@@ -53,37 +50,3 @@ def test_scatter_build_does_not_require_artifact_metadata(monkeypatch):
     monkeypatch.setattr(artifact_data, 'read_json', lambda *a, **k: pytest.fail('Scatter needs only constants'))
     config = artifacts_from_stats(main_stats=dict(sands='attack_percent', goblet='cryo_damage_bonus', circlet='crit_damage'), substats={})
     assert config.to_display_dict()['set_effects'] == []
-
-
-def test_updater_downloads_artifact_at_same_revision_and_records_hash(tmp_path, monkeypatch, mock_upstream_downloads):
-    payload = FIXTURE.read_bytes()
-    calls = mock_upstream_downloads({ARTIFACT_PATH: payload})
-    monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
-    updater.main()
-    assert calls.count(ARTIFACT_PATH) == 1
-    assert (tmp_path / ARTIFACT_PATH).read_bytes() == payload
-    manifest = json.loads((tmp_path / 'manifest.json').read_text(encoding='utf-8'))
-    source = next(item for item in manifest['sources'] if item['path'] == ARTIFACT_PATH)
-    assert source['sha256'] == hashlib.sha256(payload).hexdigest()
-    assert manifest['ref'] == 'ab' * 20
-    artifact_data.validate_artifact_data(tmp_path)
-
-
-@pytest.mark.parametrize('failure_kind', ['network', 'validation'])
-def test_failed_update_preserves_previous_data(tmp_path, monkeypatch, failure_kind, mock_upstream_downloads):
-    marker = tmp_path / 'manifest.json'
-    marker.write_text('previous manifest')
-    path = tmp_path / ARTIFACT_PATH
-    path.parent.mkdir(parents=True)
-    path.write_bytes(FIXTURE.read_bytes())
-    before = path.read_bytes()
-    malformed = json.loads(FIXTURE.read_text(encoding='utf-8'))
-    malformed['id'] = 1
-    mock_upstream_downloads({ARTIFACT_PATH: URLError('offline')
-                             if failure_kind == 'network' else json.dumps(malformed).encode()})
-    monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka', '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
-    with pytest.raises(SystemExit) as error:
-        updater.main()
-    assert error.value.code == 2
-    assert marker.read_text() == 'previous manifest'
-    assert path.read_bytes() == before

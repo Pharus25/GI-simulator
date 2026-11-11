@@ -3,33 +3,27 @@
   "sources": [
     {
       "path": "ChineseSimplified/characters/furina.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/characters/furina.json",
-      "sha256": "da68f2b4a4239da9aaa0b6908604daaa6007c76c8a5336e72fe3bab1073e46be"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/characters/furina.json"
     },
     {
       "path": "ChineseSimplified/talents/furina.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/talents/furina.json",
-      "sha256": "46d27e4f7158e1c50eec53b3f0eb5c5e943ac848003b449fa16723cabc8662bd"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/talents/furina.json"
     },
     {
       "path": "ChineseSimplified/constellations/furina.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/furina.json",
-      "sha256": "998aa5de9b08a73caac193ee4d569ab7b2e51596e7d4d79a838f720be987b318"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/furina.json"
     },
     {
       "path": "ChineseSimplified/weapons/splendoroftranquilwaters.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/splendoroftranquilwaters.json",
-      "sha256": "7e53a2a070e724ce788675deeca840fcd98c50cddb25aa5e0857f5f74d6b6bd4"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/splendoroftranquilwaters.json"
     },
     {
       "path": "stats/talents.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/talents.json",
-      "sha256": "a6e87c30c325f6dd5f7441cbeded21b329175286c92bfd9757ce9be2680048d7"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/talents.json"
     },
     {
       "path": "stats/weapons.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json",
-      "sha256": "2d4952882fd9954e5f5b08ca21f4c8cb641c6b01e6b5dde311f2c5477493db15"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json"
     }
   ],
   "fixtures": {

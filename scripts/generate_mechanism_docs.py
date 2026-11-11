@@ -1,4 +1,4 @@
-"""Generate the mechanism index from registered declarations.
+"""Generate the mechanism references grouped by character, weapon and artifact.
 
 Run from the repository root: python scripts/generate_mechanism_docs.py [--check]
 """
@@ -19,43 +19,54 @@ def cell(value: str) -> str:
     return value.replace('|', '\\|').replace('\n', ' ')
 
 
-def render() -> str:
+def render() -> dict[Path, str]:
     groups = defaultdict(list)
     for rule in list_mechanisms():
         groups[rule.source].append(rule)
-    lines = [
-        '# 机制索引', '',
-        '此文件由 `python scripts/generate_mechanism_docs.py` 从各模块的 '
-        '`definition.py` 生成。修改规则说明后请重新生成；`--check` 可检查是否同步。', '',
-        '条件与结果列用于阅读，实际执行以链接的函数为准。'
-        '运行轨迹用相同的机制标识关联此目录，详见 [解释与追踪](explanation.md)。', '',
-    ]
+    documents = {}
+    folders = {'character': 'characters', 'weapon': 'weapons', 'artifact': 'artifacts'}
     for source, rules in groups.items():
-        lines += [f'## {source}', '', '| 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |',
-                  '| --- | --- | --- | --- | --- |']
+        kind, key = source.split(':', 1)
+        lines = [
+            f'# {source} 机制', '',
+            '此文件由 `python scripts/generate_mechanism_docs.py` 从各模块的 '
+            '`definition.py` 生成。修改规则说明后请重新生成；`--check` 可检查是否同步。', '',
+            '条件与结果列用于阅读，实际执行以链接的函数为准。'
+            '运行轨迹使用相同的机制标识。', '',
+            '| 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |',
+            '| --- | --- | --- | --- | --- |',
+        ]
         for rule in rules:
             module, name = rule.implementation.split(':', 1)
-            path = '../src/' + module.replace('.', '/') + '.py'
+            path = '../../src/' + module.replace('.', '/') + '.py'
             lines.append('| ' + ' | '.join([
                 f'`{cell(rule.id)}`<br>{cell(rule.name)}', cell(rule.phase),
                 cell(rule.condition), cell(rule.effect), f'[{name}]({path})',
             ]) + ' |')
         lines.append('')
-    return '\n'.join(lines)
+        documents[Path(folders[kind]) / f'{key}.md'] = '\n'.join(lines)
+    return documents
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    output = ROOT / 'docs' / 'mechanisms.md'
-    content = render()
+    directory = ROOT / 'docs'
+    documents = {directory / path: content for path, content in render().items()}
+    stale = set(directory.rglob('*.md')) - documents.keys()
     if args.check:
-        if not output.exists() or output.read_text(encoding='utf-8') != content:
+        if stale or any(not path.exists() or path.read_text(encoding='utf-8') != content
+                        for path, content in documents.items()):
             print('机制文档未同步，请运行 python scripts/generate_mechanism_docs.py', file=sys.stderr)
             return 1
     else:
-        output.write_text(content, encoding='utf-8')
+        for path, content in documents.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding='utf-8')
+        # docs/ is exclusively generated; remove references to deleted registrations.
+        for path in stale:
+            path.unlink()
     return 0
 
 

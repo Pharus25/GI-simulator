@@ -1,5 +1,4 @@
 import io
-import hashlib
 import json
 import subprocess
 from urllib.error import URLError
@@ -216,7 +215,7 @@ def test_full_update_installs_all_files_with_provenance(upstream_files, monkeypa
     for source in manifest['sources']:
         raw = (output / source['path']).read_bytes()
         assert raw == upstream_files[source['path']]
-        assert source['sha256'] == hashlib.sha256(raw).hexdigest()
+        assert set(source) == {'path', 'url'}
         assert f'/{"ab" * 20}/src/data/{source["path"]}' in source['url']
 
 
@@ -226,6 +225,11 @@ def test_failed_full_update_preserves_installed_files(upstream_files, monkeypatc
     output.mkdir()
     marker = output / 'manifest.json'
     marker.write_text('old manifest', encoding='utf-8')
+    for path in upstream_files:
+        target = output / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'old data')
+    before = {p.relative_to(output): p.read_bytes() for p in output.rglob('*') if p.is_file()}
 
     def validate(stage):
         if failure == 'validation':
@@ -244,6 +248,33 @@ def test_failed_full_update_preserves_installed_files(upstream_files, monkeypatc
     with pytest.raises(SystemExit) as exc:
         updater.main()
     assert exc.value.code == 2
-    assert marker.read_text(encoding='utf-8') == 'old manifest'
-    assert list(output.iterdir()) == [marker]
+    assert {p.relative_to(output): p.read_bytes() for p in output.rglob('*') if p.is_file()} == before
     assert list(tmp_path.iterdir()) == [output]
+
+
+def test_downloaded_data_passes_real_validators(tmp_path, monkeypatch, upstream_files):
+    from pathlib import Path
+    from gi_simulator.data.weapons import weapon_paths
+    from gi_simulator.data.constellations import constellation_paths
+    from gi_simulator.data.artifacts import ARTIFACT_SETS
+    from gi_simulator.extensions.registry import characters
+
+    root = Path(__file__).resolve().parents[1] / 'assets/genshindb'
+    fixtures = Path(__file__).with_name('fixtures')
+    paths = set(weapon_paths()) | set(constellation_paths())
+    paths.update(('stats/characters.json', 'stats/talents.json', 'curve/characters.json'))
+    paths.update(f'ChineseSimplified/talents/{key}.json' for key in characters())
+    paths.update(f'ChineseSimplified/artifacts/{key}.json' for key in ARTIFACT_SETS)
+    paths.update(path.relative_to(root).as_posix()
+                 for path in (root / 'ChineseSimplified/characters').glob('*.json'))
+    upstream_files.clear()
+    for path in paths:
+        candidates = [fixtures / kind / path for kind in ('weapons', 'constellations')]
+        source = next((candidate for candidate in candidates if candidate.is_file()), root / path)
+        upstream_files[path] = source.read_bytes()
+    monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka',
+                        '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
+    updater.main()
+    manifest = json.loads((tmp_path / 'manifest.json').read_text(encoding='utf-8'))
+    assert [source['path'] for source in manifest['sources']] == sorted(paths)
+    updater.validate_data(tmp_path)

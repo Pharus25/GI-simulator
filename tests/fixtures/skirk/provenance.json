@@ -4,40 +4,33 @@
   "sources": [
     {
       "path": "ChineseSimplified/talents/skirk.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/talents/skirk.json",
-      "sha256": "fe430474d731049134bc7f5b334087d97c157ba37686993d34ebb3ef4c913de3"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/talents/skirk.json"
     },
     {
       "path": "ChineseSimplified/constellations/skirk.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/skirk.json",
-      "sha256": "376f944f92ac420f18b81c81936fd141962c86c1973b368d25f7ff6696d1ee41"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/constellations/skirk.json"
     },
     {
       "path": "ChineseSimplified/weapons/azurelight.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/azurelight.json",
-      "sha256": "b73fb61c361e88ba9bb033703eecc99555bb29a069c979c9d78f50ea1c13c3b7"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/weapons/azurelight.json"
     },
     {
       "path": "ChineseSimplified/artifacts/finaleofthedeepgalleries.json",
-      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/artifacts/finaleofthedeepgalleries.json",
-      "sha256": "ac91359d27fea80cd4096a8053d331969dc6aca629fabcde24c58f2249a5a689"
+      "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/ChineseSimplified/artifacts/finaleofthedeepgalleries.json"
     },
     {
       "path": "stats/talents.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/talents.json",
-      "sha256": "a6e87c30c325f6dd5f7441cbeded21b329175286c92bfd9757ce9be2680048d7",
       "subset": "skirk"
     },
     {
       "path": "stats/weapons.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/weapons.json",
-      "sha256": "2d4952882fd9954e5f5b08ca21f4c8cb641c6b01e6b5dde311f2c5477493db15",
       "subset": "azurelight"
     },
     {
       "path": "stats/characters.json",
       "url": "https://raw.githubusercontent.com/theBowja/genshin-db/49a6544a6c6ae36089cb42fa591fc46f01de8bcf/src/data/stats/characters.json",
-      "sha256": "00c40710eba757f5f6cf1fefc3f13905204b9381798310726a81082435f6035c",
       "subset": "skirk"
     }
   ]

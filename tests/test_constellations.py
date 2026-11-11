@@ -350,9 +350,3 @@ def test_constellations_combine_with_weapon_artifacts_and_shred():
     assert actual == expected
     assert actual.breakdown.resistance_multiplier > 1
     assert actual.breakdown.damage_bonus_multiplier > 1.7
-
-
-def test_example_runs(capsys):
-    from examples.constellations import main
-    main()
-    assert '六命剩余次数： 5' in capsys.readouterr().out

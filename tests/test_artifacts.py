@@ -128,12 +128,6 @@ def test_mains_must_be_explicit_and_allowed(mains):
         artifacts_from_stats(main_stats=mains, substats={})
 
 
-@pytest.mark.parametrize('count,bonus', [(1, 0), (2, .2), (3, .2), (4, .45), (5, .45)])
-def test_troupe_thresholds_once(count, bonus):
-    result = hit(build(sets={'goldentroupe': count}))
-    assert result.breakdown.damage_bonus_multiplier == pytest.approx(1.466 + bonus)
-
-
 def test_set_aliases_scatter_and_unsupported_sets():
     for key in ('黄金剧团', 'goldentroupe', 15032, '15032'):
         assert build(sets={key: 4}).sets == {'goldentroupe': 4}
@@ -142,11 +136,6 @@ def test_set_aliases_scatter_and_unsupported_sets():
                  {'goldentroupe': 2, 15032: 2}, {'gladiatorsfinale': 2}, {15001: 1}):
         with pytest.raises(ValueError):
             build(sets=sets)
-
-
-@pytest.mark.parametrize('damage_type,bonus', [('normal', 0), ('charged', 0), ('plunge', 0), ('skill', .45), ('burst', 0), (None, 0)])
-def test_troupe_only_applies_to_skill_damage(damage_type, bonus):
-    assert hit(build(sets={'goldentroupe': 4}), damage_type=damage_type).breakdown.damage_bonus_multiplier == pytest.approx(1.466 + bonus)
 
 
 def test_explicit_typed_damage_buff_does_not_affect_healing():

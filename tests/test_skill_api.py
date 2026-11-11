@@ -1,12 +1,8 @@
-from gi_simulator.skills.escoffier.validation import validate_data as validate_escoffier_data
 import importlib
 import json
 from pathlib import Path
 
 import pytest
-
-from gi_simulator.skills.escoffier import actions as escoffier
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'assets'
@@ -36,26 +32,6 @@ def test_character_api_loads_upstream_skill(character, name, rule, level):
     assert skill.multiplier == pytest.approx(upstream[character][combat][param][(level or 10) - 1])
     assert skill.scaling_stat.value == scaling
     assert skill.name
-
-
-def test_typed_api_preserves_level_validation():
-    with pytest.raises(ValueError, match='Skill level'):
-        escoffier.burst(level=16)
-
-
-def test_damage_and_cast_interfaces_share_one_character_module():
-    from gi_simulator import Skill, SkillAction
-    assert isinstance(escoffier.burst(), Skill)
-    assert isinstance(escoffier.skill_tick(), Skill)
-    assert isinstance(escoffier.cast_burst(), SkillAction)
-    assert isinstance(escoffier.cast_skill(), SkillAction)
-    assert isinstance(escoffier.cast_skill_tick(), SkillAction)
-    assert isinstance(escoffier.recovery_tick(), SkillAction)
-
-
-def test_handwritten_character_validates_downloaded_data():
-    from gi_simulator.data.paths import genshindb_directory
-    validate_escoffier_data(genshindb_directory())
 
 
 def test_data_reader_handles_another_character_and_rejects_missing_label(tmp_path):

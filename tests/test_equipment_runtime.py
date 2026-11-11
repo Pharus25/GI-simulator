@@ -1,5 +1,4 @@
 """Equipment dispatch, pure reads, explicit switches and independent owner states."""
-from gi_simulator import AzurelightState, FinaleState
 import pytest
 
 from gi_simulator import (
@@ -28,17 +27,27 @@ def golden_request():
     ])
 
 
-@pytest.mark.parametrize('count', [2, 3, 4, 5])
-@pytest.mark.parametrize('off_field,recent', [(False, False), (True, False), (False, True), (True, True)])
-@pytest.mark.parametrize('kind', ['skill', 'burst'])
-def test_golden_conditions_and_piece_threshold(count, off_field, recent, kind):
+@pytest.mark.parametrize('count,off_field,recent,kind,bonus', [
+    (1, True, True, 'skill', 0),
+    (2, True, True, 'skill', .2),
+    (3, False, False, 'skill', .2),
+    (4, False, False, 'skill', .45),
+    (5, False, False, 'skill', .45),
+    (4, True, False, 'skill', .7),
+    (4, False, True, 'skill', .7),
+    (4, True, True, 'skill', .7),
+    (4, True, True, 'normal', 0),
+    (4, True, True, 'charged', 0),
+    (4, True, True, 'plunge', 0),
+    (4, True, True, 'burst', 0),
+    (4, True, True, None, 0),
+])
+def test_golden_conditions_and_piece_threshold(count, off_field, recent, kind, bonus):
     state = EquipmentState(effects={'artifact:goldentroupe': GoldenTroupeState(recent_switch=recent)})
     character = load_character('escoffier')
     result = calculate_damage(SimulationRequest(
         character=character, artifacts=build(count=count), off_field=off_field, equipment_state=state,
         skill=Skill(name='test', element='cryo', damage_type=kind, multiplier=100)))
-    bonus = (0.2 + (0.25 if count >= 4 else 0) +
-             (0.25 if count >= 4 and (off_field or recent) else 0)) if kind == 'skill' else 0
     assert result.breakdown.damage_bonus_multiplier == pytest.approx(1 + .466 + bonus)
 
 

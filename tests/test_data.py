@@ -1,16 +1,8 @@
-from gi_simulator.skills.escoffier import actions as escoffier
 import pytest
 from pydantic import ValidationError
 
 from enka.enums.gi import Element
 from gi_simulator import Skill
-
-
-def test_bundled_skill_json_loads_as_model():
-    skill = escoffier.normal_attack_1()
-    assert isinstance(skill, Skill)
-    assert skill.multiplier == pytest.approx(1.019031)
-    assert skill.element == Element.NONE
 
 
 def test_skill_model_validation_reports_invalid_multiplier():

@@ -46,12 +46,6 @@ def parameter(name: str, level: int) -> float:
     combat, upstream_name = PARAMETERS[name]
     return DEFINITION.parameter(combat, upstream_name, level)
 
-RULE_SIGNATURES = {
-    "talents": "c41657e595866a548925908281f8063ae0708b7357cfed797b1aa4279e79858a",
-    "constellations": "2719a897f9e9c57d764286b5904977ef36960bc5a1c46b979c62737615a4ae25",
-}
-
-
 # 角色机制目录：条件、效果与对应业务实现。
 
 
