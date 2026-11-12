@@ -1,6 +1,6 @@
 """Character rule explanations describe evaluated conditions and concrete buffs."""
 
-from gi_simulator.models.trace import TraceCollector, trace_scope, buff_source
+from gi_simulator.engine.action_log import TraceCollector, trace_scope, buff_source
 from gi_simulator.skills.furina.models import FurinaState
 from gi_simulator.skills.furina import mechanics as furina
 
@@ -58,7 +58,7 @@ def test_expiry_is_explained_without_mutating_the_carried_state():
 
 
 def test_character_buff_reads_keep_owner_without_retriggering_mechanisms():
-    from gi_simulator.models.trace import buff_owner
+    from gi_simulator.engine.action_log import buff_owner
     from gi_simulator.skills.furina.buffs import fanfare_bonus
     collector = TraceCollector('full')
     with trace_scope(collector):

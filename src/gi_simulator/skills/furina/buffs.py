@@ -1,7 +1,7 @@
 """芙宁娜的纯增益构造；输入为已解析的数值。"""
 from gi_simulator.catalog.characters import FURINA
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.trace import register_buff_source
+from gi_simulator.engine.action_log import register_buff_source
 
 
 def fanfare_bonus(fanfare: float, damage_per_point: float, healing_per_point: float) -> Buff:

@@ -227,8 +227,9 @@ from gi_simulator import initialize_health
 health_request = initialize_health(request, ratios={"escoffier": 0.5})
 health_request.action = escoffier.cast_burst()
 health_result = calculate_action(health_request)
+names = {member.character.id: member.character.name for member in health_request.party}
 for event in health_result.health_events:
-    print(event.target_id, event.before, event.after, event.effective, event.overflow)
+    print(names[event.target_id], event.before, event.after, event.effective, event.overflow)
 health_request = apply_action_result(health_request, health_result)
 ```
 
@@ -318,6 +319,8 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 `calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益，以及状态变化、新效果和回能事件。基础面板与武器基础属性不作为 Buff 重复列出。
 
+日志生成、角色名称显示和运行追踪统一在 `engine/action_log.py` 中实现；`models/trace.py` 仅定义追踪记录 `TraceEntry` 和增益来源 `BuffOrigin`。
+
 `to_display_json()`/`to_display_dict()` 用于阅读；`model_dump()` 是原始结构。保存武器和圣遗物配置使用 `model_dump_json()`，不要拿包含额外说明字段的展示摘要反向构造配置。
 
 ## 9. 运行角色示例
@@ -330,6 +333,8 @@ python -m examples.vodyanitsa
 ```
 
 角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md)。示例代码位于 `examples/` 对应角色文件中。
+
+丝柯克示例直接修改文件顶部的 `CONSTELLATION`（命座）、`REFINEMENT`（武器精炼）和 `PRINT_BUFFS`（日志开关），无需命令行参数。爱可菲、丝柯克和沃雅妮莎示例通过 `calculate_action(..., print_buffs=True)` 的公共入口输出动作日志；爱可菲示例同时保留伤害与治疗对照表，芙宁娜示例输出气氛值、伤害和生命变化摘要。
 
 ## 10. 属性快照与角色状态
 

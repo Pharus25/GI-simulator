@@ -3,7 +3,7 @@
 from gi_simulator import (AzurelightState, EquipmentState, artifacts_from_stats,
                          load_character, load_weapon)
 from gi_simulator.equipment import collect_buffs
-from gi_simulator.models.trace import TraceCollector, buff_owner, buff_source, trace_scope
+from gi_simulator.engine.action_log import TraceCollector, buff_owner, buff_source, trace_scope
 
 
 def test_collect_is_read_only_and_attributes_every_equipment_buff_to_owner():

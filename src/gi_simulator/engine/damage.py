@@ -1,5 +1,5 @@
 """Single-hit damage calculation, split into one helper per damage stage."""
-from gi_simulator.models.trace import explained, emit_trace
+from gi_simulator.engine.action_log import explained, emit_trace
 
 from typing import Any, Mapping, Optional, Tuple
 

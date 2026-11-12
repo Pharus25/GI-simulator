@@ -3,7 +3,7 @@ from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.weapons import validate_weapon_target
 from .types import EquipmentContext, EquipmentEffects
-from gi_simulator.models.trace import trace_scope
+from gi_simulator.engine.action_log import trace_scope
 from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 
 

@@ -269,7 +269,7 @@ def validate_switch(request, active_index):
 
 def skill_level_bonuses(request):
     eligible = {m.character.element.name for m in request.party} == {"CRYO", "HYDRO"}
-    from gi_simulator.models.trace import emit_trace
+    from gi_simulator.engine.action_log import emit_trace
     emit_trace('talent_bonus_read', 'character:skirk', '诸武相授：读取全队水冰元素条件',
                mechanism_id='character:skirk.team_talent',
                status='info' if eligible else 'skipped', skill_level_bonus=1 if eligible else 0)
@@ -390,7 +390,7 @@ def c6_on_incoming_hit(state, effects, cons, incoming_damage, *, event, enqueue)
 
 def record_rule(key, applied, message, **details):
     """仅在业务规则判断之后记录实际效果；不将阶段调用视为触发。"""
-    from gi_simulator.models.trace import emit_trace
+    from gi_simulator.engine.action_log import emit_trace
     emit_trace('character_mechanism', 'character:skirk', message,
                mechanism_id='character:skirk.' + key,
                status='triggered' if applied else 'skipped', owner_id=ID, **details)

@@ -2,8 +2,9 @@
 from enka.enums.gi import Element
 from gi_simulator import (ActionRequest, PartyMember, Buff, Skill, SimulationRequest,
     calculate_action, calculate_damage, apply_action_result, switch_active_member)
-from gi_simulator.models.trace import (TraceCollector, emit_trace, trace_scope,
-    register_buff_source, copy_buff_source)
+from gi_simulator.engine.action_log import (
+    TraceCollector, emit_trace, trace_scope, register_buff_source, copy_buff_source,
+)
 from enka_helpers import make_character
 
 
@@ -157,3 +158,64 @@ def test_readable_timeline_distinguishes_usage_and_snapshot_without_losing_data(
     assert '0.2' in short and 'crit_rate' not in short
     assert 'crit_rate' in format_trace([entry], include_details=True)
     assert entry.details['buff']['crit_rate'] == 0
+
+
+def test_serialized_timeline_uses_names_without_rewriting_numeric_events():
+    from gi_simulator import TraceEntry, ReactionEvent, format_trace
+    req = request()
+    req.party[0].character.name = '施法者'
+    teammate = make_character()
+    teammate.id, teammate.name = 2, '队友'
+    req.party.append(PartyMember(character=teammate))
+    req.combat_events = [ReactionEvent(source_id=2, reaction='freeze', elements=['hydro', 'cryo'])]
+    result = calculate_action(request=req)
+    entries = [TraceEntry.model_validate_json(entry.model_dump_json()) for entry in result.trace]
+    before = [entry.model_dump() for entry in entries]
+    event = next(entry for entry in entries if entry.kind == 'combat_event')
+    assert event.source == '2' and event.details['event']['source_id'] == 2
+    for include_details in (False, True):
+        text = format_trace(entries, include_details=include_details)
+        assert '执行 施法者：伤害结算完成' in text
+        assert '执行 队友：combat_event' in text
+        assert '"来源": "队友"' in text
+        assert 'display_names' not in text and 'source_id' not in text
+    assert [entry.model_dump() for entry in entries] == before
+
+
+def test_shared_collector_keeps_names_for_each_operation():
+    collector = TraceCollector()
+    req = request()
+    req.party[0].character.name = '第一次角色名'
+    calculate_action(req, explanation=collector)
+    req.party[0].character.name = '第二次角色名'
+    calculate_action(req, explanation=collector)
+    text = collector.format()
+    assert '执行 第一次角色名：伤害结算完成' in text
+    assert '执行 第二次角色名：伤害结算完成' in text
+
+
+def test_nested_display_preserves_events_and_needs_no_assets(monkeypatch):
+    from types import SimpleNamespace
+    from pathlib import Path
+    from gi_simulator import HealthEvent
+
+    def unexpected_read(*args, **kwargs):
+        raise AssertionError('Display formatting must use existing characters')
+
+    monkeypatch.setattr(Path, 'read_text', unexpected_read)
+    context = SimpleNamespace(party=[
+        SimpleNamespace(character=SimpleNamespace(id=10000140, name='沃雅妮莎')),
+        SimpleNamespace(character=SimpleNamespace(id=10000015, name='凯亚')),
+    ])
+    collector = TraceCollector(context=context)
+    event = HealthEvent(source_id=10000140, target_id=10000015, reason='healing',
+        before=0, after=10000015, maximum=10000015, theoretical=10000015, effective=10000015)
+    before = event.model_dump()
+    displayed = collector.display({'event': event, 'target': 'member', 'target_index': 1})
+    assert displayed['目标'] == '凯亚'
+    assert displayed['event']['来源'] == '沃雅妮莎'
+    assert displayed['event']['目标'] == '凯亚'
+    assert displayed['event']['effective'] == 10000015
+    assert event.model_dump() == before
+    assert '凯亚' in collector.format_value([event])
+    assert collector.name(99999999) == '未知角色(99999999)'

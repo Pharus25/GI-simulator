@@ -1,5 +1,7 @@
 """Explicit application and refresh of effects, without a clock or input mutation."""
-from gi_simulator.models.trace import explained, emit_trace, trace_scope, copy_buff_source, buff_source, register_buff_source
+from gi_simulator.engine.action_log import (
+    explained, emit_trace, trace_scope, copy_buff_source, buff_source, register_buff_source,
+)
 from collections.abc import Iterable
 
 from gi_simulator.models.actions import ActionRequest, AppliedEffect

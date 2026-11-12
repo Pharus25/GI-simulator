@@ -1,5 +1,5 @@
 """Furina action ordering and dynamic team modifiers."""
-from gi_simulator.models.trace import explained
+from gi_simulator.engine.action_log import explained
 from .definition import parameter as semantic_parameter
 from .buffs import fanfare_bonus, overflow_hp_bonus, salon_hp_bonus
 from gi_simulator.extensions.registry import character_input
@@ -397,7 +397,7 @@ def c6_after_hit(request, state, key):
 
 def record_rule(key, applied, message, **details):
     """仅在业务规则判断之后记录实际效果；不将阶段调用视为触发。"""
-    from gi_simulator.models.trace import emit_trace
+    from gi_simulator.engine.action_log import emit_trace
     emit_trace('character_mechanism', 'character:furina', message,
                mechanism_id='character:furina.' + key,
                status='triggered' if applied else 'skipped', owner_id=ID, **details)

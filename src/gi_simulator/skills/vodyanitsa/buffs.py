@@ -1,7 +1,7 @@
 """纯 Buff 构造；条件判断与资源消耗由 mechanics 负责。"""
 from gi_simulator.catalog.characters import VODYANITSA
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.trace import register_buff_source
+from gi_simulator.engine.action_log import register_buff_source
 
 def healing_layer_hp_bonus(layer_count: int) -> Buff:
     """构造沃雅妮莎四命，不读写战斗状态。"""

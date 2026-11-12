@@ -4,7 +4,7 @@ from gi_simulator.models.events import StateEvent
 from gi_simulator.equipment.weapons.builds import resolve_weapon_properties
 from ...types import EquipmentEffects, StateChange, InputChange
 from gi_simulator.extensions.registry import equipment_input
-from gi_simulator.models.trace import trace_scope
+from gi_simulator.engine.action_log import trace_scope
 from .definition import SOURCE, STACK_DURATION, SKILL_STACK_LIMIT, HP_STACK_LIMIT
 from .buffs import health_stack_bonus, skill_stack_bonus
 from ...explanation import explain, collected

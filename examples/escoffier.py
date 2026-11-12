@@ -3,6 +3,7 @@
 Run: python -m examples.escoffier
 Optional: --cryo-aura (Cryo resonance condition), --enemy-level, --resistance.
 Artifact inputs below INCLUDE main stats; they must not be added twice.
+Each action prints its buffs through the shared calculate_action logger.
 """
 import argparse
 
@@ -70,11 +71,13 @@ def carry(request, result):
 def prepared_request(base, *, sweet_echo=False):
     # E hits first: C1 and the 55% Hydro/Cryo shred now apply to later hits.
     # Weapon healing bonus is NOT present unless we explicitly cast Q below.
-    result = calculate_action(base)
+    print('\n准备：释放战技，施加一命效果与水冰减抗')
+    result = calculate_action(base, print_buffs=True)
     request = carry(base, result)
     if sweet_echo:
         request.action = escoffier.cast_burst(level=10)
-        request = carry(request, calculate_action(request))
+        print('\n准备：释放爆发，通过治疗触发甘美回奏')
+        request = carry(request, calculate_action(request, print_buffs=True))
     return request
 
 
@@ -101,7 +104,8 @@ def damage_rows(request):
                            ('普攻第三段', escoffier.cast_normal_attack_3)]:
         current = position(request)
         current.action = factory(level=10)
-        result = calculate_action(current)
+        print(f'\n{label}')
+        result = calculate_action(current, print_buffs=True)
         for index, hit in enumerate(result.damages, 1):
             suffix = f'·第{index}次命中' if len(result.damages) > 1 else ''
             rows.append((label + suffix, hit))
@@ -109,20 +113,24 @@ def damage_rows(request):
                                      ('前台登场2秒内', False, True), ('后台', True, False)]:
         current = position(request, off_field=off_field, recently_swapped=recent)
         current.action = escoffier.cast_skill_tick(level=10)
-        rows.append((f'战技持续·{label}', calculate_action(current).damages[0]))
+        print(f'\n战技持续·{label}')
+        rows.append((f'战技持续·{label}', calculate_action(current, print_buffs=True).damages[0]))
         current.action = escoffier.cast_c6_followup()
         get_character_state(current, 'escoffier').c6_ready = True
-        rows.append((f'六命追加·{label}', calculate_action(current).damages[0]))
+        print(f'\n六命追加·{label}')
+        rows.append((f'六命追加·{label}', calculate_action(current, print_buffs=True).damages[0]))
     current = position(request)
     current.action = escoffier.cast_burst(level=10)
-    rows.append(('元素爆发·前台已有减抗', calculate_action(current).damages[0]))
+    print('\n元素爆发·前台已有减抗')
+    rows.append(('元素爆发·前台已有减抗', calculate_action(current, print_buffs=True).damages[0]))
     return rows
 
 
 def healing_rows(request):
     current = position(request)
     current.action = escoffier.cast_burst(level=10)
-    result = calculate_action(current)
+    print('\n爆发初始治疗·每人')
+    result = calculate_action(current, print_buffs=True)
     rows = [('爆发初始治疗·每人', result.healings[0].healing.amount)]
     # Deliberately carry only the C4 counter here. Applying the NEW weapon buff
     # would mix the two comparison columns. Each row is an independent sample.
@@ -131,7 +139,8 @@ def healing_rows(request):
     for mode, label in [('none', '康复食疗·四命未触发'),
                         ('triggered', '康复食疗·四命触发'), ('expected', '康复食疗·期望')]:
         get_character_state(current, 'escoffier').c4_mode = mode
-        rows.append((label, calculate_action(current).healings[0].healing.amount))
+        print(f'\n{label}')
+        rows.append((label, calculate_action(current, print_buffs=True).healings[0].healing.amount))
     return rows
 
 
@@ -161,14 +170,14 @@ def main(argv=None):
 
     fresh = base.model_copy(deep=True)
     fresh.action = escoffier.cast_burst(level=10)
-    first = calculate_action(fresh)
     print('\n首次直接爆发（未先用战技减抗、无甘美回奏；一命在本次施放生效）')
+    first = calculate_action(fresh, print_buffs=True)
     print_damage([('首次爆发', first.damages[0])])
     print(f'本次初始治疗/人：{first.healings[0].healing.amount:.2f}；治疗后才获得甘美回奏。')
 
     for sweet_echo in (False, True):
-        request = prepared_request(base, sweet_echo=sweet_echo)
         print('\n' + ('甘美回奏生效（治疗后3秒内）' if sweet_echo else '无甘美回奏'))
+        request = prepared_request(base, sweet_echo=sweet_echo)
         print('已有一命冰伤暴伤+60%，敌人水冰抗性已降低55%；持续时间分别为15秒、12秒。')
         for off_field in (False, True):
             stats = panel(position(request, off_field=off_field))
@@ -177,8 +186,9 @@ def main(argv=None):
                   f"暴击率{stats['crit_rate']*100:.2f}% 爆伤{stats['crit_damage']*100:.2f}% "
                   f"充能{stats['energy_recharge']*100:.2f}% 冰伤46.60%（面板爆伤不含一命条件加成）")
         print_damage(damage_rows(request))
+        healings = healing_rows(request)
         print('治疗项目 | 单次理论治疗量（不扣满血溢出）')
-        for label, amount in healing_rows(request):
+        for label, amount in healings:
             print(f'{label} | {amount:.2f}')
     print('\n前台超过2秒：剧团战技增伤45%；登场2秒内或后台：70%。后台另计武器后台攻击加成。')
 

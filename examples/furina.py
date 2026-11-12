@@ -13,6 +13,7 @@ from gi_simulator import (
     EquipmentState,
     artifacts_from_stats,
     get_character_state,
+    TraceCollector,
 )
 from gi_simulator.skills.furina import actions as furina
 from gi_simulator.skills.escoffier import actions as escoffier
@@ -41,6 +42,7 @@ def main():
             equipment_states={'furina': EquipmentState(energy=0)},
         )
     )
+    names = TraceCollector(context=request)
     for action, caster in [
         (furina.cast_burst(), 0),
         (furina.cast_skill(), 0),
@@ -62,7 +64,7 @@ def main():
         for event in result.health_events:
             print(
                 " ",
-                event.target_id,
+                names.name(event.target_id),
                 event.reason,
                 "有效变化",
                 round(event.effective, 2),

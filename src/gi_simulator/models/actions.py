@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
-from .trace import TraceEntry, BuffOrigin, buff_source
+from .trace import TraceEntry, BuffOrigin
 from gi_simulator.catalog.references import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
@@ -63,6 +63,7 @@ class AppliedEffect(StrictModel):
         if (self.target == 'member') != (self.target_index is not None):
             raise ValueError('Member effects require target_index; enemy effects must omit it')
         if self.origin is None:
+            from gi_simulator.engine.action_log import buff_source
             source, mechanism_id = buff_source(self.buff)
             if source != 'external':
                 object.__setattr__(self, 'origin', BuffOrigin(

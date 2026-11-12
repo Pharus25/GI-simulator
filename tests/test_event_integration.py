@@ -133,10 +133,23 @@ def test_energy_kinds_reject_ambiguous_settlement(fields):
 def test_event_logging_includes_every_source_and_labels_new_effects():
     from gi_simulator.engine.action_log import event_log
     from gi_simulator import AppliedEffect, Buff
+    first, second = make_character(), make_character()
+    first.name, second.name, second.id = '来源角色', '目标角色', 2
+    request = ActionRequest(action=Skill(name='test', multiplier=100, element='cryo'),
+                            party=[PartyMember(character=first), PartyMember(character=second)])
     effects = ActionEffects(state_events=[
-        StateEvent(source_id=1, key='unregistered.future_state', operation='consume', amount=1)],
+        StateEvent(source_id=1, target_id=2, key='unregistered.future_state', operation='consume', amount=1)],
         applied_effects=[AppliedEffect(source_id=1, effect_id='future', target='member', target_index=0,
-                                      buff=Buff(name='future buff', damage_bonus=20))])
-    lines = event_log(effects)
+                                      buff=Buff(name='future buff', damage_bonus=20)),
+                         AppliedEffect(source_id=1, effect_id='enemy', target='enemy', duration=6,
+                                      buff=Buff(name='enemy buff', resistance_shred=20))],
+        energy_events=[EnergyEvent(kind='direct_energy', source_id=1, target_id=2, amount=6, reason='test')])
+    before = effects.model_dump()
+    lines = event_log(effects, request)
     assert any('unregistered.future_state' in line for line in lines)
-    assert any(line.startswith('新增效果') and 'future buff' in line for line in lines)
+    assert '状态[来源角色]' in lines[0] and 'target=目标角色' in lines[0]
+    assert any(line.startswith('新增效果[来源角色]') and 'future buff → 来源角色' in line for line in lines)
+    assert any('enemy buff → 敌人，持续6秒' in line for line in lines)
+    assert any('能量事件[来源角色]' in line and '→ 目标角色' in line for line in lines)
+    assert all('member:' not in line and 'None' not in line for line in lines)
+    assert effects.model_dump() == before

@@ -258,7 +258,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
 
 def record_rule(key, applied, message, **details):
     """仅在业务规则判断之后记录实际效果；不将阶段调用视为触发。"""
-    from gi_simulator.models.trace import emit_trace
+    from gi_simulator.engine.action_log import emit_trace
     emit_trace('character_mechanism', 'character:escoffier', message,
                mechanism_id='character:escoffier.' + key,
                status='triggered' if applied else 'skipped', owner_id=CHARACTER_ID, **details)

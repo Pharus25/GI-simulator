@@ -1,5 +1,5 @@
 """Ordered external combat events, independent of a skill cast or the clock."""
-from gi_simulator.models.trace import explained, emit_trace, trace_scope
+from gi_simulator.engine.action_log import event_log, explained, emit_trace, trace_scope
 from pydantic import TypeAdapter
 from gi_simulator.models.actions import ActionEffects, ActionResult
 from gi_simulator.models.events import CombatEvent
@@ -28,7 +28,6 @@ def dispatch_events(request, events, effects):
 @explained('record_combat_events')
 def record_combat_events(request, events):
     """Return a result to carry with apply_action_result; never execute request.action."""
-    from .action_log import event_log
     from .health import sync_health
     request.validate_context()
     updated = request.model_copy(deep=True)
@@ -39,7 +38,7 @@ def record_combat_events(request, events):
     result = ActionResult(character_states=updated.character_states, equipment_states=updated.equipment_states,
         health_states=updated.health_states, applied_effects=effects.applied_effects, state_events=effects.state_events,
         energy_events=effects.energy_events, character_reports=effects.character_reports,
-        combat_statuses=collect_party_values(updated, 'statuses'), buff_log=event_log(effects))
+        combat_statuses=collect_party_values(updated, 'statuses'), buff_log=event_log(effects, updated))
 
     result.validate_sources(updated)
     return result

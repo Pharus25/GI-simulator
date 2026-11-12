@@ -1,5 +1,5 @@
 """Batch health settlement, separate from theoretical healing and max-HP sync."""
-from gi_simulator.models.trace import explained, emit_trace, trace_scope
+from gi_simulator.engine.action_log import explained, emit_trace, trace_scope
 
 from gi_simulator.models.health import HealthState, HealthEvent
 from gi_simulator.models.actions import ActionEffects

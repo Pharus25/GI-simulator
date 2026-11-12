@@ -1,5 +1,6 @@
 """Equipment explanation helpers; observational and never alter combat results."""
-from gi_simulator.models.trace import BuffOrigin, emit_trace, register_buff_source
+from gi_simulator.models.trace import BuffOrigin
+from gi_simulator.engine.action_log import emit_trace, register_buff_source
 
 
 def explain(source, mechanism, *, owner_id=None, triggered=True, message='', **details):

@@ -1,4 +1,4 @@
-from gi_simulator.models.trace import emit_trace, buff_source, buff_owner
+from gi_simulator.engine.action_log import emit_trace, buff_source, buff_owner
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable
 

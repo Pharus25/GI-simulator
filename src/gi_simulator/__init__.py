@@ -88,7 +88,8 @@ from gi_simulator.skills.skirk.models import SkirkInputs, SkirkHitInputs
 from gi_simulator.equipment.weapons.favonius.models import FavoniusInputs
 from gi_simulator.equipment.artifacts.tenacity.models import TenacityInputs
 from gi_simulator.models.events import DamageResolvedEvent, HealingResolvedEvent
-from gi_simulator.models.trace import BuffOrigin, TraceEntry, TraceCollector, format_trace
+from gi_simulator.models.trace import BuffOrigin, TraceEntry
+from gi_simulator.engine.action_log import TraceCollector, format_trace
 from gi_simulator.catalog.mechanisms import MechanismInfo, list_mechanisms
 
 __all__ = [

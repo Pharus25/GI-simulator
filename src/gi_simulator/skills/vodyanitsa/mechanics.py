@@ -1,6 +1,6 @@
 """Vodyanitsa state transitions. Only engine-owned copies are mutated here."""
 from gi_simulator.models.trace import BuffOrigin
-from gi_simulator.models.trace import explained
+from gi_simulator.engine.action_log import explained
 from .definition import parameter as semantic_parameter
 from .buffs import (
     healing_layer_hp_bonus,
@@ -347,7 +347,7 @@ def apply_low_health_healing(request, phase, healing, target_index, effects):
 
 def record_rule(key, applied, message, **details):
     """仅在业务规则判断之后记录实际效果；不将阶段调用视为触发。"""
-    from gi_simulator.models.trace import emit_trace
+    from gi_simulator.engine.action_log import emit_trace
     emit_trace('character_mechanism', 'character:vodyanitsa', message,
                mechanism_id='character:vodyanitsa.' + key,
                status='triggered' if applied else 'skipped', owner_id=ID, **details)
@@ -407,7 +407,7 @@ def describe_stellar_damage(request, event, effects, state, cons):
         crit_damage_bonus=modifier.crit_damage_bonus,
         elevation=modifier.elevation
     )
-    effects.report_log.append(f'星扩散[{modifier.source_id}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
+    effects.report_log.append(f'星扩散[{request.party[index].character.name}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
         f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
 
 

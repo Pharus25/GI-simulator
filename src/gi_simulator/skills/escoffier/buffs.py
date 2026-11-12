@@ -2,7 +2,7 @@
 from enka.enums.gi import Element
 from gi_simulator.catalog.characters import ESCOFFIER
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.trace import register_buff_source
+from gi_simulator.engine.action_log import register_buff_source
 
 def cryo_critical_bonus(name) -> Buff:
     """构造元素效果，不读写战斗状态。"""

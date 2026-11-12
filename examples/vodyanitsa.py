@@ -4,7 +4,7 @@ from gi_simulator import (
     ActionRequest, PartyMember, HitContext, Skill, load_character, load_weapon,
     artifacts_from_stats, initialize_health, calculate_action, apply_action_result,
     switch_active_member, record_combat_events, ReactionEvent, NightsoulBurstEvent,
-    VortexEvent, StellarDamageEvent, get_character_report,
+    VortexEvent, StellarDamageEvent, get_character_report, TraceCollector,
 )
 from gi_simulator.skills.vodyanitsa import actions as vodyanitsa
 
@@ -15,7 +15,7 @@ def main():
     result = calculate_action(request, print_buffs=True)
     request = apply_action_result(request, result)
     request, events = switch_active_member(request, 1)
-    print('切人事件:', events)
+    print('切人事件:', TraceCollector(context=request).format_value(events))
     request.action = vodyanitsa.cast_healing_tick()
     result = calculate_action(request, print_buffs=True)
     request = apply_action_result(request, result)
@@ -26,7 +26,7 @@ def main():
     request = apply_action_result(request, result)
     request = request.model_copy(update={'caster_index': 1, 'action': Skill(name='队友冰伤', multiplier=100, element='cryo', damage_type='skill'), 'hit_contexts': [HitContext(critical=True, equipment_inputs={'kaeya': {'weapon:favoniussword': FavoniusInputs(ready=True)}})]})
     result = calculate_action(request, print_buffs=True)
-    print('西风产球（尚未拾取）:', result.energy_events)
+    print('西风产球（尚未拾取）:', TraceCollector(context=request).format_value(result.energy_events))
 
     # A separate Scroll build illustrates events without auto-casting or auto-inferring auras.
     request = ActionRequest(action=vodyanitsa.cast_skill(), party=[
@@ -48,7 +48,8 @@ def main():
         VortexEvent(kind='vortex_created', source_id='vesna'),
         StellarDamageEvent(source_id='vesna', base_damage=1000),
     ])
-    print('外部星扩散计算所需修正:', get_character_report(result, 'vodyanitsa').stellar_modifiers)
+    print('外部星扩散计算所需修正:', TraceCollector(context=request).format_value(
+        get_character_report(result, 'vodyanitsa').stellar_modifiers))
 
 
 if __name__ == '__main__':

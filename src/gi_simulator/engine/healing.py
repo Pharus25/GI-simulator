@@ -1,5 +1,5 @@
 """Healing has its own modifiers and never goes through damage multipliers."""
-from gi_simulator.models.trace import explained, emit_trace
+from gi_simulator.engine.action_log import explained, emit_trace
 from dataclasses import dataclass
 
 from gi_simulator.models.healing import HealingRequest, HealingResult

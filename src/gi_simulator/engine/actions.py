@@ -1,5 +1,7 @@
 """Evaluate explicit actions, preserving per-hit state and modifier provenance."""
-from gi_simulator.models.trace import explained, emit_trace, trace_scope
+from gi_simulator.engine.action_log import (
+    action_buff_log, damage_buff_line, event_log, explained, emit_trace, trace_scope,
+)
 from gi_simulator.models.actions import ActionRequest, ActionResult, HitContext
 from gi_simulator.models.damage import SimulationRequest
 from gi_simulator.models.healing import HealingRequest, TargetHealingResult
@@ -12,7 +14,6 @@ from .healing import calculate_healing
 def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> ActionResult:
     from gi_simulator.skills import resolve_action, apply_party_talent_bonus
     from gi_simulator.equipment import on_cast, after_healing
-    from .action_log import action_buff_log, event_log
 
     request.validate_context()
     request = request.model_copy(deep=True)
@@ -67,7 +68,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     sync_health(request)
     _dispatch_hook(request, 'finalize_action', effects)
     effects.combat_statuses = collect_party_values(request, 'statuses')
-    buff_log.extend(event_log(effects))
+    buff_log.extend(event_log(effects, request))
     result = ActionResult(
         health_states=request.health_states, health_events=health_events,
         buff_log=buff_log,
@@ -87,7 +88,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
                    followup_phase=followup.phase, skill=followup.skill.name)
     result.validate_sources(request)
     if print_buffs:
-        print(f'[{caster.character.name}] 本次 action 生效的 buff：')
+        print(f'\n[{caster.character.name}] 本次 action 生效的 buff：')
         for line in result.buff_log or ['无伤害或治疗结算']:
             print(f'  {line}')
     return result
@@ -97,7 +98,6 @@ def _resolve_damage_phase(request, effects, contexts, health_events):
     from gi_simulator.skills.runtime import observe_party, HitResolution
     from gi_simulator.skills import collect_character_buffs
     from gi_simulator.equipment import after_damage
-    from .action_log import damage_buff_line
     caster = request.party[request.caster_index]
     damages, damage_logs = [], []
     for index, (skill, context) in enumerate(zip(effects.damages, contexts, strict=True)):
