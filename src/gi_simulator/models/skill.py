@@ -2,7 +2,7 @@
 from enka.enums.gi import Element
 from pydantic import Field, field_validator
 
-from .base import StrictModel, _parse_element, _percent_to_ratio
+from .base import StrictModel, parse_element, percent_to_ratio
 from gi_simulator.catalog.references import CharacterId
 from .enums import ScalingStat
 from .artifacts import DamageType
@@ -28,9 +28,9 @@ class Skill(StrictModel):
     @field_validator("multiplier", mode="before")
     @classmethod
     def multiplier_percent_to_ratio(cls, value):
-        return _percent_to_ratio(value)
+        return percent_to_ratio(value)
 
     @field_validator("element", mode="before")
     @classmethod
     def normalize_element(cls, value):
-        return _parse_element(value)
+        return parse_element(value)

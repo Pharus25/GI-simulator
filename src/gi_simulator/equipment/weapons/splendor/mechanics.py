@@ -1,7 +1,7 @@
 """Named combat rules; return descriptions without mutating caller state."""
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import StateEvent
-from gi_simulator.equipment.weapons.builds import _properties
+from gi_simulator.equipment.weapons.builds import resolve_weapon_properties
 from ...types import EquipmentEffects, StateChange, InputChange
 from gi_simulator.extensions.registry import equipment_input
 from gi_simulator.models.trace import trace_scope
@@ -11,7 +11,7 @@ from ...explanation import explain, collected
 
 
 def collect_passive_buffs(context):
-    skill_bonus_per_stack, hp_bonus_per_stack = _properties(context.weapon)[3]
+    skill_bonus_per_stack, hp_bonus_per_stack = resolve_weapon_properties(context.weapon)[3]
     state = context.state.effect('weapon:splendoroftranquilwaters')
     return [
         collected(

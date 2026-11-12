@@ -2,7 +2,7 @@
 from typing import Annotated, Literal
 from enka.enums.gi import Element
 from pydantic import ConfigDict, Field, field_validator, model_validator
-from .base import StrictModel, _parse_element
+from .base import StrictModel, parse_element
 from gi_simulator.catalog.references import CharacterId
 from .enums import Reaction
 from .damage import DamageResult
@@ -22,7 +22,7 @@ class ReactionEvent(StrictModel):
     @field_validator('elements', mode='before')
     @classmethod
     def parse_elements(cls, values):
-        return [_parse_element(v) for v in values]
+        return [parse_element(v) for v in values]
 
     @model_validator(mode='after')
     def check_elements(self):

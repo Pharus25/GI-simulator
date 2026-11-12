@@ -1,7 +1,7 @@
 """Enemy attributes used in damage calculations."""
 from pydantic import Field, field_validator
 
-from .base import StrictModel, _percent_to_ratio
+from .base import StrictModel, percent_to_ratio
 
 
 class Enemy(StrictModel):
@@ -13,4 +13,4 @@ class Enemy(StrictModel):
     @field_validator("resistance", mode="before")
     @classmethod
     def resistance_percent_to_ratio(cls, value):
-        return _percent_to_ratio(value)
+        return percent_to_ratio(value)

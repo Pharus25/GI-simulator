@@ -5,7 +5,7 @@ from enka.models.gi import Character
 from gi_simulator.data.artifacts import set_effects
 from gi_simulator.models.artifacts import ArtifactBuild, validate_artifact_target
 from gi_simulator.models.buffs import Buff
-from .builds import _validated
+from .builds import validated_artifact_build
 from ..explanation import collected
 
 
@@ -29,7 +29,7 @@ def artifact_buffs(build: ArtifactBuild | None, character: Character) -> list[Bu
     if build is None:
         return []
     validate_artifact_target(character, build)
-    build = _validated(build)
+    build = validated_artifact_build(build)
     totals = dict(build.substats)
     for piece in build.pieces:
         totals[piece.main_stat] = totals.get(piece.main_stat, 0) + piece.main_value

@@ -54,7 +54,7 @@ def create_rift(request, effects):
 def enqueue(effects, key, count, reason, *, c2_override=None, phase='after_hit'):
     for _ in range(count):
         effects.followups.append(FollowupAction(
-            source_id=ID, skill=skirk._damage(key, level_mode='final'), reason=reason,
+            source_id=ID, skill=DEFINITION.damage(key, level_mode='final'), reason=reason,
             phase='before_new_effects' if c2_override is not None else phase,
             character_inputs={ID: SkirkInputs(c2_active_override=c2_override)},
         ))
@@ -149,7 +149,7 @@ def build_effects(request):
     }.get(key, [key])
     if any(component not in DEFINITION.components for component in components):
         raise ValueError(f'Unsupported Skirk action: {key}')
-    effects.damages = [skirk._damage(component, level, 'final') for component in components]
+    effects.damages = [DEFINITION.damage(component, level, 'final') for component in components]
     return effects
 
 

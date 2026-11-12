@@ -4,7 +4,7 @@ from typing import Dict
 from enka.enums.gi import Element
 from pydantic import Field, field_validator
 
-from .base import StrictModel, _parse_element, _percent_to_ratio
+from .base import StrictModel, parse_element, percent_to_ratio
 from .artifacts import DamageType
 
 
@@ -55,14 +55,14 @@ class Buff(StrictModel):
     @classmethod
     def percentage_fields_to_ratio(cls, value):
         """Accept human-readable percentage numbers and store them as ratios."""
-        return _percent_to_ratio(value)
+        return percent_to_ratio(value)
 
     @field_validator("elemental_damage_bonus", "elemental_resistance_shred", "elemental_crit_damage", mode="before")
     @classmethod
     def normalize_element_bonus_keys(cls, value):
         if isinstance(value, dict):
             return {
-                _parse_element(element): _percent_to_ratio(bonus)
+                parse_element(element): percent_to_ratio(bonus)
                 for element, bonus in value.items()
             }
         return value

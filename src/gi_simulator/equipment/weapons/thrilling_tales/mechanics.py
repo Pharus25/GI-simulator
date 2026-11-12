@@ -2,7 +2,7 @@
 from gi_simulator.models import AppliedEffect
 from gi_simulator.models.events import StateEvent
 from .models import ThrillingTalesState
-from ..builds import _properties
+from ..builds import resolve_weapon_properties
 from ...types import EquipmentEffects, StateChange
 from .definition import SOURCE, BUFF_DURATION, COOLDOWN_DURATION
 from .buffs import inherited_attack_bonus
@@ -19,7 +19,7 @@ def grant_switch_attack(context, request, next_active_index):
             reason='cooldown_not_ready'
         )
         return EquipmentEffects()
-    attack_bonus = _properties(context.weapon)[3][0]
+    attack_bonus = resolve_weapon_properties(context.weapon)[3][0]
     identity = context.character.id
     explain(
         SOURCE,

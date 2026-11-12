@@ -4,7 +4,7 @@ from gi_simulator.models.events import StateEvent
 from ...common import current_energy
 from ...types import EquipmentEffects, StateChange
 from ...explanation import explain, collected, observe
-from ..builds import _properties
+from ..builds import resolve_weapon_properties
 from .models import AzurelightState
 from .definition import SOURCE, SKILL_WINDOW_DURATION
 from .buffs import skill_attack_bonus, zero_energy_bonus
@@ -14,7 +14,7 @@ def collect_passive_buffs(context):
     if not context.state.effect(SOURCE).active:
         observe(SOURCE, 'skill_window', owner_id=context.character.id, reason='inactive')
         return []
-    meta, _, _, ranks = _properties(context.weapon)
+    meta, _, _, ranks = resolve_weapon_properties(context.weapon)
     attack_bonus, zero_energy_attack, zero_energy_crit_damage = ranks
     buffs = [
         collected(

@@ -17,11 +17,12 @@ WEAPON_STAT_FIELDS = {
 
 def load_weapon(key: str | int, *, level: int = 90, ascension: int = 6, refinement: int = 1) -> WeaponBuild:
     build = WeaponBuild(key=key, level=level, ascension=ascension, refinement=refinement)
-    _properties(build)
+    resolve_weapon_properties(build)
     return build
 
 
-def _properties(build):
+def resolve_weapon_properties(build: WeaponBuild):
+    """Validate a build and resolve its metadata, base stats and passive values."""
     checked = WeaponBuild.model_validate(build.model_dump())
     return weapon_properties(checked.key, checked.level, checked.ascension, checked.refinement)
 
@@ -31,13 +32,13 @@ def weapon_stats(character, build):
     if build is None:
         return {}
     validate_weapon_target(character, build)
-    meta, attack, specialized, _ = _properties(build)
+    meta, attack, specialized, _ = resolve_weapon_properties(build)
     field = WEAPON_STAT_FIELDS[meta['mainStatType']]
     return {'base_attack': attack, field: specialized}
 
 
 def weapon_summary(build):
-    meta, attack, specialized, ranks = _properties(build)
+    meta, attack, specialized, ranks = resolve_weapon_properties(build)
     from gi_simulator.extensions.registry import equipment_registration, resolve
     registration = equipment_registration(f'weapon:{build.key}')
     field = WEAPON_STAT_FIELDS[meta['mainStatType']]

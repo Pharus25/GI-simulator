@@ -1,7 +1,7 @@
 """Named combat rules; return descriptions without mutating caller state."""
 from gi_simulator.extensions.registry import equipment_input
 from gi_simulator.models.events import EnergyEvent, StateEvent
-from ..builds import _properties
+from ..builds import resolve_weapon_properties
 from ...types import EquipmentEffects
 from .definition import SOURCE, PARTICLE_COUNT
 from ...explanation import explain
@@ -19,7 +19,7 @@ def trigger_critical_particles(context, request, skill, result, hit_context):
             reason=reason
         )
         return effects
-    probability_percent, cooldown = _properties(context.weapon)[3]
+    probability_percent, cooldown = resolve_weapon_properties(context.weapon)[3]
     if equipment_input(
         hit_context,
         context.character.id,

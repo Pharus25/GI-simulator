@@ -4,7 +4,7 @@ from pydantic import Field, field_validator, model_validator
 
 from enka.models.gi import Character
 
-from .base import StrictModel, _percent_to_ratio
+from .base import StrictModel, percent_to_ratio
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
 from .enums import ScalingStat
@@ -21,7 +21,7 @@ class Healing(StrictModel):
     @field_validator('multiplier', mode='before')
     @classmethod
     def percent_to_ratio(cls, value):
-        return _percent_to_ratio(value)
+        return percent_to_ratio(value)
 
 
 class HealingRequest(StrictModel):

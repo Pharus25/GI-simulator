@@ -1,6 +1,6 @@
 """Constant attack, reserve attack, and healing target deduplication rules."""
 from gi_simulator.models import AppliedEffect
-from ..builds import _properties
+from ..builds import resolve_weapon_properties
 from ...types import EquipmentEffects
 from ...explanation import explain, collected, effect_origin
 from .definition import SOURCE, HEALING_BUFF_DURATION
@@ -8,7 +8,7 @@ from .buffs import passive_attack_bonus, sweet_echo_bonus
 
 
 def collect_passive_buffs(context):
-    attack_bonus, reserve_attack_bonus, healing_attack_bonus = _properties(context.weapon)[3]
+    attack_bonus, reserve_attack_bonus, healing_attack_bonus = resolve_weapon_properties(context.weapon)[3]
     return [
         collected(
             passive_attack_bonus(attack_bonus, reserve_attack_bonus, context.off_field),
@@ -29,7 +29,7 @@ def grant_healing_echo(context, request, healings):
             reason='no_healing'
         )
         return EquipmentEffects()
-    attack_bonus, reserve_attack_bonus, healing_attack_bonus = _properties(context.weapon)[3]
+    attack_bonus, reserve_attack_bonus, healing_attack_bonus = resolve_weapon_properties(context.weapon)[3]
     targets = {request.caster_index, *(healing.target_index for healing in healings)}
     explain(
         SOURCE,

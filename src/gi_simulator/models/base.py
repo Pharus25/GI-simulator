@@ -8,7 +8,7 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
 
-def _parse_element(value):
+def parse_element(value):
     """Accept readable lower-case names and convert them to Enka Element values."""
     if isinstance(value, Element) or not isinstance(value, str):
         return value
@@ -19,7 +19,7 @@ def _parse_element(value):
     return value
 
 
-def _percent_to_ratio(value):
+def percent_to_ratio(value):
     """Convert a numeric percentage (for example 150) to a ratio (1.5)."""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return value / 100

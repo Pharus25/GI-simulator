@@ -54,7 +54,8 @@ def artifacts_from_rolls(*, main_stats: dict[str, str], effective_stats: list[st
     return build
 
 
-def _validated(build):
+def validated_artifact_build(build: ArtifactBuild) -> ArtifactBuild:
+    """Return a validated copy with canonical set keys and piece counts."""
     # Lists and dictionaries can be mutated without triggering assignment validation.
     checked = ArtifactBuild.model_validate(build.model_dump())
     checked.sets = normalize_sets(checked.sets, max_pieces=len(checked.pieces))
@@ -62,7 +63,7 @@ def _validated(build):
 
 
 def artifact_summary(build: ArtifactBuild) -> dict:
-    build = _validated(build)
+    build = validated_artifact_build(build)
     mains = {}
     for piece in build.pieces:
         mains[piece.main_stat] = mains.get(piece.main_stat, 0) + piece.main_value
