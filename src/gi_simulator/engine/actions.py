@@ -48,21 +48,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     with trace_scope(phase='healing'):
         healings, healing_traces, health_changes, healing_phase = _resolve_healing_phase(request, effects, caster)
     buff_log = action_buff_log(request, effects, healings, damage_logs=damage_logs, healing_traces=healing_traces)
-    healing_health_events = settle_health(request, health_changes, effects) if health_changes else []
-    health_events.extend(healing_health_events)
-    _dispatch_hook(request, 'after_healing', healing_phase, effects)
-    _dispatch_hook(request, 'after_action', effects)
-    sync_health(request)
-    apply_equipment_changes(request, _phase_call('after_healing', after_healing, request, healings), effects)
-    if healings:
-        from gi_simulator.models.events import HealingResolvedEvent
-        from gi_simulator.equipment.runtime import party_dispatch
-        observation = HealingResolvedEvent(source_id=caster.character.id,
-            active_id=request.party[request.active_index].character.id,
-            healings=[h.model_copy(deep=True) for h in healings],
-            health_events=[e.model_copy(deep=True) for e in healing_health_events] if request.health_states else None)
-        _phase_call('on_party_healing', observe_party, request, 'on_party_healing', observation, effects)
-        apply_equipment_changes(request, _phase_call('on_party_healing', party_dispatch, request, 'on_party_healing', observation), effects)
+    health_events.extend(_settle_healing_phase(request, effects, healings, health_changes, healing_phase, caster))
     from .events import dispatch_events
     request = dispatch_events(request, request.combat_events, effects)
     sync_health(request)
@@ -94,13 +80,15 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     return result
 
 
-def _resolve_damage_phase(request, effects, contexts, health_events):
+def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_resolved=None):
     from gi_simulator.skills.runtime import observe_party, HitResolution
     from gi_simulator.skills import collect_character_buffs
     from gi_simulator.equipment import after_damage
     caster = request.party[request.caster_index]
     damages, damage_logs = [], []
     for index, (skill, context) in enumerate(zip(effects.damages, contexts, strict=True)):
+        if indices is not None and index not in indices:
+            continue
         with trace_scope(phase='damage', hit_index=index):
             if not context.hit:
                 emit_trace('hit_skipped', str(caster.character.id), status='skipped', reason='hit context confirms no hit')
@@ -119,6 +107,8 @@ def _resolve_damage_phase(request, effects, contexts, health_events):
                 weapon=caster.weapon, off_field=request.caster_index != request.active_index,
                 enemy=request.enemy, reaction=request.reaction,
             ), buff_trace=buff_trace)
+            if on_resolved is not None:
+                on_resolved(index, skill, damage, context)
             damages.append(damage)
             damage_logs.append(damage_buff_line(skill, damage, index, request.reaction, buff_trace))
             from gi_simulator.models.events import DamageResolvedEvent
@@ -181,3 +171,25 @@ def _dispatch_hook(request, hook, *args):
 def _phase_call(phase, function, *args):
     with trace_scope(phase=phase):
         return function(*args)
+
+
+def _settle_healing_phase(request, effects, healings, health_changes, healing_phase, caster):
+    """Shared atomic healing batch and its observers, used by both execution modes."""
+    from .health import settle_health, sync_health
+    from gi_simulator.equipment import after_healing
+    from gi_simulator.skills.runtime import observe_party
+    healing_health_events = settle_health(request, health_changes, effects) if health_changes else []
+    _dispatch_hook(request, 'after_healing', healing_phase, effects)
+    _dispatch_hook(request, 'after_action', effects)
+    sync_health(request)
+    apply_equipment_changes(request, _phase_call('after_healing', after_healing, request, healings), effects)
+    if healings:
+        from gi_simulator.models.events import HealingResolvedEvent
+        from gi_simulator.equipment.runtime import party_dispatch
+        observation = HealingResolvedEvent(source_id=caster.character.id,
+            active_id=request.party[request.active_index].character.id,
+            healings=[h.model_copy(deep=True) for h in healings],
+            health_events=[e.model_copy(deep=True) for e in healing_health_events] if request.health_states else None)
+        _phase_call('on_party_healing', observe_party, request, 'on_party_healing', observation, effects)
+        apply_equipment_changes(request, _phase_call('on_party_healing', party_dispatch, request, 'on_party_healing', observation), effects)
+    return healing_health_events

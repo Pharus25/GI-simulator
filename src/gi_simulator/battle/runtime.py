@@ -1,0 +1,464 @@
+"""Deterministic frame scheduler over the existing atomic combat reducers."""
+from __future__ import annotations
+import heapq
+import math
+import random
+from dataclasses import dataclass, field
+from fractions import Fraction
+from .models import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
+from .rotation import expand
+from .timing import resolve_timing, category, PERIODS
+from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
+from gi_simulator.models.skill import Skill
+from gi_simulator.equipment.models import EquipmentState
+from gi_simulator.extensions.registry import character_registration
+from gi_simulator.engine.actions import _resolve_damage_phase, _resolve_healing_phase, _settle_healing_phase, _dispatch_hook
+from gi_simulator.engine.effects import apply_effects_in_place, apply_equipment_changes
+from gi_simulator.engine.health import sync_health
+
+@dataclass
+class Execution:
+    command: ActionCommand
+    action: object
+    actor: int
+    timing: ActionTiming
+    start: int
+    path: str
+    effects: ActionEffects | None = None
+    cursors: dict = field(default_factory=dict)
+    health_events: list = field(default_factory=list)
+    cancelled: bool = False
+    background: bool = False
+    inputs: dict = field(default_factory=dict)
+    remaining: int = 0
+    finished: bool = False
+
+from .adapters import Mechanisms
+
+class Battle(Mechanisms):
+    def __init__(self, request):
+        self.config=request.model_copy(deep=True)
+        if self.config.profile is not None:
+            from .timing import merge_timings
+            selected=self.config.timing_profiles[self.config.profile]
+            self.config.timing_profile={key:merge_timings(('selected',selected.get(key)),('direct',self.config.timing_profile.get(key)))[0]
+                for key in selected.keys() | self.config.timing_profile.keys()}
+        self.result=BattleResult(seed=request.seed)
+        self.rng=random.Random(request.seed)
+        self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
+        self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.gates={}; self.periods={}
+        from .aura import Aura
+        self.gauge=Aura()
+        self.normal={}; self.aura={}; self.icd={}; self.frozen_until=0
+        self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
+        self.ids=[m.character.id for m in self.config.party]
+        self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
+            enemy=self.config.enemy,active_index=request.active_index,
+            character_states=self.config.character_states,equipment_states=self.config.equipment_states)
+        from gi_simulator.engine.health import initialize_health
+        self.world=initialize_health(self.world)
+        for owner,state in request.health_states.items(): self.world.health_states[owner]=state.model_copy(deep=True)
+        for member in self.world.party:
+            maximum=self.energy_max(member.character.id)
+            state=self.world.equipment_states.setdefault(member.character.id,EquipmentState())
+            if state.energy is None: state.energy=maximum or 0
+            if state.energy>maximum:raise ValueError(f'Initial energy exceeds {maximum:g} for {member.character.name}')
+        sync_health(self.world)
+        for member in self.world.party:
+            for buff in list(member.buffs):
+                if isinstance(buff,AppliedEffect):self.apply_effect(buff)
+        for event in request.external_events:
+            self.schedule(event.frame,lambda e=event.event:self.external(e),path='external_events')
+        if request.external_events:
+            self.assume('External combat events are user-supplied inputs; their occurrence is not inferred.')
+        self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
+
+    def assume(self,message):
+        if message not in self.result.assumptions: self.result.assumptions.append(message)
+
+    def log(self,kind,actor=None,**details):
+        self.sequence+=1
+        if self.config.detailed_log:
+            self.result.logs.append(BattleLog(frame=self.frame,sequence=self.sequence,kind=kind,actor=actor,
+                path=self.path,rotation=self.round,details=details))
+
+    def schedule(self,frame,callback,priority=1,path=None):
+        frame=math.ceil(frame)
+        if frame<self.frame: raise ValueError(f'Cannot schedule past event at frame {frame}')
+        self.sequence+=1
+        heapq.heappush(self.queue,(frame,priority,self.sequence,callback,self.path if path is None else path))
+        if len(self.queue)>self.config.max_events: raise ValueError('Event queue exceeds max_events')
+
+    def advance(self,target):
+        target=math.ceil(target)
+        if target<self.frame: raise ValueError(f'Start frame {target} precedes allowed frame {self.frame}')
+        if target>self.config.max_frames: raise ValueError('Battle exceeds max_frames')
+        previous=self.path
+        while self.queue and self.queue[0][0]<=target:
+            frame,_,_,callback,path=heapq.heappop(self.queue)
+            self.gauge.advance(frame)
+            self.frame=frame; self.path=path; self.processed+=1
+            if self.processed>self.config.max_events: raise ValueError('Battle exceeds max_events')
+            if self.config.detailed_log:
+                from gi_simulator.engine.action_log import TraceCollector,trace_scope
+                collector=TraceCollector(context=self.world)
+                before={k:v.model_dump(mode='json') for k,v in self.world.character_states.items()}
+                with trace_scope(collector):callback()
+                for entry in collector.entries:
+                    if entry.mechanism_id and entry.status=='triggered':
+                        self.log('mechanism',entry.details.get('owner_id'),trace=entry.model_dump(mode='json'))
+                for owner,state in self.world.character_states.items():
+                    after=state.model_dump(mode='json')
+                    if before.get(owner)!=after:self.log('state_change',owner,before=before.get(owner),after=after)
+            else:callback()
+        self.gauge.advance(target)
+        self.aura=self.gauge.values
+        self.frozen_until=self.gauge.frozen_end() if self.gauge.frozen else 0
+        self.frame=target; self.path=previous
+
+    def ready(self,owner,key): return self.frame>=self.gates.get((owner,key),-1)
+    def gate(self,owner,key,frames): self.gates[owner,key]=self.frame+math.ceil(frames)
+
+    def activate(self,execution):
+        w=self.world
+        # Atomic action context replacement; party/state objects remain shared.
+        for key,value in dict(action=execution.action,caster_index=self.ids.index(execution.actor),
+            hit=execution.command.hit,hit_contexts=None,followup=None,cast_type=None,
+            incoming_damage=execution.command.incoming_damage,combat_events=[],
+            character_inputs=dict(execution.inputs),equipment_inputs={}).items():
+            object.__setattr__(w,key,value)
+        self.prepare_inputs(execution)
+
+    def prepare_inputs(self,execution):
+        from gi_simulator.skills.furina.models import FurinaTriggers
+        from gi_simulator.equipment.weapons.splendor.models import SplendorTriggers
+        for member in self.world.party:
+            owner=member.character.id; key=character_registration(owner).key
+            if key=='furina':
+                self.world.character_inputs[owner]=FurinaTriggers(arkhe_ready=(execution.background and getattr(execution.action,'key','')=='arkhe') or self.ready(owner,'arkhe'),
+                    c4_ready=self.ready(owner,'c4'),c6_ready=self.ready(owner,'c6'))
+            if member.weapon and member.weapon.key=='splendoroftranquilwaters':
+                self.world.equipment_inputs[owner]={'weapon:splendoroftranquilwaters':SplendorTriggers(
+                    self_ready=self.ready(owner,'splendor.skill_stacks'),teammate_ready=self.ready(owner,'splendor.hp_stacks'))}
+
+    def resolve_action(self,command,actor,background=False):
+        if not isinstance(command.action,str): return command.action.model_copy(deep=True)
+        registration=character_registration(actor); key=command.action
+        state=self.world.character_states.get(actor)
+        if key=='normal':
+            count=3 if registration.key=='escoffier' else 5 if registration.key=='skirk' else 4
+            previous,last=self.normal.get(actor,(0,-1000))
+            n=(previous%count)+1 if self.frame-last<90 else 1
+            self.normal[actor]=(n,self.frame)
+            key=f'normal_attack_{n}'
+        elif not background:
+            if 'normal_attack_' in key and key[-1:].isdigit():
+                self.normal[actor]=(int(key[-1]),self.frame)
+            else:self.normal.pop(actor,None)
+        if registration.key=='skirk':
+            if key=='burst': key='burst_extinction' if state.stance=='flash' else 'burst_ruin'
+            if state.stance=='flash' and (key.startswith('normal_attack') or key=='charged_attack'):
+                key='flash_'+key
+        return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
+
+    def start_action(self,command,template=None,background=False,inputs=None):
+        actor=command.actor or self.ids[self.world.active_index]
+        if actor not in self.ids: raise ValueError('Action actor does not belong to party')
+        if not background and actor!=self.ids[self.world.active_index]:
+            raise ValueError('Action actor is off field; insert a swap instruction')
+        action=self.resolve_action(command,actor,background)
+        char=character_registration(actor).key
+        key=action.key if isinstance(action,SkillAction) else (action.source.key if action.source else action.name)
+        builtin_override=command.timing
+        if isinstance(action,Skill) and background:
+            builtin_override=ActionTiming(duration_frames=0,hit_frames=[0],effect_frame=0,persist_hits=True)
+        timing,origins=resolve_timing(char,key,self.config.timing_profile,template,builtin_override,
+            state=self.world.character_states.get(actor),background=background)
+        # gcsim attack speed changes recovery/cancel frames, not hitmarks.
+        if category(key)=='normal':
+            speed=self.config.attack_speed.get(actor,0)
+            factor=min(speed,.1+(speed-.1)/2)
+            if origins.get('duration_frames')=='builtin':
+                timing.duration_frames-=int(timing.duration_frames*factor)
+            for transition,value in list(timing.transition_frames.items()):
+                if origins.get('transition_frames.'+transition)=='builtin':
+                    timing.transition_frames[transition]=value-int(value*factor)
+        previous=self.last_kind.get(actor,'')
+        if char=='skirk' and key in ('normal_attack_1','flash_normal_attack_1') and previous in ('normal','burst'):
+            if origins.get('duration_frames')=='builtin':timing.duration_frames-=2
+            for transition in timing.transition_frames:
+                if origins.get('transition_frames.'+transition)=='builtin':timing.transition_frames[transition]-=2
+            if key.startswith('flash') and origins.get('hit_frames')=='builtin':timing.hit_frames=[h-2 for h in timing.hit_frames]
+        if char=='furina' and key=='charged_attack' and previous=='normal':
+            if origins.get('duration_frames')=='builtin':timing.duration_frames-=11
+            if origins.get('hit_frames')=='builtin':timing.hit_frames=[h-11 for h in timing.hit_frames]
+            for transition in timing.transition_frames:
+                if origins.get('transition_frames.'+transition)=='builtin':timing.transition_frames[transition]-=11
+        if not background:self.last_kind[actor]=category(key)
+        if timing.provisional: self.assume(f'{char}.{key}: {timing.source}')
+        if timing.source: self.assume(timing.source)
+        cooldown_key='burst' if key.startswith('burst') else 'skill' if key in ('skill','skill_hold') else key
+        if not background and self.frame<self.cooldowns.get((actor,cooldown_key),0):
+            raise ValueError(f'{char}.{key} cooldown: ready at frame {self.cooldowns[actor,cooldown_key]}')
+        cost=timing.energy_cost or 0
+        if self.world.equipment_states[actor].energy<cost:
+            raise ValueError(f'{char}.{key}: needs {cost:g} energy, has {self.world.equipment_states[actor].energy:g}')
+        execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {})
+        if timing.cooldown_frames:
+            self.cooldowns[actor,cooldown_key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+timing.cooldown_frames)
+            self.schedule(self.frame+(timing.cooldown_start_frame or 0),
+                lambda:self.log('cooldown',actor,action=cooldown_key,ready_frame=self.cooldowns[actor,cooldown_key]))
+        if cost:
+            self.schedule(self.frame+(timing.energy_frame or 0),lambda:self.energy(actor,-cost,'burst_cost'))
+        if not background and self.pending and not self.pending.finished:
+            if not self.pending.timing.persist_hits:
+                self.pending.cancelled=True
+                self.log('action_cancel',self.pending.actor,source=self.pending.path)
+        if not background: self.pending=execution
+        self.log('action_start',actor,action=key,timing=timing.model_dump(exclude_none=True),origins=origins,
+                 background=background)
+        self.activate(execution)
+        from gi_simulator.equipment import on_cast
+        execution.effects=ActionEffects()
+        apply_equipment_changes(self.world,on_cast(self.world),execution.effects)
+        self.drain(execution)
+        execution.cursors={}
+        self.schedule(self.frame+timing.effect_frame,lambda:self.begin(execution))
+        if timing.particle_count and command.hit:
+            self.schedule(self.frame+(timing.particle_frame or 0),lambda:self.particles(actor,timing.particle_count,
+                self.world.party[self.ids.index(actor)].character.element.name.lower(),timing.particle_delay_frames or 30))
+        return execution
+
+    def begin(self,execution):
+        if execution.cancelled: return
+        self.activate(execution)
+        key=getattr(execution.action,'key','')
+        if key in ('dash','jump'):
+            execution.effects=ActionEffects(); execution.finished=True; return
+        from gi_simulator.skills import resolve_action,apply_party_talent_bonus
+        from gi_simulator.equipment import on_cast
+        self.sample_cast(execution)
+        apply_party_talent_bonus(self.world)
+        execution.action=self.world.action
+        execution.effects=resolve_action(self.world)
+        if len(execution.effects.damages)!=len(execution.timing.hit_frames):
+            raise ValueError(f'{key}: hit_frames must contain exactly {len(execution.effects.damages)} components')
+        for effect in execution.effects.immediate_effects: self.apply_effect(effect)
+        self.drain(execution,apply_buffs=False)
+        execution.remaining=len(execution.effects.damages)
+        for i,offset in enumerate(execution.timing.hit_frames):
+            if offset<execution.timing.effect_frame:
+                raise ValueError(f'{key}: hit {i} precedes effect_frame')
+            self.schedule(execution.start+offset,lambda i=i:self.hit(execution,i))
+        finish=max([execution.timing.effect_frame,*execution.timing.hit_frames])
+        healing=execution.timing.healing_frame
+        if healing is not None and healing<finish: raise ValueError(f'{key}: healing_frame precedes last primary hit')
+        self.schedule(execution.start+(healing if healing is not None else finish),lambda:self.finish(execution))
+
+    def hit(self,execution,index):
+        if execution.cancelled: return
+        self.activate(execution)
+        contexts=[HitContext(hit=execution.command.hit) for _ in execution.effects.damages]
+        self.prepare_hit(execution,contexts[index])
+        _resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
+            on_resolved=lambda i,s,d,c:self.resolved(execution,i,s,d,c))
+        if not execution.command.hit: self.log('miss',execution.actor,hit=index)
+        for owner,before in getattr(execution,'before_c6',{}).items():
+            if before is not None and self.world.character_states[owner].c6_remaining<before:
+                if character_registration(owner).key=='furina':self.gate(owner,'c6',6)
+        self.drain(execution)
+        execution.remaining-=1
+        if execution.remaining==0: _dispatch_hook(self.world,'after_damage_phase',execution.effects)
+        self.drain(execution)
+
+    def finish(self,execution):
+        if execution.cancelled: return
+        self.activate(execution)
+        effects=execution.effects
+        if not effects.damages: _dispatch_hook(self.world,'after_damage_phase',effects)
+        caster=self.world.party[self.world.caster_index]
+        healings,_,changes,phase=_resolve_healing_phase(self.world,effects,caster)
+        health=_settle_healing_phase(self.world,effects,healings,changes,phase,caster)
+        execution.health_events.extend(health)
+        for healing in healings:
+            self.log('healing',execution.actor,target=healing.target_id,amount=healing.healing.amount)
+        _dispatch_hook(self.world,'finalize_action',effects)
+        self.drain(execution)
+        if getattr(execution.action,'key','')=='skill_hold': self.end_stance(execution.actor)
+        if execution.command.incoming_damage:
+            from gi_simulator.models.health import HealthChange
+            from gi_simulator.engine.health import settle_health
+            amount=execution.command.incoming_damage*effects.incoming_damage_multiplier
+            for event in settle_health(self.world,[HealthChange(source_id=execution.actor,target_id=execution.actor,
+                    amount=-amount,reason='damage')],effects):
+                self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
+            self.drain(execution)
+        execution.finished=True
+        self.log('action_resolved',execution.actor,action=getattr(execution.action,'key',execution.action.name if isinstance(execution.action,Skill) else ''))
+
+    def drain(self,execution,apply_buffs=True):
+        effects=execution.effects
+        fields=['state_events','energy_events','periodic_effects','followups']
+        if apply_buffs: fields.insert(0,'applied_effects')
+        for field in fields:
+            entries=getattr(effects,field)
+            cursor=execution.cursors.get(field,0)
+            execution.cursors[field]=len(entries)
+            for entry in entries[cursor:]:
+                if field=='applied_effects':
+                    if not any(entry is e for e in effects.immediate_effects): self.apply_effect(entry)
+                elif field=='state_events': self.state_event(entry)
+                elif field=='energy_events': self.energy_event(entry)
+                elif field=='periodic_effects': self.periodic(execution,entry)
+                else: self.followup(execution,entry)
+        cursor=execution.cursors.get('health',0)
+        for event in execution.health_events[cursor:]: self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
+        execution.cursors['health']=len(execution.health_events)
+        for owner,report in effects.character_reports.items():
+            for key,duration in getattr(report,'activated_durations',{}).items():
+                marker=f'report:{owner}:{key}'
+                if marker not in execution.cursors:
+                    execution.cursors[marker]=1
+                    from gi_simulator.models.events import StateEvent
+                    self.state_event(StateEvent(source_id=owner,key='escoffier.'+key,operation='refresh',duration=duration))
+
+    def energy_max(self,owner):
+        registration=character_registration(owner)
+        return 60 if registration.key=='escoffier' else registration.energy_max or 0
+
+    def energy(self,owner,amount,reason):
+        state=self.world.equipment_states[owner]
+        maximum=self.energy_max(owner)
+        before=state.energy
+        if amount<0 and before+amount<0: raise ValueError(f'Insufficient energy for {reason}')
+        state.energy=min(maximum,max(0,before+amount))
+        self.log('energy',owner,before=before,after=state.energy,reason=reason)
+
+    def energy_event(self,event):
+        if event.kind=='particles': self.particles(event.source_id,event.amount,event.element,30)
+        elif event.kind=='direct_energy':
+            if not event.applied: self.energy(event.target_id,event.amount,event.reason)
+            else: self.log('energy',event.target_id,after=self.world.equipment_states[event.target_id].energy,reason=event.reason,already_applied=True)
+        else: raise ValueError('A timed battle cannot settle expected energy; register a probability adapter')
+
+    def particles(self,source,count,element,delay):
+        self.log('particles_spawn',source,count=count,element=element,pickup_frame=self.frame+math.ceil(delay))
+        def pickup():
+            from gi_simulator.engine.member_stats import resolve_member_stats
+            for i,m in enumerate(self.world.party):
+                base=2 if element=='neutral' else 3 if m.character.element.name.lower()==element else 1
+                share=1 if i==self.world.active_index else 1-.1*len(self.ids)
+                er=resolve_member_stats(self.world,i)['energy_recharge']
+                self.energy(m.character.id,count*base*share*er,'particle_pickup')
+            self.log('particles_pickup',source,active=self.ids[self.world.active_index],count=count,element=element)
+        self.schedule(self.frame+delay,pickup)
+
+    def version(self,key):
+        self.versions[key]=self.versions.get(key,0)+1
+        return self.versions[key]
+
+    def apply_effect(self,effect):
+        apply_effects_in_place(self.world,[effect])
+        key=('buff',*effect.identity); version=self.version(key)
+        self.log('buff',effect.source_id,effect=effect.effect_id,operation='refresh',duration=effect.duration)
+        if effect.duration:
+            def expire():
+                if self.versions.get(key)!=version: return
+                entries=self.world.enemy_buffs if effect.target=='enemy' else self.world.party[effect.target_index].buffs
+                entries[:]=[e for e in entries if not isinstance(e,AppliedEffect) or e.identity!=effect.identity]
+                sync_health(self.world)
+                self.log('buff',effect.source_id,effect=effect.effect_id,operation='expire')
+            self.schedule(self.frame+effect.duration*60,expire,priority=0)
+
+    def external(self,event,assumed=True):
+        from gi_simulator.engine.events import dispatch_events
+        effects=ActionEffects()
+        dispatch_events(self.world,[event],effects)
+        self.log('external_event' if assumed else 'reaction_event',event.source_id,event=event.model_dump(mode='json'))
+        for owner,report in effects.character_reports.items():self.log('mechanism_report',owner,report=report.model_dump(mode='json'))
+        self.reaction_rift(event)
+        self.drain(Execution(ActionCommand(action='external'),self.world.action,event.source_id,ActionTiming(),self.frame,
+                             self.path,effects=effects))
+
+    def run(self):
+        groups=[]
+        current_round_name=None
+        try:
+            instructions=expand(self.config)
+            for index,instruction in enumerate(instructions):
+                self.path=instruction.path; command=instruction.command; op=instruction.operation
+                if op=='round_begin':
+                    current_round_name=command.name
+                    self.round_start=self.frame; self.round_damage=self.result.total_damage
+                    self.log('round_start',name=command.name); continue
+                if op=='round_end':
+                    self.result.rotations.append(dict(name=command.name,index=self.round,start_frame=self.round_start,
+                        end_frame=self.frame,total_damage=self.result.total_damage-self.round_damage,
+                        dps=(self.result.total_damage-self.round_damage)*60/(self.frame-self.round_start) if self.frame>self.round_start else 0))
+                    self.round+=1; current_round_name=None; continue
+                if op=='end':
+                    start,group=groups.pop()
+                    total=getattr(command,'total_frames',None)
+                    if total is not None:
+                        end=math.ceil(start+total)
+                        if self.frame>end: raise ValueError(f'Combo total_frames ends at {end}, but {self.last_action_path} cannot finish before {self.frame}')
+                        self.advance(end)
+                    self.log('combo_end',name=getattr(command,'name','repeat')); continue
+                if command.start_frame is not None:
+                    self.advance((groups[-1][0] if groups else self.round_start)+command.start_frame)
+                if op=='begin':
+                    groups.append((self.frame,command));self.log('combo_start',name=getattr(command,'name','repeat'));continue
+                if isinstance(command,Wait):
+                    self.last_action_path=self.path
+                    self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
+                if isinstance(command,Swap):
+                    self.last_action_path=self.path
+                    self.swap(command.actor);self.advance(self.frame+command.frames);continue
+                next_category=''
+                for following in instructions[index+1:]:
+                    if following.operation=='command':
+                        c=following.command
+                        next_category='swap' if isinstance(c,Swap) else category(c.action if isinstance(c.action,str) else getattr(c.action,'key','')) if isinstance(c,ActionCommand) else ''
+                        break
+                execution=self.start_action(command,instruction.template)
+                self.last_action_path=self.path
+                timing=execution.timing
+                actionkey=getattr(execution.action,'key','')
+                release=timing.transition_frames.get(next_category,timing.duration_frames)
+                if release<timing.effect_frame: raise ValueError('Transition precedes action effect_frame')
+                self.advance(execution.start+release)
+                self.log('action_end',execution.actor,action=actionkey,start_frame=execution.start)
+            self.result.completed=True
+        except (ValueError,KeyError,TypeError) as error:
+            self.result.error=str(error); self.result.error_path=self.path
+            self.log('error',message=str(error))
+            if current_round_name is not None:
+                elapsed=self.frame-self.round_start
+                damage=self.result.total_damage-self.round_damage
+                self.result.rotations.append(dict(name=current_round_name,index=self.round,start_frame=self.round_start,
+                    end_frame=self.frame,total_damage=damage,dps=damage*60/elapsed if elapsed else 0,completed=False))
+        self.result.duration_frames=self.frame
+        self.result.dps=self.result.total_damage*60/self.frame if self.frame else 0
+        self.result.character_shares={k:v/self.result.total_damage if self.result.total_damage else 0 for k,v in self.result.damage_by_character.items()}
+        self.result.skill_shares={k:v/self.result.total_damage if self.result.total_damage else 0 for k,v in self.result.damage_by_skill.items()}
+        self.result.final_state=dict(active_id=self.ids[self.world.active_index],
+            health={str(k):v.model_dump(mode='json') for k,v in self.world.health_states.items()},
+            characters={str(k):v.model_dump(mode='json') for k,v in self.world.character_states.items()},
+            equipment={str(k):v.model_dump(mode='json') for k,v in self.world.equipment_states.items()},
+            cooldowns={f'{k[0]}.{k[1]}':v for k,v in self.cooldowns.items()},
+            aura=self.aura,frozen_until=self.frozen_until)
+        return self.result
+
+
+def simulate_battle(request: BattleRequest | dict) -> BattleResult:
+    request=request if isinstance(request,BattleRequest) else BattleRequest.model_validate(request)
+    return Battle(request).run()
+
+
+def validate_battle(request: BattleRequest | dict) -> list[str]:
+    """Dry-run the exact scheduler on independent state; return actionable errors."""
+    try:
+        result=simulate_battle(request)
+        return [] if result.completed else [f'{result.error_path}: {result.error}']
+    except (ValueError,KeyError,TypeError) as error:
+        return [str(error)]

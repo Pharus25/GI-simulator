@@ -1,0 +1,214 @@
+"""Serializable user-authored rotations and optional final-frame overrides."""
+from __future__ import annotations
+from typing import Annotated, Any, Literal
+from pydantic import Field, model_validator, model_serializer
+from gi_simulator.models.base import StrictModel
+from gi_simulator.models.actions import PartyMember, SkillAction
+from gi_simulator.models.skill import Skill
+from gi_simulator.models.enemy import Enemy
+from gi_simulator.models.events import CombatEvent
+from gi_simulator.models.health import HealthState
+from gi_simulator.models.registered import CharacterStates, EquipmentStates
+from gi_simulator.catalog.references import CharacterId
+from gi_simulator.equipment.models import EquipmentState
+
+Frame = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+class ActionTiming(StrictModel):
+    # None means inherit, not zero. Explicit overrides are final simulation frames.
+    duration_frames: Frame | None = None
+    transition_frames: dict[str, Frame] = Field(default_factory=dict)
+    hit_frames: list[Frame] | None = None
+    effect_frame: Frame | None = None
+    healing_frame: Frame | None = None
+    cooldown_frames: Frame | None = None
+    cooldown_start_frame: Frame | None = None
+    energy_frame: Frame | None = None
+    energy_cost: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    particle_frame: Frame | None = None
+    particle_count: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    particle_delay_frames: Frame | None = None
+    periodic_duration_frames: Frame | None = None
+    periodic_count: int | None = Field(default=None, ge=1, strict=True)
+    periodic_first_frame: Frame | None = None
+    periodic_interval_frames: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    persist_hits: bool | None = None
+    snapshot: bool | None = None
+    aura_units: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    icd_frames: Frame | None = None
+    icd_hits: Annotated[int, Field(gt=0, strict=True)] | None = None
+    icd_group: str | None = None
+    blunt: bool | None = None
+    source: str | None = None
+    provisional: bool | None = None
+
+    @model_validator(mode='after')
+    def ordered_hits(self):
+        if self.hit_frames is not None and self.hit_frames != sorted(self.hit_frames):
+            raise ValueError('hit_frames must be nondecreasing')
+        return self
+
+class ActionCommand(StrictModel):
+    kind: Literal['action'] = 'action'
+    actor: CharacterId | None = None
+    action: str | SkillAction | Skill
+    level: int = Field(default=10, ge=1, le=15, strict=True)
+    timing: ActionTiming = Field(default_factory=ActionTiming)
+    start_frame: Frame | None = None
+    hit: bool = True
+    incoming_damage: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+class Swap(StrictModel):
+    kind: Literal['swap'] = 'swap'
+    actor: CharacterId
+    frames: Frame = 12
+    start_frame: Frame | None = None
+
+class Wait(StrictModel):
+    kind: Literal['wait'] = 'wait'
+    frames: Frame
+    start_frame: Frame | None = None
+
+class Combo(StrictModel):
+    kind: Literal['combo'] = 'combo'
+    name: str
+    # Empty steps means a reference to BattleRequest.combos[name].
+    steps: list[Command] = Field(default_factory=list)
+    total_frames: Frame | None = None
+    overrides: dict[int, ActionTiming] = Field(default_factory=dict)
+    start_frame: Frame | None = None
+
+class Repeat(StrictModel):
+    kind: Literal['repeat'] = 'repeat'
+    count: int = Field(ge=1, le=10000, strict=True)
+    steps: list[Command]
+    start_frame: Frame | None = None
+
+Command = Annotated[ActionCommand | Swap | Wait | Combo | Repeat, Field(discriminator='kind')]
+Combo.model_rebuild()
+Repeat.model_rebuild()
+
+class Rotation(StrictModel):
+    name: str = ''
+    steps: list[Command] = Field(min_length=1)
+    repeat: int = Field(default=1, ge=1, le=10000, strict=True)
+
+class ScheduledEvent(StrictModel):
+    frame: Frame
+    event: CombatEvent
+
+class CharacterConfig(StrictModel):
+    id: CharacterId
+    level: int = Field(default=90, ge=1, le=100, strict=True)
+    ascension: int = Field(default=6, ge=0, le=6, strict=True)
+    stats: dict[int, Annotated[float, Field(allow_inf_nan=False)]] = Field(default_factory=dict)
+
+    def load(self):
+        from gi_simulator.data import load_character
+        from enka.models.gi import FightProp
+        from enka.enums.gi import FightPropType
+        character=load_character(self.id,level=self.level,ascension=self.ascension)
+        if self.stats:
+            character.stats={FightPropType(k):FightProp(type=FightPropType(k),value=v) for k,v in self.stats.items()}
+        return character
+
+
+class BattleRequest(StrictModel):
+    schema_version: Literal[1] = 1
+    party: list[PartyMember] = Field(min_length=1, max_length=4)
+    rotations: list[Rotation] = Field(min_length=1)
+    combos: dict[str, Combo] = Field(default_factory=dict)
+    # Keys are character_key.action_key (for example skirk.flash_normal_attack_1).
+    timing_profile: dict[str, ActionTiming] = Field(default_factory=dict)
+    timing_profiles: dict[str, dict[str, ActionTiming]] = Field(default_factory=dict)
+    profile: str | None = None
+    attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)
+    active_index: int = Field(default=0, ge=0, strict=True)
+    enemy: Enemy = Field(default_factory=Enemy)
+    freeze_immune: bool = False
+    seed: int = Field(default=0, strict=True)
+    health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
+    character_states: CharacterStates = Field(default_factory=dict)
+    equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)
+    external_events: list[ScheduledEvent] = Field(default_factory=list)
+    detailed_log: bool = True
+    max_frames: int = Field(default=216000, gt=0, strict=True)
+    max_events: int = Field(default=200000, gt=0, strict=True)
+
+    @model_serializer(mode='wrap')
+    def serialize_input_units(self, handler):
+        from .serialization import input_units
+        return input_units(self, handler(self), root=True)
+
+    @model_validator(mode='before')
+    @classmethod
+    def load_named_members(cls, data):
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        members = []
+        for raw in data.get('party', []):
+            if isinstance(raw, dict):
+                raw = dict(raw)
+                if isinstance(raw.get('character'), str):
+                    from gi_simulator.data import load_character
+                    raw['character'] = load_character(raw['character'])
+                elif isinstance(raw.get('character'), dict) and 'id' in raw['character']:
+                    raw['character']=CharacterConfig.model_validate(raw['character']).load()
+                if isinstance(raw.get('weapon'), str):
+                    from gi_simulator import load_weapon
+                    raw['weapon'] = load_weapon(raw['weapon'])
+            members.append(raw)
+        if 'party' in data:
+            data['party'] = members
+        return data
+
+    @model_validator(mode='after')
+    def unique_party(self):
+        if self.profile is not None and self.profile not in self.timing_profiles:
+            raise ValueError(f'Unknown timing profile: {self.profile}')
+        ids = [m.character.id for m in self.party]
+        if len(ids) != len(set(ids)) or self.active_index >= len(ids):
+            raise ValueError('Party must be unique and active_index must be in range')
+        for values in (self.health_states, self.character_states, self.equipment_states, self.attack_speed):
+            if set(values) - set(ids):
+                raise ValueError('Initial state owner must belong to party')
+        return self
+
+class BattleLog(StrictModel):
+    frame: int
+    sequence: int
+    kind: str
+    actor: int | None = None
+    path: str = ''
+    rotation: int = 0
+    details: dict[str, Any] = Field(default_factory=dict)
+
+class BattleResult(StrictModel):
+    schema_version: Literal[1] = 1
+    completed: bool = False
+    seed: int = 0
+    duration_frames: int = 0
+    total_damage: float = 0
+    dps: float = 0
+    character_shares: dict[int, float] = Field(default_factory=dict)
+    skill_shares: dict[str, float] = Field(default_factory=dict)
+    damage_by_character: dict[int, float] = Field(default_factory=dict)
+    damage_by_skill: dict[str, float] = Field(default_factory=dict)
+    rotations: list[dict[str, Any]] = Field(default_factory=list)
+    logs: list[BattleLog] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    final_state: dict[str, Any] = Field(default_factory=dict)
+    error: str | None = None
+    error_path: str | None = None
+
+    def to_csv(self):
+        import csv, io, json
+        output = io.StringIO(newline='')
+        writer = csv.writer(output)
+        writer.writerow(['frame', 'seconds', 'sequence', 'kind', 'actor', 'path', 'rotation', 'details'])
+        for entry in self.logs:
+            writer.writerow([entry.frame, entry.frame / 60, entry.sequence, entry.kind,
+                             entry.actor, entry.path, entry.rotation,
+                             json.dumps(entry.details, ensure_ascii=False, sort_keys=True)])
+        return output.getvalue()

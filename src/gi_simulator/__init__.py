@@ -198,3 +198,8 @@ __all__ = [
     'MechanismInfo',
     'list_mechanisms',
 ]
+
+from .battle import (BattleRequest, BattleResult, BattleLog, Rotation, Combo, Repeat, Wait, Swap,
+                     ActionCommand, ActionTiming, ScheduledEvent, simulate_battle, validate_battle)
+__all__ += ["BattleRequest", "BattleResult", "BattleLog", "Rotation", "Combo", "Repeat", "Wait", "Swap",
+            "ActionCommand", "ActionTiming", "ScheduledEvent", "simulate_battle", "validate_battle"]
