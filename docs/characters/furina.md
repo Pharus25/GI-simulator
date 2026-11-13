@@ -24,3 +24,28 @@
 | `character:furina.window_expire`<br>芙宁娜效果到期 | expiry | 调用方确认对应效果持续时间结束 | 清除指定窗口与其相关状态 | [expire_furina](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.c6_health`<br>万众瞩目扣血与治疗 | after_hit | 万众瞩目适用命中已经消耗一次次数 | 芒性消耗全队当前生命的百分之一；荒性安排持续全队治疗 | [c6_health_effects](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在5命提升三级；爆发在3命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/furina/definition.py) |
+
+## 按帧战斗适配
+
+时序入口：[`simulate_battle`](../../src/gi_simulator/battle/runtime.py)。数值规则继续复用上表函数；自动条件与到期在 [adapters.py](../../src/gi_simulator/battle/adapters.py) 处理。
+
+| 机制 | 触发来源 | 状态变化 | 生命周期 | 对应验证 |
+| --- | --- | --- | --- | --- |
+| `character:furina.salon_damage` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 提升沙龙成员天赋倍率并添加生命值增伤 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c6_infusion` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 水附魔并增加生命值倍率基础伤害 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.fanfare_gain` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 获取气氛值，二命提高获取量并累积溢出生命加成 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c4_energy` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 恢复至多四点元素能量 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c6_consume` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 消耗次数，荒性延长治疗窗口，芒性执行扣血 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.fanfare` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 气氛值分别提供伤害与受治疗加成 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c2_overflow` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 按溢出点数提供生命上限百分比加成 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.a4_salon` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 根据施放者生命上限提供战技伤害加成 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.salon_summon` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 按当前芒荒始基力建立沙龙攻击或歌者治疗周期 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.singer_interval` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 按生命上限缩短歌者治疗间隔 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c6_window` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 刷新六次强化攻击与十秒窗口 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.fanfare_window` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 刷新爆发窗口与等级，清空溢出；一命初始一百五十气氛值并提高上限 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.arkhe_alignment` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 切换芒性与荒性 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.overflow_healing` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 开启四秒全队持续治疗，每两秒按目标生命上限治疗 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.salon_health` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 消耗半血以上队友的生命上限百分比，随后统一结算生命变化 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.window_expire` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 清除指定窗口与其相关状态 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.c6_health` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 芒性消耗全队当前生命的百分之一；荒性安排持续全队治疗 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |
+| `character:furina.talent_levels` | 施放 / 独立沙龙周期 / 生命事件 / 始基力切换 | 战技在5命提升三级；爆发在3命提升三级；总等级封顶十五，最终等级不重复升级 | 召唤物替换；爆发到期清气氛；C4五秒门控；C6次数和治疗延长 | [test_battle.py](../../tests/test_battle.py): test_furina_c4_energy_once_and_alignment_replacement, test_equipment_timed_triggers_and_expiry |

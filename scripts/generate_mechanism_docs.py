@@ -43,6 +43,18 @@ def render() -> dict[Path, str]:
                 f'`{cell(rule.id)}`<br>{cell(rule.name)}', cell(rule.phase),
                 cell(rule.condition), cell(rule.effect), f'[{name}]({path})',
             ]) + ' |')
+        from gi_simulator.battle.coverage import ADAPTERS
+        if source in ADAPTERS:
+            trigger,lifetime,tests=ADAPTERS[source]
+            lines.extend(['', '## 按帧战斗适配', '',
+                '时序入口：[`simulate_battle`](../../src/gi_simulator/battle/runtime.py)。'
+                '数值规则继续复用上表函数；自动条件与到期在 '
+                '[adapters.py](../../src/gi_simulator/battle/adapters.py) 处理。', '',
+                '| 机制 | 触发来源 | 状态变化 | 生命周期 | 对应验证 |',
+                '| --- | --- | --- | --- | --- |'])
+            for rule in rules:
+                lines.append('| ' + ' | '.join([f'`{cell(rule.id)}`',cell(trigger),cell(rule.effect),
+                    cell(lifetime),f'[test_battle.py](../../tests/test_battle.py): {cell(tests)}']) + ' |')
         lines.append('')
         documents[Path(folders[kind]) / f'{key}.md'] = '\n'.join(lines)
     return documents

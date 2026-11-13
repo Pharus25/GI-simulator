@@ -1,5 +1,7 @@
 # GI Simulator
 
+新增用户编排的按帧战斗入口：支持单动作、连段、自定义命中/衔接帧、后台效果、跨轮状态与 JSON/CSV 输出。使用方法和精度边界见 [BATTLE.md](BATTLE.md)，可运行 `python -m examples.battle` 或 `python -m gi_simulator.battle examples/battle.json --output result.json --csv events.csv`。
+
 机制文档按 [角色](docs/characters/)、[武器](docs/weapons/)、[圣遗物](docs/artifacts/) 分类，每个条目单独生成。运行 `python scripts/generate_mechanism_docs.py` 更新文档，运行 `python scripts/generate_mechanism_docs.py --check` 检查是否同步；`docs/` 仅存放生成文件，重新生成时会清理过期 Markdown。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。
 
 源码按职责放在 `src/gi_simulator/`：`catalog/` 管理角色身份与名称解析，`extensions/` 管理机制注册，`engine/` 负责计算与状态访问，`data/` 负责数据加载和资源路径。模型、角色机制、装备与外部服务分别位于 `models/`、`skills/`、`equipment/`、`integrations/`。公开接口继续通过 `from gi_simulator import ...` 导入。
