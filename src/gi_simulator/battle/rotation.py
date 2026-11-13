@@ -1,6 +1,6 @@
 """Pure expansion retaining group boundaries, provenance, and override layers."""
 from dataclasses import dataclass
-from .models import ActionCommand, Combo, Repeat, ActionTiming
+from gi_simulator.models.battle import ActionCommand, Combo, Repeat, ActionTiming
 from .timing import merge_timings
 
 @dataclass

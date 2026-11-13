@@ -1,7 +1,7 @@
 """Clock/RNG adapters for registered explicit character and equipment mechanisms."""
 import math
 from fractions import Fraction
-from .models import ActionCommand, ActionTiming
+from gi_simulator.models.battle import ActionCommand, ActionTiming
 from .timing import PERIODS
 from gi_simulator.models.actions import ActionEffects, AppliedEffect
 from gi_simulator.extensions.registry import character_registration

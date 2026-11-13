@@ -5,7 +5,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from fractions import Fraction
-from .models import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
+from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
 from .rotation import expand
 from .timing import resolve_timing, category, PERIODS
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect

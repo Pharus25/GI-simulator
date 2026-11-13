@@ -1,0 +1,1066 @@
+{
+  "fps": 60,
+  "default_swap_frames": 12,
+  "actions": {
+    "escoffier.normal_attack_1": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 17.0,
+        "dash": 7.0,
+        "jump": 7.0,
+        "swap": 7.0,
+        "skill": 7.0,
+        "burst": 7.0
+      },
+      "hit_frames": [
+        7.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0,
+        "skill": 16.0,
+        "burst": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.normal_attack_3": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "dash": 40.0,
+        "jump": 40.0,
+        "swap": 40.0,
+        "skill": 40.0,
+        "burst": 40.0
+      },
+      "hit_frames": [
+        27.0,
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "dash": 15.0,
+        "jump": 15.0,
+        "swap": 15.0,
+        "skill": 15.0,
+        "burst": 15.0
+      },
+      "hit_frames": [
+        15.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.normal_attack_2": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0,
+        "skill": 12.0,
+        "burst": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.normal_attack_3": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0,
+        "skill": 21.0,
+        "burst": 21.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.normal_attack_4": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0,
+        "skill": 27.0,
+        "burst": 27.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.normal_attack_1": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0,
+        "skill": 11.0,
+        "burst": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.normal_attack_2": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "dash": 5.0,
+        "jump": 5.0,
+        "swap": 5.0,
+        "skill": 5.0,
+        "burst": 5.0
+      },
+      "hit_frames": [
+        5.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.normal_attack_3": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 37.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0,
+        "skill": 20.0,
+        "burst": 20.0
+      },
+      "hit_frames": [
+        6.0,
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.normal_attack_4": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "dash": 9.0,
+        "jump": 9.0,
+        "swap": 9.0,
+        "skill": 9.0,
+        "burst": 9.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.normal_attack_5": {
+      "duration_frames": 72.0,
+      "transition_frames": {
+        "normal": 67.0,
+        "dash": 33.0,
+        "jump": 33.0,
+        "swap": 33.0,
+        "skill": 33.0,
+        "burst": 33.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 12.0,
+        "charged": 13.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0,
+        "burst": 12.0,
+        "skill": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_normal_attack_2": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 12.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0,
+        "burst": 11.0,
+        "skill": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_normal_attack_3": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 34.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0,
+        "burst": 23.0,
+        "skill": 23.0
+      },
+      "hit_frames": [
+        11.0,
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_normal_attack_4": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 40.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0,
+        "burst": 27.0,
+        "skill": 27.0
+      },
+      "hit_frames": [
+        11.0,
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_normal_attack_5": {
+      "duration_frames": 72.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "charged": 42.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0,
+        "burst": 25.0,
+        "skill": 25.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.charged_attack": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 43.0,
+        "charged": 43.0,
+        "skill": 43.0,
+        "burst": 43.0,
+        "dash": 27.0,
+        "jump": 28.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        27.0,
+        34.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.flash_charged_attack": {
+      "duration_frames": 54.0,
+      "transition_frames": {
+        "charged": 53.0,
+        "burst": 43.0,
+        "dash": 27.0,
+        "jump": 28.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        28.0,
+        37.0,
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.skill": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 21.0,
+        "burst": 31.0,
+        "dash": 29.0,
+        "jump": 30.0,
+        "swap": 29.0
+      },
+      "hit_frames": [],
+      "effect_frame": 19.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.skill_hold": {
+      "duration_frames": 18.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 18.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.burst_ruin": {
+      "duration_frames": 151.0,
+      "transition_frames": {
+        "normal": 100.0,
+        "charged": 102.0,
+        "skill": 102.0,
+        "dash": 102.0,
+        "jump": 102.0,
+        "swap": 101.0
+      },
+      "hit_frames": [
+        109.0,
+        111.0,
+        114.0,
+        125.0,
+        135.0,
+        158.0
+      ],
+      "effect_frame": 7.0,
+      "cooldown_frames": 900.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.burst_extinction": {
+      "duration_frames": 41.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 39.0,
+        "swap": 39.0,
+        "dash": 40.0,
+        "jump": 40.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.skill": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "burst": 32.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 22.0,
+      "particle_frame": 23.0,
+      "particle_count": 4.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.burst": {
+      "duration_frames": 110.0,
+      "transition_frames": {
+        "skill": 109.0,
+        "swap": 108.0
+      },
+      "hit_frames": [
+        92.0
+      ],
+      "effect_frame": 0.0,
+      "healing_frame": 97.0,
+      "cooldown_frames": 900.0,
+      "energy_frame": 5.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.skill": {
+      "duration_frames": 54.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "charged": 53.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 53.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.burst": {
+      "duration_frames": 121.0,
+      "transition_frames": {
+        "normal": 113.0,
+        "charged": 113.0,
+        "skill": 114.0,
+        "dash": 115.0,
+        "jump": 115.0,
+        "swap": 111.0
+      },
+      "hit_frames": [
+        98.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "energy_frame": 7.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.charged_attack": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "skill": 52.0,
+        "burst": 52.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 52.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "escoffier.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "escoffier.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "furina.charged_attack": {
+      "duration_frames": 253.0,
+      "transition_frames": {
+        "normal": 37.0,
+        "skill": 47.0,
+        "burst": 33.0,
+        "dash": 33.0,
+        "jump": 33.0,
+        "swap": 33.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "furina.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "furina.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.flash_plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.flash_low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "skirk.flash_high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.normal_attack_1": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": false,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.normal_attack_2": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": false,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.normal_attack_3": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": false,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.normal_attack_4": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": false,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "vodyanitsa.skill": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 960.0,
+      "energy_cost": 0.0,
+      "particle_count": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile; particle generation unmeasured, provisionally zero (override particle_count/particle_frame)",
+      "provisional": true
+    },
+    "vodyanitsa.burst": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "source": "gi-simulator provisional v1: unmeasured animation; replace with timing_profile",
+      "provisional": true
+    },
+    "escoffier.skill_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.c6_followup": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "escoffier.recovery_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.usher": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.chevalmarin": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.crabaletta": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.arkhe": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "aura_units": 0.0,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.singer_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.passive_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.c6_healing_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.record_rift": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.absorb_rifts": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.end_stance": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.receive_hit": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "vodyanitsa.horn_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "vodyanitsa.healing_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "default.dash": {
+      "duration_frames": 30.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "default.jump": {
+      "duration_frames": 30.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "skirk.dash": {
+      "duration_frames": 11.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    },
+    "furina.skill_pneuma": {
+      "duration_frames": 57.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 10.0,
+      "persist_hits": true,
+      "source": "gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag",
+      "provisional": false
+    }
+  },
+  "periods": {
+    "escoffier.cold_storage": [
+      148,
+      58.5
+    ],
+    "furina.chevalmarin": [
+      92.3333,
+      97.5858
+    ],
+    "furina.usher": [
+      114.5,
+      202.138
+    ],
+    "furina.crabaletta": [
+      112.5926,
+      313.859
+    ],
+    "furina.singer_tick": [
+      73,
+      120
+    ]
+  }
+}

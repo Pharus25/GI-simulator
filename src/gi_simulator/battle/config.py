@@ -1,92 +1,15 @@
 """Load user-authored action sequences and independent party/run configuration."""
-from __future__ import annotations
-
 import math
 from pathlib import Path
-from typing import Annotated
 
-from pydantic import Field, model_validator
-
-from gi_simulator.catalog.references import CharacterId
-from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.extensions.registry import character_registration
 from gi_simulator.models.actions import PartyMember
-from gi_simulator.models.base import StrictModel
-from gi_simulator.models.enemy import Enemy
-from gi_simulator.models.health import HealthState
-from gi_simulator.models.registered import CharacterStates
-from .models import ActionCommand, BattleRequest, BattleResult, Rotation, Swap, Wait
+from gi_simulator.models.battle import ActionCommand, BattleRequest, BattleResult, Rotation, Swap, Wait
+from gi_simulator.models.battle_config import (
+    RunConfig, TeamConfig, SequenceConfig, SequenceRepeat, SequenceWait,
+)
 from .runtime import simulate_battle
 from .timing import FPS
-
-
-TalentLevel = Annotated[int, Field(ge=1, le=15, strict=True)]
-
-
-class Talents(StrictModel):
-    normal: TalentLevel = 10
-    skill: TalentLevel = 10
-    burst: TalentLevel = 10
-
-
-class TeamMember(PartyMember):
-    talents: Talents = Field(default_factory=Talents)
-
-    @model_validator(mode='before')
-    @classmethod
-    def load_member(cls, data):
-        return BattleRequest.load_named_members({'party': [data]})['party'][0]
-
-
-class TeamConfig(StrictModel):
-    party: list[TeamMember] = Field(min_length=1, max_length=4)
-    active_index: int = Field(default=0, ge=0, strict=True)
-    enemy: Enemy = Field(default_factory=Enemy)
-    freeze_immune: bool = False
-    attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)
-    health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
-    character_states: CharacterStates = Field(default_factory=dict)
-    equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)
-
-
-class ActionGroup(StrictModel):
-    actor: CharacterId
-    actions: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1)
-
-
-class SequenceWait(StrictModel):
-    wait_seconds: float = Field(ge=0, allow_inf_nan=False)
-
-
-class SequenceRepeat(StrictModel):
-    repeat: int = Field(ge=1, le=10000, strict=True)
-    steps: list[SequenceStep] = Field(min_length=1)
-
-
-SequenceStep = ActionGroup | SequenceWait | SequenceRepeat
-SequenceRepeat.model_rebuild()
-
-
-class SequenceRotation(StrictModel):
-    name: str = ''
-    repeat: int = Field(default=1, ge=1, le=10000, strict=True)
-    steps: list[SequenceStep] = Field(min_length=1)
-
-
-class SequenceConfig(StrictModel):
-    rotations: list[SequenceRotation] = Field(min_length=1)
-
-
-class RunConfig(StrictModel):
-    team: Path
-    sequence: Path
-    output: Path | None = None
-    csv: Path | None = None
-    seed: int = Field(default=0, strict=True)
-    detailed_log: bool = True
-    validate_only: bool = False
-    max_frames: int = Field(default=216000, gt=0, strict=True)
-    max_events: int = Field(default=200000, gt=0, strict=True)
 
 
 def _read_config(path, model):

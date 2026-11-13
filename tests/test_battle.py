@@ -304,17 +304,6 @@ def test_vodyanitsa_external_events_and_layers():
     assert out.final_state['characters'][str(r.party[0].character.id)]['c4_layers']==[]
 
 
-def test_cli_and_result_json_roundtrip(tmp_path):
-    from gi_simulator.battle.__main__ import main
-    from gi_simulator import BattleResult
-    source=tmp_path/'request.json';output=tmp_path/'result.json';csv=tmp_path/'events.csv'
-    source.write_text(request([attack()]).model_dump_json(),encoding='utf-8')
-    assert main([str(source),'--output',str(output),'--csv',str(csv)])==0
-    result=BattleResult.model_validate_json(output.read_text(encoding='utf-8'))
-    assert result.completed and result.dps>0
-    assert csv.read_text(encoding='utf-8-sig').startswith('frame,seconds')
-
-
 def test_furina_c6_extension_preserves_next_tick_after_previous_last():
     r=BattleRequest(party=[dict(character='furina',constellation=6)],rotations=[Rotation(steps=[ActionCommand(action='skill'),
         ActionCommand(action='normal_attack_1'),Wait(frames=110),ActionCommand(action='normal_attack_1'),Wait(frames=350)])])

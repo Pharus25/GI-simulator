@@ -41,15 +41,15 @@
 
 `wait_seconds` 按60帧/秒向上取整。冷却、能量或特殊资源不足会停止，结果保留已执行内容，错误和日志路径指向原手法文件中的轮次、重复次数及动作索引（从0开始）。最后一条指令完成时结束模拟，需要继续观察后台效果时在末尾添加等待。
 
-动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/battle/timing.py` 中管理，相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
+动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `source` 和 `provisional`。`default.dash`、`default.jump` 提供通用动作，`skirk.dash` 和 `furina.skill_pneuma` 提供专属时序。数据随 Python 包发布，加载时进行模型校验，修改后重新启动模拟进程即可使用。`battle/timing.py` 负责选择时序和合并覆盖值，相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
 
 `examples/battle.json` 提供四人零命两轮手法，配套高充能配置用于演示跨轮状态。`examples/battle.py` 复用这三份配置，另提供零命、六命和混合命座运行示例。
 
 程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。
 
-## 底层 Python 与旧命令行接口
+## 底层 Python 接口
 
-已有 `BattleRequest` JSON 仍可通过 `python -m gi_simulator.battle request.json --output result.json --csv events.csv` 运行；这里的 `request.json` 使用下面的底层模型格式。当前 `examples/battle.json` 使用简洁手法格式，由新配置入口加载。
+底层接口支持直接构造 `BattleRequest`，或通过 `BattleRequest.model_validate_json()` 加载完整战斗请求后传给 `simulate_battle()`。当前 `examples/battle.json` 使用简洁手法格式，由新配置入口加载。日常运行入口为 `scripts/run_battle.py`。
 
 ```python
 from gi_simulator import (
@@ -176,7 +176,7 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 战斗配置序列化采用构造器输入单位，例如倍率 200、暴击率增益 20；与旧伤害结果中的比值输出区分。角色可写名字，或写 `{id, level, ascension, stats}`；导入 Enka 装备仍使用既有的转换接口，角色和武器/圣遗物分开配置。
 
-实现位置：`battle/models.py` 配置与结果；`timing.py` 帧表及覆盖；`rotation.py` 纯连段展开；`runtime.py` 队列与共享结算；`adapters.py` 角色装备时序；`aura.py` 水冰衰减；`serialization.py` 配置单位；`__main__.py` 命令行。
+战斗请求与结果模型位于 `models/battle.py`，用户配置模型位于 `models/battle_config.py`，内置帧表位于 `data/battle_timings.json`。`battle/` 中的 `config.py` 加载并转换用户配置，`timing.py` 选择和合并时序，`rotation.py` 展开连段，`runtime.py` 调度队列并结算，`adapters.py` 适配角色装备机制，`aura.py` 处理水冰衰减，`serialization.py` 转换配置单位。直接运行入口为 `scripts/run_battle.py`。
 
 ## 数据精度与当前边界
 

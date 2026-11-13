@@ -8,7 +8,7 @@ from gi_simulator.models.skill import Skill
 from gi_simulator.models.enemy import Enemy
 from gi_simulator.models.events import CombatEvent
 from gi_simulator.models.health import HealthState
-from gi_simulator.models.registered import CharacterStates, EquipmentStates
+from gi_simulator.models.registered import CharacterStates
 from gi_simulator.catalog.references import CharacterId
 from gi_simulator.equipment.models import EquipmentState
 
@@ -16,9 +16,9 @@ Frame = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
 def _default_swap_frames():
-    # Import lazily because timing records are built with ActionTiming.
-    from .timing import DEFAULT_SWAP_FRAMES
-    return DEFAULT_SWAP_FRAMES
+    # Resolve data lazily after all models have been defined.
+    from gi_simulator.data.battle_timings import load_battle_timings
+    return load_battle_timings().default_swap_frames
 
 class ActionTiming(StrictModel):
     # None means inherit, not zero. Explicit overrides are final simulation frames.
@@ -53,6 +53,13 @@ class ActionTiming(StrictModel):
         if self.hit_frames is not None and self.hit_frames != sorted(self.hit_frames):
             raise ValueError('hit_frames must be nondecreasing')
         return self
+
+class BattleTimingData(StrictModel):
+    fps: Literal[60]
+    default_swap_frames: Frame
+    actions: dict[str, ActionTiming]
+    periods: dict[str, tuple[Frame, Annotated[float, Field(gt=0, allow_inf_nan=False)]]]
+
 
 class ActionCommand(StrictModel):
     kind: Literal['action'] = 'action'
@@ -144,7 +151,7 @@ class BattleRequest(StrictModel):
 
     @model_serializer(mode='wrap')
     def serialize_input_units(self, handler):
-        from .serialization import input_units
+        from gi_simulator.battle.serialization import input_units
         return input_units(self, handler(self), root=True)
 
     @model_validator(mode='before')
