@@ -9,7 +9,7 @@ from gi_simulator.models.battle_config import (
     RunConfig, TeamConfig, SequenceConfig, SequenceRepeat, SequenceWait,
 )
 from .runtime import simulate_battle
-from .timing import FPS
+from .timing import load_battle_timings
 
 
 def _read_config(path, model):
@@ -47,6 +47,7 @@ def _talent_category(action):
 
 
 def _compile(settings):
+    fps = load_battle_timings().fps
     team = _read_config(settings.team, TeamConfig)
     sequence = _read_config(settings.sequence, SequenceConfig)
     # Pass model instances through so percentage inputs are converted only once.
@@ -78,7 +79,7 @@ def _compile(settings):
                 for repetition in range(step.repeat):
                     walk(step.steps, f'{location}/repeat[{repetition}]', commands)
             elif isinstance(step, SequenceWait):
-                frames = step.wait_seconds * FPS
+                frames = step.wait_seconds * fps
                 if not math.isfinite(frames) or frames > settings.max_frames:
                     raise ValueError(f'{location}: wait exceeds max_frames')
                 append(Wait(frames=math.ceil(frames)), location, commands)

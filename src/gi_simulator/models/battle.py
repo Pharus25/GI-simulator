@@ -17,7 +17,7 @@ Frame = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 def _default_swap_frames():
     # Resolve data lazily after all models have been defined.
-    from gi_simulator.data.battle_timings import load_battle_timings
+    from gi_simulator.battle.timing import load_battle_timings
     return load_battle_timings().default_swap_frames
 
 class ActionTiming(StrictModel):

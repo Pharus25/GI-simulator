@@ -1,12 +1,18 @@
-"""Select built-in timings and merge field-wise overrides."""
-from gi_simulator.data.battle_timings import load_battle_timings
-from gi_simulator.models.battle import ActionTiming
+"""Lazily load built-in timings, select actions and merge field-wise overrides."""
+from functools import cache
+from importlib.resources import files
 
-_DATA = load_battle_timings()
-FPS = _DATA.fps
-DEFAULT_SWAP_FRAMES = _DATA.default_swap_frames
-BUILTINS = _DATA.actions
-PERIODS = _DATA.periods
+from gi_simulator.models.battle import ActionTiming, BattleTimingData
+
+
+@cache
+def load_battle_timings() -> BattleTimingData:
+    """Validate packaged data on first use; clear the cache to reload on next use."""
+    resource = files('gi_simulator.data').joinpath('battle_timings.json')
+    try:
+        return BattleTimingData.model_validate_json(resource.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise ValueError(f'Cannot load gi_simulator/data/battle_timings.json: {error}') from error
 
 
 def merge_timings(*layers):
@@ -29,11 +35,12 @@ def category(action):
     return action
 
 def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False):
-    builtin=BUILTINS.get(f'{char}.{key}')
+    builtins=load_battle_timings().actions
+    builtin=builtins.get(f'{char}.{key}')
     if key in ('dash','jump'):
-        builtin=BUILTINS.get(f'{char}.{key}', BUILTINS.get(f'default.{key}'))
+        builtin=builtins.get(f'{char}.{key}', builtins.get(f'default.{key}'))
     if state is not None and char=='furina' and key=='skill' and state.alignment=='pneuma':
-        builtin=BUILTINS.get('furina.skill_pneuma')
+        builtin=builtins.get('furina.skill_pneuma')
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:

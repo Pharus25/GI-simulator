@@ -2,7 +2,7 @@
 import math
 from fractions import Fraction
 from gi_simulator.models.battle import ActionCommand, ActionTiming
-from .timing import PERIODS
+from .timing import load_battle_timings
 from gi_simulator.models.actions import ActionEffects, AppliedEffect
 from gi_simulator.extensions.registry import character_registration
 from gi_simulator.engine.health import sync_health
@@ -204,7 +204,7 @@ class Mechanisms:
         owner=effect.source_id; key=effect.effect_id; identity=('periodic',owner,key)
         timing=execution.timing
         default_interval=effect.interval*60 if effect.interval else None
-        first,interval=PERIODS.get(key,(default_interval,default_interval))
+        first,interval=load_battle_timings().periods.get(key,(default_interval,default_interval))
         if timing.periodic_interval_frames is not None: interval=timing.periodic_interval_frames
         if timing.periodic_first_frame is not None: first=timing.periodic_first_frame
         if interval is None or first is None:
@@ -340,7 +340,7 @@ class Mechanisms:
         self.gauge.frozen=0;self.frozen_until=0
         if not self.ready(0,'shatter'):return
         self.gate(0,'shatter',12)
-        from .reaction_data import REACTION_LEVEL_BASE
+        from gi_simulator.engine.reactions import shatter_base_damage
         from gi_simulator.engine.member_stats import resolve_member_stats
         from gi_simulator.engine.effects import active_buffs
         from gi_simulator.engine.damage import _resistance_multiplier
@@ -348,6 +348,6 @@ class Mechanisms:
         member=self.world.party[self.ids.index(execution.actor)]
         mastery=resolve_member_stats(self.world,self.ids.index(execution.actor))['elemental_mastery']
         shred=sum(b.resistance_shred+b.elemental_resistance_shred.get(Element.NONE,0) for b in active_buffs(self.world.enemy_buffs))
-        amount=3*REACTION_LEVEL_BASE[min(member.character.level,100)-1]*(1+16*mastery/(2000+mastery))*_resistance_multiplier(self.world.enemy.resistance-shred)
+        amount=shatter_base_damage(member.character.level,mastery)*_resistance_multiplier(self.world.enemy.resistance-shred)
         self.add_damage(execution.actor,'shatter',amount,critical=False,expected=amount,cast_frame=execution.start)
         self.log('reaction',execution.actor,reaction='shatter')

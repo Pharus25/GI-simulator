@@ -1,16 +1,16 @@
 """Single-hit damage calculation, split into one helper per damage stage."""
 from gi_simulator.engine.action_log import explained, emit_trace
 
-from typing import Any, Mapping, Optional, Tuple
+from typing import Any, Mapping, Tuple
 
 from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
 from gi_simulator.engine.stats import fight_value, resolve_combat_stats
+from gi_simulator.engine.reactions import amplifying_multiplier
 from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
-    Reaction,
     SimulationRequest,
     Skill,
 )
@@ -64,35 +64,6 @@ def _damage_bonus_multiplier(
         + buff_totals.get("damage_bonus", 0.0)
         + element_bonus
     )
-
-
-def _reaction_multiplier(
-    reaction: Optional[Reaction],
-    element: Element,
-    mastery: float,
-    reaction_bonus: float,
-) -> float:
-    """Calculate the Vaporize/Melt multiplier from the hit's damage element."""
-    if reaction is None:
-        return 1.0
-    if reaction not in (Reaction.VAPORIZE, Reaction.MELT):
-        raise ValueError('Skill damage supports only vaporize/melt; use ReactionEvent for other reactions')
-
-    base_multipliers = {
-        (Reaction.VAPORIZE, Element.PYRO): 1.5,
-        (Reaction.VAPORIZE, Element.HYDRO): 2.0,
-        (Reaction.MELT, Element.CRYO): 1.5,
-        (Reaction.MELT, Element.PYRO): 2.0,
-    }
-    try:
-        base_multiplier = base_multipliers[(reaction, element)]
-    except KeyError as exc:
-        raise ValueError(
-            f"{reaction.value} cannot be triggered by a {element.name.lower()} hit"
-        ) from exc
-
-    mastery_bonus = 2.78 * mastery / (mastery + 1400) if mastery else 0.0
-    return base_multiplier * (1 + mastery_bonus + reaction_bonus)
 
 
 def _defense_multiplier(
@@ -152,7 +123,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     damage_bonus = _damage_bonus_multiplier(
         character, skill, buff_totals, stats
     )
-    reaction = _reaction_multiplier(
+    reaction = amplifying_multiplier(
         request.reaction,
         skill.element,
         stats["elemental_mastery"],

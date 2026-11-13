@@ -1,13 +1,21 @@
 """Packaged timing data and state-dependent selection."""
 import json
 from importlib.resources import files
+from pathlib import Path
 
 import pytest
 
-from gi_simulator.battle.timing import BUILTINS, resolve_timing
-from gi_simulator.data import battle_timings
+from gi_simulator.battle.timing import load_battle_timings, resolve_timing
+from gi_simulator.battle import timing as battle_timings
 from gi_simulator.models.battle import ActionTiming, Swap
 from gi_simulator.skills.furina.models import FurinaState
+
+
+@pytest.fixture(autouse=True)
+def isolated_timing_cache():
+    load_battle_timings.cache_clear()
+    yield
+    load_battle_timings.cache_clear()
 
 
 def test_packaged_timings_load_outside_repository(tmp_path, monkeypatch):
@@ -29,16 +37,16 @@ def test_packaged_timings_load_outside_repository(tmp_path, monkeypatch):
 ])
 def test_invalid_timing_json_identifies_record(tmp_path, monkeypatch, field, value):
     raw = json.loads(files('gi_simulator.data').joinpath('battle_timings.json').read_text(encoding='utf-8'))
+    valid = json.dumps(raw)
     raw['actions']['escoffier.skill'][field] = value
     (tmp_path / 'battle_timings.json').write_text(json.dumps(raw), encoding='utf-8')
     monkeypatch.setattr(battle_timings, 'files', lambda package: tmp_path)
-    battle_timings.load_battle_timings.cache_clear()
-    try:
-        with pytest.raises(ValueError, match='battle_timings.json') as error:
-            battle_timings.load_battle_timings()
-        assert 'escoffier.skill' in str(error.value)
-    finally:
-        battle_timings.load_battle_timings.cache_clear()
+    with pytest.raises(ValueError, match='battle_timings.json') as error:
+        resolve_timing('escoffier', 'skill', {})
+    assert 'escoffier.skill' in str(error.value)
+    assert load_battle_timings.cache_info().currsize == 0
+    (tmp_path / 'battle_timings.json').write_text(valid, encoding='utf-8')
+    assert resolve_timing('escoffier', 'skill', {})[0].duration_frames > 0
 
 
 def test_movement_variants_and_overrides_are_isolated():
@@ -46,13 +54,95 @@ def test_movement_variants_and_overrides_are_isolated():
     assert resolve_timing('skirk', 'dash', {})[0].duration_frames == 11
     assert resolve_timing('skirk', 'jump', {})[0].duration_frames == 30
     state = FurinaState(alignment='pneuma')
-    original = BUILTINS['furina.skill_pneuma'].model_dump()
+    original = load_battle_timings().actions['furina.skill_pneuma'].model_dump()
     selected, origins = resolve_timing('furina', 'skill', {}, state=state,
                                        instance=ActionTiming(duration_frames=65))
     assert selected.duration_frames == 65
     assert origins['duration_frames'] == 'instance'
     assert selected.hit_frames == [] and selected.cooldown_start_frame == 10
     selected.hit_frames.append(12)
-    assert BUILTINS['furina.skill_pneuma'].model_dump() == original
+    assert load_battle_timings().actions['furina.skill_pneuma'].model_dump() == original
     assert resolve_timing('furina', 'skill', {}, state=state)[0].duration_frames == 57
     assert resolve_timing('furina', 'skill', {})[0].hit_frames == [18]
+
+
+def test_first_use_reads_once_and_reuses_cache(monkeypatch):
+    read_text = Path.read_text
+    reads = []
+
+    def counted_read(path, *args, **kwargs):
+        if path.name == 'battle_timings.json':
+            reads.append(path)
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'read_text', counted_read)
+    assert not reads
+    resolve_timing('furina', 'dash', {})
+    assert len(reads) == 1
+    Swap(actor='furina')
+    resolve_timing('skirk', 'jump', {})
+    load_battle_timings()
+    assert len(reads) == 1
+
+
+def test_explicit_swap_frames_does_not_load_data(monkeypatch):
+    def forbidden_files(package):
+        pytest.fail('Explicit swap frames must not load timing data')
+
+    monkeypatch.setattr(battle_timings, 'files', forbidden_files)
+    assert Swap(actor='furina', frames=7).frames == 7
+    assert load_battle_timings.cache_info().currsize == 0
+
+
+@pytest.mark.parametrize('contents', [None, '{invalid json'])
+def test_unreadable_data_can_be_repaired_without_clearing_cache(tmp_path, monkeypatch, contents):
+    valid = files('gi_simulator.data').joinpath('battle_timings.json').read_text(encoding='utf-8')
+    path = tmp_path / 'battle_timings.json'
+    if contents is not None:
+        path.write_text(contents, encoding='utf-8')
+    monkeypatch.setattr(battle_timings, 'files', lambda package: tmp_path)
+    assert Swap(actor='furina', frames=7).frames == 7
+    with pytest.raises(ValueError, match='Cannot load gi_simulator/data/battle_timings.json'):
+        Swap(actor='furina')
+    assert load_battle_timings.cache_info().currsize == 0
+    path.write_text(valid, encoding='utf-8')
+    assert Swap(actor='furina').frames == 12
+
+
+def test_cache_clear_refreshes_actions_periods_and_new_swaps(tmp_path, monkeypatch):
+    from gi_simulator import ActionCommand, BattleRequest, Rotation, Wait, simulate_battle
+
+    raw = json.loads(files('gi_simulator.data').joinpath('battle_timings.json').read_text(encoding='utf-8'))
+    path = tmp_path / 'battle_timings.json'
+    path.write_text(json.dumps(raw), encoding='utf-8')
+    monkeypatch.setattr(battle_timings, 'files', lambda package: tmp_path)
+
+    def first_period():
+        result = simulate_battle(BattleRequest(
+            party=[dict(character='escoffier', constellation=0)],
+            rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=300)])],
+        ))
+        assert result.completed, result.error
+        return next(entry.details for entry in result.logs
+                    if entry.kind == 'summon' and entry.details['effect'] == 'escoffier.cold_storage')
+
+    old_swap = Swap(actor='furina')
+    old_timing, _ = resolve_timing('furina', 'dash', {})
+    before = first_period()
+    assert (before['first_frame'], before['interval']) == (148, 58.5)
+    raw['default_swap_frames'] = 18
+    raw['actions']['default.dash']['duration_frames'] = 45
+    raw['periods']['escoffier.cold_storage'] = [200, 70]
+    path.write_text(json.dumps(raw), encoding='utf-8')
+
+    # Editing the resource does not invalidate the cache automatically.
+    assert Swap(actor='furina').frames == 12
+    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 30
+    assert first_period()['first_frame'] == 148
+    load_battle_timings.cache_clear()
+    assert Swap(actor='furina').frames == 18
+    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 45
+    after = first_period()
+    assert (after['first_frame'], after['interval']) == (200, 70)
+    assert old_swap.frames == 12
+    assert old_timing.duration_frames == 30

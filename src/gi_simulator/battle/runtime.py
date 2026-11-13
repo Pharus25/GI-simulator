@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
 from .rotation import expand
-from .timing import resolve_timing, category, PERIODS
+from .timing import resolve_timing, category
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
 from gi_simulator.equipment.models import EquipmentState

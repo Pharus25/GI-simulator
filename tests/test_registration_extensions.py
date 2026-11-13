@@ -277,6 +277,8 @@ def forbidden(path, *args, **kwargs):
     return original(path, *args, **kwargs)
 Path.read_text = forbidden
 import gi_simulator
+from gi_simulator.battle.timing import load_battle_timings
+assert load_battle_timings.cache_info().currsize == 0
 from gi_simulator.extensions.registry import characters, equipment
 assert len(characters()) >= 4 and len(equipment()) >= 9
 '''

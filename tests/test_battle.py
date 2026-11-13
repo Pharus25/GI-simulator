@@ -187,6 +187,37 @@ def test_freeze_rift_and_shatter(immune):
     assert out.final_state['characters']['10000114']['void_rifts']==1
 
 
+@pytest.mark.parametrize('mastery,base_damage', [(0, 4340.5605), (200, 10654.103045454545)])
+@pytest.mark.parametrize('resistance,shred,physical_shred,multiplier', [
+    (0, 0, 0, 1), (10, 0, 0, .9), (80, 0, 0, 1 / 4.2),
+    (40, 10, 10, .8), (10, 20, 10, 1.1),
+])
+def test_shatter_damage_with_mastery_resistance_and_shred(
+    mastery, base_damage, resistance, shred, physical_shred, multiplier,
+):
+    from gi_simulator import Buff, Enemy
+    from gi_simulator.battle.runtime import Battle
+
+    steps = [ActionCommand(
+        action=Skill(name=element, multiplier=100, element=element),
+        timing=ActionTiming(duration_frames=20, hit_frames=[10], blunt=element == 'none'),
+    ) for element in ['hydro', 'cryo', 'none']]
+    member = PartyMember(character=load_character('skirk', level=90), constellation=0,
+                         buffs=[Buff(name='Mastery', elemental_mastery=mastery)])
+    battle = Battle(BattleRequest(party=[member], rotations=[Rotation(steps=steps)],
+                                 enemy=Enemy(resistance=resistance)))
+    # BattleRequest has no initial enemy-buff input; seed the runtime state directly.
+    battle.world.enemy_buffs.append(Buff(name='Shred', resistance_shred=shred,
+                                       elemental_resistance_shred={'none': physical_shred}))
+    out = battle.run()
+    assert out.completed, out.error
+    assert out.damage_by_skill['shatter'] == pytest.approx(base_damage * multiplier)
+    damage = [entry for entry in out.logs
+              if entry.kind == 'damage' and entry.details['skill'] == 'shatter']
+    assert len(damage) == 1
+    assert damage[0].details['critical'] is False
+
+
 def test_low_energy_stops_and_reports():
     r=request([ActionCommand(action='burst')],equipment_states={'escoffier':dict(energy=59)})
     out=simulate_battle(r)

@@ -22,26 +22,3 @@
 | `character:vodyanitsa.stellar_modifier`<br>星扩散强化 | on_event | 星扩散伤害事件，按前后台、漩涡与命座状态判断 | 领唱合唱附加基础伤害，二命增加暴伤，六命增加擢升 | [describe_stellar_damage](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.window_expire`<br>沃雅妮莎效果到期 | expiry | 调用方确认指定窗口或独立生命层数到期 | 清除对应状态或减抗，领唱合唱按独立期限保留 | [expire_vodyanitsa](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/vodyanitsa/definition.py) |
-
-## 按帧战斗适配
-
-时序入口：[`simulate_battle`](../../src/gi_simulator/battle/runtime.py)。数值规则继续复用上表函数；自动条件与到期在 [adapters.py](../../src/gi_simulator/battle/adapters.py) 处理。
-
-| 机制 | 触发来源 | 状态变化 | 生命周期 | 对应验证 |
-| --- | --- | --- | --- | --- |
-| `character:vodyanitsa.song_burst` | 施放 / 号角与治疗周期 / 外部事件 | 添加元素爆发伤害加成 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.song_charge` | 施放 / 号角与治疗周期 / 外部事件 | 消耗一次，按超出生命值阈值的部分追加基础伤害 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.c1_spotlight` | 施放 / 号角与治疗周期 / 外部事件 | 赋予全队基于施放者生命上限的攻击力加成 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.c4_hp_layer` | 施放 / 号角与治疗周期 / 外部事件 | 新增一层生命上限加成，满三层时替换最早一层 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.vortex_create` | 施放 / 号角与治疗周期 / 外部事件 | 生成漩涡并施加风元素抗性降低 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.c4_low_health_heal` | 施放 / 号角与治疗周期 / 外部事件 | 本次治疗量提高百分之五十 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.c2_duet` | 施放 / 号角与治疗周期 / 外部事件 | 刷新五秒双音增益 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.c6_song` | 施放 / 号角与治疗周期 / 外部事件 | 提供水冰元素伤害加成 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.resistance_shred` | 施放 / 号角与治疗周期 / 外部事件 | 施加对应水冰或风元素抗性降低 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.song_start` | 施放 / 号角与治疗周期 / 外部事件 | 安排谐律号角与疗愈之水，二命延长九秒 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.song_charge_grant` | 施放 / 号角与治疗周期 / 外部事件 | 获得前台领唱与后台合唱次数，各自独立消耗 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.vortex_detonate` | 施放 / 号角与治疗周期 / 外部事件 | 漩涡进入余辉并刷新风元素抗性降低 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.radiance_extension` | 施放 / 号角与治疗周期 / 外部事件 | 延长事件来源角色的辉耀四秒 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.stellar_modifier` | 施放 / 号角与治疗周期 / 外部事件 | 领唱合唱附加基础伤害，二命增加暴伤，六命增加擢升 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.window_expire` | 施放 / 号角与治疗周期 / 外部事件 | 清除对应状态或减抗，领唱合唱按独立期限保留 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |
-| `character:vodyanitsa.talent_levels` | 施放 / 号角与治疗周期 / 外部事件 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | 遥久之歌与30秒次数分开到期；C2五秒刷新；C4每层六秒独立到期 | [test_battle.py](../../tests/test_battle.py): test_team_two_rounds, test_vodyanitsa_external_events_and_layers |

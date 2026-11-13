@@ -8,7 +8,7 @@ from gi_simulator import (
     artifacts_from_stats, load_battle_config, run_battle_config, simulate_battle,
 )
 from gi_simulator.models.battle_config import SequenceConfig
-from gi_simulator.battle.timing import BUILTINS, DEFAULT_SWAP_FRAMES
+from gi_simulator.battle.timing import load_battle_timings
 
 
 def write_json(path, value):
@@ -142,7 +142,7 @@ def test_auto_swaps_match_explicit_across_repeats_and_rounds(tmp_path):
         (log.frame, log.actor, log.details) for log in expected.logs if log.kind == 'damage'
     ]
     assert compiled.model_dump_json() == before
-    assert Swap(actor=furina).frames == DEFAULT_SWAP_FRAMES
+    assert Swap(actor=furina).frames == load_battle_timings().default_swap_frames
     # Source locations survive request serialization and replay too.
     replay = simulate_battle(BattleRequest.model_validate_json(before))
     assert replay.model_dump() == actual.model_dump()
@@ -164,7 +164,7 @@ def test_resource_failure_preserves_damage_and_source_location(tmp_path):
 
 
 def test_missing_timing_points_to_maintained_data(tmp_path, monkeypatch):
-    monkeypatch.delitem(BUILTINS, 'escoffier.skill')
+    monkeypatch.delitem(load_battle_timings().actions, 'escoffier.skill')
     run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill']}])
     result = simulate_battle(load_battle_config(run))
     assert not result.completed
