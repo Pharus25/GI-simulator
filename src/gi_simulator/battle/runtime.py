@@ -218,6 +218,7 @@ class Battle(Mechanisms):
         self.log('action_start',actor,action=key,timing=timing.model_dump(exclude_none=True),origins=origins,
                  background=background)
         self.activate(execution)
+        self.world.validate_context()
         from gi_simulator.equipment import on_cast
         execution.effects=ActionEffects()
         apply_equipment_changes(self.world,on_cast(self.world),execution.effects)
@@ -243,6 +244,7 @@ class Battle(Mechanisms):
         execution.effects=resolve_action(self.world)
         if len(execution.effects.damages)!=len(execution.timing.hit_frames):
             raise ValueError(f'{key}: hit_frames must contain exactly {len(execution.effects.damages)} components')
+        _dispatch_hook(self.world,'validate_action',[HitContext(hit=execution.command.hit) for _ in execution.effects.damages])
         for effect in execution.effects.immediate_effects: self.apply_effect(effect)
         self.drain(execution,apply_buffs=False)
         execution.remaining=len(execution.effects.damages)

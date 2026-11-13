@@ -347,3 +347,11 @@ def test_named_profile_and_swap_cancellation():
     out=simulate_battle(r);assert out.completed,out.error
     assert len(hits(out))==1
     assert any(e.kind=='action_cancel' for e in out.logs)
+
+
+def test_action_caster_validation_remains_enforced():
+    from gi_simulator.skills.furina.actions import action
+    r=BattleRequest(party=[dict(character='skirk'),dict(character='furina')],rotations=[Rotation(steps=[ActionCommand(action=action('skill'))])])
+    out=simulate_battle(r)
+    assert not out.completed and 'caster' in out.error
+    assert out.total_damage==0
