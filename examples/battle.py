@@ -1,28 +1,19 @@
 """User-authored C0, C6 and mixed-constellation two-round examples.
 
 python -m examples.battle
-python -m gi_simulator.battle examples/battle.json --output result.json --csv events.csv
+For one configured run, open scripts/run_battle.py in your IDE and run it.
 """
-from gi_simulator import (BattleRequest,Rotation,ActionCommand,Combo,Repeat,Wait,Swap,
-    PartyMember,load_character,load_weapon,artifacts_from_stats,simulate_battle)
+from pathlib import Path
+from gi_simulator import load_battle_config, simulate_battle
 
 
 def make_request(constellations=(0,0,0,0)):
-    keys=('furina','escoffier','vodyanitsa','skirk')
-    weapons=('splendoroftranquilwaters','symphonistofscents','thrillingtalesofdragonslayers','azurelight')
-    sets=('goldentroupe','tenacityofthemillelith','scrolloftheheroofcindercity','finaleofthedeepgalleries')
-    party=[PartyMember(character=load_character(key),constellation=cons,weapon=load_weapon(weapon),
-        artifacts=artifacts_from_stats(main_stats=dict(sands='energy_recharge',goblet='hp_percent',circlet='crit_rate'),
-            substats={'energy_recharge':150},sets={artifact:4}))
-        for key,weapon,artifact,cons in zip(keys,weapons,sets,constellations)]
-    steps=[]
-    for actor in keys[:3]:
-        steps.extend([Swap(actor=actor),ActionCommand(action='skill'),ActionCommand(action='burst')])
-    steps.extend([Swap(actor='skirk'),ActionCommand(action='skill'),ActionCommand(action='burst'),
-        Repeat(count=5,steps=[Combo(name='n2d')]),Wait(frames=1600)])
-    return BattleRequest(party=party,combos={'n2d':Combo(name='n2d',steps=[ActionCommand(action='normal'),
-        ActionCommand(action='normal'),ActionCommand(action='dash')],total_frames=90)},
-        rotations=[Rotation(name='user rotation',steps=steps,repeat=2)])
+    request = load_battle_config(Path(__file__).with_name('battle.run.json'))
+    if len(constellations) != len(request.party):
+        raise ValueError('Provide one constellation level per party member')
+    for member, constellation in zip(request.party, constellations):
+        member.constellation = constellation
+    return request
 
 
 def main():

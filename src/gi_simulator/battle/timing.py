@@ -1,6 +1,9 @@
 """Frame data and field-wise precedence; never mutates registered defaults."""
 from .models import ActionTiming
 
+FPS = 60
+DEFAULT_SWAP_FRAMES = 12
+
 SOURCE = 'gcsim 5dacbb4f0e27944a1409743342a7ad17998eae53 internal/characters; 60 fps, no hitlag'
 PROVISIONAL = 'gi-simulator provisional v1: unmeasured animation; replace with timing_profile'
 
@@ -118,7 +121,7 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:
-        raise ValueError(f'Missing timing for {char}.{key}: supply duration_frames and hit_frames')
+        raise ValueError(f'Missing timing for {char}.{key}: maintain duration_frames and hit_frames in gi_simulator/battle/timing.py, or supply an advanced timing override')
     if result.effect_frame is None: result.effect_frame=0
     if result.effect_frame>result.duration_frames and not background:
         raise ValueError(f'{char}.{key}: effect_frame exceeds duration_frames')

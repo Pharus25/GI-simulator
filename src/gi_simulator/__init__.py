@@ -203,3 +203,6 @@ from .battle import (BattleRequest, BattleResult, BattleLog, Rotation, Combo, Re
                      ActionCommand, ActionTiming, ScheduledEvent, simulate_battle, validate_battle)
 __all__ += ["BattleRequest", "BattleResult", "BattleLog", "Rotation", "Combo", "Repeat", "Wait", "Swap",
             "ActionCommand", "ActionTiming", "ScheduledEvent", "simulate_battle", "validate_battle"]
+
+from .battle import load_battle_config, run_battle_config
+__all__ += ['load_battle_config', 'run_battle_config']

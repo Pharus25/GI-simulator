@@ -60,4 +60,6 @@ def expand(request):
             output.append(Instruction(rotation,prefix,'round_begin',group=prefix))
             walk(rotation.steps,prefix)
             output.append(Instruction(rotation,prefix,'round_end',group=prefix))
+    for instruction in output:
+        instruction.path = request.source_paths.get(instruction.path, instruction.path)
     return output

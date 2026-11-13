@@ -1,0 +1,240 @@
+"""User configuration compiles to the same scheduler as explicit battle commands."""
+import json
+
+import pytest
+
+from gi_simulator import (
+    ActionCommand, BattleRequest, BattleResult, Rotation, Swap, Wait,
+    artifacts_from_stats, load_battle_config, run_battle_config, simulate_battle,
+)
+from gi_simulator.battle.config import SequenceConfig
+from gi_simulator.battle.timing import BUILTINS, DEFAULT_SWAP_FRAMES
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value), encoding='utf-8')
+
+
+def config_files(tmp_path, steps=None, *, party=None, rotations=None, team_options=None, **run_options):
+    folder = tmp_path / 'inputs'
+    team = {'party': party or [{'character': 'escoffier'}], **(team_options or {})}
+    sequence = {'rotations': rotations or [{'steps': steps or [
+        {'actor': 'escoffier', 'actions': ['normal']}
+    ]}]}
+    write_json(folder / 'team.json', team)
+    write_json(folder / 'sequence.json', sequence)
+    run = tmp_path / 'run' / 'settings.json'
+    write_json(run, {'team': '../inputs/team.json', 'sequence': '../inputs/sequence.json', **run_options})
+    return run
+
+
+def test_paths_defaults_and_input_units(tmp_path, monkeypatch):
+    run = config_files(tmp_path, team_options={'enemy': {'level': 100, 'resistance': 25}},
+                       party=[{'character': {'id': 'escoffier', 'level': 80, 'ascension': 6},
+                               'buffs': [{'name': 'test', 'crit_rate': 20}]}])
+    monkeypatch.chdir(tmp_path.parent)
+    request = load_battle_config(run)
+    assert request.enemy.resistance == .25
+    assert request.party[0].buffs[0].crit_rate == .2
+    assert request.party[0].character.level == 80
+    assert request.seed == 0 and request.detailed_log
+    assert len(request.rotations[0].steps) == 1  # No opening swap to the active member.
+    assert request.rotations[0].steps[0].level == 10
+    assert str((tmp_path / 'inputs/sequence.json').resolve()) in next(iter(request.source_paths.values()))
+
+
+def test_talent_mapping_and_wait_rounding(tmp_path):
+    run = config_files(tmp_path, [
+        {'actor': 'skirk', 'actions': ['normal', 'normal_attack_2', 'charged_attack', 'high_plunge',
+                                     'skill', 'skill_hold', 'burst', 'burst_extinction', 'dash']},
+        {'wait_seconds': .025},
+    ], party=[{'character': 'skirk', 'constellation': 6,
+               'talents': {'normal': 6, 'skill': 7, 'burst': 8}}])
+    steps = load_battle_config(run).rotations[0].steps
+    assert [step.level for step in steps[:-1]] == [6, 6, 6, 6, 7, 7, 8, 8, 6]
+    assert steps[-1].frames == 2
+
+
+def test_simple_schema_serializes_only_authoring_fields():
+    raw = {'rotations': [{'steps': [{'actor': 'furina', 'actions': ['skill']}]}]}
+    data = SequenceConfig.model_validate(raw).model_dump_json()
+    for field in ('timing', 'hit_frames', 'start_frame', 'total_frames', 'level'):
+        assert field not in data
+
+
+@pytest.mark.parametrize('step', [
+    {'actor': 'escoffier', 'actions': ['normal'], 'timing': {}},
+    {'actor': 'escoffier', 'actions': []},
+    {'wait_seconds': -1},
+    {'repeat': 0, 'steps': [{'wait_seconds': 1}]},
+])
+def test_invalid_sequence_fields_include_filename(tmp_path, step):
+    run = config_files(tmp_path, [step])
+    with pytest.raises(ValueError, match='sequence.json'):
+        load_battle_config(run)
+
+
+def test_missing_file_and_unknown_run_field(tmp_path):
+    run = config_files(tmp_path, unexpected=True)
+    with pytest.raises(ValueError, match='unexpected'):
+        load_battle_config(run)
+    run = config_files(tmp_path)
+    (tmp_path / 'inputs/team.json').unlink()
+    with pytest.raises(ValueError, match='team.json'):
+        load_battle_config(run)
+
+
+@pytest.mark.parametrize(('step', 'message'), [
+    ({'actor': 'furina', 'actions': ['skill']}, 'does not belong'),
+    ({'actor': 'escoffier', 'actions': ['invalid']}, 'Unsupported action'),
+])
+def test_bad_actor_or_action_locates_original_step(tmp_path, step, message):
+    with pytest.raises(ValueError, match=message) as error:
+        load_battle_config(config_files(tmp_path, [step]))
+    assert '/rotations/0/repeat[0]/steps/0' in str(error.value)
+
+
+def test_expansion_is_bounded(tmp_path):
+    run = config_files(tmp_path, [{'repeat': 10000, 'steps': [{'wait_seconds': 0}]}], max_events=8)
+    with pytest.raises(ValueError, match='expanded sequence exceeds max_events'):
+        load_battle_config(run)
+
+
+def test_auto_swaps_match_explicit_across_repeats_and_rounds(tmp_path):
+    artifacts = artifacts_from_stats(
+        main_stats={'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_rate'},
+        substats={}, sets={'goldentroupe': 4},
+    )
+    party = [{'character': 'furina', 'weapon': 'favoniussword'},
+             {'character': 'escoffier', 'artifacts': artifacts.model_dump()}]
+    rotations = [
+        {'name': 'normals', 'repeat': 2, 'steps': [
+            {'repeat': 2, 'steps': [
+                {'actor': 'furina', 'actions': ['normal']},
+                {'actor': 'escoffier', 'actions': ['normal']},
+            ]},
+        ]},
+        {'name': 'background', 'steps': [
+            {'actor': 'furina', 'actions': ['skill']},
+            {'actor': 'escoffier', 'actions': ['skill']},
+            {'wait_seconds': 5},
+        ]},
+    ]
+    compiled = load_battle_config(config_files(tmp_path, party=party, rotations=rotations, seed=42))
+    furina, escoffier = [member.character.id for member in compiled.party]
+    normal_steps = [ActionCommand(action='normal'), Swap(actor=escoffier), ActionCommand(action='normal'),
+                    Swap(actor=furina), ActionCommand(action='normal'), Swap(actor=escoffier), ActionCommand(action='normal')]
+    manual = BattleRequest(party=compiled.party, seed=42, rotations=[
+        Rotation(name='normals', steps=normal_steps),
+        Rotation(name='normals', steps=[Swap(actor=furina), *normal_steps]),
+        Rotation(name='background', steps=[Swap(actor=furina), ActionCommand(action='skill'),
+                 Swap(actor=escoffier), ActionCommand(action='skill'), Wait(frames=300)]),
+    ])
+    before = compiled.model_dump_json()
+    actual, expected = simulate_battle(compiled), simulate_battle(manual)
+    assert actual.completed and expected.completed, (actual.error, expected.error)
+    assert actual.total_damage == expected.total_damage
+    assert actual.duration_frames == expected.duration_frames
+    assert actual.final_state == expected.final_state
+    assert actual.rotations == expected.rotations
+    assert [(log.frame, log.actor, log.details) for log in actual.logs if log.kind == 'damage'] == [
+        (log.frame, log.actor, log.details) for log in expected.logs if log.kind == 'damage'
+    ]
+    assert compiled.model_dump_json() == before
+    assert Swap(actor=furina).frames == DEFAULT_SWAP_FRAMES
+    # Source locations survive request serialization and replay too.
+    replay = simulate_battle(BattleRequest.model_validate_json(before))
+    assert replay.model_dump() == actual.model_dump()
+
+
+def test_resource_failure_preserves_damage_and_source_location(tmp_path):
+    run = config_files(tmp_path, [{'repeat': 2, 'steps': [
+        {'actor': 'escoffier', 'actions': ['skill']}
+    ]}])
+    result = simulate_battle(load_battle_config(run))
+    assert not result.completed and 'cooldown' in result.error
+    assert result.total_damage > 0
+    assert result.error_path.endswith('/steps/0/repeat[1]/steps/0/actions/0')
+    run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['burst']}],
+                       team_options={'equipment_states': {'escoffier': {'energy': 0}}})
+    result = simulate_battle(load_battle_config(run))
+    assert not result.completed and 'energy' in result.error
+    assert result.error_path.endswith('/steps/0/actions/0')
+
+
+def test_missing_timing_points_to_maintained_data(tmp_path, monkeypatch):
+    monkeypatch.delitem(BUILTINS, 'escoffier.skill')
+    run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill']}])
+    result = simulate_battle(load_battle_config(run))
+    assert not result.completed
+    assert 'escoffier.skill' in result.error and 'battle/timing.py' in result.error
+    assert result.error_path.endswith('/steps/0/actions/0')
+
+
+def test_initial_active_member_and_special_resource_failure(tmp_path):
+    run = config_files(tmp_path, [{'actor': 'skirk', 'actions': ['burst']}],
+                       party=[{'character': 'escoffier'}, {'character': 'skirk'}],
+                       team_options={'active_index': 1}, output='../results/failed.json')
+    request = load_battle_config(run)
+    assert isinstance(request.rotations[0].steps[0], ActionCommand)
+    result = run_battle_config(run)
+    assert not result.completed and '50' in result.error
+    assert result.error_path.endswith('/steps/0/actions/0')
+    saved = BattleResult.model_validate_json((tmp_path / 'results/failed.json').read_text(encoding='utf-8'))
+    assert saved == result
+
+
+@pytest.mark.parametrize('constellation', [0, 6])
+def test_configured_talents_use_existing_constellation_progression(tmp_path, constellation):
+    run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill']}],
+                       party=[{'character': 'escoffier', 'constellation': constellation,
+                               'talents': {'skill': 7}}])
+    compiled = load_battle_config(run)
+    manual = BattleRequest(party=compiled.party,
+                           rotations=[Rotation(steps=[ActionCommand(action='skill', level=7)])])
+    actual, expected = simulate_battle(compiled), simulate_battle(manual)
+    assert actual.completed and expected.completed
+    assert actual.total_damage == expected.total_damage
+    assert actual.final_state == expected.final_state
+
+
+def test_outputs_seed_logging_and_validation_only(tmp_path, capsys):
+    run = config_files(tmp_path, output='../results/result.json', csv='../results/events.csv', seed=123)
+    result = run_battle_config(run)
+    assert result.completed
+    assert BattleResult.model_validate_json((tmp_path / 'results/result.json').read_text(encoding='utf-8')) == result
+    assert (tmp_path / 'results/events.csv').read_text(encoding='utf-8-sig').startswith('frame,seconds')
+    output_before = (tmp_path / 'results/result.json').read_bytes()
+    csv_before = (tmp_path / 'results/events.csv').read_bytes()
+    settings = json.loads(run.read_text())
+    settings.update(validate_only=True, detailed_log=False)
+    write_json(run, settings)
+    validated = run_battle_config(run)
+    assert validated.completed and not validated.logs
+    assert validated.total_damage == result.total_damage
+    assert validated.final_state == result.final_state
+    assert (tmp_path / 'results/result.json').read_bytes() == output_before
+    assert (tmp_path / 'results/events.csv').read_bytes() == csv_before
+    assert 'valid=True' in capsys.readouterr().out
+
+
+def test_output_cannot_overwrite_inputs(tmp_path):
+    run = config_files(tmp_path, output='../inputs/sequence.json')
+    with pytest.raises(ValueError, match='output paths'):
+        run_battle_config(run)
+
+
+def test_script_main_without_arguments_and_failed_validation(tmp_path, monkeypatch, capsys):
+    from scripts import run_battle
+    run = config_files(tmp_path)
+    monkeypatch.setattr(run_battle, 'CONFIG_PATH', run)
+    monkeypatch.chdir(tmp_path)
+    assert run_battle.main() == 0
+    config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill', 'skill']}], validate_only=True,
+                 output='../results/unused.json')
+    assert run_battle.main() == 1
+    assert not (tmp_path / 'results/unused.json').exists()
+    assert 'actions/1' in capsys.readouterr().out
+    run.unlink()
+    assert run_battle.main() == 2

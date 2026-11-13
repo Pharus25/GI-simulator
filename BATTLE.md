@@ -2,16 +2,54 @@
 
 使用 Python 3.12。用户填写动作，`simulate_battle()` 按顺序执行；`validate_battle()` 在独立状态副本上运行相同的调度流程，返回错误列表。注册、Hook 和原有同步计算接口继续保留。
 
-## 快速运行
+## 直接运行与配置文件
 
-```powershell
-conda activate py312
-python -m examples.battle
-python -m gi_simulator.battle examples/battle.json --validate-only
-python -m gi_simulator.battle examples/battle.json --output result.json --csv events.csv
+在 IDE 中选择已安装项目依赖的 Python 3.12 或更高版本解释器，打开 `scripts/run_battle.py` 并点击运行。脚本根据自身位置定位仓库，自动读取 `examples/battle.run.json`，支持从任意工作目录启动。
+
+| 文件 | 用户填写的内容 |
+| --- | --- |
+| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、明细文件 `csv`、`seed`、`detailed_log`、`validate_only` |
+| `examples/battle.team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
+| `examples/battle.json` | 角色动作顺序、重复次数和主动等待秒数 |
+
+运行配置里的相对路径以运行配置文件所在目录为基准。默认输出到 `.cache/battle/result.json` 和 `.cache/battle/events.csv`，父目录自动创建。`output`、`csv` 可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，输出文件只在正常运行模式下写入。输出路径必须与输入文件及其他输出路径不同。
+
+`seed` 默认 0，`detailed_log` 默认 `true`。关闭明细仍保留总伤害和统计，CSV 仅有表头。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+
+队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
+
+手法只需按顺序填写动作，例如下面的两轮流程。
+
+```json
+{
+  "rotations": [{
+    "name": "双人示例",
+    "repeat": 2,
+    "steps": [
+      {"actor": "furina", "actions": ["skill", "burst"]},
+      {"actor": "skirk", "actions": ["skill", "burst"]},
+      {"repeat": 5, "steps": [
+        {"actor": "skirk", "actions": ["normal", "normal", "dash"]}
+      ]},
+      {"wait_seconds": 27}
+    ]
+  }]
+}
 ```
 
-`examples/battle.py` 包含零命、六命和混合命座三套两轮示例，使用高充能配置演示跨轮状态。示例不是配装或输出手法建议。命令行成功返回 0，战斗中止返回 1，配置或文件错误返回 2。`--seed 123` 指定随机种子；`--no-log` 关闭明细，不改变随机结果。
+`actor` 使用角色英文键或 ID，并须属于队伍。`skill`、`burst`、`normal`、`charged_attack`、`dash`、`jump` 分别表示战技、爆发、自动普攻段、重击、冲刺、跳跃；已实现的动作也支持显式普攻段、长按战技及下落。角色切换由模拟器插入，采用内置切人耗时和前一个动作的切人衔接帧。同角色连续动作直接衔接，跨重复和跨轮次连续追踪前台。
+
+`wait_seconds` 按60帧/秒向上取整。冷却、能量或特殊资源不足会停止，结果保留已执行内容，错误和日志路径指向原手法文件中的轮次、重复次数及动作索引（从0开始）。最后一条指令完成时结束模拟，需要继续观察后台效果时在末尾添加等待。
+
+动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/battle/timing.py` 中管理，相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
+
+`examples/battle.json` 提供四人零命两轮手法，配套高充能配置用于演示跨轮状态。`examples/battle.py` 复用这三份配置，另提供零命、六命和混合命座运行示例。
+
+程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。
+
+## 底层 Python 与旧命令行接口
+
+已有 `BattleRequest` JSON 仍可通过 `python -m gi_simulator.battle request.json --output result.json --csv events.csv` 运行；这里的 `request.json` 使用下面的底层模型格式。当前 `examples/battle.json` 使用简洁手法格式，由新配置入口加载。
 
 ```python
 from gi_simulator import (

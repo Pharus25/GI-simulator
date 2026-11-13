@@ -1,0 +1,306 @@
+{
+  "party": [
+    {
+      "constellation": 0,
+      "character": "furina",
+      "artifacts": {
+        "pieces": [
+          {
+            "slot": "flower",
+            "main_stat": "flat_hp",
+            "main_value": 4780.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "feather",
+            "main_stat": "flat_attack",
+            "main_value": 311.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "sands",
+            "main_stat": "energy_recharge",
+            "main_value": 51.8,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "goblet",
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "circlet",
+            "main_stat": "crit_rate",
+            "main_value": 31.1,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          }
+        ],
+        "substats": {
+          "energy_recharge": 150.0
+        },
+        "sets": {
+          "goldentroupe": 4
+        },
+        "mode": "manual",
+        "roll_counts": {}
+      },
+      "weapon": {
+        "key": "splendoroftranquilwaters",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": "escoffier",
+      "artifacts": {
+        "pieces": [
+          {
+            "slot": "flower",
+            "main_stat": "flat_hp",
+            "main_value": 4780.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "feather",
+            "main_stat": "flat_attack",
+            "main_value": 311.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "sands",
+            "main_stat": "energy_recharge",
+            "main_value": 51.8,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "goblet",
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "circlet",
+            "main_stat": "crit_rate",
+            "main_value": 31.1,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          }
+        ],
+        "substats": {
+          "energy_recharge": 150.0
+        },
+        "sets": {
+          "tenacityofthemillelith": 4
+        },
+        "mode": "manual",
+        "roll_counts": {}
+      },
+      "weapon": {
+        "key": "symphonistofscents",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": "vodyanitsa",
+      "artifacts": {
+        "pieces": [
+          {
+            "slot": "flower",
+            "main_stat": "flat_hp",
+            "main_value": 4780.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "feather",
+            "main_stat": "flat_attack",
+            "main_value": 311.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "sands",
+            "main_stat": "energy_recharge",
+            "main_value": 51.8,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "goblet",
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "circlet",
+            "main_stat": "crit_rate",
+            "main_value": 31.1,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          }
+        ],
+        "substats": {
+          "energy_recharge": 150.0
+        },
+        "sets": {
+          "scrolloftheheroofcindercity": 4
+        },
+        "mode": "manual",
+        "roll_counts": {}
+      },
+      "weapon": {
+        "key": "thrillingtalesofdragonslayers",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": "skirk",
+      "artifacts": {
+        "pieces": [
+          {
+            "slot": "flower",
+            "main_stat": "flat_hp",
+            "main_value": 4780.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "feather",
+            "main_stat": "flat_attack",
+            "main_value": 311.0,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "sands",
+            "main_stat": "energy_recharge",
+            "main_value": 51.8,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "goblet",
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          },
+          {
+            "slot": "circlet",
+            "main_stat": "crit_rate",
+            "main_value": 31.1,
+            "rarity": 5,
+            "level": 20,
+            "original_set_id": null,
+            "substats": {}
+          }
+        ],
+        "substats": {
+          "energy_recharge": 150.0
+        },
+        "sets": {
+          "finaleofthedeepgalleries": 4
+        },
+        "mode": "manual",
+        "roll_counts": {}
+      },
+      "weapon": {
+        "key": "azurelight",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    }
+  ],
+  "active_index": 0,
+  "enemy": {
+    "level": 90,
+    "resistance": 10.0
+  },
+  "freeze_immune": false,
+  "attack_speed": {},
+  "health_states": {},
+  "character_states": {},
+  "equipment_states": {}
+}

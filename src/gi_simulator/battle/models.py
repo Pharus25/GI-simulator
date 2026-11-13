@@ -14,6 +14,12 @@ from gi_simulator.equipment.models import EquipmentState
 
 Frame = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
+
+def _default_swap_frames():
+    # Import lazily because timing records are built with ActionTiming.
+    from .timing import DEFAULT_SWAP_FRAMES
+    return DEFAULT_SWAP_FRAMES
+
 class ActionTiming(StrictModel):
     # None means inherit, not zero. Explicit overrides are final simulation frames.
     duration_frames: Frame | None = None
@@ -61,7 +67,7 @@ class ActionCommand(StrictModel):
 class Swap(StrictModel):
     kind: Literal['swap'] = 'swap'
     actor: CharacterId
-    frames: Frame = 12
+    frames: Frame = Field(default_factory=_default_swap_frames)
     start_frame: Frame | None = None
 
 class Wait(StrictModel):
@@ -134,6 +140,7 @@ class BattleRequest(StrictModel):
     detailed_log: bool = True
     max_frames: int = Field(default=216000, gt=0, strict=True)
     max_events: int = Field(default=200000, gt=0, strict=True)
+    source_paths: dict[str, str] = Field(default_factory=dict)
 
     @model_serializer(mode='wrap')
     def serialize_input_units(self, handler):
