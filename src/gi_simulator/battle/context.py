@@ -1,0 +1,118 @@
+"""A bounded view of an existing battle, and per-battle adapter bindings."""
+from __future__ import annotations
+
+from .hooks import load_adapter
+from gi_simulator.extensions.registry import character_registration
+
+
+class BattleContext:
+    def __init__(self, battle, owner, extension):
+        self.__battle = battle
+        self.owner = owner
+        self.extension = extension
+
+    @property
+    def world(self): return self.__battle.world
+    @property
+    def frame(self): return self.__battle.frame
+    @property
+    def index(self): return self.__battle.ids.index(self.owner)
+    @property
+    def member(self): return self.world.party[self.index]
+    @property
+    def state(self): return self.world.character_states.get(self.owner)
+    @property
+    def active_id(self): return self.__battle.ids[self.world.active_index]
+
+    def equipment_state(self):
+        return self.world.equipment_states[self.owner].effect(self.extension)
+
+    def ready(self, key): return self.__battle.ready(self.owner, (self.extension, key))
+    def gate(self, key, frames): self.__battle.gate(self.owner, (self.extension, key), frames)
+    def random(self): return self.__battle.rng.random()
+    def schedule(self, frame, callback, *, priority=1):
+        self.__battle.schedule(frame, callback, priority=priority)
+    def log(self, kind, **details): self.__battle.log(kind, self.owner, **details)
+    def assume(self, message): self.__battle.assume(message)
+    def particles(self, count, element, delay=30): self.__battle.particles(self.owner, count, element, delay)
+    def cooldown(self, key, frame): self.__battle.cooldowns[self.owner, key] = frame
+
+    def version(self, key):
+        return self.__battle.version((self.extension, self.owner, key))
+    def current(self, key, version):
+        return self.__battle.versions.get((self.extension, self.owner, key)) == version
+    def invalidate_state(self, key):
+        self.__battle.version(('state', self.owner, key, None))
+    def stacks(self, key):
+        return self.__battle.stack_windows.setdefault((self.owner, self.extension, key), [])
+
+    def start_action(self, action, *, inputs=None):
+        from gi_simulator.models.battle import ActionCommand
+        return self.__battle.start_action(ActionCommand(actor=self.owner, action=action), background=True, inputs=inputs)
+
+    def state_event(self, event): self.__battle.timeline.state_event(event)
+    def get_period(self, key): return self.__battle.periods.get(('periodic', self.owner, key))
+    def cancel_period(self, key): self.__battle.version(('periodic', self.owner, key))
+    def expire_period(self, key, period):
+        self.__battle.timeline.expire_period(('periodic', self.owner, key), period)
+    def start_period(self, effect):
+        from .runtime import Execution
+        from gi_simulator.models.battle import ActionCommand, ActionTiming
+        b = self.__battle
+        execution = Execution(ActionCommand(actor=self.owner, action='period'), b.world.action,
+                              self.owner, ActionTiming(), b.frame, b.path)
+        b.timeline.periodic(execution, effect)
+
+
+class BattleBindings:
+    """Stable party order; character first, then weapon and artifact declaration order.
+
+    Actor-only phases and party observations are dispatched separately so random
+    rolls remain at their original phase. No combat hook is executed here.
+    """
+    def __init__(self, battle):
+        from gi_simulator.equipment.runtime import equipped_registrations
+        self.characters = {}
+        self.members = {}
+        for member in battle.world.party:
+            owner = member.character.id
+            registration = character_registration(owner)
+            entry = (load_adapter(registration), BattleContext(battle, owner, 'character:' + registration.key))
+            self.characters[owner] = entry
+            self.members[owner] = [entry, *(
+                (load_adapter(r), BattleContext(battle, owner, r.qualified_key))
+                for r in equipped_registrations(member))]
+
+    def adapter(self, owner): return self.characters[owner][0]
+
+    def call(self, owner, hook, *args):
+        for adapter, context in self.members[owner]:
+            callback = getattr(adapter, hook)
+            if callback is not None:
+                callback(context, *args)
+
+    def party(self, hook, *args):
+        for owner in self.members:
+            self.call(owner, hook, *args)
+
+    def handle(self, owner, hook, *args):
+        for adapter, context in self.members[owner]:
+            callback = getattr(adapter, hook)
+            if callback is not None and callback(context, *args):
+                return True
+        return False
+
+    def allow_tick(self, owner, effect):
+        return all(adapter.allow_tick is None or adapter.allow_tick(context, effect)
+                   for adapter, context in self.members[owner])
+
+    def followup_delay(self, owner, followup, ordinal):
+        for adapter, context in self.members[owner]:
+            if adapter.followup_delay is not None:
+                delay = adapter.followup_delay(context, followup, ordinal)
+                if delay is not None:
+                    import math
+                    if not math.isfinite(delay) or delay < 0:
+                        raise ValueError('Follow-up delay must be finite and nonnegative')
+                    return delay
+        raise ValueError(f'No timed follow-up adapter for {owner}: {followup.skill.name}')

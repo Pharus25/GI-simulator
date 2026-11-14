@@ -81,6 +81,14 @@ def absorb(request, effects, *, c2_override=None):
     return count
 
 
+def clear_stance_in_place(state):
+    """Clear stance-owned resources without scheduling or emitting events."""
+    if state.stance == 'flash':
+        for key, value in dict(subtlety=0, wither_remaining=0, wither_rifts=0, c2_active=False).items():
+            object.__setattr__(state, key, value)
+    state.stance = 'normal'
+
+
 def build_effects(request):
     source = member(request)
     if source is None or request.party[request.caster_index].character.id != ID:
@@ -100,11 +108,7 @@ def build_effects(request):
             for field in ('subtlety', 'wither_remaining', 'c2_active'):
                 if getattr(state, field):
                     event(effects, field, 'clear')
-            state.subtlety = 0
-            state.wither_remaining = 0
-            state.wither_rifts = 0
-            state.c2_active = False
-        state.stance = 'normal'
+        clear_stance_in_place(state)
         record_rule('stance_exit', True, '结束七相一闪或长按姿态，清除对应资源与强化窗口')
         event(effects, 'stance', 'clear')
         return effects

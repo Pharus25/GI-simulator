@@ -167,6 +167,21 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     action_effects.energy_events.extend(equipment_effects.energy_events)
 
 
+def switch_active_member_in_place(request: ActionRequest, active_index: int):
+    """Switch the engine-owned request; caller applies and schedules returned effects."""
+    from gi_simulator.equipment import on_switch
+    from gi_simulator.models.actions import ActionEffects
+    from gi_simulator.skills.runtime import dispatch_party_hook
+    with trace_scope(phase='on_switch', hit_index=None):
+        changes = on_switch(request, active_index)
+    with trace_scope(phase='validate_switch', hit_index=None):
+        dispatch_party_hook(request, 'validate_switch', active_index)
+    request.active_index = active_index
+    effects = ActionEffects()
+    apply_equipment_changes(request, changes, effects)
+    return effects
+
+
 @explained('switch_active_member')
 def switch_active_member(request: ActionRequest, active_index: int):
     """Return (independent request, state events) for an explicit switch; advance no time.
@@ -174,19 +189,10 @@ def switch_active_member(request: ActionRequest, active_index: int):
     Re-selecting the active member does not refresh effects. Callers must end
     character stances that prohibit switching before using this helper.
     """
-    from gi_simulator.equipment import on_switch
-    from gi_simulator.models.actions import ActionEffects
     updated = request.model_copy(deep=True)
     from gi_simulator.models.registered import normalize_extensions
     normalize_extensions(updated)
-    with trace_scope(phase='on_switch', hit_index=None):
-        changes = on_switch(updated, active_index)
-    from gi_simulator.skills.runtime import dispatch_party_hook
-    with trace_scope(phase='validate_switch', hit_index=None):
-        dispatch_party_hook(updated, 'validate_switch', active_index)
-    updated.active_index = active_index
-    effects = ActionEffects()
-    apply_equipment_changes(updated, changes, effects)
+    effects = switch_active_member_in_place(updated, active_index)
     apply_effects_in_place(updated, effects.applied_effects)
     emit_trace('active_member_switched' if active_index != request.active_index else 'active_member_unchanged', str(updated.party[active_index].character.id),
                previous_index=request.active_index, active_index=active_index)

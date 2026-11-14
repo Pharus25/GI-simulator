@@ -38,7 +38,7 @@ python scripts/update_game_data.py --genshindb-ref 49a6544a6c6ae36089cb42fa591fc
 python scripts/update_game_data.py --skip-enka
 ```
 
-所有文件使用同一上游提交，版本和来源链接写入 `manifest.json`。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
+所有文件使用同一版本下载。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
 
 使用自定义资源目录时，在更新和计算前都设置：
 

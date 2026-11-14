@@ -301,12 +301,9 @@ def start_overflow_healing(request, events, effects):
         record_rule('overflow_healing', False, '本批事件没有其他角色对前台的溢出治疗')
 
 
-@explained('expiry')
-def expire_furina(request, window):
-    updated = request.model_copy(deep=True)
-    from gi_simulator.models.registered import normalize_extensions
-    normalize_extensions(updated)
-    state = updated.character_states[ID]
+def expire_window_in_place(request, window):
+    """Clear an owned state without copying, scheduling or emitting events."""
+    state = request.character_states[ID]
     if window == "burst":
         state.fanfare = 0
         state.overflow = 0
@@ -321,6 +318,14 @@ def expire_furina(request, window):
         state.passive_healing_active = False
     else:
         raise ValueError("Unknown Furina window")
+
+
+@explained('expiry')
+def expire_furina(request, window):
+    updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
+    expire_window_in_place(updated, window)
     from gi_simulator.engine.health import sync_health
 
     sync_health(updated)

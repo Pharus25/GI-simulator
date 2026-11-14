@@ -1,7 +1,7 @@
 {
   "rotations": [
     {
-      "name": "user rotation",
+      "name": "两轮队伍循环",
       "repeat": 2,
       "steps": [
         {
@@ -21,32 +21,40 @@
         {
           "actor": "vodyanitsa",
           "actions": [
-            "skill",
-            "burst"
+            "skill"
           ]
         },
         {
           "actor": "skirk",
           "actions": [
             "skill",
-            "burst"
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "burst",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "charged_attack",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal"
           ]
         },
         {
-          "repeat": 5,
-          "steps": [
-            {
-              "actor": "skirk",
-              "actions": [
-                "normal",
-                "normal",
-                "dash"
-              ]
-            }
-          ]
-        },
-        {
-          "wait_seconds": 26.666666666666668
+          "wait_seconds": 4
         }
       ]
     }

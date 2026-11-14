@@ -1,0 +1,53 @@
+"""Timed sampling, recovery counts and coordinated attacks."""
+from gi_simulator.battle.hooks import BattleAdapter
+
+
+def sample_cast(ctx, execution):
+    if getattr(execution.action, 'key', '') == 'recovery_tick':
+        from gi_simulator.engine.member_stats import resolve_member_stats
+        probability = resolve_member_stats(ctx.world, ctx.index)['crit_rate']
+        ctx.state.c4_mode = 'triggered' if ctx.state.c4_remaining and ctx.random() < probability else 'none'
+
+
+def observe_hit(ctx, execution, skill):
+    if skill.damage_type in ('normal', 'charged', 'plunge') and execution.actor == ctx.active_id:
+        if ctx.state.c6_remaining and ctx.ready('c6'):
+            ctx.gate('c6', 30)
+            def launch():
+                if ctx.state.c6_remaining:
+                    ctx.state.c6_ready = True
+                    ctx.start_action('c6_followup')
+            ctx.schedule(ctx.frame, launch)
+
+
+def configure_period(ctx, execution, effect, period):
+    timing = execution.timing
+    if effect.effect_id == 'escoffier.cold_storage':
+        if period.count is None: period.count = 21
+    if effect.effect_id == 'escoffier.recovery':
+        from gi_simulator.models.constellations import constellation_level
+        period.first = timing.periodic_first_frame if timing.periodic_first_frame is not None else 157
+        period.interval = timing.periodic_interval_frames if timing.periodic_interval_frames is not None else 58.5
+        if period.count is None:
+            period.count = 15 if constellation_level(ctx.member.character, ctx.member.constellation) >= 4 else 9
+
+
+def report(ctx, execution, report):
+    from gi_simulator.models.events import StateEvent
+    for key, duration in getattr(report, 'activated_durations', {}).items():
+        marker = f'report:{ctx.owner}:{key}'
+        if marker not in execution.cursors:
+            execution.cursors[marker] = 1
+            ctx.state_event(StateEvent(source_id=ctx.owner, key='escoffier.' + key, operation='refresh', duration=duration))
+
+
+def expire_state(ctx, key, target):
+    field = {'escoffier.c2': 'c2_stacks', 'escoffier.c4': 'c4_remaining', 'escoffier.c6': 'c6_remaining'}.get(key)
+    if field is None: return False
+    setattr(ctx.state, field, 0)
+    return True
+
+
+def battle_adapter():
+    return BattleAdapter(normal_count=3, energy_max=60, sample_cast=sample_cast, observe_hit=observe_hit,
+                         configure_period=configure_period, report=report, expire_state=expire_state)

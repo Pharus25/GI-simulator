@@ -45,7 +45,6 @@ class ActionTiming(StrictModel):
     icd_hits: Annotated[int, Field(gt=0, strict=True)] | None = None
     icd_group: str | None = None
     blunt: bool | None = None
-    source: str | None = None
     provisional: bool | None = None
 
     @model_validator(mode='after')

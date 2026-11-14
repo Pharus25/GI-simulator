@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from gi_simulator.skills.definitions import CharacterDefinition
     from gi_simulator.skills.hooks import CharacterHooks
     from gi_simulator.equipment.types import EquipmentEffect
+    from gi_simulator.battle.hooks import BattleAdapter
 
 
 def resolve(reference):
@@ -35,6 +36,7 @@ class CharacterRegistration:
     energy_max: float | None = None
     constellation_id: int | None = None
     mechanisms_loader: str | Callable | None = None
+    battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):
@@ -85,6 +87,7 @@ class EquipmentRegistration:
     summary_builder: str | Callable | None = None
     mechanisms_loader: str | Callable | None = None
     artifact_rules_loader: str | Callable | None = None
+    battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
 
     def rules(self) -> dict:
         """Load the set rules from their canonical definition."""

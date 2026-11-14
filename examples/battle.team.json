@@ -1,8 +1,12 @@
 {
   "party": [
     {
-      "constellation": 0,
-      "character": "furina",
+      "constellation": 6,
+      "character": {
+        "id": "furina",
+        "level": 90,
+        "ascension": 6
+      },
       "artifacts": {
         "pieces": [
           {
@@ -52,19 +56,27 @@
           }
         ],
         "substats": {
-          "energy_recharge": 150.0
+          "hp_percent": 29.73,
+          "crit_rate": 26.44,
+          "crit_damage": 52.84,
+          "energy_recharge": 44.04
         },
         "sets": {
-          "goldentroupe": 4
+          "scrolloftheheroofcindercity": 4
         },
-        "mode": "manual",
-        "roll_counts": {}
+        "mode": "rolls",
+        "roll_counts": {
+          "hp_percent": 6,
+          "crit_rate": 8,
+          "crit_damage": 8,
+          "energy_recharge": 8
+        }
       },
       "weapon": {
-        "key": "splendoroftranquilwaters",
+        "key": "favoniussword",
         "level": 90,
         "ascension": 6,
-        "refinement": 1
+        "refinement": 5
       },
       "buffs": [],
       "talents": {
@@ -74,8 +86,12 @@
       }
     },
     {
-      "constellation": 0,
-      "character": "escoffier",
+      "constellation": 6,
+      "character": {
+        "id": "escoffier",
+        "level": 100,
+        "ascension": 6
+      },
       "artifacts": {
         "pieces": [
           {
@@ -98,8 +114,8 @@
           },
           {
             "slot": "sands",
-            "main_stat": "energy_recharge",
-            "main_value": 51.8,
+            "main_stat": "attack_percent",
+            "main_value": 46.6,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -107,7 +123,7 @@
           },
           {
             "slot": "goblet",
-            "main_stat": "hp_percent",
+            "main_stat": "cryo_damage_bonus",
             "main_value": 46.6,
             "rarity": 5,
             "level": 20,
@@ -116,8 +132,8 @@
           },
           {
             "slot": "circlet",
-            "main_stat": "crit_rate",
-            "main_value": 31.1,
+            "main_stat": "crit_damage",
+            "main_value": 62.2,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -125,19 +141,27 @@
           }
         ],
         "substats": {
-          "energy_recharge": 150.0
+          "attack_percent": 9.91,
+          "crit_rate": 26.44,
+          "crit_damage": 33.025,
+          "energy_recharge": 82.575
         },
         "sets": {
-          "tenacityofthemillelith": 4
+          "goldentroupe": 4
         },
-        "mode": "manual",
-        "roll_counts": {}
+        "mode": "rolls",
+        "roll_counts": {
+          "attack_percent": 2,
+          "crit_rate": 8,
+          "crit_damage": 5,
+          "energy_recharge": 15
+        }
       },
       "weapon": {
         "key": "symphonistofscents",
         "level": 90,
         "ascension": 6,
-        "refinement": 1
+        "refinement": 5
       },
       "buffs": [],
       "talents": {
@@ -147,8 +171,12 @@
       }
     },
     {
-      "constellation": 0,
-      "character": "vodyanitsa",
+      "constellation": 6,
+      "character": {
+        "id": "vodyanitsa",
+        "level": 90,
+        "ascension": 6
+      },
       "artifacts": {
         "pieces": [
           {
@@ -171,8 +199,8 @@
           },
           {
             "slot": "sands",
-            "main_stat": "energy_recharge",
-            "main_value": 51.8,
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -189,8 +217,8 @@
           },
           {
             "slot": "circlet",
-            "main_stat": "crit_rate",
-            "main_value": 31.1,
+            "main_stat": "hp_percent",
+            "main_value": 46.6,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -198,19 +226,23 @@
           }
         ],
         "substats": {
-          "energy_recharge": 150.0
+          "flat_hp": 5078.8,
+          "hp_percent": 149.55
         },
         "sets": {
-          "scrolloftheheroofcindercity": 4
+          "tenacityofthemillelith": 4
         },
-        "mode": "manual",
-        "roll_counts": {}
+        "mode": "rolls",
+        "roll_counts": {
+          "flat_hp": 10,
+          "hp_percent": 20
+        }
       },
       "weapon": {
         "key": "thrillingtalesofdragonslayers",
         "level": 90,
         "ascension": 6,
-        "refinement": 1
+        "refinement": 5
       },
       "buffs": [],
       "talents": {
@@ -220,8 +252,12 @@
       }
     },
     {
-      "constellation": 0,
-      "character": "skirk",
+      "constellation": 6,
+      "character": {
+        "id": "skirk",
+        "level": 90,
+        "ascension": 6
+      },
       "artifacts": {
         "pieces": [
           {
@@ -244,8 +280,8 @@
           },
           {
             "slot": "sands",
-            "main_stat": "energy_recharge",
-            "main_value": 51.8,
+            "main_stat": "attack_percent",
+            "main_value": 46.6,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -253,7 +289,7 @@
           },
           {
             "slot": "goblet",
-            "main_stat": "hp_percent",
+            "main_stat": "cryo_damage_bonus",
             "main_value": 46.6,
             "rarity": 5,
             "level": 20,
@@ -262,8 +298,8 @@
           },
           {
             "slot": "circlet",
-            "main_stat": "crit_rate",
-            "main_value": 31.1,
+            "main_stat": "crit_damage",
+            "main_value": 62.2,
             "rarity": 5,
             "level": 20,
             "original_set_id": null,
@@ -271,19 +307,25 @@
           }
         ],
         "substats": {
-          "energy_recharge": 150.0
+          "attack_percent": 39.64,
+          "crit_rate": 33.05,
+          "crit_damage": 79.26
         },
         "sets": {
           "finaleofthedeepgalleries": 4
         },
-        "mode": "manual",
-        "roll_counts": {}
+        "mode": "rolls",
+        "roll_counts": {
+          "attack_percent": 8,
+          "crit_rate": 10,
+          "crit_damage": 12
+        }
       },
       "weapon": {
         "key": "azurelight",
         "level": 90,
         "ascension": 6,
-        "refinement": 1
+        "refinement": 5
       },
       "buffs": [],
       "talents": {

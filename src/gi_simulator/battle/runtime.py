@@ -4,7 +4,6 @@ import heapq
 import math
 import random
 from dataclasses import dataclass, field
-from fractions import Fraction
 from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
 from .rotation import expand
 from .timing import resolve_timing, category
@@ -33,9 +32,11 @@ class Execution:
     remaining: int = 0
     finished: bool = False
 
-from .adapters import Mechanisms
+from .adapters import Timeline
+from .context import BattleBindings
+from .aura import ElementalSystem
 
-class Battle(Mechanisms):
+class Battle:
     def __init__(self, request):
         self.config=request.model_copy(deep=True)
         if self.config.profile is not None:
@@ -47,9 +48,8 @@ class Battle(Mechanisms):
         self.rng=random.Random(request.seed)
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
         self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.gates={}; self.periods={}
-        from .aura import Aura
-        self.gauge=Aura()
-        self.normal={}; self.aura={}; self.icd={}; self.frozen_until=0
+        self.elements=ElementalSystem(self)
+        self.normal={}
         self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
@@ -58,6 +58,8 @@ class Battle(Mechanisms):
         from gi_simulator.engine.health import initialize_health
         self.world=initialize_health(self.world)
         for owner,state in request.health_states.items(): self.world.health_states[owner]=state.model_copy(deep=True)
+        self.bindings=BattleBindings(self)
+        self.timeline=Timeline(self)
         for member in self.world.party:
             maximum=self.energy_max(member.character.id)
             state=self.world.equipment_states.setdefault(member.character.id,EquipmentState())
@@ -96,7 +98,7 @@ class Battle(Mechanisms):
         previous=self.path
         while self.queue and self.queue[0][0]<=target:
             frame,_,_,callback,path=heapq.heappop(self.queue)
-            self.gauge.advance(frame)
+            self.elements.advance(frame)
             self.frame=frame; self.path=path; self.processed+=1
             if self.processed>self.config.max_events: raise ValueError('Battle exceeds max_events')
             if self.config.detailed_log:
@@ -111,13 +113,15 @@ class Battle(Mechanisms):
                     after=state.model_dump(mode='json')
                     if before.get(owner)!=after:self.log('state_change',owner,before=before.get(owner),after=after)
             else:callback()
-        self.gauge.advance(target)
-        self.aura=self.gauge.values
-        self.frozen_until=self.gauge.frozen_end() if self.gauge.frozen else 0
+        self.elements.advance(target)
         self.frame=target; self.path=previous
 
     def ready(self,owner,key): return self.frame>=self.gates.get((owner,key),-1)
     def gate(self,owner,key,frames): self.gates[owner,key]=self.frame+math.ceil(frames)
+
+    def state_event(self,event):
+        """Keep the existing explicit state-event entry point."""
+        self.timeline.state_event(event)
 
     def activate(self,execution):
         w=self.world
@@ -127,26 +131,14 @@ class Battle(Mechanisms):
             incoming_damage=execution.command.incoming_damage,combat_events=[],
             character_inputs=dict(execution.inputs),equipment_inputs={}).items():
             object.__setattr__(w,key,value)
-        self.prepare_inputs(execution)
-
-    def prepare_inputs(self,execution):
-        from gi_simulator.skills.furina.models import FurinaTriggers
-        from gi_simulator.equipment.weapons.splendor.models import SplendorTriggers
-        for member in self.world.party:
-            owner=member.character.id; key=character_registration(owner).key
-            if key=='furina':
-                self.world.character_inputs[owner]=FurinaTriggers(arkhe_ready=(execution.background and getattr(execution.action,'key','')=='arkhe') or self.ready(owner,'arkhe'),
-                    c4_ready=self.ready(owner,'c4'),c6_ready=self.ready(owner,'c6'))
-            if member.weapon and member.weapon.key=='splendoroftranquilwaters':
-                self.world.equipment_inputs[owner]={'weapon:splendoroftranquilwaters':SplendorTriggers(
-                    self_ready=self.ready(owner,'splendor.skill_stacks'),teammate_ready=self.ready(owner,'splendor.hp_stacks'))}
+        self.bindings.party('prepare_inputs',execution)
 
     def resolve_action(self,command,actor,background=False):
         if not isinstance(command.action,str): return command.action.model_copy(deep=True)
         registration=character_registration(actor); key=command.action
         state=self.world.character_states.get(actor)
         if key=='normal':
-            count=3 if registration.key=='escoffier' else 5 if registration.key=='skirk' else 4
+            count=self.bindings.adapter(actor).normal_count
             previous,last=self.normal.get(actor,(0,-1000))
             n=(previous%count)+1 if self.frame-last<90 else 1
             self.normal[actor]=(n,self.frame)
@@ -155,10 +147,8 @@ class Battle(Mechanisms):
             if 'normal_attack_' in key and key[-1:].isdigit():
                 self.normal[actor]=(int(key[-1]),self.frame)
             else:self.normal.pop(actor,None)
-        if registration.key=='skirk':
-            if key=='burst': key='burst_extinction' if state.stance=='flash' else 'burst_ruin'
-            if state.stance=='flash' and (key.startswith('normal_attack') or key=='charged_attack'):
-                key='flash_'+key
+        adapter=self.bindings.adapter(actor)
+        if adapter.resolve_action is not None: key=adapter.resolve_action(state,key)
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
 
     def start_action(self,command,template=None,background=False,inputs=None):
@@ -173,8 +163,8 @@ class Battle(Mechanisms):
         if isinstance(action,Skill) and background:
             builtin_override=ActionTiming(duration_frames=0,hit_frames=[0],effect_frame=0,persist_hits=True)
         timing,origins=resolve_timing(char,key,self.config.timing_profile,template,builtin_override,
-            state=self.world.character_states.get(actor),background=background)
-        # gcsim attack speed changes recovery/cancel frames, not hitmarks.
+            state=self.world.character_states.get(actor),background=background,adapter=self.bindings.adapter(actor))
+        # Attack speed changes recovery/cancel frames, not hitmarks.
         if category(key)=='normal':
             speed=self.config.attack_speed.get(actor,0)
             factor=min(speed,.1+(speed-.1)/2)
@@ -184,19 +174,9 @@ class Battle(Mechanisms):
                 if origins.get('transition_frames.'+transition)=='builtin':
                     timing.transition_frames[transition]=value-int(value*factor)
         previous=self.last_kind.get(actor,'')
-        if char=='skirk' and key in ('normal_attack_1','flash_normal_attack_1') and previous in ('normal','burst'):
-            if origins.get('duration_frames')=='builtin':timing.duration_frames-=2
-            for transition in timing.transition_frames:
-                if origins.get('transition_frames.'+transition)=='builtin':timing.transition_frames[transition]-=2
-            if key.startswith('flash') and origins.get('hit_frames')=='builtin':timing.hit_frames=[h-2 for h in timing.hit_frames]
-        if char=='furina' and key=='charged_attack' and previous=='normal':
-            if origins.get('duration_frames')=='builtin':timing.duration_frames-=11
-            if origins.get('hit_frames')=='builtin':timing.hit_frames=[h-11 for h in timing.hit_frames]
-            for transition in timing.transition_frames:
-                if origins.get('transition_frames.'+transition)=='builtin':timing.transition_frames[transition]-=11
+        self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
         if not background:self.last_kind[actor]=category(key)
-        if timing.provisional: self.assume(f'{char}.{key}: {timing.source}')
-        if timing.source: self.assume(timing.source)
+        if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')
         cooldown_key='burst' if key.startswith('burst') else 'skill' if key in ('skill','skill_hold') else key
         if not background and self.frame<self.cooldowns.get((actor,cooldown_key),0):
             raise ValueError(f'{char}.{key} cooldown: ready at frame {self.cooldowns[actor,cooldown_key]}')
@@ -238,7 +218,7 @@ class Battle(Mechanisms):
             execution.effects=ActionEffects(); execution.finished=True; return
         from gi_simulator.skills import resolve_action,apply_party_talent_bonus
         from gi_simulator.equipment import on_cast
-        self.sample_cast(execution)
+        self.bindings.call(execution.actor,'sample_cast',execution)
         apply_party_talent_bonus(self.world)
         execution.action=self.world.action
         execution.effects=resolve_action(self.world)
@@ -261,13 +241,11 @@ class Battle(Mechanisms):
         if execution.cancelled: return
         self.activate(execution)
         contexts=[HitContext(hit=execution.command.hit) for _ in execution.effects.damages]
-        self.prepare_hit(execution,contexts[index])
+        self.bindings.party('prepare_hit',execution,contexts[index])
         _resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
-            on_resolved=lambda i,s,d,c:self.resolved(execution,i,s,d,c))
+            on_resolved=lambda i,s,d,c:self.timeline.resolved(execution,i,s,d,c))
         if not execution.command.hit: self.log('miss',execution.actor,hit=index)
-        for owner,before in getattr(execution,'before_c6',{}).items():
-            if before is not None and self.world.character_states[owner].c6_remaining<before:
-                if character_registration(owner).key=='furina':self.gate(owner,'c6',6)
+        self.bindings.party('after_hit',execution)
         self.drain(execution)
         execution.remaining-=1
         if execution.remaining==0: _dispatch_hook(self.world,'after_damage_phase',execution.effects)
@@ -286,7 +264,7 @@ class Battle(Mechanisms):
             self.log('healing',execution.actor,target=healing.target_id,amount=healing.healing.amount)
         _dispatch_hook(self.world,'finalize_action',effects)
         self.drain(execution)
-        if getattr(execution.action,'key','')=='skill_hold': self.end_stance(execution.actor)
+        self.bindings.call(execution.actor,'finish',execution)
         if execution.command.incoming_damage:
             from gi_simulator.models.health import HealthChange
             from gi_simulator.engine.health import settle_health
@@ -309,24 +287,26 @@ class Battle(Mechanisms):
             for entry in entries[cursor:]:
                 if field=='applied_effects':
                     if not any(entry is e for e in effects.immediate_effects): self.apply_effect(entry)
-                elif field=='state_events': self.state_event(entry)
+                elif field=='state_events': self.timeline.state_event(entry)
                 elif field=='energy_events': self.energy_event(entry)
-                elif field=='periodic_effects': self.periodic(execution,entry)
-                else: self.followup(execution,entry)
+                elif field=='periodic_effects': self.timeline.periodic(execution,entry)
+                else: self.timeline.followup(execution,entry)
         cursor=execution.cursors.get('health',0)
         for event in execution.health_events[cursor:]: self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
         execution.cursors['health']=len(execution.health_events)
         for owner,report in effects.character_reports.items():
-            for key,duration in getattr(report,'activated_durations',{}).items():
-                marker=f'report:{owner}:{key}'
-                if marker not in execution.cursors:
-                    execution.cursors[marker]=1
-                    from gi_simulator.models.events import StateEvent
-                    self.state_event(StateEvent(source_id=owner,key='escoffier.'+key,operation='refresh',duration=duration))
+            self.bindings.call(owner,'report',execution,report)
+
+    def add_damage(self,owner,skill,amount,**details):
+        self.result.total_damage+=amount
+        self.result.damage_by_character[owner]=self.result.damage_by_character.get(owner,0)+amount
+        self.result.damage_by_skill[skill]=self.result.damage_by_skill.get(skill,0)+amount
+        self.log('damage',owner,skill=skill,amount=amount,**details)
 
     def energy_max(self,owner):
         registration=character_registration(owner)
-        return 60 if registration.key=='escoffier' else registration.energy_max or 0
+        override=self.bindings.adapter(owner).energy_max
+        return override if override is not None else registration.energy_max or 0
 
     def energy(self,owner,amount,reason):
         state=self.world.equipment_states[owner]
@@ -378,7 +358,7 @@ class Battle(Mechanisms):
         dispatch_events(self.world,[event],effects)
         self.log('external_event' if assumed else 'reaction_event',event.source_id,event=event.model_dump(mode='json'))
         for owner,report in effects.character_reports.items():self.log('mechanism_report',owner,report=report.model_dump(mode='json'))
-        self.reaction_rift(event)
+        self.bindings.party('on_event',event)
         self.drain(Execution(ActionCommand(action='external'),self.world.action,event.source_id,ActionTiming(),self.frame,
                              self.path,effects=effects))
 
@@ -415,7 +395,7 @@ class Battle(Mechanisms):
                     self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
                 if isinstance(command,Swap):
                     self.last_action_path=self.path
-                    self.swap(command.actor);self.advance(self.frame+command.frames);continue
+                    self.timeline.swap(command.actor);self.advance(self.frame+command.frames);continue
                 next_category=''
                 for following in instructions[index+1:]:
                     if following.operation=='command':
@@ -448,7 +428,7 @@ class Battle(Mechanisms):
             characters={str(k):v.model_dump(mode='json') for k,v in self.world.character_states.items()},
             equipment={str(k):v.model_dump(mode='json') for k,v in self.world.equipment_states.items()},
             cooldowns={f'{k[0]}.{k[1]}':v for k,v in self.cooldowns.items()},
-            aura=self.aura,frozen_until=self.frozen_until)
+            aura=self.elements.values,frozen_until=self.elements.frozen_until)
         return self.result
 
 

@@ -34,13 +34,17 @@ def category(action):
     if action.startswith('skill'): return 'skill'
     return action
 
-def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False):
+def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False, adapter=None):
     builtins=load_battle_timings().actions
-    builtin=builtins.get(f'{char}.{key}')
+    if adapter is None:
+        from gi_simulator.extensions.registry import characters
+        from .hooks import load_adapter
+        registration=characters().get(char)
+        adapter=load_adapter(registration) if registration is not None else None
+    timing_key=adapter.timing_key(state,key) if adapter is not None and adapter.timing_key else key
+    builtin=builtins.get(f'{char}.{timing_key}')
     if key in ('dash','jump'):
         builtin=builtins.get(f'{char}.{key}', builtins.get(f'default.{key}'))
-    if state is not None and char=='furina' and key=='skill' and state.alignment=='pneuma':
-        builtin=builtins.get('furina.skill_pneuma')
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:

@@ -79,17 +79,15 @@ def download_data(ref):
             raw = response.read()
         # Unimplemented entries also need valid JSON before anything is installed.
         json.loads(raw)
-        return path, raw, dict(path=path, url=url)
+        return path, raw
 
     downloads = {}
-    sources = []
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for path, raw, source in pool.map(fetch, paths):
+        for path, raw in pool.map(fetch, paths):
             downloads[path] = raw
-            sources.append(source)
             if len(downloads) % 50 == 0 or len(downloads) == len(paths):
                 print(f'Downloaded {len(downloads)}/{len(paths)} JSON files', flush=True)
-    return downloads, sources
+    return downloads
 
 
 def update_enka():
@@ -170,7 +168,7 @@ def main():
 
     args.output = args.output or genshindb_directory()
     try:
-        downloads, sources = download_data(args.genshindb_ref)
+        downloads = download_data(args.genshindb_ref)
     except (OSError, ValueError) as exc:
         parser.error(f'Cannot download genshin-db; installed files have not been changed: {exc}')
     # Download and validate everything before replacing any installed file.
@@ -182,14 +180,11 @@ def main():
             destination = stage / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(raw)
-        (stage / 'manifest.json').write_text(json.dumps(
-            dict(repository='theBowja/genshin-db', ref=args.genshindb_ref, sources=sources),
-            ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         try:
             validate_data(stage)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f'Cannot validate genshin-db; installed files have not been changed: {exc}')
-        for path in [*downloads, 'manifest.json']:
+        for path in downloads:
             destination = args.output / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             (stage / path).replace(destination)

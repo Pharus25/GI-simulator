@@ -295,15 +295,9 @@ def statuses(request):
                          key='interruption_resistance')] if state and state.song_active else []
 
 
-@explained('expiry')
-def expire_vodyanitsa(request, effect, *, layer_id=None):
-    """Caller confirms elapsed time; expiring song does not expire 30s charges."""
-    updated = request.model_copy(deep=True)
-    from gi_simulator.models.registered import normalize_extensions
-    normalize_extensions(updated)
-    updated.validate_context()
-    initialize_state(updated)
-    state = updated.character_states.get(ID)
+def expire_effect_in_place(request, effect, *, layer_id=None):
+    """Clear an owned effect without copying, scheduling or emitting events."""
+    state = request.character_states.get(ID)
     if state is None:
         raise ValueError('Vodyanitsa must belong to the party')
     if effect in ('song', 'c2', 'vortex', 'vortex_afterglow', 'starlight'):
@@ -317,7 +311,7 @@ def expire_vodyanitsa(request, effect, *, layer_id=None):
             raise ValueError('Expire one C4 layer using its positive layer_id')
         state.c4_layers = [i for i in state.c4_layers if i != layer_id]
     elif effect in ('c1', 'water_ice_shred', 'anemo_shred'):
-        for entries in [updated.enemy_buffs, *(m.buffs for m in updated.party)]:
+        for entries in [request.enemy_buffs, *(m.buffs for m in request.party)]:
             entries[:] = [
                 b for b in entries if not (
                     isinstance(b, AppliedEffect) and b.source_id == ID and b.effect_id == f'vodyanitsa.{effect}'
@@ -325,6 +319,17 @@ def expire_vodyanitsa(request, effect, *, layer_id=None):
             ]
     else:
         raise ValueError(f'Unknown Vodyanitsa effect: {effect}')
+
+
+@explained('expiry')
+def expire_vodyanitsa(request, effect, *, layer_id=None):
+    """Caller confirms elapsed time; expiring song does not expire 30s charges."""
+    updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
+    updated.validate_context()
+    initialize_state(updated)
+    expire_effect_in_place(updated, effect, layer_id=layer_id)
     from gi_simulator.engine.health import sync_health
     sync_health(updated)
     record_rule('window_expire', True, '按调用方确认清除指定效果或独立层数', effect=effect, layer_id=layer_id)

@@ -1,0 +1,70 @@
+"""Optional time adapters, separate from the clock-free combat hooks."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .context import BattleContext
+    from .runtime import Execution
+    from gi_simulator.models.actions import HitContext, PeriodicEffect, FollowupAction
+    from gi_simulator.models.battle import ActionTiming
+    from gi_simulator.models.events import StateEvent, CombatEvent
+    from gi_simulator.models.skill import Skill
+    from pydantic import BaseModel
+
+
+@dataclass
+class PeriodTiming:
+    first: float
+    interval: float
+    count: int | None
+
+
+@dataclass(frozen=True)
+class BattleAdapter:
+    """Callbacks run only at the named scheduler phase, never as combat hooks.
+
+    State callbacks return True when they own scheduling/expiry. A False result
+    allows the next equipped adapter to handle the event. Period refresh returns
+    True only when it extended an existing period instead of replacing it.
+    """
+    normal_count: int = 4
+    energy_max: float | None = None
+    resolve_action: Callable[[BaseModel | None, str], str] | None = None
+    timing_key: Callable[[BaseModel | None, str], str] | None = None
+    adjust_timing: Callable[[BattleContext, str, str, ActionTiming, dict[str, str]], None] | None = None
+    prepare_inputs: Callable[[BattleContext, Execution], None] | None = None
+    prepare_hit: Callable[[BattleContext, Execution, HitContext], None] | None = None
+    sample_cast: Callable[[BattleContext, Execution], None] | None = None
+    roll_hit: Callable[[BattleContext, Execution, Skill, HitContext], None] | None = None
+    resolved: Callable[[BattleContext, Execution, Skill], None] | None = None
+    observe_hit: Callable[[BattleContext, Execution, Skill], None] | None = None
+    after_hit: Callable[[BattleContext, Execution], None] | None = None
+    finish: Callable[[BattleContext, Execution], None] | None = None
+    state_event: Callable[[BattleContext, StateEvent], bool] | None = None
+    expire_state: Callable[[BattleContext, str, int | None], bool] | None = None
+    configure_period: Callable[[BattleContext, Execution, PeriodicEffect, PeriodTiming], None] | None = None
+    refresh_period: Callable[[BattleContext, PeriodicEffect, dict | None], bool] | None = None
+    allow_tick: Callable[[BattleContext, PeriodicEffect], bool] | None = None
+    expire_period: Callable[[BattleContext, str], None] | None = None
+    followup_delay: Callable[[BattleContext, FollowupAction, int], float | None] | None = None
+    before_switch: Callable[[BattleContext], None] | None = None
+    after_switch: Callable[[BattleContext], None] | None = None
+    on_event: Callable[[BattleContext, CombatEvent], None] | None = None
+    report: Callable[[BattleContext, Execution, BaseModel], None] | None = None
+
+    def __post_init__(self):
+        import math
+        if type(self.normal_count) is not int or self.normal_count < 1:
+            raise ValueError('normal_count must be a positive integer')
+        if self.energy_max is not None and (not math.isfinite(self.energy_max) or self.energy_max < 0):
+            raise ValueError('Battle energy_max must be finite and nonnegative')
+
+
+def load_adapter(registration) -> BattleAdapter:
+    from gi_simulator.extensions.registry import resolve
+    adapter = resolve(registration.battle_adapter_loader)() if registration.battle_adapter_loader else BattleAdapter()
+    if not isinstance(adapter, BattleAdapter):
+        raise ValueError('Battle adapter loader must return BattleAdapter')
+    return adapter

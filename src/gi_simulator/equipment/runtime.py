@@ -97,16 +97,23 @@ def on_switch(request, next_active_index):
     return effects
 
 
+def equipped_registrations(member):
+    """Yield the active weapon and sets using the existing registration thresholds."""
+    from gi_simulator.extensions.registry import equipment_registration
+    if member.weapon:
+        yield equipment_registration(f'weapon:{member.weapon.key}')
+    for key, count in (member.artifacts.sets.items() if member.artifacts else []):
+        registration = equipment_registration(f'artifact:{key}')
+        if count >= registration.min_pieces:
+            yield registration
+
+
 def party_dispatch(request, hook, event):
     """Read a separate event/context snapshot for every equipment observer."""
-    from gi_simulator.extensions.registry import equipment_registration
     observers = []
     for index, member in enumerate(request.party):
-        keys = ([f'weapon:{member.weapon.key}'] if member.weapon else [])
-        keys += [f'artifact:{key}' for key, count in (member.artifacts.sets.items() if member.artifacts else [])
-                 if count >= equipment_registration(f'artifact:{key}').min_pieces]
-        for key in keys:
-            registration = equipment_registration(key)
+        for registration in equipped_registrations(member):
+            key = registration.qualified_key
             handler = registration.effect()
             from .types import EquipmentEffect
             if getattr(type(handler), hook) is getattr(EquipmentEffect, hook):

@@ -41,9 +41,18 @@
 
 `wait_seconds` 按60帧/秒向上取整。冷却、能量或特殊资源不足会停止，结果保留已执行内容，错误和日志路径指向原手法文件中的轮次、重复次数及动作索引（从0开始）。最后一条指令完成时结束模拟，需要继续观察后台效果时在末尾添加等待。
 
-动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `source` 和 `provisional`。`default.dash`、`default.jump` 提供通用动作，`skirk.dash` 和 `furina.skill_pneuma` 提供专属时序。数据随 Python 包发布。`battle/timing.py` 统一负责按需加载、模型校验、缓存、选择时序和合并覆盖值；导入包时不读取帧表，首次实际使用时才加载。修改数据后建议重启模拟进程；开发和测试中也可调用 `load_battle_timings.cache_clear()`，让后续查询重新加载，但不会修改已构造的命令或已排定的事件。相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
+动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `provisional` 暂定值标记。`default.dash`、`default.jump` 提供通用动作，`skirk.dash` 和 `furina.skill_pneuma` 提供专属时序。数据随 Python 包发布。`battle/timing.py` 统一负责按需加载、模型校验、缓存、选择时序和合并覆盖值；导入包时不读取帧表，首次实际使用时才加载。修改数据后建议重启模拟进程；开发和测试中也可调用 `load_battle_timings.cache_clear()`，让后续查询重新加载，但不会修改已构造的命令或已排定的事件。相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
 
-`examples/battle.json` 提供四人零命两轮手法，配套高充能配置用于演示跨轮状态。`examples/battle.py` 复用这三份配置，另提供零命、六命和混合命座运行示例。
+`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 默认直接读取这三份配置，不覆盖命座。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。每人使用30条平均档副词条，具体条数保存在配装的 `roll_counts` 中。
+
+| 角色 | 等级／命座 | 武器 | 四件套 | 沙／杯／冠 | 30条副词条分配 |
+|---|---|---|---|---|---|
+| 芙宁娜 | 90／2命 | 精5西风剑 | 烬城勇者绘卷 | 充能／生命／暴击 | 生命6、暴击8、暴伤8、充能8 |
+| 爱可菲 | 100／6命 | 精5香韵奏者 | 黄金剧团 | 攻击／冰伤／暴伤 | 攻击2、暴击8、暴伤5、充能15 |
+| 沃雅妮莎 | 90／0命 | 精5讨龙英杰谭 | 千岩牢固 | 生命／生命／生命 | 生命百分比10、固定生命20 |
+| 丝柯克 | 90／0命 | 精1苍耀 | 深廊终曲 | 攻击／冰伤／暴伤 | 攻击8、暴击10、暴伤12 |
+
+每轮顺序：芙宁娜 E Q → 爱可菲 E Q → 沃雅妮莎 E → 丝柯克 E、五段普攻、Q、五段普攻、重击、五段普攻、闪避、五段普攻。这里的五段普攻是连续5次 `normal`，由姿态自动映射强化动作。每轮结束后显式等待4秒，再进入下一轮；第二轮也保留这一完整轮次的末尾等待。初始能量沿用默认满能量，循环中不补充外部能量或重置冷却。配装按默认种子0验证可完成两轮，未进行配装最优化。
 
 程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。
 
@@ -182,13 +191,13 @@ request.rotations[0].steps[2] = Combo(
 | `periodic_duration_frames`, `periodic_count` | 后台效果的持续时间和次数上限 |
 | `persist_hits` | 切人或衔接新动作后，尚未命中的攻击是否继续存在 |
 | `aura_units`, `icd_frames`, `icd_hits`, `icd_group`, `blunt` | 附着量、附着冷却、命中计数、共用组和钝击标记 |
-| `source`, `provisional` | 数据来源与是否为暂定值 |
+| `provisional` | 是否为暂定值 |
 
 后台伤害的命中帧也可通过它自己的动作键配置，例如 `furina.usher`。不修改周期参数时，增加连段总时长不会延长后台效果。技能产生的后台效果独立存在，取消前台动作不会删除已召唤的后台效果；`persist_hits=False` 撤销该动作剩余主命中及其尚未结算的收尾。
 
 `total_frames` 只补末尾等待，不缩放内部任何事件。小于允许结束时刻时报告冲突指令；需要等尾伤，应显式增加等待。允许继续存在的攻击可以跨连段命中。`start_frame` 相对于当前连段起点；无连段时相对当前轮次起点。早于前一动作允许衔接时间直接报错，不自动向后挪动。`Repeat` 内部的显式起点以该重复组起点为参照。
 
-`attack_speed={"skirk": 0.2}` 表示 20% 攻速加成，范围为 0–0.6。内置普通攻击的衔接/占用时间采用本地 gcsim 的攻速公式，内置命中帧保持其规则；自定义覆盖字段始终作为最终帧数使用，不再次修正。前序动作相关的起手修正也只作用于内置字段。
+`attack_speed={"skirk": 0.2}` 表示 20% 攻速加成，范围为 0–0.6。内置普通攻击的衔接/占用时间采用攻速公式，内置命中帧保持其规则；自定义覆盖字段始终作为最终帧数使用，不再次修正。前序动作相关的起手修正也只作用于内置字段。
 
 ## 运行和结算顺序
 
@@ -237,11 +246,42 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 战斗配置序列化采用构造器输入单位，例如倍率 200、暴击率增益 20；与旧伤害结果中的比值输出区分。角色可写名字，或写 `{id, level, ascension, stats}`；导入 Enka 装备仍使用既有的转换接口，角色和武器/圣遗物分开配置。
 
-战斗请求与结果模型位于 `models/battle.py`，用户配置模型位于 `models/battle_config.py`，内置帧表位于 `data/battle_timings.json`。`battle/` 中的 `config.py` 加载并转换用户配置，`timing.py` 按需加载、校验、缓存并选择和合并时序，`rotation.py` 展开连段，`runtime.py` 调度队列并结算，`adapters.py` 适配角色装备机制，`aura.py` 处理水冰衰减，`serialization.py` 转换配置单位。直接运行入口为 `scripts/run_battle.py`。
+战斗请求与结果模型位于 `models/battle.py`，用户配置模型位于 `models/battle_config.py`，内置帧表位于 `data/battle_timings.json`。`battle/` 中的 `config.py` 加载并转换用户配置，`timing.py` 按需加载、校验、缓存并选择和合并时序，`rotation.py` 展开连段，`runtime.py` 调度队列并结算，`adapters.py` 协调通用状态到期、周期和追击，`context.py` 绑定已注册时间适配器，`hooks.py` 定义时间回调，`aura.py` 管理附着冷却、水冰衰减、冻结和碎冰，`serialization.py` 转换配置单位。直接运行入口为 `scripts/run_battle.py`。
+
+## 扩展角色与装备的战斗行为
+
+单次计算与战斗模拟共用现有机制 Hook、事件和效果应用逻辑。伤害、治疗、增益、产球和追击描述继续由角色／装备机制产生；只有依赖帧数、触发间隔或随机抽样的部分放进对应模块的 `battle.py`。
+
+在现有 `CharacterRegistration` 或 `EquipmentRegistration` 中填写可选的 `battle_adapter_loader`，例如 `"gi_simulator.skills.skirk.battle:battle_adapter"`。加载器返回 `gi_simulator.battle.hooks.BattleAdapter`；每场战斗单独加载队伍角色、已装备武器和达到套装件数要求的圣遗物。导入和注册不会加载适配器或读取帧表。未提供加载器时使用无回调的默认适配器。
+
+角色元数据 `normal_count` 控制连续普攻段数，默认 4；`energy_max` 为可选的战斗能量上限覆盖，未指定时沿用角色注册值。它不改变单次计算的能量校验。现有时序配置格式、默认值和覆盖优先级保持不变。
+
+| 时间回调 | 调用位置与职责 |
+|---|---|
+| `resolve_action(state, key)`、`timing_key(state, key)` | 返回姿态对应动作、内置时序键；配置覆盖仍按原动作键查找 |
+| `adjust_timing` | 通用攻速修正后调整专属衔接帧；通过 `origins` 仅调整内置字段 |
+| `prepare_inputs`、`prepare_hit` | 为全队填充现有触发输入；可能多次执行，不能在这里消耗资源或随机抽样 |
+| `sample_cast`、`roll_hit` | 分别在动作生效前、暴击抽样后准备额外随机触发结果 |
+| `resolved`、`observe_hit`、`after_hit`、`finish` | 分别处理行动者命中时序、全队命中观察、原子命中结算后的间隔更新、动作收尾 |
+| `state_event`、`expire_state` | 前者返回 `True` 表示自行管理此次事件的生命周期，返回 `False` 继续通用到期调度；后者返回 `True` 表示已经清理该状态 |
+| `configure_period`、`refresh_period`、`allow_tick`、`expire_period` | 调整周期参数、延长已有周期、检查本次周期能否执行、清理结束状态 |
+| `followup_delay` | 返回追击延迟帧数；不识别的追击返回 `None`，无人支持时明确报错 |
+| `before_switch`、`after_switch` | 分别通知离场、入场角色及其装备 |
+| `on_event`、`report` | 在现有事件处理之后补充时间行为，或将角色报告转换为已有状态事件 |
+
+完整参数类型见 `battle/hooks.py`。`configure_period` 使用 `PeriodTiming(first, interval, count)`；`refresh_period` 返回 `True` 表示已延长旧周期，通用调度器不再重建周期。
+
+回调通过 `BattleContext` 访问引擎持有的状态和既有调度能力，包括 `schedule`、`ready/gate`、`random`、`start_action`、产球、周期和日志。触发间隔、私有版本和独立层数记录按持有者与扩展标识隔离。回调不得替换整个请求或直接操作事件堆，效果仍通过现有模型和应用入口流转。
+
+时间回调按队伍顺序执行，同一成员内依次为角色、武器、圣遗物声明顺序。行动者专属阶段与全队观察阶段分开，现有机制 Hook 的顺序不变。`roll_hit` 在伤害记录前执行，`resolved` 和 `observe_hit` 在记录后、原子命中收尾前执行；`after_hit` 在原子命中结束后执行。`on_event` 不会再次执行角色或装备的机制 Hook。自定义状态事件应使用扩展专属键，避免与同持有者的其他效果重名。
+
+芙宁娜、沃雅妮莎、静水的到期清理及丝柯克的姿态清理由共享内部函数完成。公开到期与切人接口继续返回独立副本；战斗层使用就地处理，保留定时回调引用的状态对象。没有到期处理器的定时状态在到期时报错，不会套用其他角色规则。
+
+附着配置描述每次攻击的输入，`aura.py` 维护敌人实际剩余附着。未配置时仍使用 1U、150 帧、3 次命中的附着规则；共用组按角色和动作分组。水冰反应通过既有 `ReactionEvent` 通知机制与时间适配器，丝柯克自行判断裂隙间隔。碎冰仍使用原公式，反应处理在触发命中的原子结算之后进行。
 
 ## 数据精度与当前边界
 
-帧表参照本地 gcsim 提交 `5dacbb4f0e27944a1409743342a7ad17998eae53`。爱可菲后台攻击/复苏采用 58.5 帧周期并按累计时间取整；芙宁娜沙龙采用测量均值和固定传播延迟，未抽样位置/移动导致的时间扰动；丝柯克部分追击延迟沿用 gcsim 本身的暂定值。
+爱可菲后台攻击/复苏采用 58.5 帧周期并按累计时间取整；芙宁娜沙龙采用测量均值和固定传播延迟，未抽样位置/移动导致的时间扰动；丝柯克部分追击延迟采用暂定值。
 
 沃雅妮莎的动画和命中帧、部分下落动作仍明确标为暂定值。沃雅妮莎技能冷却16秒、爆发冷却15秒、爆发能量60来自本地天赋参数；产球尚无本地可追溯测量，暂定为0，必须在进行充能结论前通过 `particle_count/particle_frame` 替换。暂定记录会进入 `assumptions`，不会伪装为测量结果。必要帧表缺失的动作会拒绝执行。自定义数据不修改内置数据。
 

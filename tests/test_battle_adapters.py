@@ -1,0 +1,97 @@
+"""Regression coverage for shared state operations and timed extension boundaries."""
+from types import SimpleNamespace
+
+import pytest
+
+from gi_simulator import (BattleRequest, Rotation, Wait, ActionCommand, ActionTiming, Skill,
+                          StateEvent, simulate_battle, load_weapon, expire_furina, expire_vodyanitsa,
+                          expire_splendor, switch_active_member)
+from gi_simulator.battle.runtime import Battle
+from gi_simulator.models.actions import FollowupAction
+
+
+@pytest.mark.parametrize('character,key,field,window', [
+    ('furina', 'burst_active', 'burst_active', 'burst'),
+    ('vodyanitsa', 'vodyanitsa.song', 'song_active', 'song'),
+])
+def test_timed_and_explicit_expiry_share_cleanup_without_replacing_state(character, key, field, window):
+    battle = Battle(BattleRequest(party=[dict(character=character, constellation=6)],
+                                 rotations=[Rotation(steps=[Wait(frames=1)])]))
+    owner = battle.ids[0]
+    state = battle.world.character_states[owner]
+    setattr(state, field, True)
+    expire = expire_furina if character == 'furina' else expire_vodyanitsa
+    explicit = expire(battle.world, window)
+    assert getattr(state, field) and not getattr(explicit.character_states[owner], field)
+    seen = []
+    battle.state_event(StateEvent(source_id=owner, key=key, operation='refresh', duration=.1))
+    battle.schedule(6, lambda: seen.append(getattr(state, field)))
+    battle.advance(6)
+    assert seen == [False]  # Same-frame expiry runs before the observer.
+    assert battle.world.character_states[owner] is state
+    assert state.model_dump() == explicit.character_states[owner].model_dump()
+
+
+def test_timed_splendor_expiry_preserves_state_and_energy():
+    battle = Battle(BattleRequest(party=[dict(character='furina', weapon=load_weapon('splendoroftranquilwaters'))],
+                                 rotations=[Rotation(steps=[Wait(frames=1)])]))
+    owner = battle.ids[0]
+    equipment = battle.world.equipment_states[owner]
+    state = equipment.effect('weapon:splendoroftranquilwaters')
+    state.skill_stacks = 3
+    energy = equipment.energy
+    explicit = expire_splendor(battle.world, owner, 'skill')
+    assert state.skill_stacks == 3
+    battle.state_event(StateEvent(source_id=owner, key='splendor.skill_stacks', operation='refresh', duration=.1))
+    battle.advance(6)
+    assert equipment.effect('weapon:splendoroftranquilwaters') is state
+    assert state.skill_stacks == 0 and equipment.energy == energy
+    assert equipment.model_dump() == explicit.equipment_states[owner].model_dump()
+
+
+def test_switch_keeps_live_state_references_and_public_switch_copies():
+    battle = Battle(BattleRequest(party=[dict(character='furina'), dict(character='escoffier')],
+                                 rotations=[Rotation(steps=[Wait(frames=1)])]))
+    world = battle.world
+    state = world.character_states[battle.ids[0]]
+    copied, _ = switch_active_member(world, 1)
+    assert copied.active_index == 1 and world.active_index == 0
+    battle.timeline.swap(battle.ids[1])
+    assert battle.world is world and world.active_index == 1
+    assert world.character_states[battle.ids[0]] is state
+
+
+def test_unknown_timed_effects_fail_instead_of_using_another_character_rules():
+    battle = Battle(BattleRequest(party=[dict(character='escoffier')],
+                                 rotations=[Rotation(steps=[Wait(frames=1)])]))
+    followup = FollowupAction(source_id=battle.ids[0], skill=Skill(name='unknown', multiplier=10, element='cryo'),
+                              reason='test', phase='after_cast')
+    with pytest.raises(ValueError, match='No timed follow-up adapter'):
+        battle.timeline.followup(SimpleNamespace(cursors={}), followup)
+    battle.state_event(StateEvent(source_id=battle.ids[0], key='unknown', operation='refresh', duration=1 / 60))
+    with pytest.raises(ValueError, match='No expiry adapter'):
+        battle.advance(1)
+
+
+@pytest.mark.parametrize('overrides,expected', [
+    ({'icd_group': 'shared'}, [0, 30]),
+    ({}, [0, 10, 20, 30]),
+    ({'icd_group': 'shared', 'icd_frames': 0}, [0, 10, 20, 30]),
+    ({'aura_units': 0}, []),
+])
+def test_attachment_defaults_and_group_overrides(overrides, expected):
+    steps = [ActionCommand(action=Skill(name=f'hit{i}', multiplier=10, element='cryo'),
+                           timing=ActionTiming(duration_frames=10, hit_frames=[0], **overrides)) for i in range(4)]
+    result = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
+    assert result.completed, result.error
+    assert [e.frame for e in result.logs if e.kind == 'aura'] == expected
+    if expected:
+        assert result.final_state['aura']['cryo']['units'] < .8
+
+
+def test_attachment_cooldown_boundary_uses_elapsed_frames():
+    steps = [ActionCommand(action=Skill(name='same', multiplier=10, element='cryo'), start_frame=frame,
+                           timing=ActionTiming(duration_frames=0, hit_frames=[0])) for frame in (0, 149, 150)]
+    result = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
+    assert result.completed, result.error
+    assert [e.frame for e in result.logs if e.kind == 'aura'] == [0, 150]
