@@ -10,8 +10,10 @@ from enka.enums.gi import EquipmentType, FightPropType, StatType
 from enka.models.gi import Artifact, FightProp
 
 from gi_simulator import (
-    ActionRequest, ArtifactBuild, Buff, Healing, HealingRequest, PartyMember, SimulationRequest,
+    ActionRequest, ArtifactBuild, ArtifactPiece, Buff, Healing, HealingRequest, PartyMember, SimulationRequest,
     Skill, apply_effects, artifacts_from_enka, artifacts_from_rolls, artifacts_from_stats,
+    artifacts_from_pieces, artifacts_from_totals,
+    build_artifacts, artifacts_from_contributions, load_weapon,
     calculate_action, calculate_damage, calculate_healing, fetch_enka_characters, load_character,
 )
 from gi_simulator.integrations import enka as api
@@ -67,23 +69,152 @@ def donor_for(config):
     return donor
 
 
-def test_three_modes_agree_and_roundtrip_without_percent_conversion():
+def test_all_modes_agree_and_roundtrip_without_percent_conversion():
     automatic = artifacts_from_rolls(main_stats=MAINS, effective_stats=['crit_rate', 'crit_damage', 'attack_percent'], total_rolls=30, sets={'goldentroupe': 4})
     assert automatic.roll_counts == {'attack_percent': 10, 'crit_rate': 10, 'crit_damage': 10}
     assert automatic.substats == {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
     manual = artifacts_from_stats(main_stats=MAINS, substats=automatic.substats, sets={'黄金剧团': 4})
     imported = artifacts_from_enka(donor_for(manual), sets={15032: 4})
+    pieces = [piece.model_dump() for piece in manual.pieces]
+    pieces[0]['substats'] = manual.substats
+    individual = artifacts_from_pieces(pieces=pieces, sets={'黄金剧团': 4})
+    totals = artifacts_from_totals(total_stats={
+        'flat_hp': 4780, 'flat_attack': 311, 'attack_percent': 96.15,
+        'cryo_damage_bonus': 46.6, 'crit_rate': 33.05, 'crit_damage': 128.25,
+    }, sets={15032: 4})
     c = make_character()
     expected_hit = hit(manual)
     expected_heal = calculate_healing(HealingRequest(caster=c, target=c, healing=Healing(name='heal', multiplier=100), caster_artifacts=manual))
-    for config in (automatic, manual, imported):
+    for config in (automatic, manual, imported, individual, totals):
         restored = ArtifactBuild.model_validate_json(config.model_dump_json())
         assert restored == config
+        assert restored.to_display_dict()['stat_totals'] == pytest.approx(totals.total_stats)
         assert hit(restored) == expected_hit
         heal = calculate_healing(HealingRequest(caster=c, target=c, healing=Healing(name='heal', multiplier=100), caster_artifacts=restored))
         assert heal == expected_heal
-        assert config.to_display_dict()['main_stat_totals']['flat_hp'] == 4780
-        assert config.to_display_dict()['main_stat_totals']['flat_attack'] == 311
+        mains = config.to_display_dict()['main_stat_totals']
+        if config.mode == 'totals':
+            assert mains == {}  # A combined input cannot recover the main/substat split.
+        else:
+            assert mains['flat_hp'] == 4780
+            assert mains['flat_attack'] == 311
+
+
+@pytest.mark.parametrize('mode', ['pieces', 'enka', 'manual', 'rolls', 'totals'])
+def test_shared_constructor_json_aliases_and_copies(mode):
+    piece = ArtifactPiece(slot='flower', main_stat='flat_hp', main_value=4780,
+                          substats={'crit_rate': 3.9})
+    options = {
+        'pieces': dict(pieces=[piece.model_dump()]),
+        'enka': dict(pieces=[piece.model_dump()]),
+        'manual': dict(main_stats=MAINS, substats={'crit_rate': 3.9}),
+        'rolls': dict(main_stats=MAINS, effective_stats=['crit_rate'], total_rolls=10),
+        'totals': dict(total_stats={'crit_rate': 3.9, 'flat_hp': 4780}),
+    }
+    raw = dict(mode=mode, sets={'黄金剧团': 1}, **options[mode])
+    before = deepcopy(raw)
+    config = build_artifacts(raw)
+    assert raw == before
+    assert config.sets == {'goldentroupe': 1}
+    assert ArtifactBuild.model_validate_json(json.dumps(raw)) == config
+    assert build_artifacts({**raw, 'sets': {15032: 1}}) == config
+    copied = build_artifacts(config)
+    assert copied == config and copied is not config
+    if mode in ('pieces', 'enka'):
+        assert config.substats == {'crit_rate': 3.9}
+        copied.pieces[0].substats['crit_rate'] = 99
+        assert config.pieces[0].substats['crit_rate'] == 3.9
+        with pytest.raises(ValueError, match='must match'):
+            build_artifacts(copied)
+
+
+def test_shared_constructor_revalidates_and_copies_piece_models():
+    piece = ArtifactPiece(slot='flower', main_stat='flat_hp', main_value=4780,
+                          substats={'crit_rate': 3.9})
+    config = build_artifacts({'mode': 'pieces', 'pieces': [piece]})
+    piece.substats['crit_rate'] = float('nan')
+    assert config.substats == {'crit_rate': 3.9}
+    with pytest.raises(ValueError):
+        build_artifacts({'mode': 'pieces', 'pieces': [piece], 'substats': {'crit_rate': 3.9}})
+
+
+@pytest.mark.parametrize('substats', [
+    {'flat_hp': 100},
+    {'flat_attack': 20, 'hp_percent': 5, 'attack_percent': 5, 'crit_rate': 3, 'crit_damage': 7},
+])
+def test_enka_and_manual_pieces_share_substat_validation(substats):
+    config = artifacts_from_stats(main_stats=MAINS, substats=substats)
+    with pytest.raises(ValueError):
+        artifacts_from_enka(donor_for(config), sets={})
+    with pytest.raises(ValueError):
+        artifacts_from_pieces(pieces=[dict(slot='flower', main_stat='flat_hp', main_value=4780,
+                                          substats=substats)])
+
+
+def test_panel_contributions_preserve_hp_defense_mains_and_set_effects_once():
+    character = make_character()
+    contributions = {'hp': 6000, 'attack': 400, 'defense': 400, 'crit_damage': 80, 'energy_recharge': 30}
+    before = deepcopy(contributions)
+    config = artifacts_from_contributions(
+        character=character,
+        main_stats=dict(sands='hp_percent', goblet='defense_percent', circlet='crit_damage'),
+        contributions=contributions, sets={'千岩牢固': 2})
+    assert contributions == before
+    assert config.substats == pytest.approx({'flat_hp': 754, 'flat_attack': 89, 'flat_defense': 108.5,
+                                            'crit_damage': 17.8, 'energy_recharge': 30})
+    assert config.main_stat_totals['hp_percent'] == 46.6
+    assert config.main_stat_totals['defense_percent'] == 58.3
+    restored = build_artifacts(config.model_dump())
+    assert restored == config
+    stats = resolve_stats(character, sum_buffs(artifact_buffs(restored, character)))
+    assert (stats['hp'], stats['attack'], stats['defense']) == pytest.approx((7200, 500, 900))
+    assert stats['crit_damage'] == pytest.approx(1.3)
+
+
+@pytest.mark.parametrize('character_key,weapon_key', [
+    ('escoffier', None), ('escoffier', 'symphonistofscents'), ('barbara', 'thrillingtalesofdragonslayers'),
+])
+def test_panel_contributions_use_character_and_weapon_base_attack(character_key, weapon_key):
+    character = load_character(character_key, level=90)
+    weapon = load_weapon(weapon_key) if weapon_key else None
+    contributions = {'hp': 4780, 'attack': 1197, 'defense': 16, 'crit_rate': 58.3,
+                     'crit_damage': 135.2, 'energy_recharge': 27.9, 'cryo_damage_bonus': 46.6}
+    config = artifacts_from_contributions(character=character, weapon=weapon, main_stats=MAINS,
+                                         contributions=contributions)
+    base_attack = character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value
+    if weapon:
+        base_attack += weapon.to_display_dict()['base_attack']
+    assert config.substats['flat_attack'] == pytest.approx(1197 - 311 - base_attack * .466)
+    assert config.substats['crit_damage'] == pytest.approx(73)
+    before = resolve_stats(character, {}, weapon=weapon)
+    after = resolve_stats(character, sum_buffs(artifact_buffs(config, character)), weapon=weapon)
+    assert after['attack'] - before['attack'] == pytest.approx(1197)
+    assert after['hp'] - before['hp'] == pytest.approx(4780)
+    assert after['crit_rate'] - before['crit_rate'] == pytest.approx(.583)
+
+
+@pytest.mark.parametrize('overrides', [
+    {'hp': 0}, {'attack': 100}, {'crit_damage': 50}, {'cryo_damage_bonus': 60},
+    {'crit_rate': -1}, {'crit_rate': float('nan')}, {'crit_rate': True},
+    {'attack_percent': 46.6}, {'flat_attack': 1197},
+])
+def test_panel_contributions_reject_incompatible_or_mixed_values(overrides):
+    values = {'hp': 4780, 'attack': 1197, 'crit_damage': 135.2, 'cryo_damage_bonus': 46.6, **overrides}
+    with pytest.raises(ValueError):
+        artifacts_from_contributions(character=make_character(), main_stats=MAINS, contributions=values)
+
+
+def test_panel_contributions_require_mains_and_a_base_character():
+    with pytest.raises(ValueError, match='must include'):
+        artifacts_from_contributions(character=make_character(), main_stats=MAINS, contributions={'attack': 1197})
+    values = {'hp': 4780, 'attack': 1197, 'crit_damage': 135.2, 'cryo_damage_bonus': 46.6}
+    with pytest.raises(ValueError, match='already has artifacts'):
+        artifacts_from_contributions(character=donor_for(build()), main_stats=MAINS, contributions=values)
+    character = make_character()
+    prop = FightPropType.FIGHT_PROP_CUR_ATTACK
+    character.stats[prop] = FightProp(type=prop, value=2000)
+    with pytest.raises(ValueError, match='base character'):
+        artifacts_from_contributions(character=character, main_stats=MAINS, contributions=values)
 
 
 def test_weighted_allocation_ties_zero_and_input_order():
@@ -155,12 +286,15 @@ def test_explicit_typed_damage_buff_does_not_affect_healing():
     assert hit(config).breakdown.damage_bonus_multiplier == pytest.approx(1.916)
 
 
-def test_all_scaling_stats_recharge_physical_healing_and_crit_clamp():
+@pytest.mark.parametrize('mode', ['manual', 'totals'])
+def test_all_scaling_stats_recharge_physical_healing_and_crit_clamp(mode):
     config = artifacts_from_stats(
         main_stats=dict(sands='energy_recharge', goblet='physical_damage_bonus', circlet='healing_bonus'),
         substats=dict(flat_hp=100, hp_percent=20, flat_attack=40, attack_percent=20,
                       flat_defense=30, defense_percent=20, crit_rate=150, elemental_mastery=50, energy_recharge=10),
     )
+    if mode == 'totals':
+        config = artifacts_from_totals(total_stats=config.stat_totals)
     c = make_character(flat_hp=10, flat_attack=20, flat_defense=40)
     before = deepcopy(c.stats)
     stats = resolve_stats(c, sum_buffs(artifact_buffs(config, c)))
@@ -253,6 +387,62 @@ def test_nested_mutations_are_revalidated():
     imported.pieces[0].substats['flat_attack'] = 100
     with pytest.raises(ValueError, match='must match'):
         hit(imported)
+
+
+def test_manual_pieces_support_partial_non_max_equipment_and_copy_inputs():
+    pieces = [dict(slot='flower', main_stat='flat_hp', main_value=1377,
+                   rarity=4, level=4, substats={'crit_rate': 2.7}),
+              dict(slot='feather', main_stat='flat_attack', main_value=311,
+                   substats={'crit_rate': 3.9, 'attack_percent': 5.8})]
+    config = artifacts_from_pieces(pieces=pieces, sets={'黄金剧团': 2})
+    assert config.substats == {'crit_rate': 6.6, 'attack_percent': 5.8}
+    assert config.stat_totals == {'flat_hp': 1377, 'flat_attack': 311,
+                                  'crit_rate': 6.6, 'attack_percent': 5.8}
+    pieces[0]['substats']['crit_rate'] = 99
+    assert config.substats['crit_rate'] == 6.6
+    config.pieces[0].substats['crit_rate'] = 99
+    with pytest.raises(ValueError, match='must match'):
+        hit(config)
+    with pytest.raises(ValueError, match='Set counts'):
+        artifacts_from_pieces(pieces=pieces, sets={'goldentroupe': 4})
+
+
+@pytest.mark.parametrize('pieces', [
+    [],
+    [dict(slot='sands', main_stat='crit_rate', main_value=31.1)],
+    [dict(slot='flower', main_stat='flat_hp', main_value=4780, substats={'flat_hp': 200})],
+    [dict(slot='flower', main_stat='flat_hp', main_value=4780,
+          substats={'flat_attack': 20, 'hp_percent': 5, 'attack_percent': 5, 'crit_rate': 3, 'crit_damage': 7})],
+    [dict(slot='flower', main_stat='flat_hp', main_value=4780)] * 2,
+    [dict(slot='flower', main_stat='flat_hp', main_value=4780, substats={'crit_rate': -1})],
+    [dict(slot='flower', main_stat='flat_hp', main_value=4780, rarity=4, level=20)],
+])
+def test_invalid_manual_pieces(pieces):
+    with pytest.raises(ValueError):
+        artifacts_from_pieces(pieces=pieces)
+
+
+@pytest.mark.parametrize('stats', [
+    {}, {'crit_rate': -1}, {'crit_rate': float('nan')}, {'flat_hp': float('inf')},
+    {'crit_rate': True}, {'crit_rate': '30'}, {'attack': 2000}, {'damage_bonus': 46.6},
+])
+def test_invalid_total_stats(stats):
+    with pytest.raises(ValueError):
+        artifacts_from_totals(total_stats=stats)
+
+
+def test_total_stats_cannot_mix_with_other_modes_or_exceed_five_set_pieces():
+    total = artifacts_from_totals(total_stats={'crit_rate': 30})
+    for values in ({'pieces': build().pieces}, {'substats': {'crit_rate': 30}},
+                   {'roll_counts': {'crit_rate': 10}}, {'mode': 'manual'}):
+        with pytest.raises(ValueError):
+            ArtifactBuild.model_validate({**total.model_dump(), **values})
+    with pytest.raises(ValueError, match='Set counts'):
+        artifacts_from_totals(total_stats={'crit_rate': 30},
+                              sets={'goldentroupe': 4, 'finaleofthedeepgalleries': 2})
+    total.total_stats['crit_rate'] = float('nan')
+    with pytest.raises(ValueError):
+        hit(total)
 
 
 def test_actions_healing_and_effect_copies_keep_artifacts():

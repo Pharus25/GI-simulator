@@ -75,7 +75,59 @@ artifacts = artifacts_from_stats(
 
 目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
 
-手工圣遗物按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
+`artifacts_from_stats()` 按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
+
+手动配装支持以下三种输入方式，均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
+
+| 输入方式 | Python 入口 | 队伍 JSON 的 `mode` |
+| --- | --- | --- |
+| 每件圣遗物逐个输入 | `artifacts_from_pieces()` | `pieces` |
+| 自动按权重分配有效词条 | `artifacts_from_rolls()` | `rolls` |
+| 手动输入圣遗物主副词条合计 | `artifacts_from_totals()` | `totals` |
+
+原有的“主词条选择＋副词条汇总”接口 `artifacts_from_stats()` 继续支持，对应 `manual`。队伍 JSON 的具体写法见 [BATTLE.md](BATTLE.md#圣遗物输入方式)。
+
+Python 也可直接将同一份 JSON 配装字典交给统一入口 `build_artifacts()`：
+
+```python
+from gi_simulator import build_artifacts
+
+artifacts = build_artifacts({
+    "mode": "rolls",
+    "main_stats": main_stats,
+    "effective_stats": ["attack_percent", "crit_rate", "crit_damage"],
+    "total_rolls": 30,
+    "sets": {"黄金剧团": 4},
+})
+```
+
+`artifacts_from_pieces()`、`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。逐件录入和 Enka 导入共用单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。`build_artifacts(existing_build)` 会重新校验并返回独立副本。
+
+### 每件圣遗物逐个输入
+
+```python
+from gi_simulator import artifacts_from_pieces
+
+piece_build = artifacts_from_pieces(
+    pieces=[
+        dict(slot="flower", main_stat="flat_hp", main_value=4780,
+             substats={"crit_rate": 10.5, "crit_damage": 21.0}),
+        dict(slot="feather", main_stat="flat_attack", main_value=311,
+             substats={"attack_percent": 10.5, "crit_damage": 21.0}),
+        dict(slot="sands", main_stat="attack_percent", main_value=46.6,
+             substats={"crit_rate": 10.5, "crit_damage": 21.0}),
+        dict(slot="goblet", main_stat="cryo_damage_bonus", main_value=46.6,
+             substats={"attack_percent": 10.5, "crit_rate": 7.0}),
+        dict(slot="circlet", main_stat="crit_damage", main_value=62.2,
+             substats={"attack_percent": 10.5, "crit_rate": 10.5}),
+    ],
+    sets={"黄金剧团": 4},
+)
+print(piece_build.substats)     # 自动汇总每件副词条
+print(piece_build.stat_totals)  # 主词条＋副词条，不含套装效果
+```
+
+每件默认五星、20级；非满级或其他星级显式填写 `rarity`、`level`，`main_value` 始终填写该件实际主词条数值。支持1至5件，部位不可重复，每件最多四种副词条且不能与主词条同名。此入口校验字段和部位关系，不反推每次强化档位。套装通过 `sets` 单独指定，总件数不能超过录入件数。
 
 ### 按有效词条数量生成
 
@@ -96,6 +148,54 @@ print(roll_build.substats)
 未指定权重默认 1；按权重分配整数条数，总条数不变。这是理论汇总属性，不模拟单件强化、词条冲突或自动优化。
 
 常用词条键为 `flat_hp`、`flat_attack`、`flat_defense`、`hp_percent`、`attack_percent`、`defense_percent`、`crit_rate`、`crit_damage`、`elemental_mastery`、`energy_recharge`。主词条还支持相应伤害杯及 `healing_bonus` 冠。
+
+### 手动输入总圣遗物属性
+
+```python
+from gi_simulator import artifacts_from_totals
+
+total_build = artifacts_from_totals(
+    total_stats={
+        "flat_hp": 4780,
+        "flat_attack": 311,
+        "attack_percent": 96.15,
+        "cryo_damage_bonus": 46.6,
+        "crit_rate": 33.05,
+        "crit_damage": 128.25,
+    },
+    sets={"黄金剧团": 4},
+)
+```
+
+这里填写所有圣遗物的**主词条＋副词条合计**，包含花、羽的主词条；不会再自动补主词条。只填圣遗物自身贡献，不含角色基础值、突破、武器、套装效果或其他 Buff。例如圣遗物增加50%充能时填 `energy_recharge=50`，不填角色最终面板的150。套装效果仍通过 `sets` 自动结算，不能预先计入 `total_stats`；此模式最多指定五件套装归属，不校验合计值能否由实际单件组成。
+
+三种模式均可通过 `.stat_totals` 查看主副词条合计，通过 `.to_display_dict()` 查看属性与套装说明；保存和恢复使用 `model_dump_json()` 与 `ArtifactBuild.model_validate_json()`。
+
+### 从圣遗物面板贡献转换
+
+如果已知的是“圣遗物使攻击增加1197”，其中已经包含攻击百分比按角色与武器基础攻击的换算，应使用独立入口 `artifacts_from_contributions()`。`contributions` 只填写圣遗物带来的面板增加值，包含主词条，不含角色基础值、突破、武器自身属性、套装效果或 Buff。
+
+```python
+from gi_simulator import artifacts_from_contributions, load_character, load_weapon
+
+contribution_character = load_character("escoffier", level=100, ascension=6)
+contribution_weapon = load_weapon("symphonistofscents", refinement=5)
+contribution_build = artifacts_from_contributions(
+    character=contribution_character,
+    weapon=contribution_weapon,
+    main_stats=dict(sands="attack_percent", goblet="cryo_damage_bonus", circlet="crit_damage"),
+    contributions={
+        "hp": 4780, "attack": 1197, "defense": 16,
+        "crit_rate": 58.3, "crit_damage": 135.2,
+        "energy_recharge": 27.9, "cryo_damage_bonus": 46.6,
+    },
+    sets={"黄金剧团": 4},
+)
+```
+
+`hp`、`attack`、`defense` 是换算后的增加值；不能与 `flat_attack`、`attack_percent` 等原始词条键混用。其他百分比仍按百分点填写。入口保留所选五星满级主词条，将未知副词条组合表示为等效固定属性，再交给统一配装入口处理；输入不足以覆盖主词条或包含所选主词条无法提供的额外伤害加成时会报错。
+
+这不能反推出真实副词条比例，所得配装只适用于转换时的角色基础属性和武器。更换角色、等级或武器后，应重新提供对应配装的面板贡献。返回值是普通 `manual` 配装，可保存为 JSON 后用于队伍配置；队伍 JSON 中不直接接受 `contributions`。爱可菲示例使用此入口。
 
 ### 从 Enka 导入圣遗物
 

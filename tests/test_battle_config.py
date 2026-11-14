@@ -44,6 +44,51 @@ def test_paths_defaults_and_input_units(tmp_path, monkeypatch):
     assert str((tmp_path / 'inputs/sequence.json').resolve()) in next(iter(request.source_paths.values()))
 
 
+def test_artifact_input_modes_produce_the_same_battle_and_roundtrip(tmp_path):
+    mains = {'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_damage'}
+    subs = {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
+    manual = artifacts_from_stats(main_stats=mains, substats=subs, sets={'goldentroupe': 4})
+    pieces = [piece.model_dump() for piece in manual.pieces]
+    pieces[0]['substats'] = subs
+    inputs = [
+        {'mode': 'pieces', 'pieces': pieces},
+        {'mode': 'rolls', 'main_stats': mains, 'total_rolls': 30,
+         'effective_stats': list(subs), 'weights': {'crit_rate': 1}},
+        {'mode': 'totals', 'total_stats': {
+            'flat_hp': 4780, 'flat_attack': 311, 'attack_percent': 96.15,
+            'cryo_damage_bonus': 46.6, 'crit_rate': 33.05, 'crit_damage': 128.25}},
+        {'mode': 'manual', 'main_stats': mains, 'substats': subs},
+        manual.model_dump(),
+    ]
+    results = []
+    for artifacts in inputs:
+        run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill', 'burst']}],
+                           party=[{'character': 'escoffier', 'weapon': 'symphonistofscents',
+                                   'artifacts': {**artifacts, 'sets': {'goldentroupe': 4}}}])
+        request = load_battle_config(run)
+        restored = BattleRequest.model_validate_json(request.model_dump_json())
+        assert restored.party[0].artifacts == request.party[0].artifacts
+        result = simulate_battle(restored)
+        assert result.completed, result.error
+        results.append(result)
+    assert all(result.model_dump() == results[0].model_dump() for result in results)
+
+
+@pytest.mark.parametrize('artifacts', [
+    {'mode': 'rolls', 'main_stats': {}, 'total_rolls': 30},
+    {'mode': 'rolls', 'main_stats': {}, 'effective_stats': ['crit_rate'], 'total_rolls': 30, 'typo': 1},
+    {'mode': 'totals', 'total_stats': {'crit_rate': 30}, 'main_stats': {}},
+    {'mode': 'totals', 'total_stats': {'crit_rate': 30}, 'substats': {'crit_rate': 10}},
+    {'mode': 'pieces', 'pieces': []},
+    {'mode': 'pieces', 'pieces': [{'slot': 'flower', 'main_stat': 'flat_hp', 'main_value': 4780,
+                                  'substats': {'crit_rate': 3.9}}], 'substats': {'crit_rate': 30}},
+])
+def test_invalid_artifact_input_reports_team_filename(tmp_path, artifacts):
+    run = config_files(tmp_path, party=[{'character': 'escoffier', 'artifacts': artifacts}])
+    with pytest.raises(ValueError, match='team.json'):
+        load_battle_config(run)
+
+
 def test_talent_mapping_and_wait_rounding(tmp_path):
     run = config_files(tmp_path, [
         {'actor': 'skirk', 'actions': ['normal', 'normal_attack_2', 'charged_attack', 'high_plunge',

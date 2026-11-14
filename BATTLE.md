@@ -47,6 +47,67 @@
 
 程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。
 
+## 圣遗物输入方式
+
+`party` 中每名角色的 `artifacts` 可选择以下三种格式。不同角色可使用不同模式；同一个配装只使用一种。百分比按百分数填写，例如 `crit_rate: 33.05` 表示增加33.05个百分点。套装统一在 `sets` 中指定，效果由模拟器加入。
+
+这些配装字典也可直接传给 Python 的 `build_artifacts()`；JSON 和各 `artifacts_from_*()` 便捷函数共用输入转换、属性校验与套装处理。
+
+逐件录入：每件填写部位、实际主词条值和副词条，默认五星20级；其他星级或等级显式填写 `rarity`、`level`。支持1至5件，不需要另填副词条总量。
+
+```json
+{
+  "mode": "pieces",
+  "pieces": [
+    {"slot": "flower", "main_stat": "flat_hp", "main_value": 4780,
+     "substats": {"crit_rate": 10.5, "crit_damage": 21}},
+    {"slot": "feather", "main_stat": "flat_attack", "main_value": 311,
+     "substats": {"attack_percent": 10.5, "crit_damage": 21}},
+    {"slot": "sands", "main_stat": "attack_percent", "main_value": 46.6,
+     "substats": {"crit_rate": 10.5, "crit_damage": 21}},
+    {"slot": "goblet", "main_stat": "cryo_damage_bonus", "main_value": 46.6,
+     "substats": {"attack_percent": 10.5, "crit_rate": 7}},
+    {"slot": "circlet", "main_stat": "crit_damage", "main_value": 62.2,
+     "substats": {"attack_percent": 10.5, "crit_rate": 10.5}}
+  ],
+  "sets": {"goldentroupe": 4}
+}
+```
+
+自动分配词条：指定沙、杯、冠主词条、有效副词条种类和总条数，可选权重；省略权重的属性按1计算。花、羽主词条自动添加，均按五星满级。这是按平均档数值分配理论词条，不进行伤害最优化或单件强化模拟。
+
+```json
+{
+  "mode": "rolls",
+  "main_stats": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+  "effective_stats": ["attack_percent", "crit_rate", "crit_damage"],
+  "total_rolls": 30,
+  "weights": {"crit_damage": 2},
+  "sets": {"goldentroupe": 4}
+}
+```
+
+总属性录入：填写五件圣遗物主副词条的合计，包含花、羽主词条；不含角色、武器、套装效果及其他 Buff。不会额外补主词条，不能同时填写 `pieces`、`substats` 或 `roll_counts`。
+
+```json
+{
+  "mode": "totals",
+  "total_stats": {
+    "flat_hp": 4780,
+    "flat_attack": 311,
+    "attack_percent": 96.15,
+    "cryo_damage_bonus": 46.6,
+    "crit_rate": 33.05,
+    "crit_damage": 128.25
+  },
+  "sets": {"goldentroupe": 4}
+}
+```
+
+也兼容原有的“主词条＋副词条汇总”写法：`{"mode": "manual", "main_stats": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"}, "substats": {"crit_rate": 30}, "sets": {"goldentroupe": 4}}`，其中 `substats` 不含主词条。原有 `ArtifactBuild.model_dump()` 展开的配装 JSON 仍可加载。
+
+若输入的是“圣遗物使攻击增加1197”这种已经换算的面板贡献，先用 Python 的 `artifacts_from_contributions(character=..., weapon=..., main_stats=..., contributions=...)` 转换，再将返回值的 `model_dump()` 放入 `artifacts`。转换结果只适用于对应角色基础属性与武器，完整用法见 [README](README.md#从圣遗物面板贡献转换)。
+
 ## 底层 Python 接口
 
 底层接口支持直接构造 `BattleRequest`，或通过 `BattleRequest.model_validate_json()` 加载完整战斗请求后传给 `simulate_battle()`。当前 `examples/battle.json` 使用简洁手法格式，由新配置入口加载。日常运行入口为 `scripts/run_battle.py`。

@@ -30,9 +30,7 @@ def artifact_buffs(build: ArtifactBuild | None, character: Character) -> list[Bu
         return []
     validate_artifact_target(character, build)
     build = validated_artifact_build(build)
-    totals = dict(build.substats)
-    for piece in build.pieces:
-        totals[piece.main_stat] = totals.get(piece.main_stat, 0) + piece.main_value
+    totals = build.stat_totals
     values, elements = {}, {}
     for key, value in totals.items():
         if key.endswith('_damage_bonus'):

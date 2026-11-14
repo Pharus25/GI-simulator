@@ -2,9 +2,13 @@
 
 from enka.models.gi import Character
 from gi_simulator.equipment.artifacts.builds import (
+    build_artifacts,
+    artifacts_from_pieces,
+    artifacts_from_totals,
     artifacts_from_stats,
     artifacts_from_rolls,
 )
+from gi_simulator.equipment.artifacts.contributions import artifacts_from_contributions
 from gi_simulator.integrations.enka import (
     artifacts_from_enka,
     fetch_enka_characters,
@@ -101,6 +105,10 @@ __all__ = [
     'load_weapon',
     'ArtifactBuild',
     'ArtifactPiece',
+    'build_artifacts',
+    'artifacts_from_contributions',
+    'artifacts_from_pieces',
+    'artifacts_from_totals',
     'artifacts_from_stats',
     'artifacts_from_rolls',
     'artifacts_from_enka',
