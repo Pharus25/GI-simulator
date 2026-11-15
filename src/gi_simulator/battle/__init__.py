@@ -1,5 +1,5 @@
 """User-authored battle simulations; no automatic rotation generation."""
-from gi_simulator.models.battle import (ActionTiming, ActionCommand, Swap, Wait, Combo, Repeat, Rotation,
+from gi_simulator.models.battle import (AttachmentConfig, ActionTiming, ActionCommand, Swap, Wait, Combo, Repeat, Rotation,
                      BattleRequest, BattleResult, BattleLog, ScheduledEvent)
 
 from .runtime import simulate_battle, validate_battle

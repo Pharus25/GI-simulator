@@ -5,7 +5,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
-from .rotation import expand
+from .rotation import expand, InstructionError
 from .timing import resolve_timing, category
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
@@ -193,7 +193,7 @@ class Battle:
         if not background and self.pending and not self.pending.finished:
             if not self.pending.timing.persist_hits:
                 self.pending.cancelled=True
-                self.log('action_cancel',self.pending.actor,source=self.pending.path)
+                self.log('action_cancel',self.pending.actor)
         if not background: self.pending=execution
         self.log('action_start',actor,action=key,timing=timing.model_dump(exclude_none=True),origins=origins,
                  background=background)
@@ -242,14 +242,23 @@ class Battle:
         self.activate(execution)
         contexts=[HitContext(hit=execution.command.hit) for _ in execution.effects.damages]
         self.bindings.party('prepare_hit',execution,contexts[index])
-        _resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
+        prepared=None
+        def prepare(i,resolution,context):
+            nonlocal prepared
+            from gi_simulator.models.enums import Reaction
+            prepared=self.elements.prepare(execution,i,resolution.skill)
+            resolution.reaction=prepared.reaction if prepared.reaction in (Reaction.VAPORIZE,Reaction.MELT) else None
+        damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
+            on_prepared=prepare,
             on_resolved=lambda i,s,d,c:self.timeline.resolved(execution,i,s,d,c))
-        if not execution.command.hit: self.log('miss',execution.actor,hit=index)
+        if not contexts[index].hit: self.log('miss',execution.actor,hit=index)
         self.bindings.party('after_hit',execution)
         self.drain(execution)
         execution.remaining-=1
         if execution.remaining==0: _dispatch_hook(self.world,'after_damage_phase',execution.effects)
         self.drain(execution)
+        if prepared is not None:
+            self.elements.commit(execution,prepared,damages[0].breakdown.reaction_multiplier)
 
     def finish(self,execution):
         if execution.cancelled: return
@@ -383,7 +392,9 @@ class Battle:
                     total=getattr(command,'total_frames',None)
                     if total is not None:
                         end=math.ceil(start+total)
-                        if self.frame>end: raise ValueError(f'Combo total_frames ends at {end}, but {self.last_action_path} cannot finish before {self.frame}')
+                        if self.frame>end:
+                            raise InstructionError(f'Combo total_frames ends at {end}, but the last command cannot finish before {self.frame}',
+                                                   self.last_action_path)
                         self.advance(end)
                     self.log('combo_end',name=getattr(command,'name','repeat')); continue
                 if command.start_frame is not None:
@@ -412,7 +423,8 @@ class Battle:
                 self.log('action_end',execution.actor,action=actionkey,start_frame=execution.start)
             self.result.completed=True
         except (ValueError,KeyError,TypeError) as error:
-            self.result.error=str(error); self.result.error_path=self.path
+            self.result.error=str(error)
+            self.result.error_path=error.path if isinstance(error, InstructionError) else self.path
             self.log('error',message=str(error))
             if current_round_name is not None:
                 elapsed=self.frame-self.round_start

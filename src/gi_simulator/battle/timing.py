@@ -23,6 +23,10 @@ def merge_timings(*layers):
             if field=='transition_frames':
                 values.setdefault(field,{}).update(value)
                 for key in value: origins[f'transition_frames.{key}']=name
+            elif field=='hit_applications':
+                for index, fields in value.items():
+                    values.setdefault(field,{}).setdefault(index,{}).update(fields)
+                    for key in fields: origins[f'hit_applications.{index}.{key}']=name
             else:
                 values[field]=value; origins[field]=name
     return ActionTiming(**values),origins
@@ -49,6 +53,8 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:
         raise ValueError(f'Missing timing for {char}.{key}: maintain duration_frames and hit_frames in gi_simulator/data/battle_timings.json, or supply an advanced timing override')
+    if any(index >= len(result.hit_frames) for index in result.hit_applications):
+        raise ValueError(f'{char}.{key}: hit_applications index must be within hit_frames (zero-based)')
     if result.effect_frame is None: result.effect_frame=0
     if result.effect_frame>result.duration_frames and not background:
         raise ValueError(f'{char}.{key}: effect_frame exceeds duration_frames')

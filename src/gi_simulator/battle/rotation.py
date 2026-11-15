@@ -11,6 +11,15 @@ class Instruction:
     template: ActionTiming | None = None
     group: str = ''
 
+
+class InstructionError(ValueError):
+    """Keep the source location separate from the exported error message."""
+
+    def __init__(self, message, path):
+        super().__init__(message)
+        self.path = path
+
+
 def expand(request):
     output=[]
     def walk(steps,path,stack=(),overrides=None,instance=None):
@@ -19,10 +28,12 @@ def expand(request):
             location=f'{path}/{index}'
             if isinstance(command,Combo):
                 if command.name in stack:
-                    raise ValueError(f'{location}: cyclic combo reference: {command.name}')
+                    raise InstructionError(f'cyclic combo reference: {command.name}',
+                                           request.source_paths.get(location, location))
                 template=request.combos.get(command.name)
                 if not command.steps and template is None:
-                    raise ValueError(f'{location}: unknown combo {command.name}')
+                    raise InstructionError(f'unknown combo {command.name}',
+                                           request.source_paths.get(location, location))
                 base=template if not command.steps else command
                 group=command.model_copy(deep=True)
                 if group.total_frames is None: group.total_frames=base.total_frames

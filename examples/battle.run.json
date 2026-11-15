@@ -3,7 +3,7 @@
   "sequence": "battle.json",
   "output": "../.cache/battle/result.json",
   "csv": "../.cache/battle/events.csv",
-  "seed": 0,
+  "seed": 3,
   "detailed_log": true,
   "validate_only": false
 }

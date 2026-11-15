@@ -80,7 +80,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     return result
 
 
-def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_resolved=None):
+def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_prepared=None, on_resolved=None):
     from gi_simulator.skills.runtime import observe_party, HitResolution
     from gi_simulator.skills import collect_character_buffs
     from gi_simulator.equipment import after_damage
@@ -93,8 +93,10 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             if not context.hit:
                 emit_trace('hit_skipped', str(caster.character.id), status='skipped', reason='hit context confirms no hit')
                 continue
-            resolution = HitResolution(skill)
+            resolution = HitResolution(skill, reaction=request.reaction)
             _dispatch_hook(request, 'before_hit', resolution, context, effects)
+            if on_prepared is not None:
+                on_prepared(index, resolution, context)
             skill = resolution.skill
             damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
             buff_trace = []
@@ -105,12 +107,12 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 resource_multiplier=effects.resource_multiplier, talent_multiplier=resolution.talent_multiplier,
                 artifacts=caster.artifacts, equipment_state=request.equipment_states.get(caster.character.id),
                 weapon=caster.weapon, off_field=request.caster_index != request.active_index,
-                enemy=request.enemy, reaction=request.reaction,
+                enemy=request.enemy, reaction=resolution.reaction,
             ), buff_trace=buff_trace)
             if on_resolved is not None:
                 on_resolved(index, skill, damage, context)
             damages.append(damage)
-            damage_logs.append(damage_buff_line(skill, damage, index, request.reaction, buff_trace))
+            damage_logs.append(damage_buff_line(skill, damage, index, resolution.reaction, buff_trace))
             from gi_simulator.models.events import DamageResolvedEvent
             observation = DamageResolvedEvent(source_id=caster.character.id,
                 active_id=request.party[request.active_index].character.id, hit_index=index,

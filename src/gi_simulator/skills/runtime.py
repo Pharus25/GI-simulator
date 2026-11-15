@@ -9,6 +9,7 @@ from .hooks import CharacterHooks
 
 from gi_simulator.models.skill import Skill
 from gi_simulator.models.buffs import Buff
+from gi_simulator.models.enums import AmplifyingReaction
 
 
 @dataclass
@@ -18,6 +19,7 @@ class HitResolution:
     buffs: list[Buff] = field(default_factory=list)
     talent_multiplier: float = 1.0
     additive_base_damage: float = 0.0
+    reaction: AmplifyingReaction | None = None
 
 
 @dataclass

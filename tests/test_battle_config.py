@@ -226,8 +226,12 @@ def test_initial_active_member_and_special_resource_failure(tmp_path):
     result = run_battle_config(run)
     assert not result.completed and '50' in result.error
     assert result.error_path.endswith('/steps/0/actions/0')
-    saved = BattleResult.model_validate_json((tmp_path / 'results/failed.json').read_text(encoding='utf-8'))
-    assert saved == result
+    output = (tmp_path / 'results/failed.json').read_text(encoding='utf-8')
+    saved = BattleResult.model_validate_json(output)
+    assert saved.model_dump() == result.model_dump()
+    assert saved.error == result.error and saved.error_path is None
+    assert 'error_path' not in json.loads(output)
+    assert 'sequence.json' not in output and '/steps/' not in output
 
 
 @pytest.mark.parametrize('constellation', [0, 6])
@@ -248,8 +252,13 @@ def test_outputs_seed_logging_and_validation_only(tmp_path, capsys):
     run = config_files(tmp_path, output='../results/result.json', csv='../results/events.csv', seed=123)
     result = run_battle_config(run)
     assert result.completed
-    assert BattleResult.model_validate_json((tmp_path / 'results/result.json').read_text(encoding='utf-8')) == result
-    assert (tmp_path / 'results/events.csv').read_text(encoding='utf-8-sig').startswith('frame,seconds')
+    output = (tmp_path / 'results/result.json').read_text(encoding='utf-8')
+    assert BattleResult.model_validate_json(output).model_dump() == result.model_dump()
+    csv_output = (tmp_path / 'results/events.csv').read_text(encoding='utf-8-sig')
+    assert csv_output.splitlines()[0] == 'frame,seconds,sequence,kind,actor,rotation,details'
+    assert 'error_path' not in json.loads(output)
+    assert all('path' not in entry for entry in json.loads(output)['logs'])
+    assert 'sequence.json' not in output + csv_output and '/steps/' not in output + csv_output
     output_before = (tmp_path / 'results/result.json').read_bytes()
     csv_before = (tmp_path / 'results/events.csv').read_bytes()
     settings = json.loads(run.read_text())

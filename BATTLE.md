@@ -54,7 +54,7 @@
 
 每轮顺序：芙宁娜 E Q → 爱可菲 E Q → 沃雅妮莎 E → 丝柯克 E、五段普攻、Q、五段普攻、重击、五段普攻、闪避、五段普攻。这里的五段普攻是连续5次 `normal`，由姿态自动映射强化动作。每轮结束后显式等待4秒，再进入下一轮；第二轮也保留这一完整轮次的末尾等待。初始能量沿用默认满能量，循环中不补充外部能量或重置冷却。配装按默认种子0验证可完成两轮，未进行配装最优化。
 
-程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。
+程序内可使用 `load_battle_config(path)` 得到 `BattleRequest`，或使用 `run_battle_config(path)` 加载、运行和输出。后者返回 `BattleResult`；仅校验模式也返回独立试运行的结果。配置和文件错误抛出异常，战斗中的动作失败保存在 `BattleResult.error` 和 `error_path`。`error_path` 仅用于内存中的诊断和终端报错，不写入结果文件。
 
 ## 圣遗物输入方式
 
@@ -191,7 +191,27 @@ request.rotations[0].steps[2] = Combo(
 | `periodic_duration_frames`, `periodic_count` | 后台效果的持续时间和次数上限 |
 | `persist_hits` | 切人或衔接新动作后，尚未命中的攻击是否继续存在 |
 | `aura_units`, `icd_frames`, `icd_hits`, `icd_group`, `blunt` | 附着量、附着冷却、命中计数、共用组和钝击标记 |
+| `hit_applications` | 按原始伤害段零基索引覆盖附着字段，值为 `AttachmentConfig` |
 | `provisional` | 是否为暂定值 |
+
+附着字段仍可直接写在 `ActionTiming` 中，作为整个动作的默认值；`hit_applications` 用于逐段覆盖。例如两段攻击中第一段不附着，第二段施加 2U 且无附着时间冷却：
+
+```python
+from gi_simulator import ActionTiming, AttachmentConfig
+
+timing = ActionTiming(
+    duration_frames=40, hit_frames=[10, 30],
+    aura_units=1, icd_group="skill", icd_frames=150, icd_hits=3,
+    hit_applications={
+        0: AttachmentConfig(aura_units=0),
+        1: AttachmentConfig(aura_units=2, icd_frames=0),
+    },
+)
+```
+
+逐段覆盖遵循内置配置 → profile → 模板 → 实例的优先级，按段索引和字段合并；最终以合并后的动作默认值为底，再应用该段覆盖。`None` 或未填表示继承，显式 `0` 保留；合并完成后检查索引不得越过 `hit_frames`。JSON 中的索引写为字符串，例如 `"0"`。索引对应原始伤害段，未命中不会重新编号。
+
+元素来自角色命中前 Hook 处理后的最终 `Skill.element`，不在附着配置中重复指定。`aura_units=0` 的元素伤害段既不附着，也不推进 ICD；未命中同样不推进。物理钝击/下落的碎冰判定独立于元素附着量。添加新角色时应逐段核对附着量、ICD 与共用组，避免未经核实地使用兼容默认值。
 
 后台伤害的命中帧也可通过它自己的动作键配置，例如 `furina.usher`。不修改周期参数时，增加连段总时长不会延长后台效果。技能产生的后台效果独立存在，取消前台动作不会删除已召唤的后台效果；`persist_hits=False` 撤销该动作剩余主命中及其尚未结算的收尾。
 
@@ -209,7 +229,13 @@ request.rotations[0].steps[2] = Combo(
 
 概率机制与暴击使用每次运行独立的 `Random(seed)`，默认种子 0。`total_damage` 是实际抽样伤害，命中日志同时保留单击期望值。日志开关不改变抽样顺序。
 
-自动反应范围为水、冰附着及衰减、附着冷却、冻结与冻结免疫目标，以及受支持钝击/下落攻击的碎冰。碎冰使用固定版本的等级基数、精通和物理抗性，不吃普通伤害加成或防御区。其它自动元素组合明确报错。当前目标使用聚合水冰附着，不模拟空间、韧性削减或部分冻结抗性。
+自动反应支持火、水、冰附着及衰减、附着冷却、非冻结目标的蒸发/融化、冻结与冻结免疫目标，以及受支持钝击/下落攻击的碎冰。碎冰使用固定版本的等级基数、精通和物理抗性，不吃普通伤害加成或防御区。雷、风、岩、草的正附着量自动处理仍明确报错；零附着量的伤害段不进入自动反应处理。当前目标使用聚合水冰附着，不模拟空间、韧性削减或部分冻结抗性。
+
+火攻击冻结目标需要处理冻结层与底层附着，当前未实现。正附着量火攻击通过 ICD 后会在本击伤害入账前报错，钝击火攻击也不绕过限制；无附着、未命中或被 ICD 阻止的火攻击不触发此错误。
+
+蒸发/融化的伤害倍率复用单次伤害计算器。附着消耗单独计算：火触发蒸发、冰触发融化消耗输入量的 0.5 倍；水触发蒸发、火触发融化消耗输入量的 2 倍，最多消耗现存量；反应后不把超出的触发量留作新附着。新附着采用 0.8 倍留存量及既有持续时间公式；重复火附着增加剩余量时更新衰减速率，水冰保持原衰减速率。规则来源：[KQM 元素量理论](https://library.keqingmains.com/combat-mechanics/elemental-effects/elemental-gauge-theory)。
+
+每段在角色 `before_hit` 后准备反应，将增幅类型传入本段伤害计算；完成伤害与命中钩子后再提交附着/ICD、发布反应事件。反应产生的 Buff 从后续命中生效，不回溯影响触发命中。同帧多段按队列顺序逐段提交状态，后一段可读取前一段消耗后的附着。`reaction`/`aura` 日志记录原始段索引、触发元素、输入量、实际消耗及倍率；`damage` 日志也包含本段反应倍率。
 
 `ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。结果记录这些外部输入假设。星扩散输入沿用旧接口输出属性修正报告，不凭这些报告推测完整星扩散伤害并计入总伤害；辉耀延长同样作为外部机制报告保留。
 
@@ -230,9 +256,9 @@ python scripts/generate_mechanism_docs.py --check
 
 ## 循环、输出和文件
 
-`Rotation(repeat=2)` 重复流程；也可在 `rotations` 中分别填写首轮与后续轮次。跨轮保留当前血量、能量、冷却、增益、附着和后台效果。伤害在发生时计入正在执行的轮次，同时保留原始施放帧和指令路径。同帧先于新轮次指令处理的事件计入前一轮。最后一轮结束即停止，队列中的未来事件不自动延长战斗。
+`Rotation(repeat=2)` 重复流程；也可在 `rotations` 中分别填写首轮与后续轮次。跨轮保留当前血量、能量、冷却、增益、附着和后台效果。伤害在发生时计入正在执行的轮次，同时保留原始施放帧。同帧先于新轮次指令处理的事件计入前一轮。最后一轮结束即停止，队列中的未来事件不自动延长战斗。
 
-结果包含完成状态、错误和指令位置、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。明细含动作开始/结束/取消/结算、命中、治疗、生命、资源、反应、增益、召唤物及触发机制。CSV 的 `details` 是 JSON 字符串，便于保留各事件不同字段。最终状态用于检查结果，不是可直接恢复事件队列的存档。
+结果包含完成状态、错误、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。JSON 和 CSV 均不导出手法配置中的指令位置。明细含动作开始/结束/取消/结算、命中、治疗、生命、资源、反应、增益、召唤物及触发机制。CSV 的列为 `frame,seconds,sequence,kind,actor,rotation,details`，其中 `details` 是 JSON 字符串，便于保留各事件不同字段。最终状态用于检查结果，不是可直接恢复事件队列的存档。
 
 ```python
 from pathlib import Path
@@ -240,7 +266,7 @@ from gi_simulator import BattleRequest, BattleResult
 Path("request.json").write_text(request.model_dump_json(indent=2), encoding="utf-8")
 restored = BattleRequest.model_validate_json(Path("request.json").read_text(encoding="utf-8"))
 Path("result.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
-assert BattleResult.model_validate_json(result.model_dump_json()) == result
+assert BattleResult.model_validate_json(result.model_dump_json()).model_dump() == result.model_dump()
 Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 ```
 
@@ -277,7 +303,7 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 芙宁娜、沃雅妮莎、静水的到期清理及丝柯克的姿态清理由共享内部函数完成。公开到期与切人接口继续返回独立副本；战斗层使用就地处理，保留定时回调引用的状态对象。没有到期处理器的定时状态在到期时报错，不会套用其他角色规则。
 
-附着配置描述每次攻击的输入，`aura.py` 维护敌人实际剩余附着。未配置时仍使用 1U、150 帧、3 次命中的附着规则；共用组按角色和动作分组。水冰反应通过既有 `ReactionEvent` 通知机制与时间适配器，丝柯克自行判断裂隙间隔。碎冰仍使用原公式，反应处理在触发命中的原子结算之后进行。
+附着配置描述每次攻击的输入，`aura.py` 中的 `Aura` 维护敌人实际剩余附着，`ElementalSystem` 协调 ICD、反应准备和提交。内部 `ReactionResolution` 保存待提交状态，准备时不修改实时附着或发布事件。未配置时仍使用 1U、150 帧、3 次命中的附着规则；共用组按角色隔离，普通攻击默认共用 `normal`，其它按动作键分组。自动反应通过既有 `ReactionEvent` 通知机制与时间适配器，丝柯克自行判断裂隙间隔；碎冰仍使用原公式。单次 `calculate_action` 的显式蒸发/融化接口保持不变。
 
 ## 数据精度与当前边界
 

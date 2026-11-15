@@ -20,7 +20,16 @@ def _default_swap_frames():
     from gi_simulator.battle.timing import load_battle_timings
     return load_battle_timings().default_swap_frames
 
-class ActionTiming(StrictModel):
+class AttachmentConfig(StrictModel):
+    """Per-hit elemental input; None inherits, zero explicitly disables application."""
+    aura_units: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    icd_frames: Frame | None = None
+    icd_hits: Annotated[int, Field(gt=0, strict=True)] | None = None
+    icd_group: str | None = None
+    blunt: bool | None = None
+
+
+class ActionTiming(AttachmentConfig):
     # None means inherit, not zero. Explicit overrides are final simulation frames.
     duration_frames: Frame | None = None
     transition_frames: dict[str, Frame] = Field(default_factory=dict)
@@ -40,11 +49,7 @@ class ActionTiming(StrictModel):
     periodic_interval_frames: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
     persist_hits: bool | None = None
     snapshot: bool | None = None
-    aura_units: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
-    icd_frames: Frame | None = None
-    icd_hits: Annotated[int, Field(gt=0, strict=True)] | None = None
-    icd_group: str | None = None
-    blunt: bool | None = None
+    hit_applications: dict[Annotated[int, Field(ge=0)], AttachmentConfig] = Field(default_factory=dict)
     provisional: bool | None = None
 
     @model_validator(mode='after')
@@ -193,7 +198,8 @@ class BattleLog(StrictModel):
     sequence: int
     kind: str
     actor: int | None = None
-    path: str = ''
+    # Retain source locations for in-memory diagnostics, not exported results.
+    path: str = Field(default='', exclude=True)
     rotation: int = 0
     details: dict[str, Any] = Field(default_factory=dict)
 
@@ -213,15 +219,15 @@ class BattleResult(StrictModel):
     assumptions: list[str] = Field(default_factory=list)
     final_state: dict[str, Any] = Field(default_factory=dict)
     error: str | None = None
-    error_path: str | None = None
+    error_path: str | None = Field(default=None, exclude=True)
 
     def to_csv(self):
         import csv, io, json
         output = io.StringIO(newline='')
         writer = csv.writer(output)
-        writer.writerow(['frame', 'seconds', 'sequence', 'kind', 'actor', 'path', 'rotation', 'details'])
+        writer.writerow(['frame', 'seconds', 'sequence', 'kind', 'actor', 'rotation', 'details'])
         for entry in self.logs:
             writer.writerow([entry.frame, entry.frame / 60, entry.sequence, entry.kind,
-                             entry.actor, entry.path, entry.rotation,
+                             entry.actor, entry.rotation,
                              json.dumps(entry.details, ensure_ascii=False, sort_keys=True)])
         return output.getvalue()

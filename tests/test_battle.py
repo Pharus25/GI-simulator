@@ -1,4 +1,6 @@
 import copy
+import csv
+import io
 import json
 import pytest
 from gi_simulator import (BattleRequest,simulate_battle,validate_battle,ActionCommand,ActionTiming,Combo,Wait,Rotation,
@@ -56,11 +58,15 @@ def test_priority_and_hit_validation():
     ([Combo(name='short',steps=[attack()],total_frames=1)],'total_frames'),
     ([attack(),ActionCommand(action='normal_attack_1',start_frame=1)],'precedes'),
     ([Combo(name='cycle')],'cyclic'),
+    ([Combo(name='missing')],'unknown combo'),
 ])
 def test_invalid_schedule(steps,text):
     r=request(steps,combos={'cycle':Combo(name='cycle',steps=[Combo(name='cycle')])} if text=='cyclic' else {})
     errors=validate_battle(r)
     assert errors and text.lower() in errors[0].lower()
+    out=simulate_battle(r)
+    assert 'rotations/' not in out.model_dump_json()
+    assert 'rotations/' not in out.to_csv()
 
 
 def test_persistent_hits_cross_combo_boundary_and_final_stop():
@@ -76,7 +82,10 @@ def test_cancel_future_hits():
                                  ActionCommand(action='dash'),Wait(frames=40)]))
     assert out.completed,out.error
     assert len(hits(out))==1
-    assert any(e.kind=='action_cancel' for e in out.logs)
+    cancelled = [e for e in out.logs if e.kind == 'action_cancel']
+    assert cancelled and all('source' not in e.details for e in cancelled)
+    assert 'rotations/' not in out.model_dump_json()
+    assert 'rotations/' not in out.to_csv()
 
 
 def test_seed_and_logging_do_not_change_damage():
@@ -118,7 +127,14 @@ def test_json_roundtrip_and_csv():
     reloaded=BattleRequest.model_validate_json(r.model_dump_json())
     a,b=simulate_battle(r),simulate_battle(reloaded)
     assert a.model_dump()==b.model_dump()
-    assert 'frame,seconds,sequence' in a.to_csv()
+    data = json.loads(a.model_dump_json())
+    assert 'error_path' not in data
+    assert all('path' not in entry for entry in data['logs'])
+    reader = csv.DictReader(io.StringIO(a.to_csv()))
+    assert reader.fieldnames == ['frame', 'seconds', 'sequence', 'kind', 'actor', 'rotation', 'details']
+    rows = list(reader)
+    assert len(rows) == len(a.logs)
+    assert [json.loads(row['details']) for row in rows] == [entry['details'] for entry in data['logs']]
 
 
 def test_fractional_period_has_no_drift_and_expected_count():
@@ -358,6 +374,9 @@ def test_background_followups_do_not_reset_normal_chain():
 def test_wait_only_combo_conflict_reports_without_crashing():
     out=simulate_battle(request([Combo(name='wait',steps=[Wait(frames=20)],total_frames=10)]))
     assert not out.completed and 'total_frames' in out.error
+    assert out.error_path == 'rotations/0[0]/0:wait/0'
+    assert 'rotations/' not in out.model_dump_json()
+    assert 'rotations/' not in out.to_csv()
 
 
 def test_named_profile_and_swap_cancellation():
@@ -366,7 +385,10 @@ def test_named_profile_and_swap_cancellation():
         rotations=[Rotation(steps=[ActionCommand(action='normal_attack_3'),Swap(actor='furina'),Wait(frames=50)])])
     out=simulate_battle(r);assert out.completed,out.error
     assert len(hits(out))==1
-    assert any(e.kind=='action_cancel' for e in out.logs)
+    cancelled = [e for e in out.logs if e.kind == 'action_cancel']
+    assert cancelled and all('source' not in e.details for e in cancelled)
+    assert 'rotations/' not in out.model_dump_json()
+    assert 'rotations/' not in out.to_csv()
 
 
 def test_action_caster_validation_remains_enforced():

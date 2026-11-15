@@ -1,5 +1,7 @@
 # GI Simulator
 
+按帧战斗支持逐段元素附着配置，以及火、水、冰的自动蒸发、融化、冻结和碎冰；火附着与冻结层的交互暂不支持，会明确报错。配置与结算边界见 [BATTLE.md](BATTLE.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。
+
 按帧战斗支持独立队伍配装和简洁动作顺序配置。在 IDE 中直接运行 `scripts/run_battle.py`，自动读取 `examples/battle.run.json`；手法写在 `examples/battle.json`，配装与天赋写在 `examples/battle.team.json`。模拟器自动切人并读取内置动作帧，输出位置、随机种子和日志开关在运行配置中设置。使用方法和精度边界见 [BATTLE.md](BATTLE.md)。
 
 机制文档按 [角色](docs/characters/)、[武器](docs/weapons/)、[圣遗物](docs/artifacts/) 分类，每个条目单独生成。运行 `python scripts/generate_mechanism_docs.py` 更新文档，运行 `python scripts/generate_mechanism_docs.py --check` 检查是否同步；`docs/` 仅存放生成文件，重新生成时会清理过期 Markdown。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。

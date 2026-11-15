@@ -20,10 +20,8 @@ class Timeline:
         b.bindings.call(owner, 'roll_hit', execution, skill, context)
         amount = damage.critical if context.critical else damage.non_critical
         b.add_damage(owner, skill.name, amount, expected=damage.expected, critical=context.critical, hit=index,
-                     cast_frame=execution.start,
+                     cast_frame=execution.start, reaction_multiplier=damage.breakdown.reaction_multiplier,
                      action=execution.action.key if hasattr(execution.action, 'key') else execution.action.source.key if execution.action.source else skill.name)
-        # Reactions cannot retroactively affect their triggering atomic hit.
-        b.schedule(b.frame, lambda: b.elements.hit(execution, skill))
         b.bindings.call(owner, 'resolved', execution, skill)
         b.bindings.party('observe_hit', execution, skill)
 
@@ -110,7 +108,7 @@ class Timeline:
         if owner == active: return
         if b.pending and not b.pending.finished and not b.pending.timing.persist_hits:
             b.pending.cancelled = True
-            b.log('action_cancel', b.pending.actor, source=b.pending.path)
+            b.log('action_cancel', b.pending.actor)
         b.bindings.call(active, 'before_switch')
         effects = switch_active_member_in_place(b.world, b.ids.index(owner))
         for effect in effects.applied_effects: b.apply_effect(effect)
