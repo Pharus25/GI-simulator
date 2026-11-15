@@ -176,6 +176,11 @@ def apply_death_crossing_bonus(request, resolution, context, effects):
             c4_attack_buffs(constellation_level(source.character, source.constellation), count)
         )
     resolution.talent_multiplier *= multiplier
+    if multiplier != 1:
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        resolution.modifier_usages.append(BuffUsage(name='死河渡断', recipient_id=ID,
+            origin=BuffOrigin(source='character:skirk', mechanism_id='character:skirk.death_crossing', owner_id=ID),
+            values={'talent_multiplier': multiplier}, category='modifier'))
     record_rule(
         'death_crossing',
         multiplier != 1,
@@ -441,6 +446,11 @@ def release_havoc_ruin(request, effects, state, cons, level):
     if state.stance == 'flash' or state.subtlety < 50:
         raise ValueError('Havoc Ruin requires non-flash stance and at least 50 subtlety')
     effects.resource_multiplier = min(state.subtlety - 50, c2_burst_resource_cap(cons)) * semantic_parameter('ruin_resource_multiplier', level)
+    if effects.resource_multiplier:
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        effects.damage_modifier_usages.append(BuffUsage(name='尽·额外蛇之狡谋', recipient_id=ID,
+            origin=BuffOrigin(source='character:skirk', mechanism_id='character:skirk.ruin_resource', owner_id=ID),
+            values={'resource_multiplier': effects.resource_multiplier}, category='modifier'))
     record_rule(
         'ruin_resource',
         True,

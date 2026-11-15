@@ -6,6 +6,7 @@ from .base import StrictModel, parse_element
 from gi_simulator.catalog.references import CharacterId
 from .enums import Reaction
 from .damage import DamageResult
+from .reactions import ReactionDamageResult
 from .healing import TargetHealingResult
 from .health import HealthEvent
 from .skill import Skill
@@ -16,7 +17,7 @@ class ReactionEvent(StrictModel):
     kind: Literal['reaction'] = 'reaction'
     source_id: CharacterId
     reaction: Reaction
-    elements: list[Element] = Field(min_length=2, max_length=3)
+    elements: list[Element] = Field(min_length=1, max_length=3)
     nightsoul_blessing: bool = False
 
     @field_validator('elements', mode='before')
@@ -26,24 +27,8 @@ class ReactionEvent(StrictModel):
 
     @model_validator(mode='after')
     def check_elements(self):
-        names = {e.name.lower() for e in self.elements}
-        fixed = {Reaction.VAPORIZE: {'hydro', 'pyro'}, Reaction.MELT: {'cryo', 'pyro'},
-                 Reaction.FREEZE: {'hydro', 'cryo'}, Reaction.ELECTRO_CHARGED: {'hydro', 'electro'},
-                 Reaction.OVERLOADED: {'pyro', 'electro'}, Reaction.SUPERCONDUCT: {'cryo', 'electro'},
-                 Reaction.BURNING: {'pyro', 'dendro'}, Reaction.BLOOM: {'hydro', 'dendro'},
-                 Reaction.QUICKEN: {'electro', 'dendro'}, Reaction.AGGRAVATE: {'electro', 'dendro'},
-                 Reaction.SPREAD: {'electro', 'dendro'}, Reaction.HYPERBLOOM: {'hydro', 'dendro', 'electro'},
-                 Reaction.BURGEON: {'hydro', 'dendro', 'pyro'}}
-        if len(names) != len(self.elements):
-            raise ValueError('Reaction elements must be distinct')
-        if self.reaction in fixed:
-            valid = names == fixed[self.reaction]
-        elif self.reaction in (Reaction.CRYSTALLIZE, Reaction.SWIRL, Reaction.STELLAR_SWIRL):
-            base = 'geo' if self.reaction == Reaction.CRYSTALLIZE else 'anemo'
-            valid = len(names) == 2 and base in names and bool(names & {'pyro', 'hydro', 'cryo', 'electro'})
-        else:
-            valid = False
-        if not valid:
+        from gi_simulator.data.reaction_rules import valid_elements
+        if not valid_elements(self.reaction, [e.name.lower() for e in self.elements]):
             raise ValueError('Elements do not match the reaction')
         return self
 
@@ -65,7 +50,7 @@ class DamageResolvedEvent(StrictModel):
     hit_index: int  # Original zero-based primary component index, including misses.
     critical: bool
     skill: Skill
-    result: DamageResult
+    result: DamageResult | ReactionDamageResult
 
 
 class HealingResolvedEvent(StrictModel):

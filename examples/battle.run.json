@@ -3,7 +3,9 @@
   "sequence": "battle.json",
   "output": "../.cache/battle/result.json",
   "csv": "../.cache/battle/events.csv",
+  "text": "../.cache/battle/attacks.txt",
   "seed": 3,
   "detailed_log": true,
+  "log_mode": "attacks",
   "validate_only": false
 }

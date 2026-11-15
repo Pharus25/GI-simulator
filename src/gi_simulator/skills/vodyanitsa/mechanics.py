@@ -172,8 +172,15 @@ def apply_song_burst_bonus(request, resolution, context, effects):
 def consume_elemental_song_charge(request, resolution, context, effects):
     """水冰伤害消耗领唱或合唱次数并加入生命值超额倍率。"""
     skill = resolution.skill
-    if skill.element in (Element.HYDRO, Element.CRYO) and skill.damage_type in ('normal', 'charged', 'plunge', 'skill', 'burst'):
-        resolution.additive_base_damage += consume(request, request.caster_index, effects)
+    if not skill.reaction_damage and skill.element in (Element.HYDRO, Element.CRYO) and skill.damage_type in ('normal', 'charged', 'plunge', 'skill', 'burst'):
+        addition = consume(request, request.caster_index, effects)
+        resolution.additive_base_damage += addition
+        if addition:
+            from gi_simulator.models.trace import BuffUsage, BuffOrigin
+            resolution.modifier_usages.append(BuffUsage(name='遥久之歌·领唱/合唱',
+                origin=BuffOrigin(source='character:vodyanitsa', mechanism_id='character:vodyanitsa.song_charge', owner_id=ID),
+                recipient_id=request.party[request.caster_index].character.id,
+                values={'additive_base_damage': addition}, category='modifier'))
 
 
 def resolve_hit_triggers(request, resolution, context, effects, health_events):
@@ -393,16 +400,24 @@ def start_eternal_song(request, effects, state, member, cons, level):
 def describe_stellar_damage(request, event, effects, state, cons):
     """为外部星扩散提供附加基础伤害、暴伤、擢升与减抗快照。"""
     index = next(i for i, m in enumerate(request.party) if m.character.id == event.source_id)
+    modifier = stellar_modifier(request, event.source_id, event.base_damage, effects, state, cons)
+    effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(modifier)
+    effects.report_log.append(f'星扩散[{request.party[index].character.name}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
+        f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
+
+
+def stellar_modifier(request, source_id, base_damage, effects, state, cons):
+    """Single consumable-modifier service for reports and real reaction damage."""
+    index = next(i for i, m in enumerate(request.party) if m.character.id == source_id)
     from gi_simulator.engine.effects import active_buffs
     anemo_shred = sum(
         b.elemental_resistance_shred.get(Element.ANEMO, 0) for b in active_buffs(request.enemy_buffs)
     )
-    effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(StellarModifier(source_id=event.source_id, base_damage=event.base_damage,
+    modifier = StellarModifier(source_id=source_id, base_damage=base_damage,
         additive_base_damage=consume(request, index, effects, stellar=True),
         crit_damage_bonus=.6 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
         elevation=.25 if cons >= 6 and state.song_active else 0,
-        anemo_resistance_shred=anemo_shred))
-    modifier = effects.character_reports[ID].stellar_modifiers[-1]
+        anemo_resistance_shred=anemo_shred)
     record_rule(
         'stellar_modifier',
         bool(
@@ -412,8 +427,46 @@ def describe_stellar_damage(request, event, effects, state, cons):
         crit_damage_bonus=modifier.crit_damage_bonus,
         elevation=modifier.elevation
     )
-    effects.report_log.append(f'星扩散[{request.party[index].character.name}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
-        f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
+    return modifier
+
+
+def prepare_reaction_damage(request, damage, effects):
+    if damage.reaction != Reaction.STELLAR_SWIRL:
+        return
+    from gi_simulator.models.reactions import ReactionModifier
+    state = request.character_states[ID]
+    _, member = owner(request)
+    cons = constellation_level(member.character, member.constellation)
+    # Each shared pool is consumed once per realized ranked hit.
+    cached = {}
+    for contribution in damage.contributors:
+        active = contribution.source_id == request.party[request.active_index].character.id
+        if active not in cached:
+            cached[active] = stellar_modifier(request, contribution.source_id, contribution.base_damage, effects, state, cons)
+        modifier = cached[active].model_copy(update={'source_id': contribution.source_id, 'base_damage': contribution.base_damage})
+        contribution.modifiers.append(ReactionModifier(name='遥久之歌·星扩散修正', reactions={Reaction.STELLAR_SWIRL},
+            additive_base_damage=modifier.additive_base_damage,
+            crit_damage=modifier.crit_damage_bonus * 100, elevation=modifier.elevation * 100))
+        effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(modifier)
+
+
+def reaction_state(request, event, effects):
+    state = request.character_states[ID]
+    _, member = owner(request)
+    if event.kind == 'vortex_created':
+        if state.song_active and member.character.ascension >= 1:
+            if not state.vortex_present:
+                create_vortex(request, effects)
+        else:
+            state.starlight_present = True
+    elif event.kind == 'vortex_detonated':
+        if state.vortex_present:
+            detonate_vortex(state, effects)
+        state.starlight_present = False
+    elif event.kind == 'radiance_entered' and event.reaction == Reaction.STELLAR_SWIRL:
+        extend_radiance(state, member, event, effects)
+        if state.song_active and member.character.ascension >= 1:
+            event.duration_frames += 240
 
 
 def detonate_vortex(state, effects):

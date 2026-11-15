@@ -45,6 +45,8 @@ class Battle:
             self.config.timing_profile={key:merge_timings(('selected',selected.get(key)),('direct',self.config.timing_profile.get(key)))[0]
                 for key in selected.keys() | self.config.timing_profile.keys()}
         self.result=BattleResult(seed=request.seed)
+        self.log_mode=request.log_mode or ('full' if request.detailed_log else 'none')
+        self.result.character_names={m.character.id:m.character.name for m in request.party}
         self.rng=random.Random(request.seed)
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
         self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.gates={}; self.periods={}
@@ -60,6 +62,7 @@ class Battle:
         for owner,state in request.health_states.items(): self.world.health_states[owner]=state.model_copy(deep=True)
         self.bindings=BattleBindings(self)
         self.timeline=Timeline(self)
+        self.elements.initialize()
         for member in self.world.party:
             maximum=self.energy_max(member.character.id)
             state=self.world.equipment_states.setdefault(member.character.id,EquipmentState())
@@ -80,7 +83,7 @@ class Battle:
 
     def log(self,kind,actor=None,**details):
         self.sequence+=1
-        if self.config.detailed_log:
+        if self.log_mode=='full' or (self.log_mode=='attacks' and kind=='damage'):
             self.result.logs.append(BattleLog(frame=self.frame,sequence=self.sequence,kind=kind,actor=actor,
                 path=self.path,rotation=self.round,details=details))
 
@@ -101,18 +104,18 @@ class Battle:
             self.elements.advance(frame)
             self.frame=frame; self.path=path; self.processed+=1
             if self.processed>self.config.max_events: raise ValueError('Battle exceeds max_events')
-            if self.config.detailed_log:
-                from gi_simulator.engine.action_log import TraceCollector,trace_scope
-                collector=TraceCollector(context=self.world)
-                before={k:v.model_dump(mode='json') for k,v in self.world.character_states.items()}
-                with trace_scope(collector):callback()
-                for entry in collector.entries:
-                    if entry.mechanism_id and entry.status=='triggered':
-                        self.log('mechanism',entry.details.get('owner_id'),trace=entry.model_dump(mode='json'))
-                for owner,state in self.world.character_states.items():
-                    after=state.model_dump(mode='json')
-                    if before.get(owner)!=after:self.log('state_change',owner,before=before.get(owner),after=after)
-            else:callback()
+            # Capture provenance in every mode. Filtering happens in log(), so
+            # enabling a view cannot change source metadata or queue sequence.
+            from gi_simulator.engine.action_log import TraceCollector,trace_scope
+            collector=TraceCollector(context=self.world)
+            before={k:v.model_dump(mode='json') for k,v in self.world.character_states.items()}
+            with trace_scope(collector):callback()
+            for entry in collector.entries:
+                if entry.mechanism_id and entry.status=='triggered':
+                    self.log('mechanism',entry.details.get('owner_id'),trace=entry.model_dump(mode='json'))
+            for owner,state in self.world.character_states.items():
+                after=state.model_dump(mode='json')
+                if before.get(owner)!=after:self.log('state_change',owner,before=before.get(owner),after=after)
         self.elements.advance(target)
         self.frame=target; self.path=previous
 
@@ -202,6 +205,7 @@ class Battle:
         from gi_simulator.equipment import on_cast
         execution.effects=ActionEffects()
         apply_equipment_changes(self.world,on_cast(self.world),execution.effects)
+        self.elements.effects.on_cast(execution)
         self.drain(execution)
         execution.cursors={}
         self.schedule(self.frame+timing.effect_frame,lambda:self.begin(execution))
@@ -245,9 +249,11 @@ class Battle:
         prepared=None
         def prepare(i,resolution,context):
             nonlocal prepared
-            from gi_simulator.models.enums import Reaction
+            from gi_simulator.data.reaction_rules import HIT_REACTIONS
             prepared=self.elements.prepare(execution,i,resolution.skill)
-            resolution.reaction=prepared.reaction if prepared.reaction in (Reaction.VAPORIZE,Reaction.MELT) else None
+            resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
+            if resolution.skill.reaction_damage is not None:
+                resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
         damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
             on_prepared=prepare,
             on_resolved=lambda i,s,d,c:self.timeline.resolved(execution,i,s,d,c))
@@ -306,11 +312,15 @@ class Battle:
         for owner,report in effects.character_reports.items():
             self.bindings.call(owner,'report',execution,report)
 
-    def add_damage(self,owner,skill,amount,**details):
+    def add_damage(self,owner,skill,amount,*,attribution=None,**details):
         self.result.total_damage+=amount
-        self.result.damage_by_character[owner]=self.result.damage_by_character.get(owner,0)+amount
+        shares=attribution if attribution is not None else {owner:amount}
+        if not math.isclose(sum(shares.values()),amount,rel_tol=1e-10,abs_tol=1e-7):
+            raise ValueError('Damage attribution does not sum to total damage')
+        for contributor,value in shares.items():
+            self.result.damage_by_character[contributor]=self.result.damage_by_character.get(contributor,0)+value
         self.result.damage_by_skill[skill]=self.result.damage_by_skill.get(skill,0)+amount
-        self.log('damage',owner,skill=skill,amount=amount,**details)
+        self.log('damage',owner,skill=skill,amount=amount,attribution={str(k):v for k,v in shares.items()},**details)
 
     def energy_max(self,owner):
         registration=character_registration(owner)
@@ -440,7 +450,8 @@ class Battle:
             characters={str(k):v.model_dump(mode='json') for k,v in self.world.character_states.items()},
             equipment={str(k):v.model_dump(mode='json') for k,v in self.world.equipment_states.items()},
             cooldowns={f'{k[0]}.{k[1]}':v for k,v in self.cooldowns.items()},
-            aura=self.elements.values,frozen_until=self.elements.frozen_until)
+            aura=self.elements.values,frozen_until=self.elements.frozen_until,
+            reactions=self.elements.effects.snapshot())
         return self.result
 
 

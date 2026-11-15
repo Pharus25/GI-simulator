@@ -44,6 +44,15 @@ def test_paths_defaults_and_input_units(tmp_path, monkeypatch):
     assert str((tmp_path / 'inputs/sequence.json').resolve()) in next(iter(request.source_paths.values()))
 
 
+def test_team_file_passes_explicit_reaction_context(tmp_path):
+    run = config_files(tmp_path, team_options={'reaction_context': {
+        'enabled_variants': ['lunar_charged'], 'moonsign_level': 2, 'verdant_dew': 1}})
+    request = load_battle_config(run)
+    assert {r.value for r in request.reaction_context.enabled_variants} == {'lunar_charged'}
+    assert request.reaction_context.moonsign_level == 2
+    assert request.reaction_context.verdant_dew == 1
+
+
 def test_artifact_input_modes_produce_the_same_battle_and_roundtrip(tmp_path):
     mains = {'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_damage'}
     subs = {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
@@ -275,6 +284,35 @@ def test_outputs_seed_logging_and_validation_only(tmp_path, capsys):
 
 def test_output_cannot_overwrite_inputs(tmp_path):
     run = config_files(tmp_path, output='../inputs/sequence.json')
+    with pytest.raises(ValueError, match='output paths'):
+        run_battle_config(run)
+
+
+def test_attack_json_csv_text_and_validate_only(tmp_path, capsys):
+    run = config_files(tmp_path, output='../results/result.json', csv='../results/attacks.csv',
+                       text='../results/attacks.txt', log_mode='attacks', detailed_log=False,
+                       party=[{'character': 'escoffier', 'buffs': [{'name': 'test attack', 'attack_percent': 20}]}])
+    result = run_battle_config(run)
+    assert result.completed and all(e.kind == 'damage' for e in result.logs)
+    folder = tmp_path / 'results'
+    paths = [folder / name for name in ('result.json', 'attacks.csv', 'attacks.txt')]
+    assert paths[2].read_text(encoding='utf-8') == result.format_attacks() + '\n'
+    assert 'test attack' in paths[2].read_text(encoding='utf-8')
+    assert '+20%' in result.format_attacks()
+    assert BattleResult.model_validate_json(paths[0].read_text(encoding='utf-8')).model_dump() == result.model_dump()
+    before = [path.read_bytes() for path in paths]
+    settings = json.loads(run.read_text())
+    settings['validate_only'] = True
+    write_json(run, settings)
+    validated = run_battle_config(run)
+    assert validated.total_damage == result.total_damage
+    assert [path.read_bytes() for path in paths] == before
+    assert 'completed=True' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('target', ['../inputs/team.json', '../inputs/sequence.json', 'settings.json', '../results/result.json'])
+def test_text_output_obeys_existing_path_conflict_checks(tmp_path, target):
+    run = config_files(tmp_path, output='../results/result.json', text=target)
     with pytest.raises(ValueError, match='output paths'):
         run_battle_config(run)
 

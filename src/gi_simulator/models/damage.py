@@ -9,14 +9,16 @@ from .base import StrictModel
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
 from .enemy import Enemy
-from .enums import AmplifyingReaction, ScalingStat
+from .enums import HitReaction, ScalingStat
 from .skill import Skill
 from .artifacts import ArtifactBuild, validate_artifact_target
 from .weapons import WeaponBuild, validate_weapon_target
 from .constellations import ConstellationLevel, constellation_level
+from .trace import BuffUsage
 
 
 class SimulationRequest(StrictModel):
+    modifier_usages: list[BuffUsage] = Field(default_factory=list)
     equipment_state: EquipmentState | None = None
     resource_multiplier: float = Field(default=0, ge=0, allow_inf_nan=False)  # Ratio, e.g. 0.5 = 50% ATK
     talent_multiplier: float = Field(default=1, ge=0, allow_inf_nan=False)  # Multiplicative factor
@@ -30,7 +32,7 @@ class SimulationRequest(StrictModel):
     skill: Skill  # 本次计算的技能或伤害段
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
-    reaction: Optional[AmplifyingReaction] = None  # 显式指定蒸发/融化；不指定则不计算反应
+    reaction: Optional[HitReaction] = None
 
     @model_validator(mode='after')
     def check_equipment(self):
@@ -41,6 +43,8 @@ class SimulationRequest(StrictModel):
 
 
 class DamageBreakdown(StrictModel):
+    reaction: HitReaction | None = None
+    additive_reaction_damage: float = 0
     effective_talent_level: int | None = None
     resource_multiplier: float = 0
     talent_multiplier: float = 1
@@ -56,6 +60,8 @@ class DamageBreakdown(StrictModel):
 
 
 class DamageResult(StrictModel):
+    # None distinguishes old results without provenance from a captured empty list.
+    buff_usages: list[BuffUsage] | None = None
     non_critical: float  # 未暴击伤害
     critical: float  # 暴击伤害
     expected: float  # 按有效暴击率加权的期望伤害

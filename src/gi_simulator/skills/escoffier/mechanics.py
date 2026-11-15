@@ -191,11 +191,18 @@ def initialize_state(request):
 
 
 def apply_hit_modifiers(request, resolution, context, effects):
-    resolution.additive_base_damage += c2_additive_damage(
+    addition = c2_additive_damage(
         request,
         resolution.skill,
         effects.character_reports.get(CHARACTER_ID)
     )
+    resolution.additive_base_damage += addition
+    if addition:
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        resolution.modifier_usages.append(BuffUsage(name='冷冻甜品·附加伤害',
+            origin=BuffOrigin(source='character:escoffier', mechanism_id='character:escoffier.c2_consume', owner_id=CHARACTER_ID),
+            recipient_id=request.party[request.caster_index].character.id,
+            values={'additive_base_damage': addition}, category='modifier'))
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:

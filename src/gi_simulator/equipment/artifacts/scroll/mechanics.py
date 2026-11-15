@@ -46,6 +46,8 @@ def grant_reaction_bonuses(context, request, event):
     reason = None
     if not isinstance(event, ReactionEvent):
         reason = 'not_reaction_event'
+    elif event.reaction.value == 'shatter':
+        reason = 'shatter_has_no_elemental_participation'
     elif event.source_id != identity:
         reason = 'reaction_not_from_holder'
     elif context.artifacts.sets[KEY] < 4:

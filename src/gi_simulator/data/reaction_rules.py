@@ -1,0 +1,134 @@
+"""Versioned single-target rules shared by validation, gauges and damage.
+
+Sources and simulation boundaries are documented in docs/reactions.md. All
+durations here are simulation frames (60 fps); damage bonuses are ratios.
+"""
+from dataclasses import dataclass
+from gi_simulator.models.enums import Reaction as R
+
+RULES_VERSION = '2026-11-15'
+CORE_LIFETIME = 360
+CORE_LIMIT = 5
+LUNAR_CLOUD_LIFETIME = 330
+LUNAR_CLOUD_FIRST_TICK = 9
+MOONDRIFT_LIFETIME = 540
+MOONDRIFT_HIT_FRAMES = (23, 35, 47)
+VORTEX_LIFETIME = 181
+POLESTAR_LIFETIME = 360
+POLESTAR_INTERVAL = 240
+VERDANT_DEW_INTERVAL = 150
+SOURCES = (
+    'https://library.keqingmains.com/combat-mechanics/internal-cooldown',
+    'https://library.keqingmains.com/combat-mechanics/elemental-effects/elemental-gauge-theory',
+    'https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions',
+    'https://library.keqingmains.com/combat-mechanics/elemental-effects/additive-reactions',
+    'https://keqingmains.com/misc/lunar-reactions/',
+    'https://keqingmains.com/misc/stellar-reaction-guide/',
+    'https://github.com/genshinsim/gcsim/tree/main/pkg/reactable',
+)
+
+
+@dataclass(frozen=True)
+class ReactionDefinition:
+    family: str
+    elements: frozenset[str]
+    element: str | None = None
+    multiplier: float = 0
+    interval: int = 0
+    limit: int = 0
+    window: int = 0
+    generation_interval: int = 0
+    replaces: R | None = None
+
+
+def definition(family, elements, element=None, multiplier=0, **kwargs):
+    return ReactionDefinition(family, frozenset(elements.split()), element, multiplier, **kwargs)
+
+
+REACTIONS = {
+    R.VAPORIZE: definition('amplifying', 'hydro pyro'),
+    R.MELT: definition('amplifying', 'cryo pyro'),
+    R.FREEZE: definition('state', 'hydro cryo'),
+    R.SHATTER: definition('transformative', 'cryo', 'none', 3, limit=2, window=30, generation_interval=12),
+    R.OVERLOADED: definition('transformative', 'pyro electro', 'pyro', 2.75, limit=1, window=30, generation_interval=6),
+    R.SUPERCONDUCT: definition('transformative', 'cryo electro', 'cryo', 1.5, limit=2, window=30, generation_interval=6),
+    R.ELECTRO_CHARGED: definition('transformative', 'hydro electro', 'electro', 2, interval=60, limit=1, window=30),
+    R.SWIRL: definition('transformative', 'anemo', multiplier=.6, limit=2, window=30, generation_interval=6),
+    R.CRYSTALLIZE: definition('shield', 'geo', interval=60),
+    R.BURNING: definition('transformative', 'pyro dendro', 'pyro', .25, interval=15),
+    R.BLOOM: definition('transformative', 'hydro dendro', 'dendro', 2, limit=2, window=30),
+    R.HYPERBLOOM: definition('transformative', 'hydro dendro electro', 'dendro', 3, limit=2, window=30),
+    R.BURGEON: definition('transformative', 'hydro dendro pyro', 'dendro', 3, limit=2, window=30),
+    R.QUICKEN: definition('state', 'dendro electro'),
+    R.AGGRAVATE: definition('additive', 'dendro electro', 'electro', 1.15),
+    R.SPREAD: definition('additive', 'dendro', 'dendro', 1.25),
+    R.LUNAR_CHARGED: definition('lunar', 'hydro electro', 'electro', 3, interval=120, replaces=R.ELECTRO_CHARGED),
+    R.LUNAR_BLOOM: definition('lunar', 'hydro dendro', 'dendro', 1, replaces=R.BLOOM),
+    R.LUNAR_CRYSTALLIZE: definition('lunar', 'hydro geo', 'geo', 1.6, replaces=R.CRYSTALLIZE),
+    R.STELLAR_CONDUCT: definition('stellar', 'cryo electro', replaces=R.SUPERCONDUCT, multiplier=1),
+    R.STELLAR_SWIRL: definition('stellar', 'cryo anemo', multiplier=.75, replaces=R.SWIRL),
+}
+VARIANTS = frozenset(r for r, d in REACTIONS.items() if d.replaces)
+HIT_REACTIONS = frozenset(r for r, d in REACTIONS.items() if d.family in ('amplifying', 'additive'))
+AURA_ELEMENTS = ('pyro', 'hydro', 'electro', 'cryo', 'dendro')
+# Explicit priority, independent of dictionary construction order. Frozen and
+# burning layers are handled before the underlying ordinary aura as applicable.
+PRIORITIES = {
+    'pyro': ('electro', 'cryo', 'hydro', 'quicken', 'dendro'),
+    'hydro': ('pyro', 'cryo', 'quicken', 'dendro', 'electro'),
+    'cryo': ('electro', 'pyro', 'hydro'),
+    'electro': ('pyro', 'hydro', 'cryo', 'dendro'),
+    'dendro': ('electro', 'pyro', 'hydro'),
+    'anemo': ('electro', 'pyro', 'hydro', 'cryo'),
+    'geo': ('electro', 'hydro', 'pyro', 'cryo'),
+}
+# Gauge consumption per input U, deliberately independent of damage factors.
+GAUGE_RULES = {
+    ('pyro', 'hydro'): (R.VAPORIZE, .5), ('hydro', 'pyro'): (R.VAPORIZE, 2.),
+    ('pyro', 'cryo'): (R.MELT, 2.), ('cryo', 'pyro'): (R.MELT, .5),
+    ('hydro', 'cryo'): (R.FREEZE, 1.), ('cryo', 'hydro'): (R.FREEZE, 1.),
+    ('hydro', 'electro'): (R.ELECTRO_CHARGED, 0.), ('electro', 'hydro'): (R.ELECTRO_CHARGED, 0.),
+    ('pyro', 'electro'): (R.OVERLOADED, 1.), ('electro', 'pyro'): (R.OVERLOADED, 1.),
+    ('cryo', 'electro'): (R.SUPERCONDUCT, 1.), ('electro', 'cryo'): (R.SUPERCONDUCT, 1.),
+    ('hydro', 'dendro'): (R.BLOOM, .5), ('dendro', 'hydro'): (R.BLOOM, 2.),
+    ('hydro', 'quicken'): (R.BLOOM, .5),
+    ('pyro', 'dendro'): (R.BURNING, 0.), ('dendro', 'pyro'): (R.BURNING, 0.),
+    ('pyro', 'quicken'): (R.BURNING, 0.),
+    ('electro', 'dendro'): (R.QUICKEN, 1.), ('dendro', 'electro'): (R.QUICKEN, 1.),
+    **{('anemo', e): (R.SWIRL, .5) for e in ('pyro', 'hydro', 'electro', 'cryo')},
+    **{('geo', e): (R.CRYSTALLIZE, .5) for e in ('pyro', 'hydro', 'electro', 'cryo')},
+}
+
+
+def event_elements(reaction, aura_element=None):
+    result = set(REACTIONS[reaction].elements)
+    if reaction in (R.SWIRL, R.CRYSTALLIZE):
+        result.add(aura_element)
+    return sorted(result)
+
+
+def valid_elements(reaction, elements):
+    names = set(elements)
+    if len(names) != len(elements):
+        return False
+    if reaction in (R.SWIRL, R.CRYSTALLIZE):
+        return (len(names) == 2 and REACTIONS[reaction].elements <= names
+                and bool(names & {'pyro', 'hydro', 'cryo', 'electro'}))
+    # Older external Spread notifications included Electro. Accept their wire
+    # shape, but internally emitted Spread contains only Dendro (e.g. Scroll).
+    if reaction == R.SPREAD and names == {'dendro', 'electro'}:
+        return True
+    return names == REACTIONS[reaction].elements
+
+
+def variant(reaction, aura_element, enabled):
+    for candidate in sorted(enabled, key=lambda r: r.value):
+        rule = REACTIONS[candidate]
+        if rule.replaces != reaction:
+            continue
+        if candidate == R.LUNAR_CRYSTALLIZE and aura_element != 'hydro':
+            continue
+        if candidate == R.STELLAR_SWIRL and aura_element != 'cryo':
+            continue
+        return candidate
+    return reaction

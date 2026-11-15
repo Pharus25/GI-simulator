@@ -6,6 +6,7 @@ from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
 from gi_simulator.models import Buff
+from gi_simulator.models.trace import BuffUsage, BuffOrigin
 
 
 BUFF_FIELDS = (
@@ -22,6 +23,7 @@ def sum_buffs(buffs: Iterable[Buff], damage_type=None) -> Dict[str, Any]:
     for buff in buffs:
         if buff.damage_types and damage_type not in buff.damage_types:
             continue
+        totals.setdefault('reaction_modifiers', []).extend(buff.reaction_modifiers)
         for field in BUFF_FIELDS:
             totals[field] = totals.get(field, 0.0) + getattr(buff, field)
         for field in ("elemental_damage_bonus", "elemental_resistance_shred", "elemental_crit_damage"):
@@ -43,6 +45,19 @@ class ResolvedStats:
     buffs: tuple[Buff, ...]
     totals: dict[str, Any]
     stats: dict[str, float]
+    buff_usages: tuple[BuffUsage, ...] = ()
+
+
+def used_buff_values(buff, fields, *, element=None):
+    """The single field selector shared by explanations and result snapshots."""
+    values = {}
+    for name in fields:
+        value = getattr(buff, name, 0)
+        if isinstance(value, dict):
+            value = value.get(element, 0)
+        if value:
+            values[name] = value
+    return values
 
 
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
@@ -54,26 +69,38 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
     collected = [*active_buffs(buffs), *collect_buffs(
         character, weapon=weapon, artifacts=artifacts, off_field=off_field,
         equipment_state=equipment_state, damage_type=damage_type)]
-    used = tuple(b.model_copy(deep=True) for b in collected
-                 if not b.damage_types or damage_type in b.damage_types)
+    used, usages = [], []
+    fields = usage_fields if usage_fields is not None else (
+        *BUFF_FIELDS, 'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage')
+    for buff in collected:
+        if buff.damage_types and damage_type not in buff.damage_types:
+            continue
+        source, mechanism = buff_source(buff)
+        origin = BuffOrigin(source=source, mechanism_id=mechanism, owner_id=buff_owner(buff))
+        copied = buff.model_copy(deep=True)
+        # Preserve source before deep copies lose their trace-collector identity.
+        for modifier in copied.reaction_modifiers:
+            if not modifier.name:
+                modifier.name = buff.name
+            if modifier.origin is None:
+                modifier.origin = origin.model_copy(deep=True)
+        used.append(copied)
+        values = used_buff_values(buff, fields, element=element)
+        if values and source != 'artifact:stats':
+            # Artifact main/substats belong to the equipped panel, not passives.
+            usages.append(BuffUsage(name=buff.name, origin=origin, recipient_id=character.id,
+                values=values, element=element.name.lower() if element is not None else None))
     _explain_collected_buffs(character, collected, damage_type=damage_type,
                              usage_fields=usage_fields, element=element)
     totals = sum_buffs(used, damage_type)
-    return ResolvedStats(used, totals, resolve_stats(character, totals, weapon=weapon))
+    return ResolvedStats(tuple(used), totals, resolve_stats(character, totals, weapon=weapon), tuple(usages))
 
 
 def _explain_collected_buffs(character, buffs, *, damage_type, usage_fields, element):
     """Describe modifiers from this snapshot without collecting or evaluating again."""
     for buff in buffs:
         applicable = not buff.damage_types or damage_type in buff.damage_types
-        used_fields = []
-        if applicable:
-            for field in usage_fields or ():
-                value = getattr(buff, field, 0)
-                if isinstance(value, dict):
-                    value = value.get(element, 0)
-                if value:
-                    used_fields.append(field)
+        used_fields = list(used_buff_values(buff, usage_fields or (), element=element)) if applicable else []
         if not applicable:
             kind, status, reason = 'buff_filtered', 'skipped', 'damage type does not match'
         elif used_fields:

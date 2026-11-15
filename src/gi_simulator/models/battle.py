@@ -8,6 +8,7 @@ from gi_simulator.models.skill import Skill
 from gi_simulator.models.enemy import Enemy
 from gi_simulator.models.events import CombatEvent
 from gi_simulator.models.health import HealthState
+from gi_simulator.models.reactions import ReactionContext
 from gi_simulator.models.registered import CharacterStates
 from gi_simulator.catalog.references import CharacterId
 from gi_simulator.equipment.models import EquipmentState
@@ -27,6 +28,9 @@ class AttachmentConfig(StrictModel):
     icd_hits: Annotated[int, Field(gt=0, strict=True)] | None = None
     icd_group: str | None = None
     blunt: bool | None = None
+    icd_sequence: list[Annotated[float, Field(ge=0, allow_inf_nan=False)]] | None = Field(default=None, min_length=1)
+    # Explicit targeting for attacks which cannot hit Dendro Cores.
+    hits_cores: bool | None = None
 
 
 class ActionTiming(AttachmentConfig):
@@ -143,12 +147,14 @@ class BattleRequest(StrictModel):
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
     freeze_immune: bool = False
+    reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     seed: int = Field(default=0, strict=True)
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
     equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)
     external_events: list[ScheduledEvent] = Field(default_factory=list)
     detailed_log: bool = True
+    log_mode: Literal['full', 'attacks', 'none'] | None = None
     max_frames: int = Field(default=216000, gt=0, strict=True)
     max_events: int = Field(default=200000, gt=0, strict=True)
     source_paths: dict[str, str] = Field(default_factory=dict)
@@ -191,6 +197,8 @@ class BattleRequest(StrictModel):
         for values in (self.health_states, self.character_states, self.equipment_states, self.attack_speed):
             if set(values) - set(ids):
                 raise ValueError('Initial state owner must belong to party')
+        if (set(self.reaction_context.radiance) | self.reaction_context.moonsign_members) - set(ids):
+            raise ValueError('Reaction capability owner must belong to party')
         return self
 
 class BattleLog(StrictModel):
@@ -216,10 +224,17 @@ class BattleResult(StrictModel):
     damage_by_skill: dict[str, float] = Field(default_factory=dict)
     rotations: list[dict[str, Any]] = Field(default_factory=list)
     logs: list[BattleLog] = Field(default_factory=list)
+    character_names: dict[int, str] = Field(default_factory=dict)
     assumptions: list[str] = Field(default_factory=list)
+    reaction_outputs: list[dict[str, Any]] = Field(default_factory=list)
     final_state: dict[str, Any] = Field(default_factory=dict)
     error: str | None = None
     error_path: str | None = Field(default=None, exclude=True)
+
+    def format_attacks(self) -> str:
+        """Render stored hit snapshots only; never re-evaluate combat state."""
+        from gi_simulator.engine.action_log import format_attacks
+        return format_attacks(self.logs, self.character_names)
 
     def to_csv(self):
         import csv, io, json

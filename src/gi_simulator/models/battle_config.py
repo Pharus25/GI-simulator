@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -14,6 +14,7 @@ from .battle import BattleRequest
 from .enemy import Enemy
 from .health import HealthState
 from .registered import CharacterStates
+from .reactions import ReactionContext
 
 
 TalentLevel = Annotated[int, Field(ge=1, le=15, strict=True)]
@@ -39,6 +40,7 @@ class TeamConfig(StrictModel):
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
     freeze_immune: bool = False
+    reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
@@ -78,8 +80,10 @@ class RunConfig(StrictModel):
     sequence: Path
     output: Path | None = None
     csv: Path | None = None
+    text: Path | None = None
     seed: int = Field(default=0, strict=True)
     detailed_log: bool = True
+    log_mode: Literal['full', 'attacks', 'none'] | None = None
     validate_only: bool = False
     max_frames: int = Field(default=216000, gt=0, strict=True)
     max_events: int = Field(default=200000, gt=0, strict=True)

@@ -92,7 +92,7 @@ from gi_simulator.skills.skirk.models import SkirkInputs, SkirkHitInputs
 from gi_simulator.equipment.weapons.favonius.models import FavoniusInputs
 from gi_simulator.equipment.artifacts.tenacity.models import TenacityInputs
 from gi_simulator.models.events import DamageResolvedEvent, HealingResolvedEvent
-from gi_simulator.models.trace import BuffOrigin, TraceEntry
+from gi_simulator.models.trace import BuffOrigin, TraceEntry, BuffUsage
 from gi_simulator.engine.action_log import TraceCollector, format_trace
 from gi_simulator.catalog.mechanisms import MechanismInfo, list_mechanisms
 
@@ -200,6 +200,7 @@ __all__ = [
     'DamageResolvedEvent',
     'HealingResolvedEvent',
     'BuffOrigin',
+    'BuffUsage',
     'TraceEntry',
     'TraceCollector',
     'format_trace',
@@ -214,3 +215,9 @@ __all__ += ["BattleRequest", "BattleResult", "BattleLog", "Rotation", "Combo", "
 
 from .battle import load_battle_config, run_battle_config
 __all__ += ['load_battle_config', 'run_battle_config']
+
+from .models.reactions import (ReactionContext, ReactionModifier, ReactionContributor,
+    ReactionDamageRequest, ReactionDamageResult, ReactionDamageResolvedEvent, ReactionStateEvent)
+from .engine.reactions import calculate_reaction_damage
+__all__ += ['ReactionContext', 'ReactionModifier', 'ReactionContributor', 'ReactionDamageRequest',
+            'ReactionDamageResult', 'ReactionDamageResolvedEvent', 'ReactionStateEvent', 'calculate_reaction_damage']

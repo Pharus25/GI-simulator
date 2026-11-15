@@ -6,6 +6,7 @@ from pydantic import Field, field_validator
 
 from .base import StrictModel, parse_element, percent_to_ratio
 from .artifacts import DamageType
+from .reactions import ReactionModifier
 
 
 class Buff(StrictModel):
@@ -34,6 +35,7 @@ class Buff(StrictModel):
     incoming_healing_bonus: float = 0  # 受治疗加成，按百分数输入
     defense_shred: float = Field(default=0, ge=0, le=0.9)  # 敌人防御降低，按百分数输入，最高 90%
     reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
+    reaction_modifiers: list[ReactionModifier] = Field(default_factory=list)
 
     @field_validator(
         "attack_percent",

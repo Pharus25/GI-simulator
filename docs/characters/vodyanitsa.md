@@ -19,6 +19,6 @@
 | `character:vodyanitsa.song_charge_grant`<br>领唱合唱备歌 | action | 突破四施放元素战技 | 获得前台领唱与后台合唱次数，各自独立消耗 | [start_eternal_song](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.vortex_detonate`<br>流转漩涡引爆 | on_event | 存在流转漩涡且调用方确认引爆 | 漩涡进入余辉并刷新风元素抗性降低 | [detonate_vortex](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.radiance_extension`<br>辉耀延长 | on_event | 突破一且遥久之歌生效，收到进入辉耀事件 | 延长事件来源角色的辉耀四秒 | [extend_radiance](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
-| `character:vodyanitsa.stellar_modifier`<br>星扩散强化 | on_event | 星扩散伤害事件，按前后台、漩涡与命座状态判断 | 领唱合唱附加基础伤害，二命增加暴伤，六命增加擢升 | [describe_stellar_damage](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
+| `character:vodyanitsa.stellar_modifier`<br>星扩散强化 | prepare_reaction_damage / on_event | 自动星扩散伤害或旧外部报告，按前后台、漩涡与命座状态判断 | 领唱合唱附加基础伤害，二命增加暴伤，六命增加擢升 | [stellar_modifier](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.window_expire`<br>沃雅妮莎效果到期 | expiry | 调用方确认指定窗口或独立生命层数到期 | 清除对应状态或减抗，领唱合唱按独立期限保留 | [expire_vodyanitsa](../../src/gi_simulator/skills/vodyanitsa/mechanics.py) |
 | `character:vodyanitsa.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/vodyanitsa/definition.py) |

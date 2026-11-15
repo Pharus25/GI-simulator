@@ -190,7 +190,7 @@ def test_shared_icd_skips_zero_and_misses_and_respects_count():
     out = battle.run()
     assert out.completed, out.error
     assert len([e for e in out.logs if e.kind == 'aura']) == 2
-    assert battle.elements.icd[battle.ids[0], 'shared'] == (0, 2)
+    assert battle.elements.icd[battle.ids[0], 'shared'] == (0, 5)
 
 
 def test_icd_group_isolated_by_actor():
@@ -203,14 +203,15 @@ def test_icd_group_isolated_by_actor():
 
 
 @pytest.mark.parametrize('blunt', [False, True])
-def test_frozen_pyro_fails_before_damage_or_icd_commit(blunt):
+def test_frozen_pyro_resolves_shatter_before_melt(blunt):
     steps = [elemental_hit('hydro'), elemental_hit('cryo'), elemental_hit('pyro', blunt=blunt)]
     battle = Battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
     out = battle.run()
-    assert not out.completed and 'frozen target' in out.error
-    assert [e.details['skill'] for e in out.logs if e.kind == 'damage'] == ['hydro', 'cryo']
-    assert (battle.ids[0], 'pyro') not in battle.elements.icd
-    assert out.final_state['frozen_until'] > 0
+    assert out.completed, out.error
+    reactions = [e.details['reaction'] for e in out.logs if e.kind == 'reaction']
+    assert reactions == (['freeze', 'shatter', 'melt'] if blunt else ['freeze', 'melt'])
+    assert (battle.ids[0], 'pyro') in battle.elements.icd
+    assert out.final_state['frozen_until'] == 0
 
 
 @pytest.mark.parametrize('mode', ['zero', 'icd', 'miss', 'immune'])
@@ -228,11 +229,12 @@ def test_frozen_pyro_guard_only_for_applying_hits(mode):
 
 
 @pytest.mark.parametrize('element', ['electro', 'anemo', 'geo', 'dendro'])
-def test_unsupported_application_rejected_before_damage(element):
+def test_all_element_inputs_and_transient_anemo_geo(element):
     out = simulate_battle(BattleRequest(party=[dict(character='escoffier')],
         rotations=[Rotation(steps=[elemental_hit(element)])]))
-    assert not out.completed and f'does not support {element}' in out.error
-    assert out.total_damage == 0
+    assert out.completed, out.error
+    assert out.total_damage > 0
+    assert (element in out.final_state['aura']) == (element in ('electro', 'dendro'))
 
 
 def test_prepare_and_failed_damage_do_not_commit_state(monkeypatch):

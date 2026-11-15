@@ -105,7 +105,7 @@ MECHANISMS = (
         'id': 'character:skirk.rift_create',
         'name': '虚境裂隙生成',
         'phase': 'action',
-        'condition': '突破一，调用方确认符合条件的反应与间隔',
+        'condition': '突破一，冻结、超导/星超导或含冰扩散/星扩散/结晶通知；战斗模式有150帧门控',
         'effect': '生成一个虚境裂隙，上限三个',
         'implementation': 'gi_simulator.skills.skirk.mechanics:create_rift',
     },

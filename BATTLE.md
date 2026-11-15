@@ -8,13 +8,38 @@
 
 | 文件 | 用户填写的内容 |
 | --- | --- |
-| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、明细文件 `csv`、`seed`、`detailed_log`、`validate_only` |
+| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、明细文件 `csv`、文本文件 `text`、`seed`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
 | `examples/battle.team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
 | `examples/battle.json` | 角色动作顺序、重复次数和主动等待秒数 |
 
-运行配置里的相对路径以运行配置文件所在目录为基准。默认输出到 `.cache/battle/result.json` 和 `.cache/battle/events.csv`，父目录自动创建。`output`、`csv` 可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，输出文件只在正常运行模式下写入。输出路径必须与输入文件及其他输出路径不同。
+运行配置里的相对路径以运行配置文件所在目录为基准。示例输出到 `.cache/battle/result.json`、`.cache/battle/events.csv` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`csv`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，三个输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
 
-`seed` 默认 0，`detailed_log` 默认 `true`。关闭明细仍保留总伤害和统计，CSV 仅有表头。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+`seed` 默认 0。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果，CSV 仅有表头。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+
+### 只看攻击与本击 Buff
+
+在运行配置中添加 `"log_mode": "attacks"` 和 `"text": "../.cache/battle/attacks.txt"`。示例配置已启用；旧配置不会自动改成精简模式。JSON 的 `logs` 和 CSV 每条记录对应一次实际对敌伤害，包含零伤害、后台攻击、感电/燃烧、草原核及月/星反应；未命中、取消、无伤害施放、治疗和附着变化不单独列出。错误仍保存在结果顶层。
+
+Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(request)`，再调用 `print(result.format_attacks())`。格式化只读取已保存的数据，不调用技能或消耗次数。`full` 模式同样可用此方法获得攻击视图；`none` 模式返回空字符串，文本文件仅有换行。控制台运行脚本仍只打印原有汇总。
+
+伤害记录的 `details.buff_usages` 保存名称、来源、受益角色、实际参与字段和值；普通伤害结果为 `DamageResult.buff_usages`，反应伤害保存在各 `ReactionContribution.buff_usages`。数值沿用结果单位（例如 `0.2`），文本显示百分数（`+20%`）。来源缺失显示“外部输入”；旧结果没有快照显示“Buff 明细未记录”，新结果没有适用增益显示“无”。角色名随结果的 `character_names` 保存，JSON 往返后仍可直接阅读。
+
+只列经过类型、元素、反应范围和互斥筛选后实际进入公式的输入，不估算某个 Buff 单独增加的伤害。角色基础面板、武器基础属性和圣遗物主副词条不重复列为增益；装备被动和套装效果仍列出。敌方减抗、减防包含在本击记录中。附加基础伤害、天赋倍率和资源倍率标记为“本击修正”。命中后获得的增益仅影响下一次结算；感电/燃烧的进攻来源标记“锁定快照”，实际动态读取的抗性仍来自伤害发生时。
+
+多人反应只输出一次总伤害，随后按实际归属列出贡献者及各自 Buff；贡献金额合计等于该次总伤害。可执行示例：`python -m examples.attack_logs`（自定义攻击演示，不代表角色实际技能）。
+
+```text
+[0.000s / 0帧] 爱可菲 · demo.cryo · 第1段 · 冰伤 · 未暴击 · 伤害 187.276672
+  本击 Buff：
+    外部输入 / 演示攻击增益：攻击力 +20%
+[0.150s / 9帧] 芙宁娜 · 月感电 · 雷伤 · 暴击 · 伤害 7522.723194
+  贡献者 爱可菲：5433.592553
+    外部输入 / 演示精通增益 A：元素精通 +200
+  贡献者 芙宁娜：2089.130641
+    外部输入 / 演示精通增益 B：元素精通 +300
+```
+
+### 队伍与动作配置
 
 队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
 
@@ -191,6 +216,7 @@ request.rotations[0].steps[2] = Combo(
 | `periodic_duration_frames`, `periodic_count` | 后台效果的持续时间和次数上限 |
 | `persist_hits` | 切人或衔接新动作后，尚未命中的攻击是否继续存在 |
 | `aura_units`, `icd_frames`, `icd_hits`, `icd_group`, `blunt` | 附着量、附着冷却、命中计数、共用组和钝击标记 |
+| `icd_sequence`, `hits_cores` | 单计时窗口内的有限附着量乘数序列；是否命中草原核 |
 | `hit_applications` | 按原始伤害段零基索引覆盖附着字段，值为 `AttachmentConfig` |
 | `provisional` | 是否为暂定值 |
 
@@ -229,22 +255,26 @@ timing = ActionTiming(
 
 概率机制与暴击使用每次运行独立的 `Random(seed)`，默认种子 0。`total_damage` 是实际抽样伤害，命中日志同时保留单击期望值。日志开关不改变抽样顺序。
 
-自动反应支持火、水、冰附着及衰减、附着冷却、非冻结目标的蒸发/融化、冻结与冻结免疫目标，以及受支持钝击/下落攻击的碎冰。碎冰使用固定版本的等级基数、精通和物理抗性，不吃普通伤害加成或防御区。雷、风、岩、草的正附着量自动处理仍明确报错；零附着量的伤害段不进入自动反应处理。当前目标使用聚合水冰附着，不模拟空间、韧性削减或部分冻结抗性。
+自动反应支持七元素输入及全部普通反应；风、岩不作为普通留存附着。冻结、原激化、燃烧层与普通元素分别保存，附着来源各自记录余量。感电、燃烧与草原核复用事件队列，超导通过现有增益模型减抗，结晶输出晶片与护盾值。完整规则、限频和伤害公式见 [元素反应文档](docs/reactions.md)。
 
-火攻击冻结目标需要处理冻结层与底层附着，当前未实现。正附着量火攻击通过 ICD 后会在本击伤害入账前报错，钝击火攻击也不绕过限制；无附着、未命中或被 ICD 阻止的火攻击不触发此错误。
+火攻击冻结目标可正常融化；钝击先处理碎冰，再与剩余底层附着反应。钝击判定独立于元素附着 ICD。一次输入可以产生有序反应链，例如水雷共存遇火、冰草共存遇水；结果不依赖附着字典插入顺序。
 
 蒸发/融化的伤害倍率复用单次伤害计算器。附着消耗单独计算：火触发蒸发、冰触发融化消耗输入量的 0.5 倍；水触发蒸发、火触发融化消耗输入量的 2 倍，最多消耗现存量；反应后不把超出的触发量留作新附着。新附着采用 0.8 倍留存量及既有持续时间公式；重复火附着增加剩余量时更新衰减速率，水冰保持原衰减速率。规则来源：[KQM 元素量理论](https://library.keqingmains.com/combat-mechanics/elemental-effects/elemental-gauge-theory)。
 
-每段在角色 `before_hit` 后准备反应，将增幅类型传入本段伤害计算；完成伤害与命中钩子后再提交附着/ICD、发布反应事件。反应产生的 Buff 从后续命中生效，不回溯影响触发命中。同帧多段按队列顺序逐段提交状态，后一段可读取前一段消耗后的附着。`reaction`/`aura` 日志记录原始段索引、触发元素、输入量、实际消耗及倍率；`damage` 日志也包含本段反应倍率。
+每段在角色 `before_hit` 后准备反应，将增幅或激化加算类型传入本段伤害计算；完成伤害与命中钩子后再提交附着/ICD、发布反应事件。准备阶段不修改实时附着。反应产生的 Buff 不回溯影响已结算伤害。同帧多段依次提交状态。`reaction`/`aura` 日志记录原始段索引、触发元素、消耗、贡献者与前后状态，独立反应伤害日志记录完整组成和规则版本。
 
-`ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。结果记录这些外部输入假设。星扩散输入沿用旧接口输出属性修正报告，不凭这些报告推测完整星扩散伤害并计入总伤害；辉耀延长同样作为外部机制报告保留。
+标准 ICD 的计数触发不重置计时起点，时间触发重置计数；`0/30/60/90/150` 帧命中在 `0/90/150` 帧允许附着。默认单窗口序列为 `[1,0,0] × 8`，自定义 `icd_sequence` 可提供特殊附着量序列。附着 ICD、反应伤害限频和造物生成限频分别保存。
+
+`reaction_context.enabled_variants` 开启 `lunar_charged/lunar_bloom/lunar_crystallize/stellar_conduct/stellar_swirl`，不与基础反应重复结算。月兆等级、月兆成员、辉映资格和草露资源独立保存。已有角色不包含所有开启者，显式能力注入会记录为模拟假设；沃雅妮莎强化星扩散但不自行开启它。直接月/星伤害使用 `Skill.reaction_damage`，默认不附着，草露消耗使用 `verdant_dew_cost`。简化 `team.json` 同样支持 `reaction_context`。
+
+`ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。手工反应事件仍仅通知；旧星扩散伤害事件仍仅输出修正报告，不会因启用自动系统而入账伤害。自动星扩散的伤害、风旋与辉映使用通用反应生命周期，并共享沃雅妮莎已有修正与状态函数。
 
 ## 角色与装备适配
 
 - 爱可菲：冷冻柜独立攻击、复苏治疗、减抗、C1/C2/C4/C6次数和窗口、实际概率回能、前台普重下落触发追击。
 - 芙宁娜：三种沙龙成员独立周期、歌者与始基力切换、扣血和溢出治疗、气氛值、爆发窗口、C4间隔与C6治疗延长。
 - 丝柯克：姿态与蛇之狡谋消耗、裂隙生成/吸收/到期、凋尽、死亡渡越、C1/C6追击、独立六命层数、显式受击反击。
-- 沃雅妮莎：号角、治疗、领唱合唱次数、减抗、C1/C2/C4/C6、独立生命层数和外部漩涡/星扩散事件。
+- 沃雅妮莎：号角、治疗、领唱合唱次数、减抗、C1/C2/C4/C6、独立生命层数、自动风旋/星扩散联动与旧外部事件。
 - 现有五把武器、四套圣遗物沿用注册 Hook，自动处理施放、命中、暴击、治疗、切人和内部冷却。
 
 各机制的触发来源、状态变化、生命周期及对应测试由现有文档生成器输出至 `docs/characters/`、`docs/weapons/`、`docs/artifacts/`：
@@ -258,7 +288,7 @@ python scripts/generate_mechanism_docs.py --check
 
 `Rotation(repeat=2)` 重复流程；也可在 `rotations` 中分别填写首轮与后续轮次。跨轮保留当前血量、能量、冷却、增益、附着和后台效果。伤害在发生时计入正在执行的轮次，同时保留原始施放帧。同帧先于新轮次指令处理的事件计入前一轮。最后一轮结束即停止，队列中的未来事件不自动延长战斗。
 
-结果包含完成状态、错误、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。JSON 和 CSV 均不导出手法配置中的指令位置。明细含动作开始/结束/取消/结算、命中、治疗、生命、资源、反应、增益、召唤物及触发机制。CSV 的列为 `frame,seconds,sequence,kind,actor,rotation,details`，其中 `details` 是 JSON 字符串，便于保留各事件不同字段。最终状态用于检查结果，不是可直接恢复事件队列的存档。
+结果包含完成状态、错误、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。多人反应按加权贡献分摊角色统计，总伤害只计一次。`reaction_outputs` 保存晶片护盾、潜在自伤与资源输出，关闭详细日志仍保留；`final_state.reactions` 保存反应最终状态。JSON 和 CSV 均不导出手法配置中的指令位置。CSV 的列为 `frame,seconds,sequence,kind,actor,rotation,details`。最终状态用于检查结果，不是可直接恢复事件队列的存档。
 
 ```python
 from pathlib import Path
@@ -272,7 +302,7 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 战斗配置序列化采用构造器输入单位，例如倍率 200、暴击率增益 20；与旧伤害结果中的比值输出区分。角色可写名字，或写 `{id, level, ascension, stats}`；导入 Enka 装备仍使用既有的转换接口，角色和武器/圣遗物分开配置。
 
-战斗请求与结果模型位于 `models/battle.py`，用户配置模型位于 `models/battle_config.py`，内置帧表位于 `data/battle_timings.json`。`battle/` 中的 `config.py` 加载并转换用户配置，`timing.py` 按需加载、校验、缓存并选择和合并时序，`rotation.py` 展开连段，`runtime.py` 调度队列并结算，`adapters.py` 协调通用状态到期、周期和追击，`context.py` 绑定已注册时间适配器，`hooks.py` 定义时间回调，`aura.py` 管理附着冷却、水冰衰减、冻结和碎冰，`serialization.py` 转换配置单位。直接运行入口为 `scripts/run_battle.py`。
+战斗请求与结果模型位于 `models/battle.py`，用户配置模型位于 `models/battle_config.py`，内置帧表位于 `data/battle_timings.json`。`battle/` 中的 `config.py` 加载配置，`timing.py` 合并时序，`rotation.py` 展开连段，`runtime.py` 调度并结算，`adapters.py` 协调通用状态、周期和追击，`context.py` 绑定时间适配器，`hooks.py` 定义时间回调。`aura.py` 协调附着与提交，`gauges.py` 实现纯元素量转移，`reaction_effects.py` 复用调度器管理持续反应与造物，`serialization.py` 转换配置单位。公式集中在 `engine/reactions.py`。直接运行入口为 `scripts/run_battle.py`。
 
 ## 扩展角色与装备的战斗行为
 
@@ -303,7 +333,7 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 芙宁娜、沃雅妮莎、静水的到期清理及丝柯克的姿态清理由共享内部函数完成。公开到期与切人接口继续返回独立副本；战斗层使用就地处理，保留定时回调引用的状态对象。没有到期处理器的定时状态在到期时报错，不会套用其他角色规则。
 
-附着配置描述每次攻击的输入，`aura.py` 中的 `Aura` 维护敌人实际剩余附着，`ElementalSystem` 协调 ICD、反应准备和提交。内部 `ReactionResolution` 保存待提交状态，准备时不修改实时附着或发布事件。未配置时仍使用 1U、150 帧、3 次命中的附着规则；共用组按角色隔离，普通攻击默认共用 `normal`，其它按动作键分组。自动反应通过既有 `ReactionEvent` 通知机制与时间适配器，丝柯克自行判断裂隙间隔；碎冰仍使用原公式。单次 `calculate_action` 的显式蒸发/融化接口保持不变。
+附着配置描述输入，`gauges.py::Aura` 维护敌人附着，`ElementalSystem` 协调 ICD 和准备/提交。普通技能未配置时使用 1U、150 帧、3 次命中，直接反应伤害默认 0U；共用组按角色隔离，普攻默认共用 `normal`，其它按动作键分组。自动反应通过既有 `ReactionEvent` 分发。角色新增 `reaction_capabilities/prepare_reaction_damage/on_reaction_damage/on_reaction_state` 可选 Hook；装备扩展原有 Hook 类，不另建注册或事件系统。接口说明见 [元素反应文档](docs/reactions.md)。
 
 ## 数据精度与当前边界
 
@@ -311,4 +341,4 @@ Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
 
 沃雅妮莎的动画和命中帧、部分下落动作仍明确标为暂定值。沃雅妮莎技能冷却16秒、爆发冷却15秒、爆发能量60来自本地天赋参数；产球尚无本地可追溯测量，暂定为0，必须在进行充能结论前通过 `particle_count/particle_frame` 替换。暂定记录会进入 `assumptions`，不会伪装为测量结果。必要帧表缺失的动作会拒绝执行。自定义数据不修改内置数据。
 
-本版默认单目标、敌人不死亡、不额外掉球、动作命中；单次动作可设 `hit=False`。不模拟体力、地形、位移、卡肉、多目标空间、完整七元素反应、配装优化或自动生成手法。
+本版默认单目标、敌人不死亡、不额外掉球、动作命中；单次动作可设 `hit=False`。不模拟体力、地形、位移、卡肉、多目标传播、环境与角色自身附着、护盾吸收、自伤扣血、配装优化或自动生成手法。反应产物视为位于有效范围，未实现角色的完整技能仍需另行接入。

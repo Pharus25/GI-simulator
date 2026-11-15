@@ -1,6 +1,6 @@
 # GI Simulator
 
-按帧战斗支持逐段元素附着配置，以及火、水、冰的自动蒸发、融化、冻结和碎冰；火附着与冻结层的交互暂不支持，会明确报错。配置与结算边界见 [BATTLE.md](BATTLE.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。
+按帧战斗支持七元素附着、普通反应、三种月反应与星超导/星扩散，包含共存附着、持续伤害、草原核、反应资源及多人贡献结算。配置说明见 [BATTLE.md](BATTLE.md)，规则、公式与角色接入接口见 [元素反应文档](docs/reactions.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。运行 `python -m examples.reactions` 可执行普通、草、月、星四组示例。
 
 按帧战斗支持独立队伍配装和简洁动作顺序配置。在 IDE 中直接运行 `scripts/run_battle.py`，自动读取 `examples/battle.run.json`；手法写在 `examples/battle.json`，配装与天赋写在 `examples/battle.team.json`。模拟器自动切人并读取内置动作帧，输出位置、随机种子和日志开关在运行配置中设置。使用方法和精度边界见 [BATTLE.md](BATTLE.md)。
 
@@ -251,7 +251,7 @@ custom_result = calculate_damage(SimulationRequest(
 ))
 ```
 
-倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。反应支持显式蒸发/融化，不自动模拟元素附着。
+倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`、`elemental_mastery`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。单次命中 `reaction` 支持显式蒸发/融化/超激化/蔓激化；`Skill.reaction_damage` 标记直接月/星伤害，与普通攻击类型分开。自动附着使用 `simulate_battle`，独立反应公式使用 `calculate_reaction_damage`，见 [接口与示例](docs/reactions.md)。
 
 单段接口适合指定条件的计算；角色状态变化、命座触发和队伍联动使用下一节的动作接口。
 
@@ -423,7 +423,11 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 `calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益，以及状态变化、新效果和回能事件。基础面板与武器基础属性不作为 Buff 重复列出。
 
-日志生成、角色名称显示和运行追踪统一在 `engine/action_log.py` 中实现；`models/trace.py` 仅定义追踪记录 `TraceEntry` 和增益来源 `BuffOrigin`。
+战斗日志支持 `BattleRequest.log_mode="attacks"`，只记录每段对敌伤害和实际使用的 Buff，包含独立反应伤害。JSON、CSV 使用同一份记录，`result.format_attacks()` 返回可读文本；运行配置可用 `text` 指定文本文件。`full` 保留完整事件，`none` 关闭事件日志；不填写 `log_mode` 时保持旧 `detailed_log` 行为。详见 [攻击日志配置与示例](BATTLE.md#只看攻击与本击-buff)。
+
+普通伤害结果的 `buff_usages` 和反应贡献者的同名字段保存独立 `BuffUsage` 快照，包含来源、受益角色、实际字段值与锁定/实时标记；不会读取命中后的状态来回填。基础面板、武器基础属性和圣遗物主副词条不重复列出，装备被动与套装增益保留。旧结果缺少快照时显示“Buff 明细未记录”。
+
+日志生成、角色名称显示和运行追踪统一在 `engine/action_log.py` 中实现；`models/trace.py` 定义 `TraceEntry`、`BuffOrigin` 和 `BuffUsage`。
 
 `to_display_json()`/`to_display_dict()` 用于阅读；`model_dump()` 是原始结构。保存武器和圣遗物配置使用 `model_dump_json()`，不要拿包含额外说明字段的展示摘要反向构造配置。
 

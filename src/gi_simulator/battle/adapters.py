@@ -15,11 +15,28 @@ class Timeline:
 
     def resolved(self, execution, index, skill, damage, context):
         b = self.battle
+        from gi_simulator.models.reactions import ReactionDamageResult
+        if isinstance(damage, ReactionDamageResult):
+            from gi_simulator.engine.reactions import roll_reaction_damage
+            rolled = roll_reaction_damage(damage, b.rng)
+            damage.amount, damage.critical_hit, damage.attribution = rolled.amount, rolled.critical_hit, rolled.attribution
+            context.critical = damage.critical_hit
+            b.add_damage(execution.actor, skill.name, damage.amount, attribution=damage.attribution,
+                expected=damage.expected, critical=context.critical, hit=index, cast_frame=execution.start,
+                reaction=skill.reaction_damage.value, reaction_multiplier=damage.breakdown.reaction_multiplier,
+                element=skill.element.name.lower(),
+                buff_usages=[u.model_dump(mode='json') for c in damage.contributions for u in c.buff_usages or ()],
+                reaction_damage=damage.model_dump(mode='json'))
+            return
         context.critical = b.rng.random() < damage.effective_crit_rate
         owner = execution.actor
         b.bindings.call(owner, 'roll_hit', execution, skill, context)
         amount = damage.critical if context.critical else damage.non_critical
         b.add_damage(owner, skill.name, amount, expected=damage.expected, critical=context.critical, hit=index,
+                     element=skill.element.name.lower(),
+                     reaction=damage.breakdown.reaction.value if damage.breakdown.reaction else None,
+                     buff_usages=[u.model_dump(mode='json') for u in damage.buff_usages or ()],
+                     breakdown=damage.breakdown.model_dump(mode='json'),
                      cast_frame=execution.start, reaction_multiplier=damage.breakdown.reaction_multiplier,
                      action=execution.action.key if hasattr(execution.action, 'key') else execution.action.source.key if execution.action.source else skill.name)
         b.bindings.call(owner, 'resolved', execution, skill)

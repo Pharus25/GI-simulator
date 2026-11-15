@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `character:skirk.death_crossing`<br>死河渡断 | before_hit | 突破四，水冰队友命中记录生效且攻击属于指定普攻或爆发 | 按来源人数提升攻击天赋倍率 | [apply_death_crossing_bonus](../../src/gi_simulator/skills/skirk/mechanics.py) |
 | `character:skirk.wither_consume`<br>凋尽强化普攻 | before_hit | 七相一闪普通攻击，有凋尽次数并通过零点一秒间隔确认 | 消耗凋尽次数并按吸收裂隙数增伤 | [consume_wither_charge](../../src/gi_simulator/skills/skirk/mechanics.py) |
-| `character:skirk.rift_create`<br>虚境裂隙生成 | action | 突破一，调用方确认符合条件的反应与间隔 | 生成一个虚境裂隙，上限三个 | [create_rift](../../src/gi_simulator/skills/skirk/mechanics.py) |
+| `character:skirk.rift_create`<br>虚境裂隙生成 | action | 突破一，冻结、超导/星超导或含冰扩散/星扩散/结晶通知；战斗模式有150帧门控 | 生成一个虚境裂隙，上限三个 | [create_rift](../../src/gi_simulator/skills/skirk/mechanics.py) |
 | `character:skirk.rift_absorb`<br>虚境裂隙吸收 | action | 突破一且存在可吸收裂隙 | 吸收全部裂隙，每个恢复八点蛇之狡谋 | [absorb](../../src/gi_simulator/skills/skirk/mechanics.py) |
 | `character:skirk.c1_blades`<br>一命晶刃 | action | 一命且吸收虚境裂隙 | 按吸收数生成晶刃追击 | [c1_on_absorb](../../src/gi_simulator/skills/skirk/mechanics.py) |
 | `character:skirk.c2_extinction`<br>二命灭的强化 | action | 二命施放极恶技·灭 | 刷新十二点五秒攻击力加成窗口 | [c2_on_extinction](../../src/gi_simulator/skills/skirk/mechanics.py) |

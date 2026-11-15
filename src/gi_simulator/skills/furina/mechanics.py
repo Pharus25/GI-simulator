@@ -155,6 +155,11 @@ def apply_salon_damage_bonus(request, resolution, context, effects):
     require_health(request)
     count = sum(h.current / h.maximum > .5 for h in request.health_states.values())
     resolution.talent_multiplier *= 1 + .1 * count
+    if count:
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        resolution.modifier_usages.append(BuffUsage(name='沙龙成员·生命消耗倍率', recipient_id=ID,
+            origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.salon_damage', owner_id=ID),
+            values={'talent_multiplier': 1 + .1 * count}, category='modifier'))
     if member(request).character.ascension >= 4:
         hp = resolve_member_stats(request, request.caster_index)['hp']
         resolution.buffs.append(salon_hp_bonus(hp))
@@ -181,6 +186,11 @@ def apply_c6_infusion(request, resolution, context, effects):
     )
     resolution.skill = skill.model_copy(deep=True, update={'element': Element.HYDRO})
     resolution.additive_base_damage += addition
+    if addition:
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        resolution.modifier_usages.append(BuffUsage(name='万众瞩目·生命附加伤害', recipient_id=ID,
+            origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.c6_infusion', owner_id=ID),
+            values={'additive_base_damage': addition}, category='modifier'))
     record_rule('c6_infusion', True, '水附魔并追加生命值倍率伤害', additive_base_damage=addition)
 
 

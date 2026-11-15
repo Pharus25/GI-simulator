@@ -11,6 +11,7 @@ ELEMENT_BUFFS = {'elemental_damage_bonus','elemental_resistance_shred','elementa
 
 def input_units(original, serialized, root=False):
     if isinstance(original,BaseModel):
+        from gi_simulator.models.reactions import ReactionModifier
         from enka.models.gi import Character
         if isinstance(original,Character):
             return dict(id=original.id,level=original.level,ascension=original.ascension,
@@ -28,6 +29,12 @@ def input_units(original, serialized, root=False):
             for key in PERCENT_BUFFS: output[key]=getattr(original,key)*100
             for key in ELEMENT_BUFFS:
                 output[key]={e.value:v*100 for e,v in getattr(original,key).items()}
+        elif isinstance(original, ReactionModifier):
+            for key in ('damage_bonus', 'base_damage_bonus', 'crit_rate', 'crit_damage', 'elevation'):
+                output[key] = getattr(original, key) * 100
+            for key in ('fixed_crit_rate', 'fixed_crit_damage'):
+                if getattr(original, key) is not None:
+                    output[key] = getattr(original, key) * 100
         return output
     if isinstance(original,list):return [input_units(a,b) for a,b in zip(original,serialized)]
     if isinstance(original,dict):

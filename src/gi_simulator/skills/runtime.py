@@ -9,7 +9,8 @@ from .hooks import CharacterHooks
 
 from gi_simulator.models.skill import Skill
 from gi_simulator.models.buffs import Buff
-from gi_simulator.models.enums import AmplifyingReaction
+from gi_simulator.models.enums import HitReaction
+from gi_simulator.models.trace import BuffUsage
 
 
 @dataclass
@@ -19,7 +20,9 @@ class HitResolution:
     buffs: list[Buff] = field(default_factory=list)
     talent_multiplier: float = 1.0
     additive_base_damage: float = 0.0
-    reaction: AmplifyingReaction | None = None
+    reaction: HitReaction | None = None
+    reaction_coefficient: float | None = None
+    modifier_usages: list[BuffUsage] = field(default_factory=list)
 
 
 @dataclass
@@ -28,12 +31,12 @@ class HealingPhase:
     snapshots: dict[int, Any] = field(default_factory=dict)
 
 
-def party_handlers(request, hook=None):
+def party_handlers(request, hook=None, *, with_owner=False):
     from gi_simulator.extensions.registry import characters
     identities = {member.character.id for member in request.party}
     handlers = [(r.hooks(), r.character_id) for r in characters().values() if r.character_id in identities]
-    for handler, _ in sorted(handlers, key=lambda item: (item[0].order.get(hook, 100), item[1])):
-        yield handler
+    for handler, owner in sorted(handlers, key=lambda item: (item[0].order.get(hook, 100), item[1])):
+        yield (handler, owner) if with_owner else handler
 
 
 def dispatch_party_hook(request, hook, *args):

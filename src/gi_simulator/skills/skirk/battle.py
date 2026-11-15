@@ -111,7 +111,7 @@ def on_event(ctx, event):
     from gi_simulator.models.enums import Reaction
     from enka.enums.gi import Element
     if not isinstance(event, ReactionEvent): return
-    qualifies = event.reaction in (Reaction.FREEZE, Reaction.SUPERCONDUCT) or (
+    qualifies = event.reaction in (Reaction.FREEZE, Reaction.SUPERCONDUCT, Reaction.STELLAR_CONDUCT) or (
         event.reaction in (Reaction.SWIRL, Reaction.STELLAR_SWIRL, Reaction.CRYSTALLIZE) and Element.CRYO in event.elements)
     if not qualifies or not ctx.ready('rift') or ctx.member.character.ascension < 1: return
     ctx.gate('rift', 150)

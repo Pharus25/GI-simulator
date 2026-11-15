@@ -9,6 +9,7 @@ from .constellations import ConstellationResult
 from .damage import DamageBreakdown, DamageResult, SimulationRequest
 from .enemy import Enemy
 from .enums import Reaction, ScalingStat
+from .reactions import ReactionContext, ReactionModifier, ReactionContributor, ReactionDamageRequest, ReactionDamageResult
 from .skill import Skill
 from .healing import Healing, HealingRequest, HealingResult, TargetHealingResult
 from .actions import (
@@ -22,6 +23,7 @@ __all__ = [
     "ArtifactBuild", "ArtifactPiece",
     "Buff", "Character", "DamageBreakdown", "DamageResult", "Element", "Enemy",
     "Reaction", "ScalingStat", "SimulationRequest", "Skill",
+    "ReactionContext", "ReactionModifier", "ReactionContributor", "ReactionDamageRequest", "ReactionDamageResult",
     "Healing", "HealingRequest", "HealingResult", "ActionEffects", "ActionRequest",
     "ActionResult", "AppliedEffect", "HealingEffect", "PartyMember", "PeriodicEffect",
     "SkillAction", "TargetHealingResult",
@@ -55,6 +57,8 @@ from .battle import (
     ActionTiming, ActionCommand, Swap, Wait, Combo, Repeat, Rotation,
     ScheduledEvent, BattleRequest, BattleResult, BattleLog,
 )
+from .trace import BuffUsage
+__all__ += ['BuffUsage']
 __all__ += [
     'ActionTiming', 'ActionCommand', 'Swap', 'Wait', 'Combo', 'Repeat', 'Rotation',
     'ScheduledEvent', 'BattleRequest', 'BattleResult', 'BattleLog',

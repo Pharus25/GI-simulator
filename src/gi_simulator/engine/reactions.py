@@ -1,4 +1,4 @@
-"""Pure damage formulas for the supported amplifying reactions and shatter."""
+"""Pure formulas shared by single hits and timed reactions; no battle state."""
 from enka.enums.gi import Element
 
 from gi_simulator.models.enums import Reaction
@@ -78,6 +78,109 @@ def shatter_base_damage(level: int, mastery: float) -> float:
     Preserve the battle adapter's level-100 cap even though the table extends
     further. Shatter does not use skill damage bonuses, defense or critical hits.
     """
-    return SHATTER_MULTIPLIER * REACTION_LEVEL_BASE[min(level, MAX_REACTION_LEVEL) - 1] * (
-        1 + SHATTER_MASTERY_FACTOR * mastery / (SHATTER_MASTERY_OFFSET + mastery)
-    )
+    return transformative_base_damage(Reaction.SHATTER, level, mastery)
+
+
+def level_multiplier(level):
+    if type(level) is not int or level < 1:
+        raise ValueError('Reaction level must be a positive integer')
+    return REACTION_LEVEL_BASE[min(level, MAX_REACTION_LEVEL) - 1]
+
+
+def transformative_base_damage(reaction, level, mastery, bonus=0):
+    from gi_simulator.data.reaction_rules import REACTIONS
+    rule = REACTIONS[reaction]
+    if rule.family != 'transformative':
+        raise ValueError('Expected a transformative reaction')
+    return rule.multiplier * level_multiplier(level) * (1 + 16 * mastery / (2000 + mastery) + bonus)
+
+
+def additive_base_damage(reaction, level, mastery, bonus=0):
+    from gi_simulator.data.reaction_rules import REACTIONS
+    rule = REACTIONS[reaction]
+    if rule.family != 'additive':
+        raise ValueError('Expected an additive reaction')
+    return rule.multiplier * level_multiplier(level) * (1 + 5 * mastery / (1200 + mastery) + bonus)
+
+
+def crystallize_shield(level, mastery):
+    from gi_simulator.data.crystallize import SHIELD_LEVEL_BASE
+    level_multiplier(level)  # shared level validation
+    return SHIELD_LEVEL_BASE[min(level, 100) - 1] * (1 + (40 / 9) * mastery / (1400 + mastery))
+
+
+def modifier_totals(modifiers, reaction, origin, element):
+    names = ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'crit_rate', 'crit_damage', 'elevation')
+    matching = [m for m in modifiers if m.matches(reaction, origin, element)]
+    fixed_rates = [m.fixed_crit_rate for m in matching if m.fixed_crit_rate is not None]
+    fixed_damage = [m.fixed_crit_damage for m in matching if m.fixed_crit_damage is not None]
+    return {**{name: sum(getattr(m, name) for m in matching) for name in names},
+            'allow_crit': any(m.allow_crit for m in matching) or bool(fixed_rates or fixed_damage),
+            'fixed_crit_rate': sum(fixed_rates) if fixed_rates else None,
+            'fixed_crit_damage': max(fixed_damage) if fixed_damage else None}
+
+
+def _ranked_damage(contributions, critical, weights):
+    ranked = sorted(zip(contributions, critical),
+                    key=lambda item: (-(item[0].critical if item[1] else item[0].non_critical), item[0].source_id))
+    attribution = {c.source_id: (c.critical if crit else c.non_critical) * weight
+                   for (c, crit), weight in zip(ranked, weights)}
+    return sum(attribution.values()), ranked[0][1], attribution
+
+
+def calculate_reaction_damage(request):
+    """Compute exact expected ranked damage without consuming any RNG draws."""
+    from itertools import product
+    from gi_simulator.data.reaction_rules import REACTIONS
+    from gi_simulator.models.reactions import ReactionContribution, ReactionDamageBreakdown, ReactionDamageResult
+    from .damage import resistance_multiplier, critical_results
+    from .buff_usage import reaction_usages
+    rule = REACTIONS[request.reaction]
+    special = rule.family in ('lunar', 'stellar')
+    coefficient = request.coefficient
+    if coefficient is None:
+        coefficient = 1 if request.origin == 'direct' and request.reaction == Reaction.STELLAR_SWIRL else rule.multiplier
+    contributions = []
+    for c in sorted(request.contributors, key=lambda c: c.source_id):
+        mods = modifier_totals(c.modifiers, request.reaction, request.origin, request.element)
+        mastery = (6 if special else 16) * c.mastery / (2000 + c.mastery)
+        base = c.base_damage if request.origin == 'direct' else level_multiplier(c.level)
+        outside = rule.family == 'stellar'
+        raw = (base * (1 if outside else coefficient) * max(0, 1 + mods['base_damage_bonus'])
+               * max(0, 1 + mastery + mods['damage_bonus']) + mods['additive_base_damage'])
+        if outside:
+            raw *= coefficient
+        res = resistance_multiplier(c.resistance)
+        noncrit = raw * max(0, 1 + mods['elevation']) * res * request.amplifying_multiplier * c.amplifying_multiplier
+        can_crit = special or mods['allow_crit']
+        critical_rate = (c.crit_rate if mods['fixed_crit_rate'] is None else mods['fixed_crit_rate']) + mods['crit_rate']
+        critical_damage = max(0, (c.crit_damage if mods['fixed_crit_damage'] is None else mods['fixed_crit_damage']) + mods['crit_damage'])
+        rate, crit, _ = critical_results(noncrit, critical_rate if can_crit else 0, critical_damage if can_crit else 0)
+        contributions.append(ReactionContribution(source_id=c.source_id, non_critical=noncrit,
+            critical=crit, crit_rate=rate, crit_damage=critical_damage if can_crit else 0,
+            base_damage=base, mastery_bonus=mastery, resistance_multiplier=res,
+            modifiers={k: v for k, v in mods.items() if k != 'allow_crit' and v is not None},
+            buff_usages=reaction_usages(c, request, mods, can_crit=can_crit)))
+    weights = ([.6, .3, .05, .05] if special and request.origin == 'indirect' else [1.])[:len(contributions)]
+    expected = crit_probability = 0.
+    for outcomes in product((False, True), repeat=len(contributions)):
+        probability = 1.
+        for c, crit in zip(contributions, outcomes):
+            probability *= c.crit_rate if crit else 1 - c.crit_rate
+        amount, iscrit, _ = _ranked_damage(contributions, outcomes, weights)
+        expected += probability * amount
+        crit_probability += probability * iscrit
+    noncrit = _ranked_damage(contributions, [False] * len(contributions), weights)[0]
+    critical = _ranked_damage(contributions, [True] * len(contributions), weights)[0]
+    return ReactionDamageResult(non_critical=noncrit, critical=critical, expected=expected,
+        effective_crit_rate=crit_probability, effective_crit_damage=critical / noncrit - 1 if noncrit else 0,
+        contributions=contributions, breakdown=ReactionDamageBreakdown(reaction=request.reaction,
+            origin=request.origin, element=request.element, reaction_multiplier=coefficient,
+            amplifying_multiplier=request.amplifying_multiplier, weights=weights))
+
+
+def roll_reaction_damage(result, rng):
+    """Draw in stable contributor order, then rank realized outcomes."""
+    outcomes = [c.crit_rate > 0 and rng.random() < c.crit_rate for c in result.contributions]
+    amount, critical, attribution = _ranked_damage(result.contributions, outcomes, result.breakdown.weights)
+    return result.model_copy(update=dict(amount=amount, critical_hit=critical, attribution=attribution))

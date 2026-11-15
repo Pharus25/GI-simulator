@@ -164,7 +164,13 @@ def test_c2_source_current_attack_recipient_multipliers_and_consumption():
     addition = resolve_member_stats(req, 0)['attack'] * 2.4
     manual = calculate_damage(SimulationRequest(character=req.party[1].character, skill=req.action,
         buffs=active_buffs(req.party[1].buffs), additive_base_damage=addition, reaction=Reaction.MELT))
-    assert actual.damages[0] == manual
+    # A caller-supplied scalar has no character provenance. Compare every
+    # numerical result separately, and verify the real hook's source below.
+    assert actual.damages[0].model_dump(exclude={'buff_usages'}) == manual.model_dump(exclude={'buff_usages'})
+    usage = next(u for u in actual.damages[0].buff_usages if 'additive_base_damage' in u.values)
+    assert usage.values == {'additive_base_damage': addition}
+    assert usage.origin.owner_id == req.party[0].character.id
+    assert usage.recipient_id == req.party[1].character.id
     assert actual.damages[0].breakdown.additive_base_damage == addition
     assert actual.character_reports.get(10000112).c2_consumed == 1 and actual.character_states[10000112].c2_stacks == 4
     req.party[0].buffs.append(Buff(name='changed', flat_attack=200))
@@ -344,9 +350,13 @@ def test_constellations_combine_with_weapon_artifacts_and_shred():
     req.action = escoffier.cast_c6_followup()
     actual = calculate_action(req).damages[0]
     caster = req.party[0]
-    expected = calculate_damage(SimulationRequest(character=caster.character, constellation=6,
-        skill=escoffier.c6_followup(), weapon=caster.weapon, artifacts=caster.artifacts,
-        off_field=True, buffs=[*active_buffs(caster.buffs), *active_buffs(req.enemy_buffs)]))
+    # Unwrapping AppliedEffect must share the trace scope with calculation so
+    # the manual path preserves the same origins as calculate_action().
+    from gi_simulator.engine.action_log import TraceCollector, trace_scope
+    with trace_scope(TraceCollector()):
+        expected = calculate_damage(SimulationRequest(character=caster.character, constellation=6,
+            skill=escoffier.c6_followup(), weapon=caster.weapon, artifacts=caster.artifacts,
+            off_field=True, buffs=[*active_buffs(caster.buffs), *active_buffs(req.enemy_buffs)]))
     assert actual == expected
     assert actual.breakdown.resistance_multiplier > 1
     assert actual.breakdown.damage_bonus_multiplier > 1.7

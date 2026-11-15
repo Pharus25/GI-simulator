@@ -98,9 +98,26 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             if on_prepared is not None:
                 on_prepared(index, resolution, context)
             skill = resolution.skill
-            damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
             buff_trace = []
+            if skill.reaction_damage is not None:
+                from .reaction_runtime import build_reaction_request, prepare_reaction_damage, observe_reaction_damage
+                from gi_simulator.skills import resolve_damage_skill
+                direct_skill = resolve_damage_skill(skill, caster.character, caster.constellation)
+                direct = build_reaction_request(request, direct_skill.reaction_damage, direct_skill.element,
+                    {caster.character.id}, origin='direct', skill=direct_skill,
+                    coefficient=resolution.reaction_coefficient, extra_buffs=resolution.buffs)
+                prepared = prepare_reaction_damage(request, direct)
+                damage = prepared.result
+                prepared.commit(request, effects)
+                if on_resolved is not None:
+                    on_resolved(index, skill, damage, context)
+                damages.append(damage)
+                damage_logs.append(damage_buff_line(skill, damage, index, None, []))
+                observe_reaction_damage(request, caster.character.id, damage, effects)
+                continue
+            damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
             damage = calculate_damage(SimulationRequest(
+                modifier_usages=[*effects.damage_modifier_usages, *resolution.modifier_usages],
                 character=caster.character, skill=skill, buffs=[*damage_buffs, *resolution.buffs],
                 constellation=caster.constellation,
                 additive_base_damage=resolution.additive_base_damage,

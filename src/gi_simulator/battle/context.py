@@ -23,6 +23,15 @@ class BattleContext:
     def state(self): return self.world.character_states.get(self.owner)
     @property
     def active_id(self): return self.__battle.ids[self.world.active_index]
+    @property
+    def reaction_context(self): return self.__battle.elements.effects.context.model_copy(deep=True)
+    @property
+    def radiance(self):
+        from copy import deepcopy
+        return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))
+
+    def consume_verdant_dew(self, amount):
+        self.__battle.elements.effects.consume_resource(amount, owner=self.owner)
 
     def equipment_state(self):
         return self.world.equipment_states[self.owner].effect(self.extension)

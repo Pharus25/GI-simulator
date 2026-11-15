@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from enka.models.gi import Character
 
 from .base import StrictModel
-from .trace import TraceEntry, BuffOrigin
+from .trace import TraceEntry, BuffOrigin, BuffUsage
 from gi_simulator.catalog.references import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
@@ -14,7 +14,8 @@ from gi_simulator.equipment.models import EquipmentState
 from .events import CombatEvent, CombatStatus, StateEvent, EnergyEvent
 from .damage import DamageResult
 from .enemy import Enemy
-from .enums import AmplifyingReaction
+from .enums import HitReaction
+from .reactions import ReactionDamageResult
 from .skill import Skill
 from .healing import Healing, TargetHealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
@@ -118,7 +119,7 @@ class ActionRequest(StrictModel):
     enemy: Enemy = Field(default_factory=Enemy)
     enemy_buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     hit: bool = True
-    reaction: AmplifyingReaction | None = None
+    reaction: HitReaction | None = None
 
     @model_validator(mode='after')
     def validate_context(self):
@@ -253,6 +254,7 @@ class ActionEffects(StrictModel):
     report_log: list[str] = Field(default_factory=list)
     incoming_damage_multiplier: float = 1
     resource_multiplier: float = 0
+    damage_modifier_usages: list[BuffUsage] = Field(default_factory=list)
     damages: list[Skill] = Field(default_factory=list)
     healings: list[HealingEffect] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
@@ -276,7 +278,7 @@ class ActionResult(StrictModel):
     incoming_damage_after_reduction: float | None = None
 
     buff_log: list[str] = Field(default_factory=list)
-    damages: list[DamageResult] = Field(default_factory=list)
+    damages: list[DamageResult | ReactionDamageResult] = Field(default_factory=list)
     healings: list[TargetHealingResult] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)

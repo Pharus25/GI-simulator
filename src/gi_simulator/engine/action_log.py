@@ -6,7 +6,7 @@ from inspect import Parameter, signature
 import json
 from typing import Any, Literal
 
-from gi_simulator.models.trace import TraceEntry
+from gi_simulator.models.trace import TraceEntry, BuffUsage
 
 
 class TraceCollector:
@@ -164,6 +164,97 @@ def copy_buff_source(original, copied):
 
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
 
+VALUE_LABELS = {
+    'attack_percent': '攻击力', 'flat_attack': '固定攻击力', 'hp_percent': '生命值', 'flat_hp': '固定生命值',
+    'defense_percent': '防御力', 'flat_defense': '固定防御力', 'elemental_mastery': '元素精通',
+    'crit_rate': '暴击率', 'crit_damage': '暴击伤害', 'elemental_crit_damage': '元素暴击伤害',
+    'damage_bonus': '伤害加成', 'elemental_damage_bonus': '元素伤害加成',
+    'all_elemental_damage_bonus': '全元素伤害加成', 'resistance_shred': '敌人全抗降低',
+    'elemental_resistance_shred': '敌人元素抗性降低', 'defense_shred': '敌人防御降低',
+    'reaction_bonus': '增幅反应加成', 'talent_multiplier': '天赋倍率修正',
+    'additive_base_damage': '附加基础伤害', 'resource_multiplier': '资源附加倍率',
+    'reaction.damage_bonus': '反应伤害加成', 'reaction.base_damage_bonus': '反应基础提升',
+    'reaction.additive_base_damage': '反应附加基础伤害', 'reaction.crit_rate': '反应暴击率',
+    'reaction.crit_damage': '反应暴击伤害', 'reaction.elevation': '擢升',
+    'reaction.fixed_crit_rate': '固定反应暴击率', 'reaction.fixed_crit_damage': '固定反应暴击伤害',
+    'reaction.allow_crit': '允许反应暴击',
+}
+ELEMENT_LABELS = dict(pyro='火', hydro='水', cryo='冰', electro='雷', dendro='草', anemo='风', geo='岩', none='物理')
+REACTION_LABELS = dict(vaporize='蒸发', melt='融化', aggravate='超激化', spread='蔓激化',
+    overloaded='超载', electro_charged='感电', superconduct='超导', swirl='扩散', burning='燃烧',
+    bloom='绽放', hyperbloom='超绽放', burgeon='烈绽放', shatter='碎冰',
+    lunar_charged='月感电', lunar_bloom='月绽放', lunar_crystallize='月结晶',
+    stellar_conduct='星超导', stellar_swirl='星扩散')
+
+
+def format_buff_usage(usage, names=None):
+    """Shared atomic-action and battle rendering of detached numeric inputs."""
+    usage = usage if isinstance(usage, BuffUsage) else BuffUsage.model_validate(usage)
+    names = names if names is not None else getattr(_context.get()[0], 'names', {})
+    owner = usage.origin.owner_id
+    provider = names.get(owner, names.get(str(owner))) if owner is not None else None
+    if usage.origin.source == 'external':
+        provider = '外部输入' + (f'（{provider}）' if provider else '')
+    else:
+        provider = provider or usage.origin.source
+    values = []
+    for key, value in usage.values.items():
+        label = VALUE_LABELS.get(key, key)
+        if key.startswith('elemental_') and key != 'elemental_mastery' and usage.element:
+            label = label.replace('元素', ELEMENT_LABELS.get(usage.element, usage.element))
+        if key == 'talent_multiplier':
+            amount = f'×{value:g}'
+        elif key == 'reaction.allow_crit':
+            amount = '是' if value else '否'
+        elif key in FLAT_FIELDS or key in ('additive_base_damage', 'reaction.additive_base_damage'):
+            amount = f'{value:+g}'
+        else:
+            amount = f'{value * 100:+g}%'
+        values.append(f'{label} {amount}')
+    timing = ' [锁定快照]' if usage.timing == 'snapshot' else ''
+    category = ' [本击修正]' if usage.category == 'modifier' else ''
+    return f'{provider} / {usage.name}{timing}{category}：' + '；'.join(values)
+
+
+def format_attacks(entries, names=None):
+    """One header per booked damage, including ranked reaction contributions."""
+    names = names or {}
+    def name(owner):
+        return names.get(owner, names.get(str(owner), f'角色({owner})'))
+    lines = []
+    for entry in entries:
+        if entry.kind != 'damage':
+            continue
+        details = entry.details
+        element = ELEMENT_LABELS.get(details.get('element'), details.get('element', '元素未记录'))
+        hit = f" · 第{details['hit'] + 1}段" if 'hit' in details else ''
+        critical = '暴击' if details.get('critical') else '未暴击'
+        reaction = details.get('reaction')
+        skill = details.get('skill', '未知攻击')
+        skill_label = REACTION_LABELS.get(skill, skill)
+        suffix = f' · {REACTION_LABELS.get(reaction, reaction)}' if reaction and reaction != skill else ''
+        lines.append(f'[{entry.frame / 60:.3f}s / {entry.frame}帧] {name(entry.actor)} · '
+                     f"{skill_label}{hit} · {element}伤 · {critical}{suffix} · "
+                     f"伤害 {details.get('amount', 0):.6f}")
+        usages = details.get('buff_usages')
+        shares = details.get('attribution', {})
+        if len(shares) > 1:
+            # Preserve realized rank, with stable IDs for equal contributions.
+            for owner, amount in sorted(shares.items(), key=lambda item: (-item[1], int(item[0]))):
+                lines.append(f'  贡献者 {name(int(owner))}：{amount:.6f}')
+                selected = [u for u in usages or () if u['recipient_id'] == int(owner)]
+                lines.extend('    ' + format_buff_usage(u, names) for u in selected)
+                if not selected:
+                    lines.append('    Buff 明细未记录' if usages is None else '    本击 Buff：无')
+        elif usages is None:
+            lines.append('  Buff 明细未记录')
+        elif not usages:
+            lines.append('  本击 Buff：无')
+        else:
+            lines.append('  本击 Buff：')
+            lines.extend('    ' + format_buff_usage(u, names) for u in usages)
+    return '\n'.join(lines)
+
 
 def describe(buffs, fields, *, damage_type=None, element=None):
     entries = []
@@ -186,6 +277,18 @@ def describe(buffs, fields, *, damage_type=None, element=None):
 
 
 def damage_buff_line(skill, result, index, reaction, buff_trace):
+    from gi_simulator.models.reactions import ReactionDamageResult
+    if isinstance(result, ReactionDamageResult):
+        usages = [u for c in result.contributions for u in c.buff_usages or ()]
+        details = '；'.join(format_buff_usage(u) for u in usages) or '无'
+        return f'伤害段 {index + 1}「{skill.name}」：{result.breakdown.reaction.value} 直接反应伤害；期望 {result.expected:g}；本击 Buff：{details}'
+    if result.buff_usages is not None:
+        details = '；'.join(format_buff_usage(u) for u in result.buff_usages) or '无'
+        if result.breakdown.additive_reaction_damage:
+            details += f'；反应加算基础伤害 {result.breakdown.additive_reaction_damage:g}'
+        if result.breakdown.effective_talent_level is not None:
+            details += f'；天赋等级 {result.breakdown.effective_talent_level}'
+        return f'伤害段 {index + 1}「{skill.name}」：{details}；实际倍率 {result.breakdown.skill_multiplier:.4%}'
     fields = [f'{skill.scaling_stat.value}_percent', f'flat_{skill.scaling_stat.value}',
               'crit_rate', 'crit_damage', 'elemental_crit_damage', 'damage_bonus',
               'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred']

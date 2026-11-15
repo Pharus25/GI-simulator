@@ -7,7 +7,7 @@ def expire_state(ctx, key, target):
     if not key.startswith('vodyanitsa.'): return False
     name = key.split('.', 1)[1]
     if name == 'radiance_extension':
-        ctx.assume('Radiance extension is reported as an external duration modifier; no unsupported Radiance actor is simulated.')
+        pass  # Automatic Radiance is owned by the shared reaction lifecycle.
     elif name.startswith('c4.') and name[3:].isdigit():
         expire_effect_in_place(ctx.world, 'c4', layer_id=int(name[3:]))
     else:

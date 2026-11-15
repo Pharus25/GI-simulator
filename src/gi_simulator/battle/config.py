@@ -22,11 +22,11 @@ def _read_config(path, model):
 def _read_run(path):
     path = Path(path).resolve()
     settings = _read_config(path, RunConfig)
-    for field in ('team', 'sequence', 'output', 'csv'):
+    for field in ('team', 'sequence', 'output', 'csv', 'text'):
         value = getattr(settings, field)
         if value is not None:
             setattr(settings, field, (path.parent / value).resolve())
-    outputs = [value for value in (settings.output, settings.csv) if value is not None]
+    outputs = [value for value in (settings.output, settings.csv, settings.text) if value is not None]
     if len(set(outputs)) != len(outputs) or set(outputs) & {path, settings.team, settings.sequence}:
         raise ValueError(f'{path}: output paths must be distinct from each other and input files')
     return settings
@@ -55,7 +55,7 @@ def _compile(settings):
     party = [PartyMember(**{name: getattr(member, name) for name in PartyMember.model_fields})
              for member in team.party]
     request = BattleRequest(party=party, rotations=[Rotation(steps=[Wait(frames=0)])],
-                            seed=settings.seed, detailed_log=settings.detailed_log,
+                            seed=settings.seed, detailed_log=settings.detailed_log, log_mode=settings.log_mode,
                             max_frames=settings.max_frames, max_events=settings.max_events, **team_values)
     talents = {member.character.id: member.talents for member in team.party}
     active = party[request.active_index].character.id
@@ -125,7 +125,8 @@ def run_battle_config(path: str | Path) -> BattleResult:
         print(f'valid={result.completed}')
     else:
         outputs = ((settings.output, result.model_dump_json(indent=2) + '\n', 'utf-8'),
-                   (settings.csv, result.to_csv(), 'utf-8-sig'))
+                   (settings.csv, result.to_csv(), 'utf-8-sig'),
+                   (settings.text, result.format_attacks() + '\n' if settings.text is not None else '', 'utf-8'))
         for destination, content, encoding in outputs:
             if destination is not None:
                 destination.parent.mkdir(parents=True, exist_ok=True)

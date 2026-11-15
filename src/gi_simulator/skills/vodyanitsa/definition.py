@@ -151,10 +151,10 @@ MECHANISMS = (
     {
         'id': 'character:vodyanitsa.stellar_modifier',
         'name': '星扩散强化',
-        'phase': 'on_event',
-        'condition': '星扩散伤害事件，按前后台、漩涡与命座状态判断',
+        'phase': 'prepare_reaction_damage / on_event',
+        'condition': '自动星扩散伤害或旧外部报告，按前后台、漩涡与命座状态判断',
         'effect': '领唱合唱附加基础伤害，二命增加暴伤，六命增加擢升',
-        'implementation': 'gi_simulator.skills.vodyanitsa.mechanics:describe_stellar_damage',
+        'implementation': 'gi_simulator.skills.vodyanitsa.mechanics:stellar_modifier',
     },
     {
         'id': 'character:vodyanitsa.window_expire',

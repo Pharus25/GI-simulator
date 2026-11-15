@@ -14,6 +14,10 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class CharacterHooks:
     order: dict[str, int] = field(default_factory=dict)
+    reaction_capabilities: Callable | None = None
+    prepare_reaction_damage: Callable | None = None
+    on_reaction_damage: Callable | None = None
+    on_reaction_state: Callable | None = None
     initialize: Callable[[ActionRequest], None] | None = None
     prepare_action: Callable[[ActionRequest, ActionEffects], None] | None = None
     validate_action: Callable[[ActionRequest, list[HitContext]], None] | None = None

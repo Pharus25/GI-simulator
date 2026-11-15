@@ -7,7 +7,10 @@ from enka.enums.gi import Element, FightPropType
 from enka.models.gi import Character
 
 from gi_simulator.engine.stats import fight_value, resolve_combat_stats
-from gi_simulator.engine.reactions import amplifying_multiplier
+from gi_simulator.engine.reactions import amplifying_multiplier, additive_base_damage, modifier_totals
+from gi_simulator.models.enums import Reaction
+from gi_simulator.models.reactions import ReactionDamageResult
+from .buff_usage import scaling_fields, modifier_usages, hit_modifier_usages
 from gi_simulator.models import (
     DamageBreakdown,
     DamageResult,
@@ -76,7 +79,7 @@ def _defense_multiplier(
     return attacker_factor / (attacker_factor + enemy_factor)
 
 
-def _resistance_multiplier(resistance: float) -> float:
+def resistance_multiplier(resistance: float) -> float:
     """Convert enemy resistance into its damage multiplier."""
     if resistance < 0:
         return 1 - resistance / 2
@@ -85,18 +88,23 @@ def _resistance_multiplier(resistance: float) -> float:
     return 1 / (4 * resistance + 1)
 
 
-def _critical_results(
+def critical_results(
     non_critical: float, crit_rate: float, crit_damage: float
 ) -> Tuple[float, float, float]:
     """Return effective crit rate, critical damage, and expected damage."""
-    effective_crit_rate = min(1.0, crit_rate)
+    effective_crit_rate = max(0.0, min(1.0, crit_rate))
     critical = non_critical * (1 + crit_damage)
     expected = non_critical * (1 + effective_crit_rate * crit_damage)
     return effective_crit_rate, critical, expected
 
 
+# Compatibility for callers of the original private helpers.
+_resistance_multiplier = resistance_multiplier
+_critical_results = critical_results
+
+
 @explained('calculate_damage')
-def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = None) -> DamageResult:
+def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = None) -> DamageResult | ReactionDamageResult:
     """Calculate one hit by resolving stats, multipliers, and crit outcomes."""
     from gi_simulator.skills import resolve_damage_skill, effective_talent_level
 
@@ -108,26 +116,47 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     resolved = resolve_combat_stats(
         character, request.buffs, weapon=request.weapon, artifacts=request.artifacts,
         equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type, element=skill.element,
-        usage_fields=[f'{skill.scaling_stat.value}_percent', f'flat_{skill.scaling_stat.value}',
+        usage_fields=None if skill.reaction_damage else [*sorted(scaling_fields(skill.scaling_stat.value)),
             'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred',
             'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage',
             *(['all_elemental_damage_bonus'] if skill.element != Element.NONE else []),
-            *(['elemental_mastery', 'reaction_bonus'] if request.reaction else [])])
+            *(['elemental_mastery'] if request.reaction else []),
+            *(['reaction_bonus'] if request.reaction in (Reaction.VAPORIZE, Reaction.MELT) else [])])
     buff_totals, stats = resolved.totals, resolved.stats
 
     # 2. Calculate the skill's raw damage before damage multipliers.
     scaling_value = _scaling_stat_value(skill, stats)
-    raw_damage = scaling_value * (skill.multiplier + request.resource_multiplier) * request.talent_multiplier + request.additive_base_damage
+    if skill.reaction_damage is not None:
+        from gi_simulator.models.reactions import ReactionDamageRequest
+        from gi_simulator.engine.reaction_runtime import contributor_from_snapshot
+        from gi_simulator.engine.reactions import calculate_reaction_damage
+        # Generic skill additions/bonuses do not become lunar/stellar modifiers.
+        direct = ReactionDamageRequest(reaction=skill.reaction_damage, element=skill.element, origin='direct',
+            contributors=[contributor_from_snapshot(character, resolved, request.enemy,
+                element=skill.element, base_damage=scaling_value * skill.multiplier,
+                scaling_stat=skill.scaling_stat.value)])
+        if buff_trace is not None:
+            buff_trace.extend(resolved.buffs)
+        return calculate_reaction_damage(direct)
+    reaction_mods = modifier_totals(buff_totals.get('reaction_modifiers', []), request.reaction, 'direct', skill.element)
+    additive = 0.
+    if request.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
+        required = Element.ELECTRO if request.reaction == Reaction.AGGRAVATE else Element.DENDRO
+        if skill.element != required:
+            raise ValueError(f'{request.reaction.value} requires a {required.name.lower()} hit')
+        additive = additive_base_damage(request.reaction, character.level, stats['elemental_mastery'], reaction_mods['damage_bonus'])
+    raw_damage = (scaling_value * (skill.multiplier + request.resource_multiplier) * request.talent_multiplier
+                  + request.additive_base_damage + additive)
 
     # 3. Resolve the shared damage, reaction, defense, and resistance multipliers.
     damage_bonus = _damage_bonus_multiplier(
         character, skill, buff_totals, stats
     )
     reaction = amplifying_multiplier(
-        request.reaction,
+        request.reaction if request.reaction in (Reaction.VAPORIZE, Reaction.MELT) else None,
         skill.element,
         stats["elemental_mastery"],
-        buff_totals.get("reaction_bonus", 0.0),
+        buff_totals.get("reaction_bonus", 0.0) + reaction_mods['damage_bonus'],
     )
     defense = _defense_multiplier(
         character.level,
@@ -159,12 +188,18 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     if buff_trace is not None:
         buff_trace.extend(resolved.buffs)
     return DamageResult(
+        buff_usages=[*resolved.buff_usages,
+            *(modifier_usages(buff_totals.get('reaction_modifiers', []), request.reaction, 'direct',
+                skill.element, character.id, reaction_mods, fields={'damage_bonus'}) if request.reaction else []),
+            *hit_modifier_usages(request, character.id)],
         non_critical=non_critical,
         critical=critical,
         expected=expected,
         effective_crit_rate=crit_rate,
         effective_crit_damage=stats["crit_damage"],
         breakdown=DamageBreakdown(
+            reaction=request.reaction,
+            additive_reaction_damage=additive,
             effective_talent_level=talent_level,
             resource_multiplier=request.resource_multiplier, talent_multiplier=request.talent_multiplier,
             additive_base_damage=request.additive_base_damage,

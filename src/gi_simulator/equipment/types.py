@@ -54,6 +54,13 @@ class EquipmentEffect:
     def collect_buffs(self, context: EquipmentContext) -> list[Buff]:
         return []
 
+    def prepare_reaction_damage(self, context, request, damage):
+        """Return per-contributor scoped modifiers without mutating inputs."""
+        return {}
+
+    def on_reaction_damage(self, context, request, event) -> EquipmentEffects:
+        return EquipmentEffects()
+
     def on_cast(self, context, request) -> EquipmentEffects:
         return EquipmentEffects()
 
