@@ -1,0 +1,387 @@
+# 角色、武器与圣遗物扩展指南
+
+本文供维护者和后续 agent 实现新内容时使用，依据当前仓库的注册表、计算接口和测试约定编写。所有路径均相对于项目根目录；接口发生变化时，应同步更新本文。
+
+**扩展的基本方式：新增独立机制模块，通过 `extensions/builtins.py` 注册，复用现有计算引擎；需要自动推进时间时，再接入 `BattleAdapter` 和动作帧数据。** 下载到上游数据、能加载基础面板，不等于已经实现战斗机制。
+
+## 1. 开始任务时先做什么
+
+1. 阅读 [README.md](README.md)、本文，以及目标机制最接近的已有实现。涉及战斗配置时读 [BATTLE.md](BATTLE.md)，涉及附着或反应时读 [docs/reactions.md](docs/reactions.md)。
+2. 检查工作区现有改动，确认目标的上游英文键、数值 ID、数据版本、参数含义和机制来源。
+3. 列出本次支持范围：基础属性、单段伤害/治疗、完整动作、突破天赋/命座、装备联动、按帧战斗、简化 JSON 手法。未实现部分须明确记录，不能用空 Hook 或默认触发伪装成完整支持。
+4. 先整理“条件 → 阶段 → 状态变化 → 效果 → 持续/冷却 → 验证用例”，再写代码。无法从数据确定的命中帧、ICD、触发限制需要查证或标明假设。
+5. 按后文对应类别实现，补测试、可执行示例和机制声明，最后重新生成机制文档。
+
+### 三个计算层级
+
+| 层级 | 入口 | 扩展时必须理解的边界 |
+| --- | --- | --- |
+| 单段计算 | `calculate_damage()` / `calculate_healing()` | 根据输入面板、技能和当前装备状态计算；不推进动作触发、队伍状态或时钟 |
+| 显式动作 | `calculate_action()` | 处理多段伤害、治疗、事件和状态；调用方提供触发资格并用 `apply_action_result()` 传递结果；没有时钟 |
+| 按帧战斗 | `simulate_battle()` | 调度动作、冷却、到期、周期效果、随机抽样和元素附着；复用动作机制，时间特例交给适配器 |
+
+当前 `simulate_battle()` 会为队伍每名成员查询角色注册，包括后台成员；仅有基础数据的角色不能直接当成完整战斗角色使用。显式动作队伍则可以包含未实现技能的面板来源角色。
+
+## 2. 目录与职责
+
+| 位置 | 职责 / 何时修改 |
+| --- | --- |
+| [catalog/characters.py](src/gi_simulator/catalog/characters.py) | 内置角色身份常量与 `BUILTIN_CHARACTERS`，统一英文键和角色 ID |
+| [extensions/registry.py](src/gi_simulator/extensions/registry.py) | `CharacterRegistration`、`EquipmentRegistration` 及注册 API；普通新增内容复用接口 |
+| [extensions/builtins.py](src/gi_simulator/extensions/builtins.py) | 内置实现的显式注册入口；新增角色、武器、套装在这里接入 |
+| [skills/](src/gi_simulator/skills/) | 每名角色一个包 |
+| [equipment/weapons/](src/gi_simulator/equipment/weapons/) | 每种武器一个包 |
+| [equipment/artifacts/](src/gi_simulator/equipment/artifacts/) | 每套圣遗物一个包；通用主副词条转换由 `stats.py`、`builds.py` 等负责 |
+| [data/](src/gi_simulator/data/) | 上游数据读取、资源路径、校验和缓存；不负责具体角色的战斗流程 |
+| [engine/](src/gi_simulator/engine/) | 通用面板、伤害、治疗、状态提交、事件及日志 |
+| [battle/](src/gi_simulator/battle/) | 通用战斗调度、配置和元素系统 |
+| [data/battle_timings.json](src/gi_simulator/data/battle_timings.json) | 内置动作帧、附着和周期参数，键为 `character_key.action_key` |
+| [src/gi_simulator/__init__.py](src/gi_simulator/__init__.py) | 顶层公开 API；需要公开新模型/辅助函数时添加导入和 `__all__` |
+| [tests/](tests/) / [examples/](examples/) | 机制验收与可执行用法 |
+
+每个具体内容按以下结构组织，参考已有包保持职责一致：
+
+```text
+<角色或装备包>/
+  __init__.py     包说明；不在导入时加载资源或执行模拟
+  definition.py  身份、语义参数映射、常量、MECHANISMS；角色还定义 DEFINITION
+  buffs.py       构造 Buff，记录来源；不在查询时触发或消耗机制
+  mechanics.py   有名字、可单独检查的业务规则
+  hooks.py       将业务规则接到引擎阶段，保持编排简洁
+  models.py      状态、显式输入、报告；无状态的实现不必虚构状态模型
+  validation.py  核对上游参数、描述和实现假设
+  actions.py     角色的 Skill / SkillAction 工厂；装备通常不需要
+  battle.py      有时间相关特例时提供 battle_adapter()
+```
+
+不要为每个新内容在伤害公式、调度器或公共状态模型中堆叠名称判断。现有接口确实不能表达新机制时，先定义通用能力、补跨实现测试，再接入具体内容。已有兼容字段不是新增字段的默认模板。
+
+## 3. 数据、命名与单位
+
+### 数据来源与校验
+
+- 运行环境要求 Python 3.12+，开发依赖使用 `python -m pip install -e ".[dev]"` 安装。
+- genshin-db 默认位于 `assets/genshindb/`；设置 `GI_SIMULATOR_ASSETS` 时，它指向资源父目录，数据位于其下的 `genshindb/`。通过 [data/paths.py](src/gi_simulator/data/paths.py) 解析，禁止写死本机路径。
+- 需要更新资源时运行 `python scripts/update_game_data.py --skip-enka`；需要复现固定版本时追加 `--genshindb-ref <已核对的提交 SHA>`。Enka 展柜资源另行按 README 准备。
+- 更新脚本自动发现并下载上游全部角色、武器、套装，无需给新内容手动增加下载清单。它先在暂存目录校验，成功后安装；不要绕过失败的机制校验。
+- 角色主要核对 `ChineseSimplified/characters/<key>.json`、`talents/<key>.json`、`constellations/<key>.json` 和 `stats/characters.json`、`stats/talents.json`、相关成长曲线。武器核对中文记录、`stats/weapons.json`、`curve/weapons.json`；套装核对中文套装记录。
+- 通过 `data.upstream.read_json()` 等现有读取器取值；校验函数必须使用传入的 `directory`，否则更新时可能误检旧安装数据。
+- 注册和模块导入不能读取资源。使用 `module.path:symbol` 延迟引用；不要在顶层调用 `load_character()`、读取 JSON 或把解析后的数据当作全局常量。
+- 上游可变数值使用数据读取；实现所需而上游未提供的常量集中放在 `definition.py`，注明依据。不要靠修改下载文件修补算法；确有基础数据错误时先评估现有 `data/character_corrections.json` 的修正方式，并补回归测试。
+
+角色基础属性加载允许数据中存在但未注册技能的角色；武器与圣遗物当前通过注册目录决定支持范围，只有资源文件仍不能直接作为受支持装备加载。
+
+### 标识
+
+| 标识 | 约定 |
+| --- | --- |
+| 上游键 | 使用已核对的规范英文键，如 `splendoroftranquilwaters`；不要用中文名当注册键 |
+| Python 包名 | 可使用可读的下划线名称或现有简称，如 `symphonist_of_scents`、`splendor`；通过注册表对应上游键 |
+| 角色身份 | 内置身份统一定义为 `CharacterIdentity`；定义、动作、状态所有者和注册必须一致 |
+| 装备限定键 | `weapon:<key>` 或 `artifact:<key>`，用于装备状态和触发输入 |
+| 机制 ID | `character:<key>.<rule>`、`weapon:<key>.<rule>`、`artifact:<key>.<rule>`，全局唯一 |
+| 效果/状态事件键 | 使用有归属的稳定键，如 `newrole.skill_window`；不要用无命名空间的通用名称碰撞其他机制 |
+
+角色状态/输入映射以角色 ID 为归属，装备状态位于 `equipment_states[owner_id].effects[qualified_key]`。用户入口接受的英文角色键通过 `CharacterId` / `resolve_character_id()` 统一转换，输出保持整数 ID；不要另做一套名称解析。
+
+### 单位
+
+- `Buff` 的百分比输入、`Skill.multiplier`、`Healing.multiplier` 使用百分点：`20` 表示 20%，`250` 表示 250%。固定生命、攻击、治疗量等使用绝对数值。
+- `DEFINITION.parameter()` / `named_parameter()` / `load_skill_parameters()` 保留上游单位：比例值通常为 `1.5` 表示 150%，固定值和秒数则仍为原值。只在比例进入百分点接口时乘 100。`DEFINITION.damage()` 已完成伤害倍率转换，不要重复转换。
+- 一些模型内部把百分点转换为小数比例。复用模型实例，复制时注意内部单位；不要假设所有 `model_dump()` 都能直接重新构造成输入模型。对外序列化按该模型的约定验证往返。
+- `AppliedEffect.duration`、`StateEvent.duration`、`PeriodicEffect.duration/interval` 使用秒；`ActionTiming` 的 `*_frames` 以及 `ctx.gate()` 使用帧。当前战斗固定 60 FPS。
+- 附着量使用 U；`None` 表示继承配置，显式 `0` 表示关闭对应附着，二者不可混用。
+
+## 4. 新增角色
+
+### 4.1 身份与技能定义
+
+在 `catalog/characters.py` 添加身份常量，并纳入 `BUILTIN_CHARACTERS`；内置模块引用该常量，不要在各文件重复填写 ID。角色 ID 与命座记录的 `id` 是不同字段，分别从上游核对。
+
+在 `skills/<key>/definition.py` 使用 `CharacterDefinition.for_character()`：
+
+- `components` 每个键代表一个伤害分量。多段攻击拆开声明，动作再组合，不把整个连段压成一个倍率。
+- 每个 `DamageComponent` 声明 `combat`、`parameter`、`element`、`scaling_stat` 和 `damage_type`。天赋倍率来自战技并不代表伤害类型一定是 `skill`，应按实际机制设置。
+- 治疗比例、固定治疗量及其他需要公开查询的参数放入 `extra_parameters`，业务代码用 `named_parameter()` 读取；不要为新角色改通用参数导出器。
+- 其他内部参数也集中映射为语义名。不要在业务函数中散布 `param7` 一类下标。
+- 明确 `talent_upgrades`：默认是战技 C3、爆发 C5，但存在相反或其他情况。固定倍率分量用 `fixed_multiplier` 与 `name`，不会参与上游天赋倍率导出。
+
+以下是结构骨架，`newrole`、`NEW_ROLE`、参数位置和数值均需替换成实际数据；不是可直接运行的完整角色：
+
+```python
+from gi_simulator.catalog.characters import NEW_ROLE
+from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
+
+DEFINITION = CharacterDefinition.for_character(
+    NEW_ROLE,
+    components={
+        'skill_initial': DamageComponent(
+            'combat2', 'param1', 'cryo', 'attack', 'skill'
+        ),
+    },
+    talent_upgrades={'combat2': 3, 'combat3': 5},
+    extra_parameters={'burst_heal_flat': ('combat3', 'param3')},
+)
+```
+
+### 4.2 动作、机制与状态
+
+`actions.py` 对单段公开 `DEFINITION.damage()`，对完整施放公开 `DEFINITION.action()`。例如 `skill_initial()` 返回 `Skill`，`cast_skill()` 返回动作键为 `skill` 的 `SkillAction`。
+
+`mechanics.build_effects(request)` 根据动作键返回 `ActionEffects`，用现有的伤害、治疗、周期、追加动作、状态与能量事件描述结果。不识别的动作应明确报错，不能返回空结果假装施放成功。
+
+完整动作通过 `DEFINITION.action_level(request, combat)` 处理基础等级、命座加级和队伍加级；已结算等级再构造分量时使用 `level_mode='final'`，避免重复加级。后续周期动作需要保留正确的基础/最终等级语义，不能每次 tick 重复叠加。
+
+持久状态定义在 `models.py`。需要固定角色所有者时继承 `OwnedCharacterState`，设置 `owner` 和 `source_id`；普通状态、输入、报告可继承 `StrictModel`。层数和次数使用明确边界与严格整数校验，例如 `Field(default=0, strict=True, ge=0, le=3)`。`StrictModel` 禁止多余字段，但不等于所有字段都自动采用严格类型。
+
+`hooks.combat_hooks()` 返回 `CharacterHooks`，仅填写需要的回调。注意：角色 Hook 按队伍分发，不能假设每次回调都是该角色施法。规则要核对施法者、前台、伤害类型、命座、突破等级与状态等条件。
+
+角色 Hook 接收引擎持有的请求副本，可以更新自身状态及效果累积器；不要污染用户传入的请求、其他观察者的事件或模块级变量。面板读取复用 `engine.member_stats.resolve_member_stats()` 等现有入口。
+
+### 4.3 注册
+
+在 `extensions/builtins.py::install()` 中添加注册。下面字段展示有状态、输入和报告的实现；不需要的字段删除或保留 `None`，不要引用不存在的占位模型：
+
+```python
+register_character(CharacterRegistration.for_character(
+    NEW_ROLE,
+    action_loader='gi_simulator.skills.newrole.mechanics:build_effects',
+    definition_loader='gi_simulator.skills.newrole.definition:DEFINITION',
+    hooks_loader='gi_simulator.skills.newrole.hooks:combat_hooks',
+    state_model='gi_simulator.skills.newrole.models:NewRoleState',
+    input_model='gi_simulator.skills.newrole.models:NewRoleInputs',
+    hit_input_model='gi_simulator.skills.newrole.models:NewRoleHitInputs',
+    report_model='gi_simulator.skills.newrole.models:NewRoleReport',
+    validate_data='gi_simulator.skills.newrole.validation:validate_data',
+    constellation_id=NEW_CONSTELLATION_RECORD_ID,
+    energy_max=NEW_ENERGY_MAX,
+    mechanisms_loader='gi_simulator.skills.newrole.definition:MECHANISMS',
+    battle_adapter_loader='gi_simulator.skills.newrole.battle:battle_adapter',
+))
+```
+
+`energy_max` 按真实能量机制填写；`0` 与 `None` 不等价。若适配器也设置能量上限，核对两处语义一致。注册键和同类 ID 不能重复。
+
+通用 `CharacterStates` / `CharacterInputs` / `CharacterHitInputs` / `CharacterReports` 会使用注册模型校验，不需要把每名新角色塞进硬编码 Union。若需要顶层公开新模型，再更新 `__init__.py` 的导入和 `__all__`。
+
+`validation.validate_data(directory)` 至少调用 `DEFINITION.validate_components(directory)`，并验证业务使用的额外数据和机制假设。命座描述加载与命座效果计算是两件事，不能只接入描述就宣称支持命座。
+
+## 5. 新增武器
+
+1. 新建 `equipment/weapons/<package>/`，按第 2 节划分文件。
+2. 在 `definition.py` 声明 `KEY`、`IDENTITY`、`SOURCE='weapon:<key>'`、被动参数语义、常量与 `MECHANISMS`。
+3. 在 `validation.py` 实现 `validate_passive(entry, rank)`。输入是上游 `r1`～`r5` 的单个精炼记录，返回本精炼的有序参数。校验数量、单位、描述和实现假设；已有 `weapons/validation.py` 提供百分比及文本检查工具，混合单位需自行明确解析。
+4. 在 `definition.py` 实现 `passive_summary(ranks)`，把同一组解析参数变成展示信息；它只描述被动，不执行触发。
+5. `hooks.py` 实现 `EquipmentEffect` 子类，调用 `mechanics.py` 的规则。只在 `collect_buffs()` 返回当前常驻/条件属性，在事件 Hook 处理触发。
+6. 有层数或窗口时添加状态，有需要调用方确认的资格时添加动作输入或逐段输入；有冷却、随机或到期需求时添加时间适配器。
+
+注册骨架如下，其中身份、中文名、武器类型、副属性和星级必须与上游记录一致：
+
+```python
+register_equipment(EquipmentRegistration(
+    kind='weapon', key='newweapon', identity=NEW_WEAPON_ID,
+    metadata=WeaponMetadata(
+        NEW_WEAPON_NAME, NEW_WEAPON_TYPE, NEW_MAIN_STAT, NEW_RARITY
+    ),
+    effect_loader='gi_simulator.equipment.weapons.new_weapon.hooks:NewWeapon',
+    passive_validator='gi_simulator.equipment.weapons.new_weapon.validation:validate_passive',
+    summary_builder='gi_simulator.equipment.weapons.new_weapon.definition:passive_summary',
+    mechanisms_loader='gi_simulator.equipment.weapons.new_weapon.definition:MECHANISMS',
+    # 按需添加 state_model / input_model / hit_input_model / battle_adapter_loader
+))
+```
+
+基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
+
+装备 Hook **不能直接修改 `context` 或 `request`**。复制自身状态后返回 `EquipmentEffects`：
+
+| 返回字段 | 用途 |
+| --- | --- |
+| `state_changes` | `StateChange(owner_id, qualified_key, new_state)`，替换该装备自己的子状态 |
+| `input_changes` | `InputChange(...)`，消费本次动作的输入资格，防止重复触发 |
+| `applied_effects` | 向指定角色或敌人施加 `AppliedEffect` |
+| `state_events` | 描述窗口激活、刷新、消耗和到期需求 |
+| `energy_events` | 描述恢复能量等效果 |
+
+避免替换装备持有者的整个 `EquipmentState`，否则会丢失其能量或其他装备状态。
+
+## 6. 新增圣遗物套装
+
+新建 `equipment/artifacts/<package>/`，声明身份和机制，并在 `definition.py` 定义 `ARTIFACT_RULES`。两类规则必须分清：
+
+- `automatic`：满足件数就常驻的属性，通用 `artifact_buffs()` 自动收集。每条包含 `pieces`、`stats`、`damage_types`；`stats` 使用 `Buff` 的输入字段和单位。
+- `manual`：动态条件效果的描述，含件数、属性、伤害类型及 `condition`。**这个声明本身不会执行触发**；实际效果必须由 `collect_buffs()` 或事件机制实现。按帧模式可以自动提供其触发资格，并非要求用户始终手填。
+
+四件套会同时获得符合件数的二件套常驻效果；有条件的四件套不能一律写进 `automatic`。也不要在 Hook 再次返回已由 `automatic` 计算的同一项属性。
+
+```python
+register_equipment(EquipmentRegistration(
+    kind='artifact', key='newset', identity=NEW_SET_ID,
+    min_pieces=4,
+    effect_loader='gi_simulator.equipment.artifacts.new_set.hooks:NewSet',
+    artifact_rules_loader='gi_simulator.equipment.artifacts.new_set.definition:ARTIFACT_RULES',
+    passive_validator='gi_simulator.equipment.artifacts.new_set.validation:validate_record',
+    mechanisms_loader='gi_simulator.equipment.artifacts.new_set.definition:MECHANISMS',
+    # 按需添加 state_model / input_model / hit_input_model / battle_adapter_loader
+))
+```
+
+`min_pieces` 是**动态装备 Hook 和适配器的启用门槛**，不控制 `automatic` 的逐条件数判断。只有四件套有动态机制时设为 4；二件套也需要监听事件时设为 2，再由业务规则区分二/四件效果。纯常驻套装可不提供 `effect_loader`，仍须注册规则和机制说明。
+
+`validate_record(data)` 核对套装描述及依赖的机制数值；`data/artifacts.py` 已做 ID、稀有度、描述字段与部位记录的基础校验。套装名称/ID 解析由注册目录生成，通常不需要修改通用配装解析器。
+
+新增套装不代表新增主副词条系统。`manual`、`rolls`、`totals` 和 Enka 导入最终复用 `ArtifactBuild`；主副词条总量不预先计入套装效果。
+
+## 7. 选对事件与生效阶段
+
+实现前阅读 [skills/hooks.py](src/gi_simulator/skills/hooks.py)、[equipment/types.py](src/gi_simulator/equipment/types.py) 及实际调度位置；声明的名字相似，不代表观察范围相同。
+
+| 需求 | 常用接入位置 |
+| --- | --- |
+| 查询当前增益 | 角色 `buffs`；装备 `collect_buffs` |
+| 施放触发 | 角色 `prepare_action`；施法者装备 `on_cast` |
+| 修改本次命中 | 角色 `before_hit`，通过 `HitResolution` 修改倍率、附加基础、Buff 等 |
+| 命中后触发 | 角色 `after_hit`；施法者装备 `on_hit` / `after_damage` |
+| 监听队伍伤害/治疗 | `on_party_damage` / `on_party_healing`，包含符合条件的后台观察者 |
+| 施法者装备的治疗触发 | `after_healing`，不要误当成每个受治疗者的武器都触发 |
+| 实际生命变化 | `on_health_events`，接收结算后的批量事件 |
+| 外部战斗事件 | `on_event`，按事件类型和来源判断 |
+| 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
+| 独立反应伤害 | `prepare_reaction_damage` / `on_reaction_damage`，参见反应文档 |
+
+必须遵守的结算约定：
+
+- 收集 Buff 是只读查询，可能在伤害、治疗、日志和面板展示中重复调用；不在其中叠层、扣次数、抽随机数或触发新效果。
+- 命中后的增益不能回溯修改本次已经算出的伤害；同一动作后续命中可以读取已提交的新状态。施放前就生效的增益要放在对应前置阶段，参考已有 `immediate_effects` 的用法。
+- `hit=False` 不产生该段命中通知；命中但伤害为零仍是命中。多段动作的 `hit_contexts` 必须与主伤害分量逐段对应。
+- `critical` 是实际/显式暴击结果，不能从期望伤害推断。纯动作接口需要的门控由输入模型确认，按帧模式由适配器提供。
+- `apply_action_result()` 传递状态和效果，并清除动作级输入、逐段输入及外部事件。只调用 `apply_effects()` 不会传递所有状态。
+- `AppliedEffect` 按来源、效果键、目标刷新；跨来源不能叠加的效果用 `exclusive_group` 和 `strength`。普通 `Buff` 不按同名去重。
+- 持续时间在显式动作接口只是描述。调用方要推进到期，`followups` 要用 `make_followup_request()` 逐项执行并传递结果，`periodic_effects` 也不自动产生 tick。
+- 最大生命值变化、治疗溢出、实际扣血复用现有健康结算流程，不要仅更新面板而遗漏血量同步。
+- 通用 Hook 的排序通过 `CharacterHooks.order` / `EquipmentEffect.hook_order` 表达；确有时序依赖时说明原因并测试，不依赖导入顺序碰巧正确。
+
+## 8. 接入按帧战斗、附着与简化配置
+
+### 时间适配器
+
+[battle/hooks.py](src/gi_simulator/battle/hooks.py) 的 `BattleAdapter` 提供可选回调。通过注册的 `battle_adapter_loader` 加载，每场战斗创建新实例；闭包状态不能跨战斗共享。
+
+- `prepare_inputs` / `prepare_hit`：把冷却或窗口判断转为已有动作/命中输入，交给原机制执行。
+- `sample_cast` / `roll_hit` 等：在合适阶段通过 `ctx.random()` 使用战斗 RNG，保证同种子可复现。
+- `state_event` / `expire_state`：处理窗口和层数到期；仅当适配器确实接管该处理时按接口返回 `True`，否则让其他适配器继续处理。
+- `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
+- `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
+- `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
+
+使用 [BattleContext](src/gi_simulator/battle/context.py) 的 `ready/gate`、`schedule`、`version/current`、状态和周期接口。门控已按所有者与扩展隔离；不要另建全局计时器，也不要在适配器重新计算同一伤害或重复执行战斗 Hook。
+
+### 帧数据
+
+在 `data/battle_timings.json` 为用户动作和后台动作补充必要配置：
+
+1. 必需的 `duration_frames`、`hit_frames`；无伤害动作使用空命中列表，不用缺省值掩盖缺失数据。
+2. 按机制设置施放效果、治疗、能量消耗、冷却、产球、动作衔接和可保留命中的时机。
+3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
+4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
+5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明依据及精度边界。不要凭空声称与游戏逐帧一致。
+
+实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错，不能仅开一个开关就宣称实现锁面板；新快照机制需额外设计和验证。
+
+### 反应与特殊资源
+
+复用 [docs/reactions.md](docs/reactions.md) 的能力、反应修正与资源接口。元素属性不能自动代表开启月/星反应；需要 `reaction_capabilities` 等明确声明。独立反应伤害有专用观察流程，不应再当普通命中重复通知或入账。
+
+### 简化 JSON 手法
+
+支持 `ActionCommand` 不一定就支持 `examples/battle.json` 风格的简化手法。当前 [battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 有显式动作名集合，用来选择普攻/战技/爆发天赋等级。
+
+优先沿用 `normal`、`normal_attack_N`、`charged_attack`、`skill`、`burst` 等已支持名称。确需用户直接填写新动作名时，补分类和配置测试；不要把伤害公式写进配置编译器。内部周期/追击动作不必全部暴露为用户指令。
+
+## 9. 机制说明与运行日志
+
+每个内置实现提供 `MECHANISMS`，每条包含 `id`、`name`、`phase`、`condition`、`effect`、`implementation`。`source` 由注册来源补充，`implementation` 使用能解析为可调用对象的 `module:function`。
+
+机制表是索引和说明，不执行条件表达式。必须同时实现真实规则；常驻效果、失败条件、消耗、刷新、到期和命座分支都应有相应说明。套装常驻项使用 `static_2pc` / `static_4pc` 可与通用收集日志保持一致。
+
+装备日志复用 [equipment/explanation.py](src/gi_simulator/equipment/explanation.py) 的 `explain()`、`collected()`、`effect_origin()`；角色参考已有 `record_rule()` 和 Buff 来源登记方式。持久 `AppliedEffect` 保存 `origin`，保证关闭追踪时创建的效果，在后续动作仍能识别来源。
+
+日志中的 `mechanism_id` 应与声明一致。记录未触发原因及关键状态变化；重复查询 Buff 只表示收集，不能伪装成再次获得效果。开启/关闭日志、格式化结果不能改变伤害、次数或 RNG 状态。
+
+完成后执行：
+
+```powershell
+python scripts/generate_mechanism_docs.py
+python scripts/generate_mechanism_docs.py --check
+```
+
+生成器管理 `docs/characters/`、`docs/weapons/`、`docs/artifacts/` 内的 Markdown，并清理这些目录中的过期文件。不要直接编辑生成结果或在这些目录存放手写指南；修改 `definition.py` 后重新生成。根目录的本文以及 `docs/reactions.md` 是手写文档。
+
+## 10. 测试与完成标准
+
+### 按机制选择验收用例
+
+| 范围 | 至少覆盖的关键行为 |
+| --- | --- |
+| 身份与数据 | 键/ID 一致，参数语义正确，技能等级边界，武器等级/突破/精炼，描述变化或缺字段时明确失败 |
+| 角色 | 单段与多段、伤害类型、基础/最终天赋等级、涉及的命座及突破门槛、前后台、合法与非法动作 |
+| 武器 | R1～R5 被动参数、常驻与条件效果、武器类型匹配、多人同武器状态隔离、非触发事件 |
+| 圣遗物 | 未达门槛/2件/4件、二件与四件组合、静态属性不重复、动态触发、队伍效果刷新/互斥 |
+| 时序 | 本段前/后、未命中、零伤害命中、多段资格消耗、冷却边界、独立层到期、刷新使旧到期任务失效、切人 |
+| 状态 | 输入请求不被修改，结果副本独立，动作结果可连续传递，临时输入被清除，状态/输入/报告 JSON 往返 |
+| 战斗 | 默认与覆盖帧、周期与追击、附着 ICD、能量/产球、同种子确定性、每场适配器状态独立 |
+| 可解释性 | 机制 ID 可解析、触发与未触发记录、Buff 来源、开启/关闭日志数值一致、生成文档同步 |
+
+用独立算式和明确状态断言验证结果，避免用同一待测函数计算“期望值”。新机制测试使用可复现的固定数据，不在测试中临时抓取最新上游。新增注册可能使现有测试枚举更多武器/套装，需同步相关 fixture；尤其套装别名解析会读取已注册套装记录，不能只补目标测试而忽略共享 fixture。
+
+动态注册测试参考 `tests/test_registration_extensions.py`：用 `monkeypatch` 复制并隔离注册表，防止污染其他测试。保留“导入和注册不读资源”的保证。部分既有集成测试依赖本地资源，缺数据时先按 README 准备，不把环境失败当机制通过。
+
+### 常用参考与命令
+
+| 扩展需求 | 优先参考 |
+| --- | --- |
+| 普通多段、治疗、命座 | `skills/escoffier/`、`tests/test_actions.py`、`tests/test_constellations.py` |
+| 形态、特殊资源、多段资格 | `skills/skirk/`、`tests/test_skirk.py` |
+| 血量联动、后台持续效果 | `skills/furina/`、`tests/test_furina.py` |
+| 反应能力、特殊事件 | `skills/vodyanitsa/`、`tests/test_reaction_engine.py` |
+| 常驻加成与治疗后被动 | `equipment/weapons/symphonist_of_scents/`、`tests/test_weapons.py` |
+| 生命变化叠层和到期 | `equipment/weapons/splendor/`、`tests/test_equipment_runtime.py` |
+| 暴击门控 / 切人效果 | `equipment/weapons/favonius/`、`equipment/weapons/thrilling_tales/` |
+| 静态套装与动态窗口 | `equipment/artifacts/golden_troupe/`、`tests/test_artifacts.py` |
+| 战技命中 / 反应触发套装 | `equipment/artifacts/tenacity/`、`equipment/artifacts/scroll/`、`tests/test_support_equipment.py` |
+| 通用扩展契约 | `tests/test_registration_extensions.py`、`tests/test_parameter_exports.py`、`tests/test_battle_adapters.py` |
+
+所有命令从项目根目录执行。先运行新增机制及相关测试，再运行公共契约检查，例如：
+
+```powershell
+python -m pytest -q tests/test_registration_extensions.py tests/test_character_catalog.py tests/test_parameter_exports.py tests/test_mechanism_catalog.py
+python -m pytest -q tests/test_shared_runtime.py tests/test_event_integration.py tests/test_battle_adapters.py tests/test_battle_config.py
+python scripts/generate_mechanism_docs.py --check
+```
+
+新增内置注册后，交付前运行完整回归 `python -m pytest -q`，因为目录枚举、资源校验与配装解析可能影响其他内容。运行新建的 `examples/<key>.py`（使用 `python -m examples.<key>`）以及涉及的战斗配置，确认实际入口可用。不要仅以 `import` 成功或总伤害大于零作为验收。
+
+### 交付检查清单
+
+- [ ] 已确认上游身份、参数、数据版本和机制来源；未知数据或简化假设已说明。
+- [ ] 按职责拆分模块，完成内置注册；导入不读资源，无新增全局战斗状态。
+- [ ] 单段、动作、装备联动及本次承诺的命座/天赋实现完整，百分比和等级只转换一次。
+- [ ] 持久状态、临时输入、效果来源及事件时机正确，未重复结算常驻属性或反应伤害。
+- [ ] 若承诺战斗支持，已补帧数据、适配器、到期/冷却/附着，以及必要的简化动作分类。
+- [ ] 已补固定数据与有判别力的测试，相关检查和完整回归通过；无法运行的检查说明原因。
+- [ ] 已提供可运行示例、更新 README 的支持范围及必要公开导出。
+- [ ] 已更新 `MECHANISMS` 并重新生成文档，`--check` 通过。
+- [ ] 交付说明列出新增能力、验证结果、尚未支持部分和精度边界。
+
+## 11. 可复用的 agent 任务描述
+
+```text
+请先阅读根目录 EXTENDING.md、README.md，以及目标最接近的已有实现。
+本次新增：<角色 / 武器 / 圣遗物名称与上游键>。
+范围：<命座 / 精炼 / 单段 / 动作 / 按帧战斗 / 简化 JSON 支持要求>。
+数据依据：<固定上游版本、机制资料、帧数据来源；未知项明确列出>。
+
+沿用 extensions 注册、现有状态和事件接口，实现独立模块；通过
+BattleAdapter 接入时间行为。补充验证、固定 fixture、相关测试和可运行示例，
+更新机制声明及生成文档。完成后说明测试结果、未支持内容和假设。
+```

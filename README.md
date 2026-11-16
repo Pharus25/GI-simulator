@@ -1,5 +1,7 @@
 # GI Simulator
 
+开发扩展请先阅读根目录的 [角色、武器与圣遗物扩展指南](EXTENDING.md)，其中包含模块职责、注册方式、事件与时间适配、数据校验及验收清单，供维护者和后续 agent 使用。
+
 按帧战斗支持七元素附着、普通反应、三种月反应与星超导/星扩散，包含共存附着、持续伤害、草原核、反应资源及多人贡献结算。配置说明见 [BATTLE.md](BATTLE.md)，规则、公式与角色接入接口见 [元素反应文档](docs/reactions.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。运行 `python -m examples.reactions` 可执行普通、草、月、星四组示例。
 
 按帧战斗支持独立队伍配装和简洁动作顺序配置。在 IDE 中直接运行 `scripts/run_battle.py`，自动读取 `examples/battle.run.json`；手法写在 `examples/battle.json`，配装与天赋写在 `examples/battle.team.json`。模拟器自动切人并读取内置动作帧，输出位置、随机种子和日志开关在运行配置中设置。使用方法和精度边界见 [BATTLE.md](BATTLE.md)。
