@@ -235,14 +235,3 @@ class BattleResult(StrictModel):
         """Render stored hit snapshots only; never re-evaluate combat state."""
         from gi_simulator.engine.action_log import format_attacks
         return format_attacks(self.logs, self.character_names)
-
-    def to_csv(self):
-        import csv, io, json
-        output = io.StringIO(newline='')
-        writer = csv.writer(output)
-        writer.writerow(['frame', 'seconds', 'sequence', 'kind', 'actor', 'rotation', 'details'])
-        for entry in self.logs:
-            writer.writerow([entry.frame, entry.frame / 60, entry.sequence, entry.kind,
-                             entry.actor, entry.rotation,
-                             json.dumps(entry.details, ensure_ascii=False, sort_keys=True)])
-        return output.getvalue()

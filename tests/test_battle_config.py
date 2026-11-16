@@ -258,18 +258,15 @@ def test_configured_talents_use_existing_constellation_progression(tmp_path, con
 
 
 def test_outputs_seed_logging_and_validation_only(tmp_path, capsys):
-    run = config_files(tmp_path, output='../results/result.json', csv='../results/events.csv', seed=123)
+    run = config_files(tmp_path, output='../results/result.json', seed=123)
     result = run_battle_config(run)
     assert result.completed
     output = (tmp_path / 'results/result.json').read_text(encoding='utf-8')
     assert BattleResult.model_validate_json(output).model_dump() == result.model_dump()
-    csv_output = (tmp_path / 'results/events.csv').read_text(encoding='utf-8-sig')
-    assert csv_output.splitlines()[0] == 'frame,seconds,sequence,kind,actor,rotation,details'
     assert 'error_path' not in json.loads(output)
     assert all('path' not in entry for entry in json.loads(output)['logs'])
-    assert 'sequence.json' not in output + csv_output and '/steps/' not in output + csv_output
+    assert 'sequence.json' not in output and '/steps/' not in output
     output_before = (tmp_path / 'results/result.json').read_bytes()
-    csv_before = (tmp_path / 'results/events.csv').read_bytes()
     settings = json.loads(run.read_text())
     settings.update(validate_only=True, detailed_log=False)
     write_json(run, settings)
@@ -278,7 +275,6 @@ def test_outputs_seed_logging_and_validation_only(tmp_path, capsys):
     assert validated.total_damage == result.total_damage
     assert validated.final_state == result.final_state
     assert (tmp_path / 'results/result.json').read_bytes() == output_before
-    assert (tmp_path / 'results/events.csv').read_bytes() == csv_before
     assert 'valid=True' in capsys.readouterr().out
 
 
@@ -288,16 +284,16 @@ def test_output_cannot_overwrite_inputs(tmp_path):
         run_battle_config(run)
 
 
-def test_attack_json_csv_text_and_validate_only(tmp_path, capsys):
-    run = config_files(tmp_path, output='../results/result.json', csv='../results/attacks.csv',
+def test_attack_json_text_and_validate_only(tmp_path, capsys):
+    run = config_files(tmp_path, output='../results/result.json',
                        text='../results/attacks.txt', log_mode='attacks', detailed_log=False,
                        party=[{'character': 'escoffier', 'buffs': [{'name': 'test attack', 'attack_percent': 20}]}])
     result = run_battle_config(run)
     assert result.completed and all(e.kind == 'damage' for e in result.logs)
     folder = tmp_path / 'results'
-    paths = [folder / name for name in ('result.json', 'attacks.csv', 'attacks.txt')]
-    assert paths[2].read_text(encoding='utf-8') == result.format_attacks() + '\n'
-    assert 'test attack' in paths[2].read_text(encoding='utf-8')
+    paths = [folder / name for name in ('result.json', 'attacks.txt')]
+    assert paths[1].read_text(encoding='utf-8') == result.format_attacks() + '\n'
+    assert 'test attack' in paths[1].read_text(encoding='utf-8')
     assert '+20%' in result.format_attacks()
     assert BattleResult.model_validate_json(paths[0].read_text(encoding='utf-8')).model_dump() == result.model_dump()
     before = [path.read_bytes() for path in paths]

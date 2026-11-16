@@ -22,11 +22,11 @@ def _read_config(path, model):
 def _read_run(path):
     path = Path(path).resolve()
     settings = _read_config(path, RunConfig)
-    for field in ('team', 'sequence', 'output', 'csv', 'text'):
+    for field in ('team', 'sequence', 'output', 'text'):
         value = getattr(settings, field)
         if value is not None:
             setattr(settings, field, (path.parent / value).resolve())
-    outputs = [value for value in (settings.output, settings.csv, settings.text) if value is not None]
+    outputs = [value for value in (settings.output, settings.text) if value is not None]
     if len(set(outputs)) != len(outputs) or set(outputs) & {path, settings.team, settings.sequence}:
         raise ValueError(f'{path}: output paths must be distinct from each other and input files')
     return settings
@@ -125,7 +125,6 @@ def run_battle_config(path: str | Path) -> BattleResult:
         print(f'valid={result.completed}')
     else:
         outputs = ((settings.output, result.model_dump_json(indent=2) + '\n', 'utf-8'),
-                   (settings.csv, result.to_csv(), 'utf-8-sig'),
                    (settings.text, result.format_attacks() + '\n' if settings.text is not None else '', 'utf-8'))
         for destination, content, encoding in outputs:
             if destination is not None:

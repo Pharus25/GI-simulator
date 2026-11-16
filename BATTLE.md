@@ -8,17 +8,17 @@
 
 | 文件 | 用户填写的内容 |
 | --- | --- |
-| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、明细文件 `csv`、文本文件 `text`、`seed`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
+| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、文本文件 `text`、`seed`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
 | `examples/battle.team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
 | `examples/battle.json` | 角色动作顺序、重复次数和主动等待秒数 |
 
-运行配置里的相对路径以运行配置文件所在目录为基准。示例输出到 `.cache/battle/result.json`、`.cache/battle/events.csv` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`csv`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，三个输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
+运行配置里的相对路径以运行配置文件所在目录为基准。示例默认输出 `.cache/battle/result.json` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，所有输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
 
-`seed` 默认 0。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果，CSV 仅有表头。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+`seed` 默认 0。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
 
 ### 只看攻击与本击 Buff
 
-在运行配置中添加 `"log_mode": "attacks"` 和 `"text": "../.cache/battle/attacks.txt"`。示例配置已启用；旧配置不会自动改成精简模式。JSON 的 `logs` 和 CSV 每条记录对应一次实际对敌伤害，包含零伤害、后台攻击、感电/燃烧、草原核及月/星反应；未命中、取消、无伤害施放、治疗和附着变化不单独列出。错误仍保存在结果顶层。
+在运行配置中添加 `"log_mode": "attacks"` 和 `"text": "../.cache/battle/attacks.txt"`。示例配置已启用；旧配置不会自动改成精简模式。JSON 的 `logs` 中每条记录对应一次实际对敌伤害，包含零伤害、后台攻击、感电/燃烧、草原核及月/星反应；未命中、取消、无伤害施放、治疗和附着变化不单独列出。错误仍保存在结果顶层。
 
 Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(request)`，再调用 `print(result.format_attacks())`。格式化只读取已保存的数据，不调用技能或消耗次数。`full` 模式同样可用此方法获得攻击视图；`none` 模式返回空字符串，文本文件仅有换行。控制台运行脚本仍只打印原有汇总。
 
@@ -26,7 +26,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 只列经过类型、元素、反应范围和互斥筛选后实际进入公式的输入，不估算某个 Buff 单独增加的伤害。角色基础面板、武器基础属性和圣遗物主副词条不重复列为增益；装备被动和套装效果仍列出。敌方减抗、减防包含在本击记录中。附加基础伤害、天赋倍率和资源倍率标记为“本击修正”。命中后获得的增益仅影响下一次结算；感电/燃烧的进攻来源标记“锁定快照”，实际动态读取的抗性仍来自伤害发生时。
 
-多人反应只输出一次总伤害，随后按实际归属列出贡献者及各自 Buff；贡献金额合计等于该次总伤害。可执行示例：`python -m examples.attack_logs`（自定义攻击演示，不代表角色实际技能）。
+多人反应只输出一次总伤害，随后按实际归属列出贡献者及各自 Buff；贡献金额合计等于该次总伤害。运行 `python -m examples.battle` 会按运行配置写出完整结果和攻击文本。
 
 ```text
 [0.000s / 0帧] 爱可菲 · demo.cryo · 第1段 · 冰伤 · 未暴击 · 伤害 187.276672
@@ -68,7 +68,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `provisional` 暂定值标记。`default.dash`、`default.jump` 提供通用动作，`skirk.dash` 和 `furina.skill_pneuma` 提供专属时序。数据随 Python 包发布。`battle/timing.py` 统一负责按需加载、模型校验、缓存、选择时序和合并覆盖值；导入包时不读取帧表，首次实际使用时才加载。修改数据后建议重启模拟进程；开发和测试中也可调用 `load_battle_timings.cache_clear()`，让后续查询重新加载，但不会修改已构造的命令或已排定的事件。相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
 
-`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 默认直接读取这三份配置，不覆盖命座。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。每人使用30条平均档副词条，具体条数保存在配装的 `roll_counts` 中。
+`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 通过 `run_battle_config()` 读取这三份配置并写入结果文件。命座统一在 `examples/battle.team.json` 的 `party[].constellation` 中配置，代码不再提供覆盖参数。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。每人使用30条平均档副词条，具体条数保存在配装的 `roll_counts` 中。
 
 | 角色 | 等级／命座 | 武器 | 四件套 | 沙／杯／冠 | 30条副词条分配 |
 |---|---|---|---|---|---|
@@ -288,7 +288,7 @@ python scripts/generate_mechanism_docs.py --check
 
 `Rotation(repeat=2)` 重复流程；也可在 `rotations` 中分别填写首轮与后续轮次。跨轮保留当前血量、能量、冷却、增益、附着和后台效果。伤害在发生时计入正在执行的轮次，同时保留原始施放帧。同帧先于新轮次指令处理的事件计入前一轮。最后一轮结束即停止，队列中的未来事件不自动延长战斗。
 
-结果包含完成状态、错误、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。多人反应按加权贡献分摊角色统计，总伤害只计一次。`reaction_outputs` 保存晶片护盾、潜在自伤与资源输出，关闭详细日志仍保留；`final_state.reactions` 保存反应最终状态。JSON 和 CSV 均不导出手法配置中的指令位置。CSV 的列为 `frame,seconds,sequence,kind,actor,rotation,details`。最终状态用于检查结果，不是可直接恢复事件队列的存档。
+结果包含完成状态、错误、总伤害、DPS、角色/技能伤害及占比、各轮统计、事件明细、最终状态和时序假设。多人反应按加权贡献分摊角色统计，总伤害只计一次。`reaction_outputs` 保存晶片护盾、潜在自伤与资源输出，关闭详细日志仍保留；`final_state.reactions` 保存反应最终状态。JSON 不导出手法配置中的指令位置。最终状态用于检查结果，不是可直接恢复事件队列的存档。
 
 ```python
 from pathlib import Path
@@ -297,7 +297,7 @@ Path("request.json").write_text(request.model_dump_json(indent=2), encoding="utf
 restored = BattleRequest.model_validate_json(Path("request.json").read_text(encoding="utf-8"))
 Path("result.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
 assert BattleResult.model_validate_json(result.model_dump_json()).model_dump() == result.model_dump()
-Path("events.csv").write_text(result.to_csv(), encoding="utf-8-sig")
+Path("attacks.txt").write_text(result.format_attacks(), encoding="utf-8")
 ```
 
 战斗配置序列化采用构造器输入单位，例如倍率 200、暴击率增益 20；与旧伤害结果中的比值输出区分。角色可写名字，或写 `{id, level, ascension, stats}`；导入 Enka 装备仍使用既有的转换接口，角色和武器/圣遗物分开配置。

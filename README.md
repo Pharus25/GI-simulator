@@ -423,7 +423,7 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 `calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益，以及状态变化、新效果和回能事件。基础面板与武器基础属性不作为 Buff 重复列出。
 
-战斗日志支持 `BattleRequest.log_mode="attacks"`，只记录每段对敌伤害和实际使用的 Buff，包含独立反应伤害。JSON、CSV 使用同一份记录，`result.format_attacks()` 返回可读文本；运行配置可用 `text` 指定文本文件。`full` 保留完整事件，`none` 关闭事件日志；不填写 `log_mode` 时保持旧 `detailed_log` 行为。详见 [攻击日志配置与示例](BATTLE.md#只看攻击与本击-buff)。
+战斗日志支持 `BattleRequest.log_mode="attacks"`，只记录每段对敌伤害和实际使用的 Buff，包含独立反应伤害。JSON 保存这些记录，`result.format_attacks()` 返回可读文本；运行配置可用 `text` 指定文本文件。`full` 保留完整事件，`none` 关闭事件日志；不填写 `log_mode` 时保持旧 `detailed_log` 行为。详见 [攻击日志配置与示例](BATTLE.md#只看攻击与本击-buff)。
 
 普通伤害结果的 `buff_usages` 和反应贡献者的同名字段保存独立 `BuffUsage` 快照，包含来源、受益角色、实际字段值与锁定/实时标记；不会读取命中后的状态来回填。基础面板、武器基础属性和圣遗物主副词条不重复列出，装备被动与套装增益保留。旧结果缺少快照时显示“Buff 明细未记录”。
 

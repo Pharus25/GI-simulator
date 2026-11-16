@@ -1,6 +1,4 @@
 import copy
-import csv
-import io
 import json
 import pytest
 from gi_simulator import (BattleRequest,simulate_battle,validate_battle,ActionCommand,ActionTiming,Combo,Wait,Rotation,
@@ -66,7 +64,6 @@ def test_invalid_schedule(steps,text):
     assert errors and text.lower() in errors[0].lower()
     out=simulate_battle(r)
     assert 'rotations/' not in out.model_dump_json()
-    assert 'rotations/' not in out.to_csv()
 
 
 def test_persistent_hits_cross_combo_boundary_and_final_stop():
@@ -85,7 +82,6 @@ def test_cancel_future_hits():
     cancelled = [e for e in out.logs if e.kind == 'action_cancel']
     assert cancelled and all('source' not in e.details for e in cancelled)
     assert 'rotations/' not in out.model_dump_json()
-    assert 'rotations/' not in out.to_csv()
 
 
 def test_seed_and_logging_do_not_change_damage():
@@ -120,7 +116,7 @@ def test_cooldown_fails_at_instruction():
     assert sum(r['total_damage'] for r in out.rotations)==out.total_damage
 
 
-def test_json_roundtrip_and_csv():
+def test_json_roundtrip():
     from gi_simulator import Buff
     r=request([ActionCommand(action=Skill(name='custom',multiplier=123,element='cryo'),timing=ActionTiming(duration_frames=40,hit_frames=[20]))])
     r.party[0].buffs.append(Buff(name='bonus',crit_rate=50,elemental_damage_bonus={'cryo':20}))
@@ -130,11 +126,6 @@ def test_json_roundtrip_and_csv():
     data = json.loads(a.model_dump_json())
     assert 'error_path' not in data
     assert all('path' not in entry for entry in data['logs'])
-    reader = csv.DictReader(io.StringIO(a.to_csv()))
-    assert reader.fieldnames == ['frame', 'seconds', 'sequence', 'kind', 'actor', 'rotation', 'details']
-    rows = list(reader)
-    assert len(rows) == len(a.logs)
-    assert [json.loads(row['details']) for row in rows] == [entry['details'] for entry in data['logs']]
 
 
 def test_fractional_period_has_no_drift_and_expected_count():
@@ -376,7 +367,6 @@ def test_wait_only_combo_conflict_reports_without_crashing():
     assert not out.completed and 'total_frames' in out.error
     assert out.error_path == 'rotations/0[0]/0:wait/0'
     assert 'rotations/' not in out.model_dump_json()
-    assert 'rotations/' not in out.to_csv()
 
 
 def test_named_profile_and_swap_cancellation():
@@ -388,7 +378,6 @@ def test_named_profile_and_swap_cancellation():
     cancelled = [e for e in out.logs if e.kind == 'action_cancel']
     assert cancelled and all('source' not in e.details for e in cancelled)
     assert 'rotations/' not in out.model_dump_json()
-    assert 'rotations/' not in out.to_csv()
 
 
 def test_action_caster_validation_remains_enforced():

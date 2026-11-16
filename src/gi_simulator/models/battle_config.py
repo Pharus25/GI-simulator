@@ -79,7 +79,6 @@ class RunConfig(StrictModel):
     team: Path
     sequence: Path
     output: Path | None = None
-    csv: Path | None = None
     text: Path | None = None
     seed: int = Field(default=0, strict=True)
     detailed_log: bool = True

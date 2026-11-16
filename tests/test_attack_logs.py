@@ -1,7 +1,4 @@
 """Attack views reuse real hit inputs, including timed and ranked reactions."""
-import csv
-import io
-import json
 from dataclasses import replace
 
 import pytest
@@ -236,14 +233,12 @@ def test_zero_damage_kept_misses_and_non_damage_events_hidden():
     assert '本击 Buff：无' in out.format_attacks()
 
 
-def test_result_roundtrip_csv_and_legacy_missing_provenance():
+def test_result_roundtrip_and_legacy_missing_provenance():
     out = simulate_battle(request(log_mode='attacks', party=[dict(character='escoffier',
         buffs=[Buff(name='crit', crit_rate=20)])]))
     restored = BattleResult.model_validate_json(out.model_dump_json())
     assert restored.model_dump() == out.model_dump()
     assert restored.format_attacks() == out.format_attacks()
-    rows = list(csv.DictReader(io.StringIO(out.to_csv())))
-    assert [json.loads(row['details']) for row in rows] == [e.details for e in out.logs]
     old = BattleResult(logs=[BattleLog(frame=0, sequence=1, kind='damage', actor=ESCO,
         details={'skill': 'old hit', 'amount': 123})])
     assert 'Buff 明细未记录' in old.format_attacks()
