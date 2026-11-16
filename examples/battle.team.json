@@ -8,53 +8,12 @@
         "ascension": 6
       },
       "artifacts": {
-        "pieces": [
-          {
-            "slot": "flower",
-            "main_stat": "flat_hp",
-            "main_value": 4780.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "feather",
-            "main_stat": "flat_attack",
-            "main_value": 311.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "sands",
-            "main_stat": "energy_recharge",
-            "main_value": 51.8,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "goblet",
-            "main_stat": "hp_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "circlet",
-            "main_stat": "crit_rate",
-            "main_value": 31.1,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          }
-        ],
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "hp_percent",
+          "circlet": "crit_rate"
+        },
         "substats": {
           "hp_percent": 29.73,
           "crit_rate": 26.44,
@@ -63,13 +22,6 @@
         },
         "sets": {
           "scrolloftheheroofcindercity": 4
-        },
-        "mode": "rolls",
-        "roll_counts": {
-          "hp_percent": 6,
-          "crit_rate": 8,
-          "crit_damage": 8,
-          "energy_recharge": 8
         }
       },
       "weapon": {
@@ -93,53 +45,12 @@
         "ascension": 6
       },
       "artifacts": {
-        "pieces": [
-          {
-            "slot": "flower",
-            "main_stat": "flat_hp",
-            "main_value": 4780.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "feather",
-            "main_stat": "flat_attack",
-            "main_value": 311.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "sands",
-            "main_stat": "attack_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "goblet",
-            "main_stat": "cryo_damage_bonus",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "circlet",
-            "main_stat": "crit_damage",
-            "main_value": 62.2,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          }
-        ],
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "cryo_damage_bonus",
+          "circlet": "crit_damage"
+        },
         "substats": {
           "attack_percent": 9.91,
           "crit_rate": 26.44,
@@ -148,13 +59,6 @@
         },
         "sets": {
           "goldentroupe": 4
-        },
-        "mode": "rolls",
-        "roll_counts": {
-          "attack_percent": 2,
-          "crit_rate": 8,
-          "crit_damage": 5,
-          "energy_recharge": 15
         }
       },
       "weapon": {
@@ -178,64 +82,18 @@
         "ascension": 6
       },
       "artifacts": {
-        "pieces": [
-          {
-            "slot": "flower",
-            "main_stat": "flat_hp",
-            "main_value": 4780.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "feather",
-            "main_stat": "flat_attack",
-            "main_value": 311.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "sands",
-            "main_stat": "hp_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "goblet",
-            "main_stat": "hp_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "circlet",
-            "main_stat": "hp_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          }
-        ],
+        "mode": "manual",
+        "main_stats": {
+          "sands": "hp_percent",
+          "goblet": "hp_percent",
+          "circlet": "hp_percent"
+        },
         "substats": {
           "flat_hp": 5078.8,
           "hp_percent": 49.55
         },
         "sets": {
           "tenacityofthemillelith": 4
-        },
-        "mode": "rolls",
-        "roll_counts": {
-          "flat_hp": 10,
-          "hp_percent": 20
         }
       },
       "weapon": {
@@ -259,53 +117,12 @@
         "ascension": 6
       },
       "artifacts": {
-        "pieces": [
-          {
-            "slot": "flower",
-            "main_stat": "flat_hp",
-            "main_value": 4780.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "feather",
-            "main_stat": "flat_attack",
-            "main_value": 311.0,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "sands",
-            "main_stat": "attack_percent",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "goblet",
-            "main_stat": "cryo_damage_bonus",
-            "main_value": 46.6,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          },
-          {
-            "slot": "circlet",
-            "main_stat": "crit_damage",
-            "main_value": 62.2,
-            "rarity": 5,
-            "level": 20,
-            "original_set_id": null,
-            "substats": {}
-          }
-        ],
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "cryo_damage_bonus",
+          "circlet": "crit_damage"
+        },
         "substats": {
           "attack_percent": 39.64,
           "crit_rate": 33.05,
@@ -313,12 +130,6 @@
         },
         "sets": {
           "finaleofthedeepgalleries": 4
-        },
-        "mode": "rolls",
-        "roll_counts": {
-          "attack_percent": 8,
-          "crit_rate": 10,
-          "crit_damage": 12
         }
       },
       "weapon": {

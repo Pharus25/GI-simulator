@@ -57,10 +57,7 @@ def test_artifact_input_modes_produce_the_same_battle_and_roundtrip(tmp_path):
     mains = {'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_damage'}
     subs = {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
     manual = artifacts_from_stats(main_stats=mains, substats=subs, sets={'goldentroupe': 4})
-    pieces = [piece.model_dump() for piece in manual.pieces]
-    pieces[0]['substats'] = subs
     inputs = [
-        {'mode': 'pieces', 'pieces': pieces},
         {'mode': 'rolls', 'main_stats': mains, 'total_rolls': 30,
          'effective_stats': list(subs), 'weights': {'crit_rate': 1}},
         {'mode': 'totals', 'total_stats': {

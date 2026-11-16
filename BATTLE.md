@@ -68,14 +68,14 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `provisional` 暂定值标记。`default.dash`、`default.jump` 提供通用动作，`skirk.dash` 和 `furina.skill_pneuma` 提供专属时序。数据随 Python 包发布。`battle/timing.py` 统一负责按需加载、模型校验、缓存、选择时序和合并覆盖值；导入包时不读取帧表，首次实际使用时才加载。修改数据后建议重启模拟进程；开发和测试中也可调用 `load_battle_timings.cache_clear()`，让后续查询重新加载，但不会修改已构造的命令或已排定的事件。相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
 
-`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 通过 `run_battle_config()` 读取这三份配置并写入结果文件。命座统一在 `examples/battle.team.json` 的 `party[].constellation` 中配置，代码不再提供覆盖参数。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。每人使用30条平均档副词条，具体条数保存在配装的 `roll_counts` 中。
+`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 通过 `run_battle_config()` 读取这三份配置并写入结果文件。命座统一在 `examples/battle.team.json` 的 `party[].constellation` 中配置，代码不再提供覆盖参数。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。圣遗物使用简洁手动格式：`main_stats` 指定沙杯冠主词条，`substats` 填写五件副词条合计，`sets` 指定套装。加载时自动补齐五星满级花、羽和其他主词条，不再保存 `roll_counts`。
 
-| 角色 | 等级／命座 | 武器 | 四件套 | 沙／杯／冠 | 30条副词条分配 |
+| 角色 | 等级／命座 | 武器 | 四件套 | 沙／杯／冠 | 副词条合计 |
 |---|---|---|---|---|---|
-| 芙宁娜 | 90／2命 | 精5西风剑 | 烬城勇者绘卷 | 充能／生命／暴击 | 生命6、暴击8、暴伤8、充能8 |
-| 爱可菲 | 100／6命 | 精5香韵奏者 | 黄金剧团 | 攻击／冰伤／暴伤 | 攻击2、暴击8、暴伤5、充能15 |
-| 沃雅妮莎 | 90／0命 | 精5讨龙英杰谭 | 千岩牢固 | 生命／生命／生命 | 生命百分比10、固定生命20 |
-| 丝柯克 | 90／0命 | 精1苍耀 | 深廊终曲 | 攻击／冰伤／暴伤 | 攻击8、暴击10、暴伤12 |
+| 芙宁娜 | 90／6命 | 精5西风剑 | 烬城勇者绘卷 | 充能／生命／暴击 | 生命29.73%、暴击26.44%、暴伤52.84%、充能44.04% |
+| 爱可菲 | 100／6命 | 精5香韵奏者 | 黄金剧团 | 攻击／冰伤／暴伤 | 攻击9.91%、暴击26.44%、暴伤33.025%、充能82.575% |
+| 沃雅妮莎 | 90／6命 | 精5讨龙英杰谭 | 千岩牢固 | 生命／生命／生命 | 生命49.55%、固定生命5078.8 |
+| 丝柯克 | 90／6命 | 精1苍耀 | 深廊终曲 | 攻击／冰伤／暴伤 | 攻击39.64%、暴击33.05%、暴伤79.26% |
 
 每轮顺序：芙宁娜 E Q → 爱可菲 E Q → 沃雅妮莎 E → 丝柯克 E、五段普攻、Q、五段普攻、重击、五段普攻、闪避、五段普攻。这里的五段普攻是连续5次 `normal`，由姿态自动映射强化动作。每轮结束后显式等待4秒，再进入下一轮；第二轮也保留这一完整轮次的末尾等待。初始能量沿用默认满能量，循环中不补充外部能量或重置冷却。配装按默认种子0验证可完成两轮，未进行配装最优化。
 
@@ -87,23 +87,13 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 这些配装字典也可直接传给 Python 的 `build_artifacts()`；JSON 和各 `artifacts_from_*()` 便捷函数共用输入转换、属性校验与套装处理。
 
-逐件录入：每件填写部位、实际主词条值和副词条，默认五星20级；其他星级或等级显式填写 `rarity`、`level`。支持1至5件，不需要另填副词条总量。
+手动汇总：选择沙、杯、冠主词条，填写五件副词条合计（不含主词条）。花、羽和沙杯冠主词条均按五星满级自动生成。当前示例使用此格式。
 
 ```json
 {
-  "mode": "pieces",
-  "pieces": [
-    {"slot": "flower", "main_stat": "flat_hp", "main_value": 4780,
-     "substats": {"crit_rate": 10.5, "crit_damage": 21}},
-    {"slot": "feather", "main_stat": "flat_attack", "main_value": 311,
-     "substats": {"attack_percent": 10.5, "crit_damage": 21}},
-    {"slot": "sands", "main_stat": "attack_percent", "main_value": 46.6,
-     "substats": {"crit_rate": 10.5, "crit_damage": 21}},
-    {"slot": "goblet", "main_stat": "cryo_damage_bonus", "main_value": 46.6,
-     "substats": {"attack_percent": 10.5, "crit_rate": 7}},
-    {"slot": "circlet", "main_stat": "crit_damage", "main_value": 62.2,
-     "substats": {"attack_percent": 10.5, "crit_rate": 10.5}}
-  ],
+  "mode": "manual",
+  "main_stats": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+  "substats": {"crit_rate": 30, "crit_damage": 60},
   "sets": {"goldentroupe": 4}
 }
 ```
@@ -138,7 +128,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 }
 ```
 
-也兼容原有的“主词条＋副词条汇总”写法：`{"mode": "manual", "main_stats": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"}, "substats": {"crit_rate": 30}, "sets": {"goldentroupe": 4}}`，其中 `substats` 不含主词条。原有 `ArtifactBuild.model_dump()` 展开的配装 JSON 仍可加载。
+已有 `manual`、`rolls` 和 Enka 配装对象导出的展开 JSON 仍可加载。逐件手动填写的 `mode: "pieces"` 已移除；Enka 导入保留。
 
 若输入的是“圣遗物使攻击增加1197”这种已经换算的面板贡献，先用 Python 的 `artifacts_from_contributions(character=..., weapon=..., main_stats=..., contributions=...)` 转换，再将返回值的 `model_dump()` 放入 `artifacts`。转换结果只适用于对应角色基础属性与武器，完整用法见 [README](README.md#从圣遗物面板贡献转换)。
 

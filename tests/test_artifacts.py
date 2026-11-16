@@ -12,7 +12,7 @@ from enka.models.gi import Artifact, FightProp
 from gi_simulator import (
     ActionRequest, ArtifactBuild, ArtifactPiece, Buff, Healing, HealingRequest, PartyMember, SimulationRequest,
     Skill, apply_effects, artifacts_from_enka, artifacts_from_rolls, artifacts_from_stats,
-    artifacts_from_pieces, artifacts_from_totals,
+    artifacts_from_totals,
     build_artifacts, artifacts_from_contributions, load_weapon,
     calculate_action, calculate_damage, calculate_healing, fetch_enka_characters, load_character,
 )
@@ -75,9 +75,6 @@ def test_all_modes_agree_and_roundtrip_without_percent_conversion():
     assert automatic.substats == {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
     manual = artifacts_from_stats(main_stats=MAINS, substats=automatic.substats, sets={'黄金剧团': 4})
     imported = artifacts_from_enka(donor_for(manual), sets={15032: 4})
-    pieces = [piece.model_dump() for piece in manual.pieces]
-    pieces[0]['substats'] = manual.substats
-    individual = artifacts_from_pieces(pieces=pieces, sets={'黄金剧团': 4})
     totals = artifacts_from_totals(total_stats={
         'flat_hp': 4780, 'flat_attack': 311, 'attack_percent': 96.15,
         'cryo_damage_bonus': 46.6, 'crit_rate': 33.05, 'crit_damage': 128.25,
@@ -85,7 +82,7 @@ def test_all_modes_agree_and_roundtrip_without_percent_conversion():
     c = make_character()
     expected_hit = hit(manual)
     expected_heal = calculate_healing(HealingRequest(caster=c, target=c, healing=Healing(name='heal', multiplier=100), caster_artifacts=manual))
-    for config in (automatic, manual, imported, individual, totals):
+    for config in (automatic, manual, imported, totals):
         restored = ArtifactBuild.model_validate_json(config.model_dump_json())
         assert restored == config
         assert restored.to_display_dict()['stat_totals'] == pytest.approx(totals.total_stats)
@@ -100,12 +97,11 @@ def test_all_modes_agree_and_roundtrip_without_percent_conversion():
             assert mains['flat_attack'] == 311
 
 
-@pytest.mark.parametrize('mode', ['pieces', 'enka', 'manual', 'rolls', 'totals'])
+@pytest.mark.parametrize('mode', ['enka', 'manual', 'rolls', 'totals'])
 def test_shared_constructor_json_aliases_and_copies(mode):
     piece = ArtifactPiece(slot='flower', main_stat='flat_hp', main_value=4780,
                           substats={'crit_rate': 3.9})
     options = {
-        'pieces': dict(pieces=[piece.model_dump()]),
         'enka': dict(pieces=[piece.model_dump()]),
         'manual': dict(main_stats=MAINS, substats={'crit_rate': 3.9}),
         'rolls': dict(main_stats=MAINS, effective_stats=['crit_rate'], total_rolls=10),
@@ -120,7 +116,7 @@ def test_shared_constructor_json_aliases_and_copies(mode):
     assert build_artifacts({**raw, 'sets': {15032: 1}}) == config
     copied = build_artifacts(config)
     assert copied == config and copied is not config
-    if mode in ('pieces', 'enka'):
+    if mode == 'enka':
         assert config.substats == {'crit_rate': 3.9}
         copied.pieces[0].substats['crit_rate'] = 99
         assert config.pieces[0].substats['crit_rate'] == 3.9
@@ -131,24 +127,22 @@ def test_shared_constructor_json_aliases_and_copies(mode):
 def test_shared_constructor_revalidates_and_copies_piece_models():
     piece = ArtifactPiece(slot='flower', main_stat='flat_hp', main_value=4780,
                           substats={'crit_rate': 3.9})
-    config = build_artifacts({'mode': 'pieces', 'pieces': [piece]})
+    config = build_artifacts({'mode': 'enka', 'pieces': [piece]})
     piece.substats['crit_rate'] = float('nan')
     assert config.substats == {'crit_rate': 3.9}
     with pytest.raises(ValueError):
-        build_artifacts({'mode': 'pieces', 'pieces': [piece], 'substats': {'crit_rate': 3.9}})
+        build_artifacts({'mode': 'enka', 'pieces': [piece], 'substats': {'crit_rate': 3.9}})
 
 
 @pytest.mark.parametrize('substats', [
     {'flat_hp': 100},
     {'flat_attack': 20, 'hp_percent': 5, 'attack_percent': 5, 'crit_rate': 3, 'crit_damage': 7},
 ])
-def test_enka_and_manual_pieces_share_substat_validation(substats):
+def test_enka_substat_validation(substats):
     config = artifacts_from_stats(main_stats=MAINS, substats=substats)
     with pytest.raises(ValueError):
         artifacts_from_enka(donor_for(config), sets={})
-    with pytest.raises(ValueError):
-        artifacts_from_pieces(pieces=[dict(slot='flower', main_stat='flat_hp', main_value=4780,
-                                          substats=substats)])
+
 
 
 def test_panel_contributions_preserve_hp_defense_mains_and_set_effects_once():
@@ -389,12 +383,12 @@ def test_nested_mutations_are_revalidated():
         hit(imported)
 
 
-def test_manual_pieces_support_partial_non_max_equipment_and_copy_inputs():
+def test_enka_build_supports_partial_non_max_equipment_and_copy_inputs():
     pieces = [dict(slot='flower', main_stat='flat_hp', main_value=1377,
                    rarity=4, level=4, substats={'crit_rate': 2.7}),
               dict(slot='feather', main_stat='flat_attack', main_value=311,
                    substats={'crit_rate': 3.9, 'attack_percent': 5.8})]
-    config = artifacts_from_pieces(pieces=pieces, sets={'黄金剧团': 2})
+    config = build_artifacts(dict(mode='enka', pieces=pieces, sets={'黄金剧团': 2}))
     assert config.substats == {'crit_rate': 6.6, 'attack_percent': 5.8}
     assert config.stat_totals == {'flat_hp': 1377, 'flat_attack': 311,
                                   'crit_rate': 6.6, 'attack_percent': 5.8}
@@ -404,7 +398,7 @@ def test_manual_pieces_support_partial_non_max_equipment_and_copy_inputs():
     with pytest.raises(ValueError, match='must match'):
         hit(config)
     with pytest.raises(ValueError, match='Set counts'):
-        artifacts_from_pieces(pieces=pieces, sets={'goldentroupe': 4})
+        build_artifacts(dict(mode='enka', pieces=pieces, sets={'goldentroupe': 4}))
 
 
 @pytest.mark.parametrize('pieces', [
@@ -417,9 +411,9 @@ def test_manual_pieces_support_partial_non_max_equipment_and_copy_inputs():
     [dict(slot='flower', main_stat='flat_hp', main_value=4780, substats={'crit_rate': -1})],
     [dict(slot='flower', main_stat='flat_hp', main_value=4780, rarity=4, level=20)],
 ])
-def test_invalid_manual_pieces(pieces):
+def test_invalid_enka_pieces(pieces):
     with pytest.raises(ValueError):
-        artifacts_from_pieces(pieces=pieces)
+        build_artifacts(dict(mode='enka', pieces=pieces))
 
 
 @pytest.mark.parametrize('stats', [
@@ -506,3 +500,11 @@ def test_fetch_errors_preserve_cause_and_close(monkeypatch, failure):
         asyncio.run(fetch_enka_characters(123456789))
     assert error.value.__cause__ is failure
     assert closed == [True]
+
+
+def test_removed_piece_input_is_rejected():
+    import gi_simulator
+    assert not hasattr(gi_simulator, 'artifacts_from_pieces')
+    with pytest.raises(ValueError, match='literal_error'):
+        build_artifacts(dict(mode='pieces', pieces=[
+            dict(slot='flower', main_stat='flat_hp', main_value=4780)]))

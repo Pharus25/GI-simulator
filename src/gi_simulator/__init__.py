@@ -3,7 +3,6 @@
 from enka.models.gi import Character
 from gi_simulator.equipment.artifacts.builds import (
     build_artifacts,
-    artifacts_from_pieces,
     artifacts_from_totals,
     artifacts_from_stats,
     artifacts_from_rolls,
@@ -107,7 +106,6 @@ __all__ = [
     'ArtifactPiece',
     'build_artifacts',
     'artifacts_from_contributions',
-    'artifacts_from_pieces',
     'artifacts_from_totals',
     'artifacts_from_stats',
     'artifacts_from_rolls',

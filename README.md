@@ -79,15 +79,15 @@ artifacts = artifacts_from_stats(
 
 `artifacts_from_stats()` 按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
 
-手动配装支持以下三种输入方式，均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
+配装支持以下三种填写方式，均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
 
 | 输入方式 | Python 入口 | 队伍 JSON 的 `mode` |
 | --- | --- | --- |
-| 每件圣遗物逐个输入 | `artifacts_from_pieces()` | `pieces` |
+| 选择主词条并输入副词条合计 | `artifacts_from_stats()` | `manual` |
 | 自动按权重分配有效词条 | `artifacts_from_rolls()` | `rolls` |
 | 手动输入圣遗物主副词条合计 | `artifacts_from_totals()` | `totals` |
 
-原有的“主词条选择＋副词条汇总”接口 `artifacts_from_stats()` 继续支持，对应 `manual`。队伍 JSON 的具体写法见 [BATTLE.md](BATTLE.md#圣遗物输入方式)。
+当前示例使用 `manual` 格式。队伍 JSON 的具体写法见 [BATTLE.md](BATTLE.md#圣遗物输入方式)。
 
 Python 也可直接将同一份 JSON 配装字典交给统一入口 `build_artifacts()`：
 
@@ -103,33 +103,7 @@ artifacts = build_artifacts({
 })
 ```
 
-`artifacts_from_pieces()`、`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。逐件录入和 Enka 导入共用单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。`build_artifacts(existing_build)` 会重新校验并返回独立副本。
-
-### 每件圣遗物逐个输入
-
-```python
-from gi_simulator import artifacts_from_pieces
-
-piece_build = artifacts_from_pieces(
-    pieces=[
-        dict(slot="flower", main_stat="flat_hp", main_value=4780,
-             substats={"crit_rate": 10.5, "crit_damage": 21.0}),
-        dict(slot="feather", main_stat="flat_attack", main_value=311,
-             substats={"attack_percent": 10.5, "crit_damage": 21.0}),
-        dict(slot="sands", main_stat="attack_percent", main_value=46.6,
-             substats={"crit_rate": 10.5, "crit_damage": 21.0}),
-        dict(slot="goblet", main_stat="cryo_damage_bonus", main_value=46.6,
-             substats={"attack_percent": 10.5, "crit_rate": 7.0}),
-        dict(slot="circlet", main_stat="crit_damage", main_value=62.2,
-             substats={"attack_percent": 10.5, "crit_rate": 10.5}),
-    ],
-    sets={"黄金剧团": 4},
-)
-print(piece_build.substats)     # 自动汇总每件副词条
-print(piece_build.stat_totals)  # 主词条＋副词条，不含套装效果
-```
-
-每件默认五星、20级；非满级或其他星级显式填写 `rarity`、`level`，`main_value` 始终填写该件实际主词条数值。支持1至5件，部位不可重复，每件最多四种副词条且不能与主词条同名。此入口校验字段和部位关系，不反推每次强化档位。套装通过 `sets` 单独指定，总件数不能超过录入件数。
+`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。`build_artifacts(existing_build)` 会重新校验并返回独立副本。
 
 ### 按有效词条数量生成
 

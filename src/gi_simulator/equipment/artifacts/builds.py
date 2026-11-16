@@ -13,12 +13,6 @@ def build_artifacts(config: ArtifactBuild | dict) -> ArtifactBuild:
     return ArtifactBuild.model_validate(config.model_dump() if isinstance(config, ArtifactBuild) else config)
 
 
-def artifacts_from_pieces(*, pieces: list[ArtifactPiece | dict],
-                          sets: dict[str | int, int] | None = None) -> ArtifactBuild:
-    """Enter each equipped piece's actual main value and up to four substats."""
-    return build_artifacts(dict(mode='pieces', pieces=pieces, sets={} if sets is None else sets))
-
-
 def artifacts_from_totals(*, total_stats: dict[str, float],
                           sets: dict[str | int, int] | None = None) -> ArtifactBuild:
     """Combined artifact main/substats, excluding character, weapon and set bonuses."""
@@ -61,7 +55,7 @@ def normalize_artifact_input(data):
         else:
             expanded['substats'] = data['substats']
         return expanded
-    if data.get('mode') in ('pieces', 'enka') and 'substats' not in data:
+    if data.get('mode') == 'enka' and 'substats' not in data:
         raw_pieces = data.get('pieces', [])
         if isinstance(raw_pieces, (list, tuple)):
             pieces = [ArtifactPiece.model_validate(piece.model_dump() if isinstance(piece, ArtifactPiece) else piece)

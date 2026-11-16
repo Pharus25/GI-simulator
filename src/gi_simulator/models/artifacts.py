@@ -81,7 +81,7 @@ class ArtifactBuild(StrictModel):
     substats: dict[str, float] = Field(default_factory=dict)
     total_stats: dict[str, float] = Field(default_factory=dict)
     sets: dict[str, int] = Field(default_factory=dict)
-    mode: Literal['manual', 'rolls', 'enka', 'pieces', 'totals'] = 'manual'
+    mode: Literal['manual', 'rolls', 'enka', 'totals'] = 'manual'
     roll_counts: dict[str, int] = Field(default_factory=dict)
 
     @model_validator(mode='before')
@@ -137,14 +137,14 @@ class ArtifactBuild(StrictModel):
             raise ValueError('Duplicate artifact slots')
         if sum(self.sets.values()) > (5 if self.mode == 'totals' else len(self.pieces)):
             raise ValueError('Set counts exceed equipped artifact count')
-        if self.mode in ('enka', 'pieces'):
+        if self.mode == 'enka':
             if self.roll_counts:
                 raise ValueError(f'{self.mode} mode cannot include roll_counts')
             totals = sum_stat_values(piece.substats for piece in self.pieces)
             if totals != self.substats:
                 raise ValueError('Aggregate substats must match the artifact pieces')
         elif any(piece.substats for piece in self.pieces):
-            raise ValueError('Per-piece substats require pieces or enka mode')
+            raise ValueError('Per-piece substats require enka mode')
         return self
 
     @property
