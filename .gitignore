@@ -226,6 +226,3 @@ __marimo__/
 # enka
 **/.enka_py/assets/
 /assets/
-
-# Claude 读取的检查输出
-.claude_out/

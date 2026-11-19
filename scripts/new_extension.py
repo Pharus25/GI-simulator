@@ -583,7 +583,7 @@ def main(argv=None):
             print(f"\nand to catalog/characters.py: {identity['constant']} = CharacterIdentity("
                   f"'{identity['key']}', {identity['identity']}), plus BUILTIN_CHARACTERS")
     print('\n' + '\n'.join(notes))
-    print('Next: implement the TODOs (see EXTENDING.md), then run bash scripts/check.sh')
+    print('Next: implement the TODOs (see EXTENDING.md), then run python -m pytest -q')
 
 
 if __name__ == '__main__':
