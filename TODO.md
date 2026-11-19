@@ -47,7 +47,7 @@
 ### 角色
 
 - [x] 奥黛塔 `odette`（2026-11-20）
-- [ ] 桑多涅 `sandrone`
+- [x] 桑多涅 `sandrone`（2026-11-20）
 - [ ] 薇斯纳 `vesna`
 - [ ] 法尔伽 `varka`
 - [ ] 砂糖 `sucrose`

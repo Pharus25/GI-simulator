@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -331,4 +331,16 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.odette.models:OdetteState',
         battle_adapter_loader='gi_simulator.skills.odette.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        SANDRONE,
+        action_loader='gi_simulator.skills.sandrone.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.sandrone.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.sandrone.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.sandrone.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.sandrone.definition:MECHANISMS',
+        constellation_id=13301,
+        energy_max=60,
+        state_model='gi_simulator.skills.sandrone.models:SandroneState',
+        battle_adapter_loader='gi_simulator.skills.sandrone.battle:battle_adapter',
     ))

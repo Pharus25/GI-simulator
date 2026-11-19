@@ -3,6 +3,7 @@ from fractions import Fraction
 
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.constellations import constellation_level
+from gi_simulator.skills.stellar import current_radiance
 from .definition import (SKILL_SUMMON_FRAME, BURST_SUMMON_FRAME, SKILL_FIRST_TICK, BURST_FIRST_TICK, PLUME_TO_WING,
                          WING_TO_PLUME, CODA_FINAL_FRAME, CODA_RESTART_DELAY, SPLENDOR_TICK_FRAMES, C4_DELAY_FRAMES)
 from .mechanics import EXPIRY_KEYS, expire_in_place, transfer_in_place
@@ -31,8 +32,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 def sync_radiance(ctx):
-    current = ctx.radiance
-    value = current['reaction'].value if current else 'none'
+    value = current_radiance(ctx)
     if ctx.state is not None and ctx.state.radiance != value:
         ctx.state.radiance = value
 

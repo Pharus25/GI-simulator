@@ -11,7 +11,8 @@ from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.enums import Reaction
 from gi_simulator.models.events import StateEvent
-from gi_simulator.models.reactions import ReactionContext, ReactionModifier
+from gi_simulator.models.reactions import ReactionModifier
+from gi_simulator.skills import stellar
 from gi_simulator.engine.action_log import register_buff_source
 from .definition import (
     CHARACTER_ID, DEFINITION, A1_STACKS, C1_EXTRA_STACKS, C1_TRANSFER_RATE, RECAST_WINDOW, UPGRADE_DURATION,
@@ -35,7 +36,7 @@ BASIC_ATTACKS = {
     'high_plunge': ('high_plunge',),
 }
 CODA_TICKS = 3
-STELLAR = {Reaction.STELLAR_CONDUCT, Reaction.STELLAR_SWIRL}
+STELLAR = stellar.STELLAR
 
 
 def owner(request):
@@ -81,7 +82,7 @@ def initialize_state(request):
 
 def reaction_capabilities(request):
     """星耀祝礼：队伍的超导/冰扩散转为星超导/星扩散。"""
-    return [ReactionContext(enabled_variants={Reaction.STELLAR_CONDUCT, Reaction.STELLAR_SWIRL})]
+    return stellar.capabilities()
 
 
 # ---- 独舞倒影与华彩 --------------------------------------------------------------------
@@ -159,7 +160,7 @@ def prepare_reaction_damage(request, damage, effects):
         return
     cons = cons_of(member)
     attack = resolve_member_stats(request, index)['attack']
-    base_bonus = min(STELLAR_BASE_MAX, attack / 100 * STELLAR_BASE_PER_100)
+    base_bonus = stellar.base_bonus(attack)
     for contribution in damage.contributors:
         own = contribution.source_id == ID
         bonus, elevation = 0.0, 0.0

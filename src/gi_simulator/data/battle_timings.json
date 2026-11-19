@@ -2297,6 +2297,143 @@
       "persist_hits": true,
       "aura_units": 1.0,
       "provisional": false
+    },
+    "sandrone.normal_attack_1": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sandrone.normal_attack_2": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sandrone.normal_attack_3": {
+      "duration_frames": 87.0,
+      "transition_frames": {
+        "normal": 69.0,
+        "skill": 49.0,
+        "burst": 49.0,
+        "dash": 49.0,
+        "jump": 49.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        49.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sandrone.charged_attack": {
+      "duration_frames": 240.0,
+      "transition_frames": {},
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "sandrone.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "sandrone.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "sandrone.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "sandrone.skill": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "normal": 10.0,
+        "burst": 6.0,
+        "dash": 26.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        34.0,
+        34.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 240.0,
+      "particle_frame": 34.0,
+      "particle_count": 1.0,
+      "particle_delay_frames": 100.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "sandrone.burst": {
+      "duration_frames": 128.0,
+      "transition_frames": {
+        "normal": 101.0,
+        "skill": 100.0,
+        "dash": 103.0,
+        "jump": 103.0,
+        "swap": 102.0
+      },
+      "hit_frames": [
+        123.0,
+        135.0,
+        147.0,
+        177.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "energy_frame": 7.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "aura_units": 1.0,
+      "provisional": false
     }
   },
   "periods": {
