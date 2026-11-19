@@ -25,7 +25,12 @@ ESCOFFIER = CharacterIdentity('escoffier', 10000112)
 SKIRK = CharacterIdentity('skirk', 10000114)
 FURINA = CharacterIdentity('furina', 10000089)
 VODYANITSA = CharacterIdentity('vodyanitsa', 10000140)
-BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA)})
+SHENHE = CharacterIdentity('shenhe', 10000063)
+CITLALI = CharacterIdentity('citlali', 10000107)
+YELAN = CharacterIdentity('yelan', 10000060)
+XINGQIU = CharacterIdentity('xingqiu', 10000025)
+KAEDEHARAKAZUHA = CharacterIdentity('kaedeharakazuha', 10000047)
+BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA)})
 
 
 def get_character_identity(key: str) -> CharacterIdentity:

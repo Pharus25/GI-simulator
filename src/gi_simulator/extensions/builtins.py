@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -169,4 +169,154 @@ def install():
         min_pieces=2,
         artifact_rules_loader='gi_simulator.equipment.artifacts.scroll.definition:ARTIFACT_RULES',
         mechanisms_loader='gi_simulator.equipment.artifacts.scroll.definition:MECHANISMS',
+    ))
+    register_character(CharacterRegistration.for_character(
+        SHENHE,
+        action_loader='gi_simulator.skills.shenhe.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.shenhe.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.shenhe.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.shenhe.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.shenhe.definition:MECHANISMS',
+        constellation_id=6301,
+        energy_max=80,
+        state_model='gi_simulator.skills.shenhe.models:ShenheState',
+        battle_adapter_loader='gi_simulator.skills.shenhe.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        CITLALI,
+        action_loader='gi_simulator.skills.citlali.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.citlali.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.citlali.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.citlali.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.citlali.definition:MECHANISMS',
+        constellation_id=10701,
+        energy_max=60,
+        state_model='gi_simulator.skills.citlali.models:CitlaliState',
+        battle_adapter_loader='gi_simulator.skills.citlali.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        YELAN,
+        action_loader='gi_simulator.skills.yelan.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.yelan.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.yelan.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.yelan.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.yelan.definition:MECHANISMS',
+        constellation_id=6001,
+        energy_max=70,
+        state_model='gi_simulator.skills.yelan.models:YelanState',
+        battle_adapter_loader='gi_simulator.skills.yelan.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        XINGQIU,
+        action_loader='gi_simulator.skills.xingqiu.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.xingqiu.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.xingqiu.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.xingqiu.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.xingqiu.definition:MECHANISMS',
+        constellation_id=2501,
+        energy_max=80,
+        state_model='gi_simulator.skills.xingqiu.models:XingqiuState',
+        battle_adapter_loader='gi_simulator.skills.xingqiu.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        KAEDEHARAKAZUHA,
+        action_loader='gi_simulator.skills.kazuha.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.kazuha.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.kazuha.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.kazuha.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.kazuha.definition:MECHANISMS',
+        constellation_id=4701,
+        energy_max=60,
+        state_model='gi_simulator.skills.kazuha.models:KazuhaState',
+        battle_adapter_loader='gi_simulator.skills.kazuha.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='calamityqueller', identity=13507,
+        metadata=WeaponMetadata("息灾", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.calamity_queller.mechanics:CalamityQueller',
+        battle_adapter_loader='gi_simulator.equipment.weapons.calamity_queller.battle:battle_adapter',
+        state_model='gi_simulator.equipment.weapons.calamity_queller.models:CalamityQuellerState',
+        passive_validator='gi_simulator.equipment.weapons.calamity_queller.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.calamity_queller.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.calamity_queller.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='starcallerswatch', identity=14517,
+        metadata=WeaponMetadata("祭星者之望", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 5),
+        effect_loader='gi_simulator.equipment.weapons.starcallers_watch.mechanics:StarcallersWatch',
+        battle_adapter_loader='gi_simulator.equipment.weapons.starcallers_watch.battle:battle_adapter',
+        state_model='gi_simulator.equipment.weapons.starcallers_watch.models:StarcallersWatchState',
+        passive_validator='gi_simulator.equipment.weapons.starcallers_watch.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.starcallers_watch.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.starcallers_watch.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='aquasimulacra', identity=15508,
+        metadata=WeaponMetadata("若水", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.aqua_simulacra.mechanics:AquaSimulacra',
+        passive_validator='gi_simulator.equipment.weapons.aqua_simulacra.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.aqua_simulacra.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.aqua_simulacra.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificialsword', identity=11403,
+        metadata=WeaponMetadata("祭礼剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.sacrificial_sword.mechanics:SacrificialSword',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificial_sword.battle:battle_adapter',
+        hit_input_model='gi_simulator.equipment.weapons.sacrificial_sword.models:SacrificialInputs',
+        passive_validator='gi_simulator.equipment.weapons.sacrificial_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificial_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_sword.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='freedomsworn', identity=11503,
+        metadata=WeaponMetadata("苍古自由之誓", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 5),
+        effect_loader='gi_simulator.equipment.weapons.freedom_sworn.mechanics:FreedomSworn',
+        battle_adapter_loader='gi_simulator.equipment.weapons.freedom_sworn.battle:battle_adapter',
+        state_model='gi_simulator.equipment.weapons.freedom_sworn.models:FreedomSwornState',
+        passive_validator='gi_simulator.equipment.weapons.freedom_sworn.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.freedom_sworn.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.freedom_sworn.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='blizzardstrayer', identity=14001,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.blizzard_strayer.mechanics:BlizzardStrayer',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.blizzard_strayer.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.blizzard_strayer.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.blizzard_strayer.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='noblesseoblige', identity=15007,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.noblesse_oblige.mechanics:NoblesseOblige',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.noblesse_oblige.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.noblesse_oblige.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.noblesse_oblige.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='viridescentvenerer', identity=15002,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.viridescent.mechanics:Viridescent',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.viridescent.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.viridescent.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.viridescent.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='emblemofseveredfate', identity=15020,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.emblem.mechanics:Emblem',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.emblem.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.emblem.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.emblem.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='heartofdepth', identity=15016,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.heart_of_depth.mechanics:HeartOfDepth',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.heart_of_depth.battle:battle_adapter',
+        state_model='gi_simulator.equipment.artifacts.heart_of_depth.models:HeartOfDepthState',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.heart_of_depth.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.heart_of_depth.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.heart_of_depth.definition:MECHANISMS',
     ))

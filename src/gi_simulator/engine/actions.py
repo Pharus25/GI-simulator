@@ -35,7 +35,11 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     effects = _phase_call('resolve_action', resolve_action, request)
     if effects.immediate_effects:
         apply_effects_in_place(request, effects.immediate_effects)
-    apply_equipment_changes(request, _phase_call('on_cast', on_cast, request), effects)
+    cast_effects = _phase_call('on_cast', on_cast, request)
+    apply_equipment_changes(request, cast_effects, effects)
+    # Cast-time equipment effects apply before this action's hits, as in timed battles.
+    if cast_effects.applied_effects:
+        apply_effects_in_place(request, cast_effects.applied_effects)
     caster = request.party[request.caster_index]
     contexts = request.hit_contexts
     if contexts is not None and len(contexts) != len(effects.damages):
@@ -50,7 +54,8 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     buff_log = action_buff_log(request, effects, healings, damage_logs=damage_logs, healing_traces=healing_traces)
     health_events.extend(_settle_healing_phase(request, effects, healings, health_changes, healing_phase, caster))
     from .events import dispatch_events
-    request = dispatch_events(request, request.combat_events, effects)
+    # Caller-supplied events first, then notifications emitted by this action's rules.
+    request = dispatch_events(request, [*request.combat_events, *effects.emitted_events], effects)
     sync_health(request)
     _dispatch_hook(request, 'finalize_action', effects)
     effects.combat_statuses = collect_party_values(request, 'statuses')
@@ -97,6 +102,8 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             _dispatch_hook(request, 'before_hit', resolution, context, effects)
             if on_prepared is not None:
                 on_prepared(index, resolution, context)
+            from gi_simulator.equipment.runtime import collect_hit_buffs
+            resolution.buffs.extend(collect_hit_buffs(request, resolution.skill, context))
             skill = resolution.skill
             buff_trace = []
             if skill.reaction_damage is not None:

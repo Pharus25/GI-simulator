@@ -2,7 +2,7 @@
 
     python scripts/new_extension.py character columbina [--stateful] [--battle] [--register]
     python scripts/new_extension.py weapon favoniussword --package favonius [--stateful] [--battle] [--register]
-    python scripts/new_extension.py artifact viridescentvenerer --package viridescent --min-pieces 4 [--register]
+    python scripts/new_extension.py artifact gladiatorsfinale --package gladiators_finale --min-pieces 4 [--register]
 
 Everything that can be read from upstream data is pre-filled (identity, metadata, a draft of the
 damage components, energy, talent upgrades, description checks). Game rules are left as

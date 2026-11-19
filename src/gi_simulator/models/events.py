@@ -37,7 +37,16 @@ class NightsoulBurstEvent(StrictModel):
     source_id: CharacterId
 
 
-CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent)
+class ShieldEvent(StrictModel):
+    """A character created a shield. Absorption is informational: shields are not depleted."""
+    kind: Literal['shield'] = 'shield'
+    source_id: CharacterId
+    target_id: CharacterId | None = None
+    absorption: float = Field(default=0, ge=0, allow_inf_nan=False)
+    duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+
+
+CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent)
 
 
 def _event_kinds(model):
@@ -139,5 +148,5 @@ class EnergyEvent(StrictModel):
 class CombatStatus(StrictModel):
     source_id: CharacterId
     target_id: CharacterId
-    key: Literal['interruption_resistance']
+    key: Literal['interruption_resistance', 'nightsoul_blessing']
     active: bool = True

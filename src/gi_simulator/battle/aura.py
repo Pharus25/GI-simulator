@@ -117,6 +117,15 @@ class ElementalSystem:
             crystallize_ready=self.battle.ready(0, 'crystallize'), blunt=blunt)
         return result
 
+    def aura_names(self, gauge=None):
+        """Element names on the enemy for hit conditions; frozen/quicken/burning listed separately."""
+        gauge = self.gauge if gauge is None else gauge
+        names = [k for k, v in gauge.values.items() if v.get('units', 0) > 0]
+        if gauge.frozen > 0: names.append('frozen')
+        if gauge.quicken: names.append('quicken')
+        if gauge.burning: names.append('burning')
+        return names
+
     def commit(self, execution, result, reaction_multiplier):
         b = self.battle
         if result.icd_identity is not None:
@@ -140,8 +149,13 @@ class ElementalSystem:
 
     def publish(self, occurrence, owner, cast_frame, hit=None, reaction_multiplier=1, element=None):
         b = self.battle
+        from gi_simulator.skills.runtime import collect_party_values
+        # Characters report Nightsoul's Blessing through the generic `statuses` hook.
+        blessing = any(s.key == 'nightsoul_blessing' and s.active and s.target_id == owner
+                       for s in collect_party_values(b.world, 'statuses'))
         b.external(ReactionEvent(source_id=owner, reaction=occurrence.reaction,
-            elements=event_elements(occurrence.reaction, occurrence.aura_element)), assumed=False)
+            elements=event_elements(occurrence.reaction, occurrence.aura_element),
+            nightsoul_blessing=blessing), assumed=False)
         b.log('reaction', owner, reaction=occurrence.reaction.value, hit=hit, element=element,
               aura_element=occurrence.aura_element, consumed=occurrence.consumed,
               reaction_multiplier=reaction_multiplier, contributors=sorted(occurrence.contributors),

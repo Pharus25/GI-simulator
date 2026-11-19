@@ -36,6 +36,9 @@ class HitContext(StrictModel):
     critical: bool = False
     character_inputs: CharacterHitInputs = Field(default_factory=dict)
     equipment_inputs: EquipmentHitInputs = Field(default_factory=dict)
+    # Enemy elemental state for this hit (after its own application), e.g. ['cryo', 'frozen'].
+    # None means unknown; timed battles fill it from the elemental system.
+    enemy_auras: list[Literal['pyro', 'hydro', 'electro', 'cryo', 'dendro', 'frozen', 'quicken', 'burning']] | None = None
 
 
 
@@ -260,6 +263,8 @@ class ActionEffects(StrictModel):
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)
     immediate_effects: list[AppliedEffect] = Field(default_factory=list)
+    # Engine-dispatched notifications produced by role rules (e.g. ShieldEvent); not user input.
+    emitted_events: list[CombatEvent] = Field(default_factory=list)
     healing_multiplier: float = 1
 
 

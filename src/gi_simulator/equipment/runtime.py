@@ -43,6 +43,28 @@ def _member_context(request, index):
                     state=request.equipment_states.get(member.character.id), off_field=index != request.active_index)
 
 
+def collect_hit_buffs(request, skill, hit_context):
+    """Hit-scoped buffs from the caster's equipment, collected after the hit's elemental state is known."""
+    context = _member_context(request, request.caster_index)
+    context = _context(context.character, weapon=context.weapon, artifacts=context.artifacts, state=context.state,
+                       off_field=context.off_field, damage_type=skill.damage_type)
+    buffs = []
+    for handler in _handlers(context):
+        with trace_scope(phase='hit'):
+            buffs.extend(handler.hit_buffs(context, request, skill, hit_context))
+    return buffs
+
+
+def collect_party_equipment_buffs(request, index):
+    """Buffs that party members' equipment grants member ``index`` (read-only query)."""
+    buffs = []
+    for holder in range(len(request.party)):
+        context = _member_context(request, holder)
+        for handler in _handlers(context):
+            buffs.extend(handler.party_buffs(context, request, index))
+    return buffs
+
+
 def _dispatch(request, hook, *args):
     context = _member_context(request, request.caster_index)
     effects = EquipmentEffects()

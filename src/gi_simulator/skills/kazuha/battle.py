@@ -1,0 +1,90 @@
+"""枫原万叶的时间相关特例：元素转化检查、乱岚拨止映射与帧数、一命冷却、领域跳数、状态到期。"""
+import math
+
+from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.models.battle import AttachmentConfig
+from gi_simulator.models.constellations import constellation_level
+from .definition import (ABSORB_ELEMENTS, C1_COOLDOWN_REDUCTION, FIELD_TICKS, SKILL_ABSORB_INTERVAL,
+                         BURST_ABSORB_START, BURST_ABSORB_INTERVAL, BURST_ABSORB_CHECKS)
+from .mechanics import EXPIRY_KEYS, absorb_in_place, expire_in_place, record_rule
+
+# gcsim：长按千早振后的乱岚拨止在 41 帧命中，其余衔接帧见下；点按版本使用 battle_timings.json。
+MIDARE_HOLD_HIT = 41
+MIDARE_HOLD_DURATION = 61
+MIDARE_HOLD_TRANSITIONS = {'skill': 60, 'burst': 60, 'dash': 48, 'jump': 55, 'swap': 54}
+
+
+def _cons(ctx):
+    return constellation_level(ctx.member.character, ctx.member.constellation)
+
+
+def resolve_action(state, key):
+    """千早振后的高空下落攻击即乱岚拨止。"""
+    if state is not None and key == 'high_plunge' and state.midare_ready:
+        return 'midare_ranzan'
+    return key
+
+
+def adjust_timing(ctx, key, previous, timing, origins):
+    state = ctx.state
+    if key in ('skill', 'skill_hold') and _cons(ctx) >= 1 and timing.cooldown_frames:
+        timing.cooldown_frames = timing.cooldown_frames * (100 - C1_COOLDOWN_REDUCTION) / 100
+    if key == 'midare_ranzan' and state is not None:
+        if state.midare_hold:
+            timing.hit_frames = [MIDARE_HOLD_HIT]
+            timing.duration_frames = MIDARE_HOLD_DURATION
+            timing.transition_frames = {k: float(v) for k, v in MIDARE_HOLD_TRANSITIONS.items()}
+        if state.skill_absorb is not None and ctx.member.character.ascension >= 1:
+            # 相闻之剑法比乱岚拨止早一帧命中，单独附着。
+            hit = timing.hit_frames[0]
+            timing.hit_frames = [hit - 1, hit]
+            shifted = {i + 1: config for i, config in timing.hit_applications.items()}
+            timing.hit_applications = {0: AttachmentConfig(icd_frames=0, icd_group='kazuha.soumon'), **shifted}
+    if key == 'field_tick' and state is not None and state.field_absorb is not None:
+        timing.hit_frames = [*timing.hit_frames, timing.hit_frames[-1]]
+
+
+def check_absorb(ctx, which):
+    present = ctx.aura_elements
+    element = next((e for e in ABSORB_ELEMENTS if e in present), None)
+    return element is not None and absorb_in_place(ctx.state, which, element)
+
+
+def schedule_checks(ctx, which, first, interval, count):
+    def check(n):
+        if check_absorb(ctx, which) or n + 1 >= count:
+            return
+        ctx.schedule(ctx.frame + interval, lambda: check(n + 1))
+    ctx.schedule(first, lambda: check(0))
+
+
+def sample_cast(ctx, execution):
+    key = getattr(execution.action, 'key', '')
+    if key in ('skill', 'skill_hold') and ctx.member.character.ascension >= 1:
+        hit = execution.timing.hit_frames[0]
+        schedule_checks(ctx, 'skill', execution.start + 1, SKILL_ABSORB_INTERVAL,
+                        max(1, math.floor(hit / SKILL_ABSORB_INTERVAL)))
+    if key == 'burst':
+        schedule_checks(ctx, 'burst', execution.start + BURST_ABSORB_START, BURST_ABSORB_INTERVAL, BURST_ABSORB_CHECKS)
+        if _cons(ctx) >= 1:
+            ctx.reset_cooldown('skill')
+            record_rule('c1_cooldown', True, '施放万叶之一刀，重置千早振冷却')
+
+
+def configure_period(ctx, execution, effect, period):
+    if effect.effect_id == 'kazuha.field' and period.count is None:
+        period.count = FIELD_TICKS
+
+
+def expire_state(ctx, key, target):
+    name = key.removeprefix('kazuha.')
+    if not key.startswith('kazuha.') or name not in EXPIRY_KEYS:
+        return False
+    expire_in_place(ctx.world, name)
+    return True
+
+
+def battle_adapter():
+    return BattleAdapter(normal_count=5, resolve_action=resolve_action, adjust_timing=adjust_timing,
+                         sample_cast=sample_cast, configure_period=configure_period, expire_state=expire_state,
+                         talent_categories={'midare_ranzan': 'normal'})

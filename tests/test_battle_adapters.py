@@ -95,3 +95,30 @@ def test_attachment_cooldown_boundary_uses_elapsed_frames():
     result = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
     assert result.completed, result.error
     assert [e.frame for e in result.logs if e.kind == 'aura'] == [0, 150]
+
+
+def _with_charges(monkeypatch, count):
+    import dataclasses
+    from gi_simulator.battle import context
+    original = context.load_adapter
+    monkeypatch.setattr(context, 'load_adapter', lambda registration: dataclasses.replace(
+        original(registration), charges=lambda ctx, key: count if key == 'skill' else 1))
+
+
+def test_adapter_charges_recover_one_after_another(monkeypatch):
+    _with_charges(monkeypatch, 3)
+    skills = [ActionCommand(action='skill') for _ in range(4)]
+    out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=skills)]))
+    # Escoffier's skill: cooldown starts 22 frames in and lasts 900 frames; three charges
+    # are spent at 0/32/64, recovering at 922, 1822 and 2722.
+    assert not out.completed and 'ready at frame 922' in out.error
+    late = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=[
+        *skills[:3], Wait(frames=1000), ActionCommand(action='skill'), ActionCommand(action='skill')])]))
+    assert not late.completed and 'ready at frame 1822' in late.error
+
+
+def test_adapter_charges_must_be_positive_integers(monkeypatch):
+    _with_charges(monkeypatch, 0)
+    out = simulate_battle(BattleRequest(party=[dict(character='escoffier')],
+                                        rotations=[Rotation(steps=[ActionCommand(action='skill')])]))
+    assert not out.completed and 'positive integer' in out.error

@@ -26,6 +26,11 @@ class BattleContext:
     @property
     def reaction_context(self): return self.__battle.elements.effects.context.model_copy(deep=True)
     @property
+    def aura_elements(self):
+        """Elements currently attached to the enemy (e.g. for absorption checks); read-only."""
+        from copy import deepcopy
+        return deepcopy(self.__battle.elements.values)
+    @property
     def radiance(self):
         from copy import deepcopy
         return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))
@@ -45,6 +50,17 @@ class BattleContext:
     def assume(self, message): self.__battle.assume(message)
     def particles(self, count, element, delay=30): self.__battle.particles(self.owner, count, element, delay)
     def cooldown(self, key, frame): self.__battle.cooldowns[self.owner, key] = frame
+    def on_cooldown(self, key):
+        """True while any use of ``key`` ('skill' / 'burst') is still recovering."""
+        b = self.__battle
+        return b.frame < b.cooldowns.get((self.owner, key), 0) or any(
+            f > b.frame for f in b.recharges.get((self.owner, key), ()))
+    def reset_cooldown(self, key):
+        """Make ``key`` usable now and clear recovering charges."""
+        b = self.__battle
+        b.cooldowns[self.owner, key] = b.frame
+        b.recharges.pop((self.owner, key), None)
+        b.log('cooldown', self.owner, action=key, ready_frame=b.frame, reset=True)
 
     def version(self, key):
         return self.__battle.version((self.extension, self.owner, key))
@@ -110,6 +126,13 @@ class BattleBindings:
             if callback is not None and callback(context, *args):
                 return True
         return False
+
+    def charges(self, owner, key):
+        adapter, context = self.characters[owner]
+        count = 1 if adapter.charges is None else adapter.charges(context, key)
+        if type(count) is not int or count < 1:
+            raise ValueError(f'Cooldown charges must be a positive integer: {owner}.{key}')
+        return count
 
     def allow_tick(self, owner, effect):
         return all(adapter.allow_tick is None or adapter.allow_tick(context, effect)

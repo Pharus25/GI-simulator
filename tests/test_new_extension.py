@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GENERATE = [
     ['character', 'columbina', '--stateful', '--battle', '--register'],
     ['weapon', 'wolfsgravestone', '--package', 'wolfs_gravestone', '--register'],
-    ['artifact', 'viridescentvenerer', '--package', 'viridescent', '--register'],
+    ['artifact', 'gladiatorsfinale', '--package', 'gladiators_finale', '--register'],
 ]
 
 PROBE = r'''
@@ -50,7 +50,7 @@ out['skill'] = outcome(lambda: calculate_action(ActionRequest(party=party, actio
 out['weapon_loads'] = [load_weapon('wolfsgravestone', refinement=r).refinement for r in range(1, 6)]
 out['weapon_passive'] = outcome(lambda: resolve(equipment_registration('weapon:wolfsgravestone').effect_loader)()
                                 .collect_buffs(type('Context', (), {'weapon': load_weapon('wolfsgravestone')})()))
-out['artifact'] = outcome(lambda: read_artifact_set('viridescentvenerer'))
+out['artifact'] = outcome(lambda: read_artifact_set('gladiatorsfinale'))
 print(json.dumps(out, ensure_ascii=False))
 '''
 
@@ -82,10 +82,10 @@ def test_generated_files_and_registration(scaffold):
     assert {p.name for p in (package / 'equipment' / 'weapons' / 'wolfs_gravestone').glob('*.py')} == {
         '__init__.py', 'definition.py', 'validation.py', 'mechanics.py'}
     builtins = (package / 'extensions' / 'builtins.py').read_text(encoding='utf-8')
-    assert "key='wolfsgravestone'" in builtins and "key='viridescentvenerer'" in builtins
+    assert "key='wolfsgravestone'" in builtins and "key='gladiatorsfinale'" in builtins
     assert "COLUMBINA = CharacterIdentity('columbina'" in (package / 'catalog' / 'characters.py').read_text(encoding='utf-8')
     assert all((work / 'tests' / f'test_{key}.py').is_file() for key in ('columbina', 'wolfsgravestone',
-                                                                         'viridescentvenerer'))
+                                                                         'gladiatorsfinale'))
     assert '描述模板已生成' in outputs[1]
 
 

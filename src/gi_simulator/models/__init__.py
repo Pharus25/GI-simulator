@@ -36,8 +36,8 @@ __all__ += ["EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
 
 # Core models only: character/equipment payloads live in their own packages and are
 # re-exported lazily by ``gi_simulator`` (see tests/test_core_boundaries.py).
-from .events import CombatEvent, ReactionEvent, NightsoulBurstEvent, EnergyEvent, CombatStatus
-__all__ += ['CombatEvent', 'ReactionEvent', 'NightsoulBurstEvent', 'EnergyEvent', 'CombatStatus']
+from .events import CombatEvent, ReactionEvent, NightsoulBurstEvent, ShieldEvent, EnergyEvent, CombatStatus
+__all__ += ['CombatEvent', 'ReactionEvent', 'NightsoulBurstEvent', 'ShieldEvent', 'EnergyEvent', 'CombatStatus']
 
 from gi_simulator.models.registered import CharacterState
 __all__ += ["CharacterState"]

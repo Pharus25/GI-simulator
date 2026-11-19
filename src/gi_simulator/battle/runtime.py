@@ -49,7 +49,7 @@ class Battle:
         self.result.character_names={m.character.id:m.character.name for m in request.party}
         self.rng=random.Random(request.seed)
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
-        self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.gates={}; self.periods={}
+        self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.recharges={}; self.gates={}; self.periods={}
         self.elements=ElementalSystem(self)
         self.normal={}
         self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
@@ -188,7 +188,7 @@ class Battle:
             raise ValueError(f'{char}.{key}: needs {cost:g} energy, has {self.world.equipment_states[actor].energy:g}')
         execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {})
         if timing.cooldown_frames:
-            self.cooldowns[actor,cooldown_key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+timing.cooldown_frames)
+            self.start_cooldown(actor,cooldown_key,timing)
             self.schedule(self.frame+(timing.cooldown_start_frame or 0),
                 lambda:self.log('cooldown',actor,action=cooldown_key,ready_frame=self.cooldowns[actor,cooldown_key]))
         if cost:
@@ -213,6 +213,18 @@ class Battle:
             self.schedule(self.frame+(timing.particle_frame or 0),lambda:self.particles(actor,timing.particle_count,
                 self.world.party[self.ids.index(actor)].character.element.name.lower(),timing.particle_delay_frames or 30))
         return execution
+
+    def start_cooldown(self,actor,key,timing):
+        """Single-use keys keep one ready frame; extra charges recover one after another."""
+        start=self.frame+(timing.cooldown_start_frame or 0)
+        charges=self.bindings.charges(actor,key)
+        if charges==1:
+            self.cooldowns[actor,key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+timing.cooldown_frames)
+            return
+        pending=[f for f in self.recharges.get((actor,key),[]) if f>self.frame]
+        pending.append(math.ceil(max(start,pending[-1] if pending else start)+timing.cooldown_frames))
+        self.recharges[actor,key]=pending
+        self.cooldowns[actor,key]=pending[0] if len(pending)>=charges else self.frame
 
     def begin(self,execution):
         if execution.cancelled: return
@@ -251,6 +263,7 @@ class Battle:
             nonlocal prepared
             from gi_simulator.data.reaction_rules import HIT_REACTIONS
             prepared=self.elements.prepare(execution,i,resolution.skill)
+            context.enemy_auras=self.elements.aura_names(prepared.gauge)
             resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
             if resolution.skill.reaction_damage is not None:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
@@ -293,7 +306,7 @@ class Battle:
 
     def drain(self,execution,apply_buffs=True):
         effects=execution.effects
-        fields=['state_events','energy_events','periodic_effects','followups']
+        fields=['state_events','energy_events','periodic_effects','followups','emitted_events']
         if apply_buffs: fields.insert(0,'applied_effects')
         for field in fields:
             entries=getattr(effects,field)
@@ -305,7 +318,8 @@ class Battle:
                 elif field=='state_events': self.timeline.state_event(entry)
                 elif field=='energy_events': self.energy_event(entry)
                 elif field=='periodic_effects': self.timeline.periodic(execution,entry)
-                else: self.timeline.followup(execution,entry)
+                elif field=='followups': self.timeline.followup(execution,entry)
+                else: self.external(entry,assumed=False)
         cursor=execution.cursors.get('health',0)
         for event in execution.health_events[cursor:]: self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
         execution.cursors['health']=len(execution.health_events)

@@ -54,6 +54,14 @@ class EquipmentEffect:
     def collect_buffs(self, context: EquipmentContext) -> list[Buff]:
         return []
 
+    def hit_buffs(self, context, request, skill, hit_context) -> list[Buff]:
+        """Read-only buffs for the holder's current hit (e.g. enemy-aura conditions in ``hit_context``)."""
+        return []
+
+    def party_buffs(self, context, request, index) -> list[Buff]:
+        """Read-only buffs this holder's equipment grants party member ``index`` (e.g. the active one)."""
+        return []
+
     def prepare_reaction_damage(self, context, request, damage):
         """Return per-contributor scoped modifiers without mutating inputs."""
         return {}

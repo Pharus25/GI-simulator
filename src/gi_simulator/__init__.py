@@ -50,6 +50,7 @@ from gi_simulator.engine.health import initialize_health, apply_health_changes
 from gi_simulator.models.events import (
     ReactionEvent,
     NightsoulBurstEvent,
+    ShieldEvent,
     EnergyEvent,
     CombatStatus,
 )
@@ -152,6 +153,7 @@ __all__ = [
     'ThrillingTalesState',
     'ReactionEvent',
     'NightsoulBurstEvent',
+    'ShieldEvent',
     'VortexEvent',
     'StellarDamageEvent',
     'EnergyEvent',

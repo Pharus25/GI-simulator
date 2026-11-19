@@ -32,6 +32,9 @@ class BattleAdapter:
     """
     normal_count: int = 4
     energy_max: float | None = None
+    # Uses available per cooldown key ('skill' covers skill and skill_hold, 'burst'); used
+    # charges recover one after another. None means a single use.
+    charges: Callable[[BattleContext, str], int] | None = None
     # Extra user-facing action names -> talent used for their level (e.g. Skirk's flash_* forms).
     # Generic names (normal, normal_attack_N, charged_attack, plunges, dash, jump, skill,
     # skill_hold, burst) are classified by the battle config compiler.

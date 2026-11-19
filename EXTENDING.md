@@ -63,7 +63,7 @@
 ```powershell
 python scripts/new_extension.py character columbina --stateful --battle --register
 python scripts/new_extension.py weapon wolfsgravestone --package wolfs_gravestone --register
-python scripts/new_extension.py artifact viridescentvenerer --package viridescent --min-pieces 4 --register
+python scripts/new_extension.py artifact gladiatorsfinale --package gladiators_finale --min-pieces 4 --register
 python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   # 只预览，不写文件
 ```
 
@@ -226,6 +226,8 @@ register_equipment(EquipmentRegistration(
 
 基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
 
+只在本次命中成立的条件属性（如敌人附着状态）实现 `EquipmentEffect.hit_buffs(context, request, skill, hit_context)`，读取 `hit_context.enemy_auras`；需要给**其他队员**（如当前场上角色）提供的条件属性，实现 `EquipmentEffect.party_buffs(context, request, index)`，引擎在收集该队员 Buff 时调用（只读查询，参考 `equipment/weapons/starcallers_watch/`）；全队无条件效果仍用 `applied_effects`。
+
 装备 Hook **不能直接修改 `context` 或 `request`**。复制自身状态后返回 `EquipmentEffects`：
 
 | 返回字段 | 用途 |
@@ -279,6 +281,7 @@ register_equipment(EquipmentRegistration(
 | 施法者装备的治疗触发 | `after_healing`，不要误当成每个受治疗者的武器都触发 |
 | 实际生命变化 | `on_health_events`，接收结算后的批量事件 |
 | 外部战斗事件 | `on_event`，按事件类型和来源判断 |
+| 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
 | 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
 | 独立反应伤害 | `prepare_reaction_damage` / `on_reaction_damage`，参见反应文档 |
 
@@ -306,6 +309,10 @@ register_equipment(EquipmentRegistration(
 - `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
 - `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
+- `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
+- 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`。
+- 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
+- 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
 
 使用 [BattleContext](src/gi_simulator/battle/context.py) 的 `ready/gate`、`schedule`、`version/current`、状态和周期接口。门控已按所有者与扩展隔离；不要另建全局计时器，也不要在适配器重新计算同一伤害或重复执行战斗 Hook。
 

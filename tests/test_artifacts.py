@@ -35,6 +35,9 @@ def local_assets(monkeypatch):
     for key in ('tenacityofthemillelith', 'scrolloftheheroofcindercity'):
         records[key] = json.loads(Path(__file__).with_name('fixtures').joinpath(
             f'vodyanitsa/ChineseSimplified/artifacts/{key}.json').read_text(encoding='utf-8'))
+    # 新增套装把上游记录放进 fixtures/artifacts/ChineseSimplified/artifacts/ 即可。
+    for path in Path(__file__).with_name('fixtures').joinpath('artifacts/ChineseSimplified/artifacts').glob('*.json'):
+        records[path.stem] = json.loads(path.read_text(encoding='utf-8'))
     monkeypatch.setattr(artifact_data, 'read_json', lambda path, *a, **k: deepcopy(records[Path(path).stem]))
     monkeypatch.setattr(api, '_enka_items', lambda: {str(i): {'SetId': 15032} for i in range(1, 6)})
 

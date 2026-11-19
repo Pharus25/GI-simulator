@@ -14,7 +14,7 @@
 
 原神伤害、治疗与显式队伍动作计算工具。支持未暴击/暴击/期望伤害、配装、命座效果、生命值变化和逐段 Buff 日志。
 
-本页以**爱可菲**为例说明项目功能。角色机制见 [爱可菲](docs/characters/escoffier.md)、[丝柯克](docs/characters/skirk.md)、[芙宁娜](docs/characters/furina.md)、[沃雅妮莎](docs/characters/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。
+本页以**爱可菲**为例说明项目功能。角色机制见 [爱可菲](docs/characters/escoffier.md)、[丝柯克](docs/characters/skirk.md)、[芙宁娜](docs/characters/furina.md)、[沃雅妮莎](docs/characters/vodyanitsa.md)、[申鹤](docs/characters/shenhe.md)、[茜特菈莉](docs/characters/citlali.md)、[夜兰](docs/characters/yelan.md)、[行秋](docs/characters/xingqiu.md)、[枫原万叶](docs/characters/kaedeharakazuha.md)。加载其他角色基础属性不代表已经实现其技能机制。
 
 ## 1. 安装与准备数据
 
@@ -77,7 +77,7 @@ artifacts = artifacts_from_stats(
 
 血量、角色/装备状态、触发输入及外部事件的角色参数也接受英文键，例如 `"furina"`、`"skirk"`、`"kaeya"`；也支持数字 ID 和 JSON 中的数字字符串。入口统一转换为整数 ID，结果和序列化中的角色标识保持 ID。同一容器同时传角色名和对应 ID 会报重复来源错误。`resolve_character_id("kaeya")` 可显式取得 ID；已注册角色无需读取资源，其他英文键按需读取本地角色元数据。
 
-目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
+目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭、息灾、祭星者之望、若水、祭礼剑、苍古自由之誓；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷、冰风迷途的勇士、昔日宗室之仪、翠绿之影、绝缘之旗印、沉沦之心，`sets={}` 表示散件。
 
 `artifacts_from_stats()` 按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
 
@@ -416,7 +416,7 @@ python -m examples.furina
 python -m examples.vodyanitsa
 ```
 
-角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md)。示例代码位于 `examples/` 对应角色文件中。
+角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md) · [申鹤](docs/characters/shenhe.md) · [茜特菈莉](docs/characters/citlali.md) · [夜兰](docs/characters/yelan.md) · [行秋](docs/characters/xingqiu.md) · [枫原万叶](docs/characters/kaedeharakazuha.md)。示例代码位于 `examples/` 对应角色文件中。
 
 丝柯克示例直接修改文件顶部的 `CONSTELLATION`（命座）、`REFINEMENT`（武器精炼）和 `PRINT_BUFFS`（日志开关），无需命令行参数。爱可菲、丝柯克和沃雅妮莎示例通过 `calculate_action(..., print_buffs=True)` 的公共入口输出动作日志；爱可菲示例同时保留伤害与治疗对照表，芙宁娜示例输出气氛值、伤害和生命变化摘要。
 

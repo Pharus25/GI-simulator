@@ -69,5 +69,7 @@ def effective_talent_level(skill, character, override=None):
 
 
 def collect_character_buffs(request, index):
+    """Conditional buffs for one member from party role hooks and party-facing equipment."""
     from .runtime import collect_party_values
-    return collect_party_values(request, 'buffs', index)
+    from gi_simulator.equipment.runtime import collect_party_equipment_buffs
+    return [*collect_party_values(request, 'buffs', index), *collect_party_equipment_buffs(request, index)]

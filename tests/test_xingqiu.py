@@ -1,0 +1,261 @@
+"""行秋：固定数据、雨帘剑、虹剑势、突破天赋、命座及按帧战斗的验收用例。"""
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from enka.enums.gi import Element
+
+from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, Buff, PartyMember, Rotation, Swap, Wait,
+                          apply_action_result, calculate_action, load_character, simulate_battle)
+from gi_simulator.engine.member_stats import resolve_member_stats
+from gi_simulator.extensions.registry import character_registration, resolve
+from gi_simulator.models.skill import Skill
+from gi_simulator.skills import collect_character_buffs
+from gi_simulator.skills.xingqiu import actions as x
+from gi_simulator.skills.xingqiu.definition import DEFINITION, MECHANISMS
+from gi_simulator.skills.xingqiu.mechanics import expire_xingqiu
+from gi_simulator.skills.xingqiu.models import XingqiuState
+from gi_simulator.skills.xingqiu.validation import validate_data
+
+ID = 10000025
+KAEYA = 10000015
+FIXTURES = Path(__file__).with_name('fixtures') / 'xingqiu'
+TALENTS = json.loads((FIXTURES / 'stats/talents.json').read_text())['xingqiu']
+
+
+def param(combat, name, level=10):
+    return TALENTS[combat][name][level - 1]
+
+
+def request(cons=0, *, ascension=6, level=None, state=None):
+    level = level or {6: 90, 4: 70, 3: 60, 0: 20}[ascension]
+    r = ActionRequest(action=x.cast_skill(), party=[
+        PartyMember(character=load_character('xingqiu', level=level, ascension=ascension), constellation=cons),
+        PartyMember(character=load_character('kaeya'))])
+    if state is not None:
+        r.character_states[ID] = state
+    return r
+
+
+def step(r, action, *, caster=0, active=None, **kwargs):
+    update = {'action': action, 'caster_index': caster,
+              'active_index': caster if active is None else active, 'hit': True}
+    r = r.model_copy(deep=True, update={**update, **kwargs})
+    result = calculate_action(r)
+    return apply_action_result(r, result), result
+
+
+TEST_HIT = Skill(name='test hit', multiplier=0, element='none', damage_type='normal')
+
+
+# ---- 数据与定义 -------------------------------------------------------------------
+
+def test_fixture_validation_and_registration():
+    validate_data(FIXTURES)
+    registration = character_registration('xingqiu')
+    assert registration.energy_max == 80 and registration.constellation_id == 2501
+    assert DEFINITION.talent_upgrades == {'combat3': 3, 'combat2': 5}
+    resolve(registration.validate_data)(None)
+
+
+@pytest.mark.parametrize('key', list(DEFINITION.components))
+@pytest.mark.parametrize('level', [1, 10, 15])
+def test_components_from_pinned_fixture(key, level):
+    component = DEFINITION.components[key]
+    combat, name, element, _ = component.rule
+    skill = x.damage(key, level)
+    assert skill.multiplier == pytest.approx(param(combat, name, level))
+    assert skill.damage_type == component.damage_type
+    assert skill.element == (Element.NONE if element == 'none' else Element.HYDRO)
+
+
+def test_validation_rejects_changed_assumptions(tmp_path):
+    shutil.copytree(FIXTURES, tmp_path, dirs_exist_ok=True)
+    path = tmp_path / 'ChineseSimplified/talents/xingqiu.json'
+    data = json.loads(path.read_text())
+    data['combat2']['description'] = data['combat2']['description'].replace('24%', '30%')
+    path.write_text(json.dumps(data, ensure_ascii=False))
+    with pytest.raises(ValueError, match='combat2'):
+        validate_data(tmp_path)
+
+
+def test_mechanism_ids_unique_and_resolvable():
+    ids = [m['id'] for m in MECHANISMS]
+    assert len(ids) == len(set(ids))
+    for mechanism in MECHANISMS:
+        assert resolve(mechanism['implementation'])
+
+
+# ---- 普攻、战技、突破四 ------------------------------------------------------------------
+
+@pytest.mark.parametrize('n,hits', [(1, 1), (3, 2), (5, 2)])
+def test_normal_attack_hits(n, hits):
+    _, result = step(request(), x.cast_normal_attack(n))
+    assert len(result.damages) == hits
+    _, charged = step(request(), x.cast_charged_attack())
+    assert len(charged.damages) == 2
+
+
+@pytest.mark.parametrize('cons,swords,level', [(0, 3, 10), (1, 4, 10), (5, 4, 13)])
+def test_skill_damage_and_rain_swords(cons, swords, level):
+    r, result = step(request(cons), x.cast_skill())
+    assert [d.breakdown.skill_multiplier for d in result.damages] == [
+        pytest.approx(param('combat2', 'param1', level)), pytest.approx(param('combat2', 'param2', level))]
+    state = r.character_states[ID]
+    assert state.rain_swords == swords and state.skill_level == level
+    assert ('xingqiu.rain_screen', 15) in {(e.key, e.duration) for e in result.state_events}
+
+
+def test_a4_hydro_bonus_only_for_xingqiu():
+    r, _ = step(request(), x.cast_skill())
+    own = {b.name: b for b in collect_character_buffs(r, 0)}
+    assert own['虚实工笔'].elemental_damage_bonus == {Element.HYDRO: pytest.approx(.2)}
+    assert not collect_character_buffs(r, 1)
+    low, _ = step(request(ascension=3), x.cast_skill())
+    assert not collect_character_buffs(low, 0)
+
+
+# ---- 雨帘剑：减伤、破碎、突破一治疗 ---------------------------------------------------------
+
+def test_shatter_reduces_incoming_damage_and_queues_heal():
+    r, _ = step(request(), x.cast_skill())
+    r, hit = step(r, TEST_HIT, caster=1, incoming_damage=1000)
+    # 等级 10 减伤比例 + 突破四水伤 20% 的 20% = 4% 额外减伤。
+    reduction = param('combat2', 'param3') + .2 * .2
+    assert hit.incoming_damage_multiplier == pytest.approx(1 - reduction)
+    assert hit.incoming_damage_after_reduction == pytest.approx(1000 * (1 - reduction))
+    state = r.character_states[ID]
+    assert state.rain_swords == 2 and state.pending_heals == 1
+    r, heal = step(r, x.cast_rain_sword_heal(), active=1)
+    assert heal.healings[0].target_id == KAEYA
+    hp = resolve_member_stats(r, 0)['hp']
+    assert heal.healings[0].healing.amount == pytest.approx(.06 * hp)
+    assert r.character_states[ID].pending_heals == 0
+    with pytest.raises(ValueError, match='pending'):
+        step(r, x.cast_rain_sword_heal())
+
+
+def test_extra_reduction_is_capped():
+    r = request()
+    r.party[0].buffs.append(Buff(name='goblet', elemental_damage_bonus={'hydro': 200}))
+    r, _ = step(r, x.cast_skill())
+    _, hit = step(r, TEST_HIT, caster=1, incoming_damage=100)
+    assert hit.incoming_damage_multiplier == pytest.approx(1 - param('combat2', 'param3') - .24)
+
+
+def test_no_shatter_without_damage_off_field_or_swords():
+    r, _ = step(request(), x.cast_skill())
+    r, plain = step(r, TEST_HIT, caster=1)
+    assert plain.incoming_damage_multiplier == 1 and r.character_states[ID].rain_swords == 3
+    r, off = step(r, TEST_HIT, caster=1, active=0, incoming_damage=100)
+    assert off.incoming_damage_multiplier == 1 and r.character_states[ID].rain_swords == 3
+    _, none = step(request(), TEST_HIT, caster=1, incoming_damage=100)
+    assert none.incoming_damage_multiplier == 1
+
+
+def test_expiry_heals_per_remaining_sword_and_a1_gate():
+    r, _ = step(request(), x.cast_skill())
+    r, _ = step(r, TEST_HIT, caster=1, incoming_damage=100)
+    expired = expire_xingqiu(r, 'rain_screen').character_states[ID]
+    assert expired.rain_swords == 0 and expired.pending_heals == 3
+    low, _ = step(request(ascension=0), x.cast_skill())
+    low, _ = step(low, TEST_HIT, caster=1, incoming_damage=100)
+    assert low.character_states[ID].pending_heals == 0
+    with pytest.raises(ValueError):
+        expire_xingqiu(r, 'unknown')
+
+
+# ---- 虹剑势与命座 ---------------------------------------------------------------------
+
+@pytest.mark.parametrize('cons,duration', [(0, 15), (2, 18)])
+def test_burst_stance_keeps_swords_at_max(cons, duration):
+    r, result = step(request(cons), x.cast_burst())
+    assert not result.damages
+    assert {(e.key, e.duration) for e in result.state_events} >= {('xingqiu.stance', duration), ('xingqiu.rain_screen', duration)}
+    r, _ = step(r, TEST_HIT, caster=1, incoming_damage=100)
+    assert r.character_states[ID].rain_swords == (4 if cons >= 1 else 3)
+    assert r.character_states[ID].pending_heals == 1
+
+
+@pytest.mark.parametrize('cons,pattern', [(0, [2, 3, 2, 3]), (6, [2, 3, 5, 2])])
+def test_sword_rain_waves(cons, pattern):
+    with pytest.raises(ValueError, match='Raincutter'):
+        step(request(cons), x.cast_sword_rain())
+    r, _ = step(request(cons), x.cast_burst())
+    level = 13 if cons >= 3 else 10
+    seen = []
+    for _ in pattern:
+        r, wave = step(r, x.cast_sword_rain())
+        seen.append(len(wave.damages))
+        assert all(d.breakdown.skill_multiplier == pytest.approx(param('combat3', 'param1', level)) for d in wave.damages)
+        energy = [e.amount for e in wave.energy_events]
+        assert energy == ([3] if len(wave.damages) == 5 else [])
+    assert seen == pattern
+
+
+def test_c2_shred_and_c4_skill_bonus():
+    r, _ = step(request(4), x.cast_burst())
+    r, wave = step(r, x.cast_sword_rain())
+    shred = next(e for e in wave.applied_effects if e.effect_id == 'xingqiu.c2_shred')
+    assert shred.duration == 4 and shred.buff.elemental_resistance_shred == {Element.HYDRO: pytest.approx(.15)}
+    _, boosted = step(r, x.cast_skill())
+    _, plain = step(request(4), x.cast_skill())
+    assert boosted.damages[0].breakdown.talent_multiplier == pytest.approx(1.5)
+    assert plain.damages[0].breakdown.talent_multiplier == pytest.approx(1)
+    r1, _ = step(request(1), x.cast_burst())
+    _, wave1 = step(r1, x.cast_sword_rain())
+    assert not [e for e in wave1.applied_effects if e.effect_id == 'xingqiu.c2_shred']
+    assert not expire_xingqiu(r, 'stance').character_states[ID].stance_active
+
+
+def test_state_validation_and_roundtrip():
+    with pytest.raises(ValueError, match='maximum'):
+        calculate_action(request(0, state=XingqiuState(rain_swords=4)))
+    state = XingqiuState(rain_swords=2, stance_active=True, wave_index=3, pending_heals=1)
+    assert XingqiuState.model_validate_json(state.model_dump_json()) == state
+
+
+# ---- 按帧战斗 ----------------------------------------------------------------------------
+
+def battle(cons, steps):
+    r = BattleRequest(party=[PartyMember(character=load_character('xingqiu'), constellation=cons),
+                             PartyMember(character=load_character('skirk'))],
+                      rotations=[Rotation(steps=steps)], log_mode='full')
+    return simulate_battle(r)
+
+
+def act(action, **kwargs):
+    return ActionCommand(action=action, **kwargs)
+
+
+RAIN = '古华剑·裁雨留虹 · 剑雨伤害'
+
+
+def test_battle_sword_rain_on_normal_start_with_gate():
+    out = battle(0, [act('burst'), Swap(actor='skirk'), *[act('normal') for _ in range(4)], Wait(frames=60)])
+    assert out.completed, out.error
+    normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')
+               and e.actor == 10000114]
+    rain = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN]
+    triggers, last = [], None
+    for frame in normals:
+        if last is None or frame - last >= 60:
+            triggers.append(frame)
+            last = frame
+    sizes = [2, 3, 2, 3]
+    assert rain == [f + 20 for f, n in zip(triggers, sizes) for _ in range(n)]
+
+
+def test_battle_rain_screen_expiry_heals_and_shatter():
+    out = battle(1, [act('skill'), Swap(actor='skirk'), act('normal', incoming_damage=500), Wait(frames=1000)])
+    assert out.completed, out.error
+    skill_start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill')
+    expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'xingqiu.rain_screen']
+    assert expiry == [skill_start + 900]
+    heals = [e.frame for e in out.logs if e.kind == 'healing']
+    # 受击破碎一柄立即治疗一次；到期时剩余三柄（一命共四柄）各治疗一次。
+    assert len(heals) == 4 and heals.count(expiry[0]) == 3
+    damage = next(e for e in out.logs if e.kind == 'health' and e.details['reason'] == 'damage')
+    assert damage.details['theoretical'] < 500
+    assert out.final_state['characters'][str(ID)]['rain_swords'] == 0

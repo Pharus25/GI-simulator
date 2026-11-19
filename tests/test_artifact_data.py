@@ -24,6 +24,8 @@ def test_metadata_and_alias_fields(tmp_path):
     for key in ('tenacityofthemillelith', 'scrolloftheheroofcindercity'):
         relative = f'ChineseSimplified/artifacts/{key}.json'
         (tmp_path / relative).write_bytes((FIXTURE.parent / 'vodyanitsa' / relative).read_bytes())
+    for path in (FIXTURE.parent / 'artifacts/ChineseSimplified/artifacts').glob('*.json'):
+        (tmp_path / 'ChineseSimplified/artifacts' / path.name).write_bytes(path.read_bytes())
     artifact_data.validate_artifact_data(tmp_path)
 
 
