@@ -107,7 +107,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 
 时间适配器可通过 `BattleContext.reaction_context`、`radiance` 取得独立快照，用 `consume_verdant_dew()` 消耗草露。普通 `Skill` 也可用 `verdant_dew_cost` 声明消耗；资源不足在该次伤害前报错。未实现的角色可先用显式配置与自定义 Skill 验证引擎，再接入完整角色注册。
 
-沃雅妮莎沿用 `consume/create_vortex/detonate_vortex/extend_radiance`。自动伤害与旧报告共享 `stellar_modifier`，每次多人伤害各适用领唱/合唱池只扣一次。真实风旋的计数与定时器只有引擎一份；角色仅保存形态及余辉。她不自行开启星反应；只延长星扩散辉映。丝柯克增加星超导裂隙条件，仍走原 150 帧门控。烬城勇者绘卷沿用反应元素通知，碎冰不触发元素增伤。
+沃雅妮莎沿用 `consume/create_vortex/detonate_vortex/extend_radiance`。自动伤害与旧报告共享 `stellar_modifier`，每次多人伤害各适用领唱/重唱池只扣一次。真实风旋的计数与定时器只有引擎一份；角色仅保存形态及余辉。她不自行开启星反应；只延长星扩散辉映。丝柯克增加星超导裂隙条件，仍走原 150 帧门控。烬城勇者绘卷沿用反应元素通知，碎冰不触发元素增伤。
 
 手工 `ReactionEvent` 仍然只是通知；旧 `StellarDamageEvent` 仍然只输出修正报告，即使同时启用自动系统也不直接入账伤害。
 
