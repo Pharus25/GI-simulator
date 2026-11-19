@@ -24,6 +24,7 @@ from .actions import (
     c6_followup,
     skill_initial,
     skill_tick,
+    arkhe,
     burst,
     recovery_tick,
     cast_skill_tick,
@@ -212,7 +213,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     key, level = request.action.key, request.action.level
     base_level = level
     cons = constellation_level(caster, request.party[request.caster_index].constellation)
-    combat = 'combat2' if key in ('skill', 'skill_tick') else 'combat3' if key == 'burst' else 'combat1'
+    combat = 'combat2' if key in ('skill', 'skill_tick', 'arkhe') else 'combat3' if key == 'burst' else 'combat1'
     level = DEFINITION.action_level(request, combat)
     if not 1 <= level <= 15:
         raise ValueError('Skill level must be between 1 and 15')
@@ -228,7 +229,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in basic_attacks:
         # These attacks do not trigger Escoffier's skill/burst-only resistance debuff.
         return ActionEffects(damages=[factory(level=level) for factory in basic_attacks[key]])
-    if key not in ('skill', 'burst', 'skill_tick', 'recovery_tick', 'c6_followup'):
+    if key not in ('skill', 'burst', 'skill_tick', 'arkhe', 'recovery_tick', 'c6_followup'):
         raise ValueError(f'Unsupported Escoffier action: {key}')
     ascension = caster.ascension
 
@@ -244,7 +245,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         return effects
 
     damage_factory = {'c6_followup': c6_followup, 'skill': skill_initial,
-                      'skill_tick': skill_tick, 'burst': burst}
+                      'skill_tick': skill_tick, 'arkhe': arkhe, 'burst': burst}
     effects.damages.append(damage_factory[key](level=level, level_mode='final'))
     if key == 'burst':
         prepare_burst_recovery(effects, caster, cons, ascension, level)

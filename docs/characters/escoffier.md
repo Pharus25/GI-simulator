@@ -15,6 +15,7 @@
 | `character:escoffier.c6_followup`<br>六命特级冻霜芭菲 | prepare_action | 六命有剩余次数且调用方确认追击就绪 | 消耗一次芭菲机会 | [c6_on_followup](../../src/gi_simulator/skills/escoffier/mechanics.py) |
 | `character:escoffier.inspiration`<br>灵感浸渍的调味 | action | 突破四，战技或爆发适用命中，队伍有水冰角色 | 按水冰角色人数施加水冰抗性降低 | [apply_inspiration_shred](../../src/gi_simulator/skills/escoffier/mechanics.py) |
 | `character:escoffier.cold_storage`<br>低温烹饪冷冻柜 | action | 施放元素战技 | 安排冷冻柜持续冰元素攻击，间隔由调用方推进 | [build_effects](../../src/gi_simulator/skills/escoffier/mechanics.py) |
+| `character:escoffier.arkhe`<br>始基力：荒性流涌之刃 | action | 点按施放低温烹饪且流涌之刃冷却就绪；显式动作由调用方执行 arkhe，按帧战斗按上游冷却间隔自动触发 | 造成荒性冰元素范围伤害，视为元素战技伤害 | [build_effects](../../src/gi_simulator/skills/escoffier/mechanics.py) |
 | `character:escoffier.burst_recovery`<br>即席料理与复苏 | action | 施放元素爆发 | 治疗全队；突破一安排复苏前台治疗，四命延长持续时间 | [prepare_burst_recovery](../../src/gi_simulator/skills/escoffier/mechanics.py) |
 | `character:escoffier.recovery_heal`<br>复苏持续治疗 | action | 突破一且调用方执行复苏治疗周期 | 按爱可菲攻击力治疗当前前台角色 | [build_effects](../../src/gi_simulator/skills/escoffier/mechanics.py) |
 | `character:escoffier.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/escoffier/definition.py) |

@@ -20,6 +20,16 @@ def observe_hit(ctx, execution, skill):
             ctx.schedule(ctx.frame, launch)
 
 
+def resolved(ctx, execution, skill):
+    # 点按战技的技能伤害结算后，冷却就绪时唤出流涌之刃。
+    # 未查到流涌之刃的出手延迟，使用默认值：与技能伤害同帧。
+    key = skill.source.key if skill.source else ''
+    if key == 'skill_initial' and ctx.ready('arkhe'):
+        from .definition import parameter
+        ctx.gate('arkhe', parameter('arkhe_interval', skill.source.level) * 60)
+        ctx.schedule(ctx.frame, lambda: ctx.start_action('arkhe'))
+
+
 def configure_period(ctx, execution, effect, period):
     timing = execution.timing
     if effect.effect_id == 'escoffier.cold_storage':
@@ -49,5 +59,5 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=3, energy_max=60, sample_cast=sample_cast, observe_hit=observe_hit,
+    return BattleAdapter(normal_count=3, sample_cast=sample_cast, resolved=resolved, observe_hit=observe_hit,
                          configure_period=configure_period, report=report, expire_state=expire_state)

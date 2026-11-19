@@ -812,6 +812,16 @@
       "persist_hits": true,
       "provisional": false
     },
+    "escoffier.arkhe": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
     "escoffier.recovery_tick": {
       "duration_frames": 0.0,
       "transition_frames": {},

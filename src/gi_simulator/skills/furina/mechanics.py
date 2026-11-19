@@ -181,9 +181,10 @@ def apply_c6_infusion(request, resolution, context, effects):
         record_rule('c6_infusion', False, '没有万众瞩目次数或本段攻击类型不适用')
         return
     hp = resolve_member_stats(request, request.caster_index)['hp']
-    addition = hp * (
-        .18 + (.25 if state.alignment == 'pneuma' and key != 'plunge_collision' else 0)
-    )
+    # 芒性的额外 25% 属于每 0.1 秒一次的触发效果，与次数消耗共用同一间隔确认。
+    triggered = (state.alignment == 'pneuma' and key != 'plunge_collision'
+                 and character_input(request, ID).c6_ready is True)
+    addition = hp * (.18 + (.25 if triggered else 0))
     resolution.skill = skill.model_copy(deep=True, update={'element': Element.HYDRO})
     resolution.additive_base_damage += addition
     if addition:
@@ -379,8 +380,10 @@ def restore_c4_energy(request, effects, cons):
     state = request.equipment_states.setdefault(ID, EquipmentState())
     if state.energy is None:
         raise ValueError('C4 requires explicit current energy')
-    restored = min(4, 60 - state.energy)
-    state.energy = min(60, state.energy + 4)
+    from gi_simulator.extensions.registry import character_registration
+    maximum = character_registration(ID).energy_max
+    restored = min(4, maximum - state.energy)
+    state.energy = min(maximum, state.energy + 4)
     record_rule('c4_energy', restored > 0,
                 '恢复元素能量' if restored else '当前元素能量已满', restored=restored)
     if restored > 0:

@@ -16,7 +16,7 @@ def install():
         state_model='gi_simulator.skills.escoffier.models:EscoffierState',
         report_model='gi_simulator.models.constellations:ConstellationResult',
         validate_data='gi_simulator.skills.escoffier.validation:validate_data',
-        energy_max=None,
+        energy_max=60,
         constellation_id=11201,
         mechanisms_loader='gi_simulator.skills.escoffier.definition:MECHANISMS',
     ))

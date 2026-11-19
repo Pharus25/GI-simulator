@@ -314,3 +314,14 @@ def test_troupe_off_field_only_changes_skill_bonus():
     assert back.damages[0].breakdown.damage_bonus_multiplier - front.damages[
         0
     ].breakdown.damage_bonus_multiplier == pytest.approx(0.25)
+
+
+def test_c6_pneuma_extra_bonus_requires_trigger_gate():
+    req = request(6)
+    req.character_states[ID].alignment = "pneuma"
+    req, _ = step(req, furina.cast_skill())
+    hp = resolve_member_stats(req, 0)["hp"]
+    _, ready = step(req, furina.cast_normal_attack_1(), character_inputs={ID: FurinaTriggers(c6_ready=True)})
+    _, gated = step(req, furina.cast_normal_attack_1(), character_inputs={ID: FurinaTriggers(c6_ready=False)})
+    assert ready.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .43)
+    assert gated.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)

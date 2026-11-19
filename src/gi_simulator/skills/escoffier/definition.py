@@ -15,7 +15,8 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
     'high_plunge': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
     'skill_initial': DamageComponent('combat2', 'param1', 'ice', 'attack', 'skill'),
     'skill_tick': DamageComponent('combat2', 'param2', 'ice', 'attack', 'skill'),
-    'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', None),
+    # 未查到流涌之刃的伤害归类，使用默认值：随战技天赋，按元素战技伤害处理。
+    'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'ice', 'attack', 'burst'),
     'c6_followup': DamageComponent(
         None,
@@ -53,7 +54,10 @@ RESISTANCE_SHRED = (5, 10, 15, 55)
 SHRED_DURATION = 12
 
 # 业务代码只引用语义名，上游 param 位置集中维护。
-PARAMETERS = {'cold_storage_duration': ('combat2', 'param3')}
+PARAMETERS = {
+    'cold_storage_duration': ('combat2', 'param3'),
+    'arkhe_interval': ('combat2', 'param5'),
+}
 
 def parameter(name: str, level: int) -> float:
     combat, upstream_name = PARAMETERS[name]
@@ -134,6 +138,14 @@ MECHANISMS = (
         'phase': 'action',
         'condition': '施放元素战技',
         'effect': '安排冷冻柜持续冰元素攻击，间隔由调用方推进',
+        'implementation': 'gi_simulator.skills.escoffier.mechanics:build_effects',
+    },
+    {
+        'id': 'character:escoffier.arkhe',
+        'name': '始基力：荒性流涌之刃',
+        'phase': 'action',
+        'condition': '点按施放低温烹饪且流涌之刃冷却就绪；显式动作由调用方执行 arkhe，按帧战斗按上游冷却间隔自动触发',
+        'effect': '造成荒性冰元素范围伤害，视为元素战技伤害',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:build_effects',
     },
     {

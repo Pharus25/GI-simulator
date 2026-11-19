@@ -272,3 +272,23 @@ def test_missed_action_does_not_log_damage_buffs():
     req.enemy_buffs = [Buff(name='敌人减抗', resistance_shred=20)]
     result = calculate_action(req, print_buffs=False)
     assert all('伤害段' not in line and '敌人减抗' not in line for line in result.buff_log)
+
+
+def test_arkhe_action_is_skill_damage_and_applies_shred():
+    req = request(escoffier.cast_arkhe(), (Element.CRYO, Element.HYDRO))
+    result = calculate_action(req)
+    assert result.damages == [calculate_damage(SimulationRequest(
+        character=req.party[0].character, skill=escoffier.arkhe(level=10), enemy=req.enemy,
+    ))]
+    effect, = result.applied_effects
+    assert effect.effect_id == 'escoffier.inspiration'
+
+
+def test_explicit_energy_is_capped_by_registration():
+    from gi_simulator import EquipmentState
+    req = request()
+    req.equipment_states[10000112] = EquipmentState(energy=60)
+    calculate_action(req)
+    req.equipment_states[10000112] = EquipmentState(energy=61)
+    with pytest.raises(ValueError, match='maximum 60'):
+        calculate_action(req)

@@ -459,7 +459,7 @@ def test_actions_healing_and_effect_copies_keep_artifacts():
     (escoffier.charged_attack, 'charged'), (escoffier.plunge_collision, 'plunge'),
     (escoffier.low_plunge, 'plunge'), (escoffier.high_plunge, 'plunge'),
     (escoffier.skill_initial, 'skill'), (escoffier.skill_tick, 'skill'),
-    (escoffier.burst, 'burst'), (escoffier.arkhe, None),
+    (escoffier.burst, 'burst'), (escoffier.arkhe, 'skill'),
 ])
 def test_skill_classifications(factory, expected):
     assert factory().damage_type == expected

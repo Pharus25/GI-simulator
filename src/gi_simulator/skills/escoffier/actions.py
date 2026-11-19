@@ -13,7 +13,7 @@ __all__ = [
     'cast_normal_attack_1', 'cast_normal_attack_2', 'cast_normal_attack_3',
     'cast_charged_attack', 'cast_plunge_collision', 'cast_low_plunge', 'cast_high_plunge',
     'cast_skill', 'cast_burst', 'cast_skill_tick', 'recovery_tick',
-    'cast_c6_followup', 'c6_followup',
+    'cast_c6_followup', 'c6_followup', 'cast_arkhe',
 ]
 
 
@@ -133,6 +133,11 @@ def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillActio
 def cast_skill_tick(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
     """冻霜芭菲：计算一次持续攻击，调用者确认该次攻击发生。"""
     return _action('skill_tick', level, level_mode)
+
+
+def cast_arkhe(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """流涌之刃：调用者确认点按战技时冷却已就绪。"""
+    return _action('arkhe', level, level_mode)
 
 
 def recovery_tick() -> SkillAction:
