@@ -43,6 +43,8 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
 
+敌人抗性以百分数填写。`"resistance": 10` 表示所有元素和物理都是 10%；需要按元素区分时写成字典，例如 `"enemy": {"level": 90, "resistance": {"default": 10, "cryo": 50, "physical": 30}}`。未列出的元素使用 `default`，省略 `default` 时为 10%；物理写 `physical` 或 `none`，元素名也可用 `Ice`、`Water` 等 Enka 取值。直伤、剧变/月/星反应伤害都按本次伤害的元素读取对应抗性，减抗仍在其上扣除。也可以分开写 `"resistance": 10, "element_resistance": {"cryo": 50}`，但不能与字典写法同时使用。
+
 手法只需按顺序填写动作，例如下面的两轮流程。
 
 ```json

@@ -164,7 +164,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         buff_totals.get("defense_shred", 0.0),
     )
     effective_resistance = (
-        request.enemy.resistance - buff_totals.get("resistance_shred", 0.0)
+        request.enemy.resistance_for(skill.element) - buff_totals.get("resistance_shred", 0.0)
         - buff_totals.get("elemental_resistance_shred", {}).get(skill.element, 0.0)
     )
     resistance = _resistance_multiplier(effective_resistance)

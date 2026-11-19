@@ -24,7 +24,9 @@ def input_units(original, serialized, root=False):
             from gi_simulator.models.constellations import constellation_level
             output['constellation']=constellation_level(original.character,None)
         if isinstance(original,Skill): output['multiplier']=original.multiplier*100
-        elif isinstance(original,Enemy): output['resistance']=original.resistance*100
+        elif isinstance(original,Enemy):
+            output['resistance']=original.resistance*100
+            output['element_resistance']={e.value:v*100 for e,v in original.element_resistance.items()}
         elif isinstance(original,Buff):
             for key in PERCENT_BUFFS: output[key]=getattr(original,key)*100
             for key in ELEMENT_BUFFS:

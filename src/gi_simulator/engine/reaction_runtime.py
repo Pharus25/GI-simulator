@@ -14,7 +14,7 @@ def contributor_from_snapshot(character, snapshot, enemy, *, element, base_damag
     return ReactionContributor(source_id=character.id, level=character.level,
         mastery=stats['elemental_mastery'], base_damage=base_damage,
         crit_rate=stats['crit_rate'], crit_damage=max(0, stats['crit_damage'] + totals.get('elemental_crit_damage', {}).get(element, 0)),
-        resistance=enemy.resistance - totals.get('resistance_shred', 0)
+        resistance=enemy.resistance_for(element) - totals.get('resistance_shred', 0)
             - totals.get('elemental_resistance_shred', {}).get(element, 0),
         modifiers=totals.get('reaction_modifiers', []), scaling_stat=scaling_stat,
         buff_usages=[u.model_copy(deep=True) for u in snapshot.buff_usages])

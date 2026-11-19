@@ -211,7 +211,7 @@ print(result.non_critical, result.critical, result.expected)
 print(result.to_display_json())
 ```
 
-`off_field=True` 指明后台；`resistance=10` 表示 10% 抗性。已装备武器和套装的自动效果由计算器加入，不要手动重复添加。普通 Buff 列表按属性累加，同名不会自动去重。
+`off_field=True` 指明后台；`resistance=10` 表示所有元素 10% 抗性，按元素区分时写 `Enemy(resistance={'default': 10, 'cryo': 50, 'physical': 30})`，未列出的元素使用 `default`。已装备武器和套装的自动效果由计算器加入，不要手动重复添加。普通 Buff 列表按属性累加，同名不会自动去重。
 
 自定义技能、限定伤害类型或显式反应：
 
