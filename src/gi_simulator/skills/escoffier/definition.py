@@ -15,7 +15,7 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
     'high_plunge': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
     'skill_initial': DamageComponent('combat2', 'param1', 'ice', 'attack', 'skill'),
     'skill_tick': DamageComponent('combat2', 'param2', 'ice', 'attack', 'skill'),
-    # 未查到流涌之刃的伤害归类，使用默认值：随战技天赋，按元素战技伤害处理。
+    # 流涌之刃视为元素战技伤害。
     'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'ice', 'attack', 'burst'),
     'c6_followup': DamageComponent(
@@ -73,6 +73,7 @@ C4_ENERGY = 2
 C6_USES = 6
 C6_INTERVAL = 0.5
 COLD_STORAGE_TICKS = 21  # 按帧战斗：一次低温冷藏模式的冻霜芭菲次数
+ARKHE_HITMARK_FRAMES = 83  # 按帧战斗：施放点按战技后流涌之刃出手的帧数
 
 # 业务代码只引用语义名，上游 param 位置集中维护。
 PARAMETERS = {

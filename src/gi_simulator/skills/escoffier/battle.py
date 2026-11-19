@@ -1,10 +1,12 @@
 """Timed sampling, recovery counts and coordinated attacks."""
 from gi_simulator.battle.hooks import BattleAdapter
 from .definition import (C6_INTERVAL, COLD_STORAGE_TICKS, RECOVERY_DURATION, RECOVERY_INTERVAL,
-                         C4_RECOVERY_EXTENSION)
+                         C4_RECOVERY_EXTENSION, ARKHE_HITMARK_FRAMES)
 
 
 def sample_cast(ctx, execution):
+    if getattr(execution.action, 'key', '') == 'skill':
+        schedule_arkhe(ctx, execution)
     if getattr(execution.action, 'key', '') == 'recovery_tick':
         from gi_simulator.engine.member_stats import resolve_member_stats
         probability = resolve_member_stats(ctx.world, ctx.index)['crit_rate']
@@ -22,14 +24,17 @@ def observe_hit(ctx, execution, skill):
             ctx.schedule(ctx.frame, launch)
 
 
-def resolved(ctx, execution, skill):
-    # 点按战技的技能伤害结算后，冷却就绪时唤出流涌之刃。
-    # 未查到流涌之刃的出手延迟，使用默认值：与技能伤害同帧。
-    key = skill.source.key if skill.source else ''
-    if key == 'skill_initial' and ctx.ready('arkhe'):
-        from .definition import parameter
-        ctx.gate('arkhe', parameter('arkhe_interval', skill.source.level) * 60)
-        ctx.schedule(ctx.frame, lambda: ctx.start_action('arkhe'))
+def schedule_arkhe(ctx, execution):
+    """点按战技后固定帧唤出流涌之刃；冷却在出手时判定并开始计算。"""
+    from .definition import parameter
+    level = execution.action.level
+
+    def summon():
+        if not ctx.ready('arkhe'):
+            return
+        ctx.gate('arkhe', parameter('arkhe_interval', level) * 60)
+        ctx.start_action('arkhe')
+    ctx.schedule(execution.start + ARKHE_HITMARK_FRAMES, summon)
 
 
 def configure_period(ctx, execution, effect, period):
@@ -61,5 +66,5 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=3, sample_cast=sample_cast, resolved=resolved, observe_hit=observe_hit,
+    return BattleAdapter(normal_count=3, sample_cast=sample_cast, observe_hit=observe_hit,
                          configure_period=configure_period, report=report, expire_state=expire_state)

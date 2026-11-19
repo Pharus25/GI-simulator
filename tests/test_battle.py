@@ -392,4 +392,4 @@ def test_escoffier_skill_summons_arkhe_once_per_interval():
     r=request([ActionCommand(action='skill'),Wait(frames=60)])
     out=simulate_battle(r);assert out.completed,out.error
     arkhe=[e for e in out.logs if e.kind=='damage' and e.details.get('action')=='arkhe']
-    assert len(arkhe)==1
+    assert [e.frame for e in arkhe]==[83]

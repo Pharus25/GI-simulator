@@ -820,7 +820,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false,
+      "aura_units": 0.0
     },
     "escoffier.recovery_tick": {
       "duration_frames": 0.0,
