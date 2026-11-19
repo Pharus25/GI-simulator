@@ -10,7 +10,7 @@
 2. 检查工作区现有改动，确认目标的上游英文键、数值 ID、数据版本、参数含义和机制来源。
 3. 列出本次支持范围：基础属性、单段伤害/治疗、完整动作、突破天赋/命座、装备联动、按帧战斗、简化 JSON 手法。未实现部分须明确记录，不能用空 Hook 或默认触发伪装成完整支持。
 4. 先整理“条件 → 阶段 → 状态变化 → 效果 → 持续/冷却 → 验证用例”，再写代码。无法从数据确定的命中帧、ICD、触发限制需要查证或标明假设。
-5. 按后文对应类别实现，补测试、可执行示例和机制声明，最后重新生成机制文档。
+5. 用 `python scripts/new_extension.py <character|weapon|artifact> <上游键>` 生成包骨架（见第 2 节），再按后文对应类别实现，补测试、可执行示例和机制声明，最后重新生成机制文档。
 
 ### 三个计算层级
 
@@ -39,20 +39,43 @@
 | [src/gi_simulator/__init__.py](src/gi_simulator/__init__.py) | 顶层公开 API；需要公开新模型/辅助函数时添加导入和 `__all__` |
 | [tests/](tests/) / [examples/](examples/) | 机制验收与可执行用法 |
 
-每个具体内容按以下结构组织，参考已有包保持职责一致：
+每个具体内容一个包。**必需文件**只有 `__init__.py`、`definition.py`、`validation.py` 和 `mechanics.py`（角色另需 `actions.py`）；其余文件在有内容时才建，不要为了凑结构创建空文件或只转调的薄包装：
 
 ```text
 <角色或装备包>/
-  __init__.py     包说明；不在导入时加载资源或执行模拟
-  definition.py  身份、语义参数映射、常量、MECHANISMS；角色还定义 DEFINITION
-  buffs.py       构造 Buff，记录来源；不在查询时触发或消耗机制
-  mechanics.py   有名字、可单独检查的业务规则
-  hooks.py       将业务规则接到引擎阶段，保持编排简洁
-  models.py      状态、显式输入、报告；无状态的实现不必虚构状态模型
-  validation.py  核对上游参数、描述和实现假设
-  actions.py     角色的 Skill / SkillAction 工厂；装备通常不需要
-  battle.py      有时间相关特例时提供 battle_adapter()
+  __init__.py     必需。包说明；不在导入时加载资源或执行模拟
+  definition.py  必需。身份、语义参数映射、名称与数值常量、MECHANISMS；角色还定义 DEFINITION
+  validation.py  必需。核对上游参数、描述、名称和实现假设
+  mechanics.py   必需。有名字、可单独检查的业务规则；装备的 EquipmentEffect 子类可直接写在这里
+  actions.py     角色必需。Skill / SkillAction 工厂；装备不需要
+  hooks.py       可选。角色 Hook 较多、需要排序（HOOK_ORDER）时单独成文件，否则可放在 mechanics.py
+  buffs.py       可选。Buff 构造较多时拆出；构造 Buff 并登记来源，不在查询时触发或消耗机制
+  models.py      可选。有持久状态、显式输入或报告时才建；无状态的实现不要虚构状态模型
+  battle.py      可选。有冷却、随机、到期或帧相关特例时提供 battle_adapter()
 ```
+
+已有内置包保持原有拆分即可，不需要为符合新约定而合并文件。
+
+### 生成骨架
+
+`scripts/new_extension.py` 从本地 genshin-db 数据生成上述最小结构，并预填能从数据确定的内容：
+
+```powershell
+python scripts/new_extension.py character columbina --stateful --battle --register
+python scripts/new_extension.py weapon wolfsgravestone --package wolfs_gravestone --register
+python scripts/new_extension.py artifact viridescentvenerer --package viridescent --min-pieces 4 --register
+python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   # 只预览，不写文件
+```
+
+| 类型 | 自动预填 | 必须人工完成 |
+| --- | --- | --- |
+| 角色 | 角色 ID、命座记录 ID、爆发能量、命座加级方向（C3 描述中的天赋）、天赋名称常量与校验；按天赋文字草拟伤害分量（参数位置、元素、倍率属性、伤害类型）；标准普攻/重击/下落动作；普攻段数 | 核对并重命名分量，补 extra_parameters；战技/爆发、特殊攻击、命座与天赋规则；MECHANISMS；帧数据（`--battle` 时会列出需要的 `battle_timings.json` 键） |
+| 武器 | 元数据（名称、类型、副属性、星级）、注册信息、从 r1～r5 反推的描述模板校验与参数解析 | 参数语义命名、被动规则、MECHANISMS |
+| 套装 | 套装 ID、两件套/四件套描述校验 | ARTIFACT_RULES、动态效果、MECHANISMS |
+
+骨架遵守“不能伪装成已支持”：战技/爆发、装备被动和套装效果都抛出 `NotImplementedError`，角色与套装的 `validation.py` 也会在 TODO 完成前报错，因此注册后的完整测试会明确失败，直到实现完成。生成的 `tests/test_<key>.py` 含数据校验用例和一个跳过的机制验收占位。草拟的伤害分量只是起点：月/星反应伤害、弓箭满蓄力瞄准等会在注释中标出需要核对的地方。
+
+`--register` 会在 `extensions/builtins.py` 末尾追加注册，角色还会在 `catalog/characters.py` 添加身份常量；不加该参数则只打印注册代码。目标包已存在时脚本拒绝覆盖。
 
 不要为每个新内容在伤害公式、调度器或公共状态模型中堆叠名称判断。**核心目录（`engine/`、`battle/`、`models/`、`data/`、`catalog/`、`extensions/` 以及 `skills/`、`equipment/` 下的共享模块）不得导入任何具体角色/武器/套装包**，只能通过注册表访问；唯一例外是 `extensions/builtins.py` 和顶层 `__init__.py` 的延迟导出表。`tests/test_core_boundaries.py` 会从磁盘发现全部具体包并检查这一点。现有接口确实不能表达新机制时，先定义通用能力、补跨实现测试，再接入具体内容。已有兼容字段不是新增字段的默认模板。
 
@@ -375,6 +398,7 @@ python scripts/generate_mechanism_docs.py --check
 
 - [ ] 已确认上游身份、参数、数据版本和机制来源；未知数据或简化假设已说明。
 - [ ] 按职责拆分模块，完成内置注册；导入不读资源，无新增全局战斗状态。
+- [ ] 骨架生成的 TODO 全部完成：包内不再有 `NotImplementedError`，`ARTIFACT_RULES_READY` 等占位开关已移除或置为完成，草拟的伤害分量已逐项核对。
 - [ ] 单段、动作、装备联动及本次承诺的命座/天赋实现完整，百分比和等级只转换一次。
 - [ ] 持久状态、临时输入、效果来源及事件时机正确，未重复结算常驻属性或反应伤害。
 - [ ] 若承诺战斗支持，已补帧数据、适配器、到期/冷却/附着，以及必要的简化动作分类。
@@ -387,6 +411,8 @@ python scripts/generate_mechanism_docs.py --check
 
 ```text
 请先阅读根目录 EXTENDING.md、README.md，以及目标最接近的已有实现。
+先运行 python scripts/new_extension.py <类型> <上游键> [--stateful] [--battle] --register 生成骨架，
+逐项核对草拟内容，再实现所有 TODO（不得留下 NotImplementedError）。
 本次新增：<角色 / 武器 / 圣遗物名称与上游键>。
 范围：<命座 / 精炼 / 单段 / 动作 / 按帧战斗 / 简化 JSON 支持要求>。
 数据依据：<固定上游版本、机制资料、帧数据来源；未知项明确列出>。
