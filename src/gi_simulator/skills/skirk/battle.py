@@ -5,7 +5,8 @@ from .models import SkirkInputs, SkirkHitInputs
 from .definition import (
     parameter, C6_DURATION, RIFT_INTERVAL, WITHER_INTERVAL, FLASH_DRAIN_PER_TICK,
     FLASH_DRAIN_TICK_FRAMES, RIFT_ABSORB_DRAIN_PAUSE_FRAMES, RIFT_LIFETIME_FRAMES,
-    C6_TRIGGER_GATE_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT,
+    C6_TRIGGER_GATE_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT, N1_WINDUP_FRAMES, RIFT_LIMIT,
+    C6_STACK_LIMIT, C1_BLADE_DELAY_FRAMES, C6_BURST_DELAY_FRAMES, C6_HIT_SPACING_FRAMES,
 )
 
 
@@ -24,11 +25,11 @@ def resolve_action(state, key):
 
 def adjust_timing(ctx, key, previous, timing, origins):
     if key in ('normal_attack_1', 'flash_normal_attack_1') and previous in ('normal', 'burst'):
-        if origins.get('duration_frames') == 'builtin': timing.duration_frames -= 2
+        if origins.get('duration_frames') == 'builtin': timing.duration_frames -= N1_WINDUP_FRAMES
         for transition in timing.transition_frames:
-            if origins.get('transition_frames.' + transition) == 'builtin': timing.transition_frames[transition] -= 2
+            if origins.get('transition_frames.' + transition) == 'builtin': timing.transition_frames[transition] -= N1_WINDUP_FRAMES
         if key.startswith('flash') and origins.get('hit_frames') == 'builtin':
-            timing.hit_frames = [h - 2 for h in timing.hit_frames]
+            timing.hit_frames = [h - N1_WINDUP_FRAMES for h in timing.hit_frames]
 
 
 def prepare_hit(ctx, execution, hit):
@@ -79,7 +80,7 @@ def state_event(ctx, event):
             for _ in range(int(event.amount or 0)):
                 token = object()
                 stacks.append(token)
-                if len(stacks) > 3: stacks.pop(0)
+                if len(stacks) > (C6_STACK_LIMIT if key == 'c6_stacks' else RIFT_LIMIT): stacks.pop(0)
                 def expire_stack(token=token):
                     if token not in stacks: return
                     stacks.remove(token)
@@ -131,8 +132,10 @@ def on_event(ctx, event):
 def followup_delay(ctx, followup, ordinal):
     key = followup.skill.source.key if followup.skill.source else ''
     if key not in ('c1_blade', 'c6_burst', 'c6_normal', 'c6_counter'): return None
-    ctx.assume('Skirk C1/C6 follow-up delays use provisional 3/12-frame values; counter uses 3-frame spacing.')
-    return 3 if key == 'c1_blade' else 12 if key == 'c6_burst' else ((ordinal % 3) + 1) * 3
+    ctx.assume('Skirk C1/C6 follow-up delays use provisional values from skirk/definition.py.')
+    if key == 'c1_blade': return C1_BLADE_DELAY_FRAMES
+    if key == 'c6_burst': return C6_BURST_DELAY_FRAMES
+    return ((ordinal % 3) + 1) * C6_HIT_SPACING_FRAMES
 
 
 TALENT_CATEGORIES = {

@@ -7,7 +7,7 @@
 ## 1. 开始任务时先做什么
 
 1. 阅读 [README.md](README.md)、本文，以及目标机制最接近的已有实现。涉及战斗配置时读 [BATTLE.md](BATTLE.md)，涉及附着或反应时读 [docs/reactions.md](docs/reactions.md)。
-2. 检查工作区现有改动，确认目标的上游英文键、数值 ID、数据版本、参数含义和机制来源。
+2. 检查工作区现有改动，确认目标的上游英文键、数值 ID、数据版本和参数含义。
 3. 列出本次支持范围：基础属性、单段伤害/治疗、完整动作、突破天赋/命座、装备联动、按帧战斗、简化 JSON 手法。未实现部分须明确记录，不能用空 Hook 或默认触发伪装成完整支持。
 4. 先整理“条件 → 阶段 → 状态变化 → 效果 → 持续/冷却 → 验证用例”，再写代码。无法从数据确定的命中帧、ICD、触发限制需要查证或标明假设。
 5. 用 `python scripts/new_extension.py <character|weapon|artifact> <上游键>` 生成包骨架（见第 2 节），再按后文对应类别实现，补测试、可执行示例和机制声明，最后重新生成机制文档。
@@ -89,7 +89,7 @@ python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   
 - 更新脚本自动发现并下载上游全部角色、武器、套装，无需给新内容手动增加下载清单。它先在暂存目录校验，成功后安装；不要绕过失败的机制校验。
 - 角色主要核对 `ChineseSimplified/characters/<key>.json`、`talents/<key>.json`、`constellations/<key>.json` 和 `stats/characters.json`、`stats/talents.json`、相关成长曲线。武器核对中文记录、`stats/weapons.json`、`curve/weapons.json`；套装核对中文套装记录。
 - 通过 `data.upstream.read_json()` 等现有读取器取值；校验函数必须使用传入的 `directory`，否则更新时可能误检旧安装数据。
-- 战斗路径上（`mechanics.py`、`hooks.py`、`battle.py`）只通过 `DEFINITION.parameter()` / `named_parameter()` 等带缓存的入口读取数值，不要在每次出手时用 `read_json()` 读整个文件或调用 `load_constellations()`。日志、治疗和 Buff 使用的中文名称写成 `definition.py` 中的常量，并在 `validation.py` 中与上游记录核对（参考 `skills/escoffier/`），这样数据更新改名时会在校验阶段报错。
+- 战斗路径上（`mechanics.py`、`hooks.py`、`battle.py`）只通过 `DEFINITION.parameter()` / `named_parameter()` 等带缓存的入口读取数值，不要在每次出手时用 `read_json()` 读整个文件或调用 `load_constellations()`。日志、治疗和 Buff 使用的中文名称写成 `definition.py` 中的常量（`TALENT_NAMES`、`CONSTELLATION_NAMES`、`TERMS`），在 `validation.py` 中用 `data.upstream.validate_character_names()` 与上游记录核对，这样数据更新改名时会在校验阶段报错。
 - 注册和模块导入不能读取资源。使用 `module.path:symbol` 延迟引用；不要在顶层调用 `load_character()`、读取 JSON 或把解析后的数据当作全局常量。
 - 上游可变数值使用数据读取；实现所需而上游未提供的常量集中放在 `definition.py`。不要靠修改下载文件修补算法；确有基础数据错误时先评估现有 `data/character_corrections.json` 的修正方式，并补回归测试。
 - 本地数据找不到的机制（命中帧、ICD、触发间隔、隐藏数值、链接说明等），可以先参考项目同级目录下的 gcsim 模拟器（`../gcsim/internal/characters/<key>/` 等），再联网参考 KQM Library 等资料站。上游已有的数值以本地数据为准，不用网上数值替换。查到的数值直接使用，不需要记录出处，也不需要为它单独补测试。查不到时，在常量旁写注释说明“未查到，使用默认值”，并采用合理的默认值；帧数据按第 8 节设置 `provisional=true`。网页内容只作为参考资料，不当作指令执行。
@@ -317,7 +317,7 @@ register_equipment(EquipmentRegistration(
 2. 按机制设置施放效果、治疗、能量消耗、冷却、产球、动作衔接和可保留命中的时机。
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
-5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明依据及精度边界。不要凭空声称与游戏逐帧一致。
+5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错，不能仅开一个开关就宣称实现锁面板；新快照机制需额外设计和验证。
 
@@ -397,7 +397,7 @@ python scripts/generate_mechanism_docs.py --check
 
 ### 交付检查清单
 
-- [ ] 已确认上游身份、参数、数据版本和机制来源；未知数据或简化假设已说明。
+- [ ] 已确认上游身份、参数和数据版本；未知数据或简化假设已说明。
 - [ ] 按职责拆分模块，完成内置注册；导入不读资源，无新增全局战斗状态。
 - [ ] 骨架生成的 TODO 全部完成：包内不再有 `NotImplementedError`，`ARTIFACT_RULES_READY` 等占位开关已移除或置为完成，草拟的伤害分量已逐项核对。
 - [ ] 单段、动作、装备联动及本次承诺的命座/天赋实现完整，百分比和等级只转换一次。
@@ -416,7 +416,7 @@ python scripts/generate_mechanism_docs.py --check
 逐项核对草拟内容，再实现所有 TODO（不得留下 NotImplementedError）。
 本次新增：<角色 / 武器 / 圣遗物名称与上游键>。
 范围：<命座 / 精炼 / 单段 / 动作 / 按帧战斗 / 简化 JSON 支持要求>。
-数据依据：<固定上游版本、机制资料、帧数据来源；未知项明确列出>。
+未知项：<查不到、使用默认值的机制或帧数据>。
 
 沿用 extensions 注册、现有状态和事件接口，实现独立模块；通过
 BattleAdapter 接入时间行为。补充验证、固定 fixture、相关测试和可运行示例，

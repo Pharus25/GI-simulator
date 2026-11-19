@@ -1,6 +1,6 @@
 """Versioned single-target rules shared by validation, gauges and damage.
 
-Sources and simulation boundaries are documented in docs/reactions.md. All
+Simulation boundaries are documented in docs/reactions.md. All
 durations here are simulation frames (60 fps); damage bonuses are ratios.
 """
 from dataclasses import dataclass
@@ -17,15 +17,6 @@ VORTEX_LIFETIME = 181
 POLESTAR_LIFETIME = 360
 POLESTAR_INTERVAL = 240
 VERDANT_DEW_INTERVAL = 150
-SOURCES = (
-    'https://library.keqingmains.com/combat-mechanics/internal-cooldown',
-    'https://library.keqingmains.com/combat-mechanics/elemental-effects/elemental-gauge-theory',
-    'https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions',
-    'https://library.keqingmains.com/combat-mechanics/elemental-effects/additive-reactions',
-    'https://keqingmains.com/misc/lunar-reactions/',
-    'https://keqingmains.com/misc/stellar-reaction-guide/',
-    'https://github.com/genshinsim/gcsim/tree/main/pkg/reactable',
-)
 
 
 @dataclass(frozen=True)

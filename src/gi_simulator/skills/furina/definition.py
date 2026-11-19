@@ -47,6 +47,12 @@ C6_HEAL_DURATION = 2.9
 C6_HEAL_INTERVAL = 1
 C6_TRIGGER_INTERVAL = 0.1
 
+# 按帧战斗使用的时间参数（帧，60 FPS）。
+PARTICLE_GATE_FRAMES = 150  # 沙龙成员命中每 2.5 秒产生 1 个水元素微粒
+PARTICLE_COUNT = 1
+ARKHE_DELAY_FRAMES = 30  # 普攻命中到降下灵息之刺/流涌之刃的延迟
+CHARGED_AFTER_NORMAL_FRAMES = 11  # 普攻后接重击缩短的帧数
+
 C6_HEAL_PERCENT = 4
 
 DEFINITION = CharacterDefinition.for_character(FURINA, {

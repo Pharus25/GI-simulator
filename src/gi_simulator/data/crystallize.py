@@ -1,4 +1,4 @@
-"""Level 1–100 shield bases, game data as exposed by gcsim crystallize/shield.go."""
+"""Level 1–100 crystallize shield bases."""
 SHIELD_LEVEL_BASE = (
     91.1791, 98.707664, 106.23622, 113.76477, 121.29332, 128.82188, 136.35042,
     143.87898, 151.40752, 158.93608, 169.99149, 181.07625, 192.19037, 204.0482,

@@ -2,11 +2,9 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from .models import FurinaTriggers
 from .mechanics import expire_window_in_place, singer_interval_multiplier
-from .definition import parameter, C4_INTERVAL, C6_HEAL_DURATION, C6_TRIGGER_INTERVAL
-
-PARTICLE_GATE_FRAMES = 150  # 沙龙成员命中每 2.5 秒产生 1 个水元素微粒
-ARKHE_DELAY_FRAMES = 30  # 普攻命中到降下灵息之刺/流涌之刃的延迟
-CHARGED_AFTER_NORMAL_FRAMES = 11  # 普攻后接重击缩短的帧数
+from .definition import (parameter, C4_INTERVAL, C6_HEAL_DURATION, C6_TRIGGER_INTERVAL,
+                         PARTICLE_GATE_FRAMES, PARTICLE_COUNT, ARKHE_DELAY_FRAMES,
+                         CHARGED_AFTER_NORMAL_FRAMES)
 
 
 def timing_key(state, key):
@@ -40,7 +38,7 @@ def resolved(ctx, execution, skill):
     key = skill.source.key if skill.source else ''
     if key in ('usher', 'chevalmarin', 'crabaletta') and ctx.ready('particles'):
         ctx.gate('particles', PARTICLE_GATE_FRAMES)
-        ctx.particles(1, 'hydro')
+        ctx.particles(PARTICLE_COUNT, 'hydro')
     if skill.damage_type == 'normal' and key != 'arkhe' and ctx.ready('arkhe'):
         ctx.gate('arkhe', parameter('arkhe_interval', 1) * 60)
         ctx.schedule(ctx.frame + ARKHE_DELAY_FRAMES, lambda: ctx.start_action('arkhe'))

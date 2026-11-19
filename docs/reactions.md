@@ -124,13 +124,3 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 可执行示例：`python -m examples.reactions --case ordinary|dendro|lunar|stellar`，不传参数执行四组。示例使用已有角色作为属性来源、自定义元素攻击演示规则，不宣称这些角色拥有示例技能。
 
 测试位于 `tests/test_reaction_damage.py`、`tests/test_reaction_engine.py`、原有 `test_battle_elements.py` 等。包含独立数值、暴击后重排、ICD 边界、共存顺序、自然到期/刷新、核心上限与转化、二次反应、角色次数、旧事件、配置与结果往返、日志开关与种子确定性。
-
-## 规则来源
-
-- [KQM ICD 实测规则](https://library.keqingmains.com/combat-mechanics/internal-cooldown)
-- [KQM 元素量理论](https://library.keqingmains.com/combat-mechanics/elemental-effects/elemental-gauge-theory)
-- [KQM 剧变公式与机制](https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions)、[实测记录](https://library.keqingmains.com/evidence/combat-mechanics/elemental-effects/transformative-reactions)
-- [KQM 激化加算](https://library.keqingmains.com/combat-mechanics/elemental-effects/additive-reactions)
-- [KQM 月反应指南（Luna VI）](https://keqingmains.com/misc/lunar-reactions/)
-- [KQM 星反应指南（7.0）](https://keqingmains.com/misc/stellar-reaction-guide/)
-- [gcsim 反应实现](https://github.com/genshinsim/gcsim/tree/main/pkg/reactable)：核对精确调度常量及 7.1 后冻结来源归属；[结晶护盾等级表](https://github.com/genshinsim/gcsim/blob/main/internal/template/crystallize/shield.go)。以本仓库规则版本中的静态参数为准，上游更新不自动改变结果。

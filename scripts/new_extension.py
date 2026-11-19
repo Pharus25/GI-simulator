@@ -163,6 +163,10 @@ DEFINITION = CharacterDefinition.for_character({constant}, {{
 
 # 日志与 Buff 使用的上游中文名称写成常量，并在 validation.py 中核对。
 TALENT_NAMES = {literal(names)}
+# 用到命座名称时按 {{'c1': '...'}} 填写。
+CONSTELLATION_NAMES = {{}}
+# 日志与 Buff 中出现的描述用语（效果名、状态名）：用语 -> (kind, part)，校验其仍出现在对应描述中。
+TERMS = {{}}
 
 # TODO: 每条机制一项（id / name / phase / condition / effect / implementation），实现后再填写。
 MECHANISMS = ()
@@ -223,16 +227,14 @@ def combat_hooks():
     return CharacterHooks()  # TODO: prepare_action / before_hit / after_hit / buffs ...
 '''
     validation = f'''"""固定上游数据的参数与名称校验，调用时才读取资源。"""
-from gi_simulator.data.upstream import read_json
-from .definition import DEFINITION, TALENT_NAMES
+from gi_simulator.data.upstream import validate_character_names
+from .definition import DEFINITION, TALENT_NAMES, CONSTELLATION_NAMES, TERMS
 
 
 def validate_data(directory) -> None:
     DEFINITION.validate_components(directory)
-    text = read_json('ChineseSimplified/talents/{key}.json', directory)
-    for part, expected in TALENT_NAMES.items():
-        if text[part]['name'] != expected:
-            raise ValueError(f'{key} {{part}} name changed upstream: {{text[part]["name"]!r}}')
+    validate_character_names({literal(key)}, directory, talents=TALENT_NAMES,
+                             constellations=CONSTELLATION_NAMES, terms=TERMS)
     raise NotImplementedError('TODO: validate the remaining parameters and rule assumptions, then remove this line')
 '''
     files = {'__init__.py': f'"""{name}（{key}）的战斗机制。"""\n', 'definition.py': definition,
@@ -253,13 +255,12 @@ class {state}(OwnedCharacterState):
     # TODO: 层数/次数使用明确边界，例如 stacks: int = Field(default=0, strict=True, ge=0, le=3)
 '''
     if args.battle:
-        energy_arg = f', energy_max={energy:g}' if energy is not None else ''
         files['battle.py'] = f'''"""{name} 的时间相关特例；伤害规则留在 mechanics。"""
 from gi_simulator.battle.hooks import BattleAdapter
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count={normal_count}{energy_arg})
+    return BattleAdapter(normal_count={normal_count})  # 能量上限由注册信息提供
 '''
     registration = ['    register_character(CharacterRegistration.for_character(',
                     f'        {constant},',

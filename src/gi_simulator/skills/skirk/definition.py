@@ -36,6 +36,11 @@ PARTICLE_GATE_FRAMES = 900  # 丝柯克任意冰元素伤害命中产球，15 �
 PARTICLE_COUNT = 4
 FLASH_DURATION_FRAMES = 754  # 七相一闪模式持续帧数；上游 param13 为 12.5 秒
 FLASH_DURATION_SECONDS = 12.5  # validation 核对 param13 未变化
+N1_WINDUP_FRAMES = 2  # 普攻或爆发后接第一段普攻省去的前摇
+# 未查到 C1/C6 追击的出手延迟，使用默认值。
+C1_BLADE_DELAY_FRAMES = 3
+C6_BURST_DELAY_FRAMES = 12
+C6_HIT_SPACING_FRAMES = 3
 
 # 日志、Buff 与追击使用的上游中文名称；validation.validate_data 核对它们与数据一致。
 SKILL_NAME = '极恶技·闪'  # combat2

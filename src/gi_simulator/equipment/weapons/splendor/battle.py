@@ -2,6 +2,7 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from .models import SplendorTriggers
 from .mechanics import expire_window_in_place
+from .definition import TRIGGER_INTERVAL
 
 
 def prepare_inputs(ctx, execution):
@@ -11,7 +12,7 @@ def prepare_inputs(ctx, execution):
 
 def state_event(ctx, event):
     if event.key.startswith('splendor.') and event.operation in ('activate', 'refresh'):
-        ctx.gate(event.key, 12)
+        ctx.gate(event.key, TRIGGER_INTERVAL * 60)
     return False
 
 
