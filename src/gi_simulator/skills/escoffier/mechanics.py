@@ -41,6 +41,7 @@ from .definition import (
     RECOVERY_INTERVAL,
     RESISTANCE_SHRED,
     SHRED_DURATION,
+    COLD_COOK_NAME,
 )
 
 
@@ -102,7 +103,7 @@ def c1_on_cast(request, effects, member, cons):
 # C2: Skill grants stacks; qualifying ally hits consume them.
 def c2_on_skill(ctx, report, cons):
     ctx.c2_stacks = 5 if cons >= 2 else 0
-    record_rule('c2_grant', cons >= 2, '施放战技获得五次冷冻甜品增伤', stacks=ctx.c2_stacks)
+    record_rule('c2_grant', cons >= 2, '施放战技获得五次冷煮增伤', stacks=ctx.c2_stacks)
     if cons >= 2:
         report.activated_durations['c2'] = 15
 
@@ -110,7 +111,7 @@ def c2_on_skill(ctx, report, cons):
 def c2_additive_damage(request, skill, report):
     ctx = request.character_states.get(CHARACTER_ID)
     if report is None or ctx is None or not ctx.c2_stacks:
-        record_rule('c2_consume', False, '没有冷冻甜品剩余次数或本次无命座报告')
+        record_rule('c2_consume', False, '没有冷煮剩余次数或本次无命座报告')
         return 0
     caster = request.party[request.caster_index]
     if (not request.hit or caster.character.id == CHARACTER_ID
@@ -128,7 +129,7 @@ def c2_additive_damage(request, skill, report):
 # C4: Burst grants recovery uses, then each recovery tick resolves its mode.
 def c4_on_burst(ctx, report, member, cons):
     ctx.c4_remaining = 7 if cons >= 4 and member.character.ascension >= 1 else 0
-    record_rule('c4_grant', bool(ctx.c4_remaining), '施放爆发获得七次复苏治疗强化', uses=ctx.c4_remaining)
+    record_rule('c4_grant', bool(ctx.c4_remaining), '施放爆发获得七次康复食疗治疗强化', uses=ctx.c4_remaining)
     if ctx.c4_remaining:
         report.activated_durations['c4'] = 15
 
@@ -142,14 +143,14 @@ def c4_on_recovery(request, effects, report, source_index, cons):
         if ctx.c4_mode == 'triggered':
             if not ctx.c4_remaining:
                 raise ValueError('C4 trigger requires remaining recovery uses')
-            record_rule('c4_recovery', True, '复苏治疗翻倍并恢复两点元素能量')
+            record_rule('c4_recovery', True, '康复食疗治疗翻倍并恢复两点元素能量')
             effects.healing_multiplier = 2
             ctx.c4_remaining -= 1
             report.c4_consumed = 1
             effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=CHARACTER_ID,
                 target_id=CHARACTER_ID, amount=2, reason='爱可菲四命'))
         elif ctx.c4_mode == 'expected' and ctx.c4_remaining:
-            record_rule('c4_recovery', probability > 0, '按暴击率计算复苏治疗与回能期望', probability=probability)
+            record_rule('c4_recovery', probability > 0, '按暴击率计算康复食疗治疗与回能期望', probability=probability)
             effects.healing_multiplier = 1 + probability
             if probability > 0:
                 effects.energy_events.append(EnergyEvent(kind='expected_energy', source_id=CHARACTER_ID,
@@ -200,7 +201,7 @@ def apply_hit_modifiers(request, resolution, context, effects):
     resolution.additive_base_damage += addition
     if addition:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
-        resolution.modifier_usages.append(BuffUsage(name='冷冻甜品·附加伤害',
+        resolution.modifier_usages.append(BuffUsage(name=COLD_COOK_NAME + '·附加伤害',
             origin=BuffOrigin(source='character:escoffier', mechanism_id='character:escoffier.c2_consume', owner_id=CHARACTER_ID),
             recipient_id=request.party[request.caster_index].character.id,
             values={'additive_base_damage': addition}, category='modifier'))
@@ -237,7 +238,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key == 'recovery_tick':
         if ascension < 1:
             raise ValueError('Recovery healing requires ascension 1')
-        record_rule('recovery_heal', True, '复苏周期治疗当前前台角色')
+        record_rule('recovery_heal', True, '康复食疗周期治疗当前前台角色')
         effects.healings.append(HealingEffect(
             healing=Healing(name=RECOVERY_NAME, multiplier=RECOVERY_PERCENT),
             target='active',
@@ -250,7 +251,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key == 'burst':
         prepare_burst_recovery(effects, caster, cons, ascension, level)
     elif key == 'skill':
-        record_rule('cold_storage', True, '施放战技创建冷冻柜持续攻击效果')
+        record_rule('cold_storage', True, '施放战技启动低温冷藏模式厨艺机关持续攻击效果')
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='escoffier.cold_storage', source_id=caster.id,
             name=SKILL_NAME, target='enemy',
@@ -272,8 +273,8 @@ def record_rule(key, applied, message, **details):
 
 
 def prepare_burst_recovery(effects, caster, cons, ascension, level):
-    """元素爆发的全队治疗与复苏周期。"""
-    record_rule('burst_recovery', True, '元素爆发治疗全队，并按突破与命座设置复苏治疗周期')
+    """元素爆发的全队治疗与康复食疗周期。"""
+    record_rule('burst_recovery', True, '元素爆发治疗全队，并按突破与命座设置康复食疗治疗周期')
     effects.healings.append(HealingEffect(
         healing=Healing(name=BURST_NAME,
                         multiplier=DEFINITION.named_parameter('burst_heal_percent', level) * 100,
@@ -289,7 +290,7 @@ def prepare_burst_recovery(effects, caster, cons, ascension, level):
 
 
 def apply_inspiration_shred(request, effects, caster, ascension):
-    """灵感浸渍的调味：水冰角色人数决定抗性降低。"""
+    """灵感浸入调味：水冰角色人数决定抗性降低。"""
     if ascension < 4:
         record_rule('inspiration', False, '未解锁突破四天赋')
         return

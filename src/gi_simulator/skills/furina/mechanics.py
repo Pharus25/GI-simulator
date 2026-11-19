@@ -11,7 +11,8 @@ from gi_simulator.models.events import StateEvent
 from gi_simulator.models.constellations import constellation_level
 from enka.enums.gi import Element
 from . import actions as furina
-from .definition import CHARACTER_ID, DEFINITION, PASSIVE_HEAL_PERCENT, C6_HEAL_PERCENT
+from .definition import (CHARACTER_ID, DEFINITION, PASSIVE_HEAL_PERCENT, C6_HEAL_PERCENT,
+                         SINGER_NAME, OVERFLOW_HEAL_NAME, SALON_MEMBER_NAME, C6_STATE_NAME)
 from gi_simulator.catalog.characters import FURINA
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import EnergyEvent
@@ -106,7 +107,7 @@ def build_effects(request):
             if not state.salon_active or state.alignment != "pneuma":
                 raise ValueError("Singer requires active Pneuma salon")
             healing = Healing(
-                name="众水的歌者",
+                name=SINGER_NAME,
                 scaling_stat="hp",
                 multiplier=DEFINITION.named_parameter("singer_heal_percent", state.skill_level) * 100,
                 flat=DEFINITION.named_parameter("singer_heal_flat", state.skill_level),
@@ -117,7 +118,7 @@ def build_effects(request):
                 raise ValueError("No C6 healing window")
             effects.healings = [
                 HealingEffect(
-                    healing=Healing(name="万众瞩目治疗", scaling_stat="hp",
+                    healing=Healing(name=C6_STATE_NAME + "治疗", scaling_stat="hp",
                                     multiplier=C6_HEAL_PERCENT), target="party"
                 )
             ]
@@ -126,7 +127,7 @@ def build_effects(request):
                 raise ValueError("No passive healing window")
             effects.healings = [
                 HealingEffect(
-                    healing=Healing(name="止不住的独舞", scaling_stat="hp",
+                    healing=Healing(name=OVERFLOW_HEAL_NAME, scaling_stat="hp",
                                     multiplier=PASSIVE_HEAL_PERCENT),
                     target="party",
                     scaling_owner="target",
@@ -157,7 +158,7 @@ def apply_salon_damage_bonus(request, resolution, context, effects):
     resolution.talent_multiplier *= 1 + .1 * count
     if count:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
-        resolution.modifier_usages.append(BuffUsage(name='沙龙成员·生命消耗倍率', recipient_id=ID,
+        resolution.modifier_usages.append(BuffUsage(name=SALON_MEMBER_NAME + '·生命消耗倍率', recipient_id=ID,
             origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.salon_damage', owner_id=ID),
             values={'talent_multiplier': 1 + .1 * count}, category='modifier'))
     if member(request).character.ascension >= 4:
@@ -189,7 +190,7 @@ def apply_c6_infusion(request, resolution, context, effects):
     resolution.additive_base_damage += addition
     if addition:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
-        resolution.modifier_usages.append(BuffUsage(name='万众瞩目·生命附加伤害', recipient_id=ID,
+        resolution.modifier_usages.append(BuffUsage(name=C6_STATE_NAME + '·生命附加伤害', recipient_id=ID,
             origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.c6_infusion', owner_id=ID),
             values={'additive_base_damage': addition}, category='modifier'))
     record_rule('c6_infusion', True, '水附魔并追加生命值倍率伤害', additive_base_damage=addition)
@@ -292,7 +293,7 @@ def accumulate_fanfare_from_health(request, events, effects):
 
 
 def start_overflow_healing(request, events, effects):
-    """其他角色对前台溢出治疗时，开启止不住的独舞全队治疗。"""
+    """其他角色对前台溢出治疗时，开启停不了的圆舞全队治疗。"""
     state = request.character_states.get(ID)
     m = member(request)
     if not isinstance(state, FurinaState):

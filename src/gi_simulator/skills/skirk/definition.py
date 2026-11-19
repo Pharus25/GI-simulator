@@ -4,6 +4,33 @@ from gi_simulator.catalog.characters import SKIRK
 
 CHARACTER_ID = SKIRK.character_id
 
+# 日志、Buff 与追击使用的上游中文名称；validation.validate_data 核对它们与数据一致。
+SKILL_NAME = '极恶技·闪'  # combat2
+RUIN_NAME = '极恶技·灭'  # combat3：消耗蛇之狡谋的元素爆发（burst_ruin）
+EXTINCTION_NAME = '极恶技·尽'  # 七相一闪模式下替换的特殊元素爆发（burst_extinction）
+RIFT_PASSIVE_NAME = '理外之理'  # passive1
+CROSSING_PASSIVE_NAME = '万流归寂'  # passive2
+TEAM_PASSIVE_NAME = '诸武相授'  # passive3
+C1_NAME = '湮远'
+C2_NAME = '坠渊'
+C4_NAME = '流断'
+C6_NAME = '至源'
+FLASH_STANCE_NAME = '七相一闪'
+SUBTLETY_NAME = '蛇之狡谋'
+VOID_RIFT_NAME = '虚境裂隙'
+WITHER_NAME = '凋尽'
+DEATH_CROSSING_NAME = '死河渡断'
+C6_STACK_NAME = '极恶技·斩'
+TALENT_NAMES = {'combat2': SKILL_NAME, 'combat3': RUIN_NAME, 'passive1': RIFT_PASSIVE_NAME,
+                'passive2': CROSSING_PASSIVE_NAME, 'passive3': TEAM_PASSIVE_NAME}
+CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME, 'c4': C4_NAME, 'c6': C6_NAME}
+TERMS = {
+    EXTINCTION_NAME: ('talents', 'combat3'), FLASH_STANCE_NAME: ('talents', 'combat2'),
+    SUBTLETY_NAME: ('talents', 'combat2'), VOID_RIFT_NAME: ('talents', 'passive1'),
+    WITHER_NAME: ('talents', 'combat3'), DEATH_CROSSING_NAME: ('talents', 'passive2'),
+    C6_STACK_NAME: ('constellations', 'c6'),
+}
+
 DEFINITION = CharacterDefinition.for_character(SKIRK, {
     'normal_attack_1': DamageComponent('combat1', 'param1', 'none', 'attack', 'normal'),
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
@@ -34,7 +61,7 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
         'cryo',
         damage_type='charged',
         fixed_multiplier=500,
-        name='湮远·晶刃'
+        name=C1_NAME + '·晶刃'
     ),
     'c6_normal': DamageComponent(
         None,
@@ -42,7 +69,7 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
         'cryo',
         damage_type='normal',
         fixed_multiplier=180,
-        name='极恶技·斩·普攻'
+        name=C6_STACK_NAME + '·普攻'
     ),
     'c6_burst': DamageComponent(
         None,
@@ -50,7 +77,7 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
         'cryo',
         damage_type='burst',
         fixed_multiplier=750,
-        name='极恶技·斩·爆发'
+        name=C6_STACK_NAME + '·爆发'
     ),
     'c6_counter': DamageComponent(
         None,
@@ -58,7 +85,7 @@ DEFINITION = CharacterDefinition.for_character(SKIRK, {
         'cryo',
         damage_type='charged',
         fixed_multiplier=180,
-        name='极恶技·斩·反击'
+        name=C6_STACK_NAME + '·反击'
     ),
 }, talent_upgrades={'combat2': 5, 'combat3': 3}, extra_parameters={
     f'burst_param{i}': ('combat3', f'param{i}') for i in range(3, 8)
@@ -127,9 +154,9 @@ MECHANISMS = (
     },
     {
         'id': 'character:skirk.c2_extinction',
-        'name': '二命灭的强化',
+        'name': '二命尽的强化',
         'phase': 'action',
-        'condition': '二命施放极恶技·灭',
+        'condition': '二命施放极恶技·尽',
         'effect': '刷新十二点五秒攻击力加成窗口',
         'implementation': 'gi_simulator.skills.skirk.mechanics:c2_on_extinction',
     },
@@ -153,7 +180,7 @@ MECHANISMS = (
         'id': 'character:skirk.c6_burst',
         'name': '六命爆发追击',
         'phase': 'action',
-        'condition': '六命施放尽，有极恶技·斩层数',
+        'condition': '六命施放灭，有极恶技·斩层数',
         'effect': '消耗全部层数并按层数生成追击',
         'implementation': 'gi_simulator.skills.skirk.mechanics:c6_on_burst',
     },
@@ -167,7 +194,7 @@ MECHANISMS = (
     },
     {
         'id': 'character:skirk.c2_attack',
-        'name': '灭的攻击力加成',
+        'name': '尽的攻击力加成',
         'phase': 'buffs',
         'condition': '二命强化窗口生效或追击使用有效快照',
         'effect': '攻击力提高百分之七十',
@@ -199,15 +226,15 @@ MECHANISMS = (
     },
     {
         'id': 'character:skirk.wither_window',
-        'name': '极恶技·灭与凋尽',
+        'name': '极恶技·尽与凋尽',
         'phase': 'action',
-        'condition': '七相一闪姿态有蛇之狡谋，施放灭',
+        'condition': '七相一闪姿态有蛇之狡谋，施放尽',
         'effect': '吸收裂隙并开启十次凋尽强化普攻',
         'implementation': 'gi_simulator.skills.skirk.mechanics:activate_wither_window',
     },
     {
         'id': 'character:skirk.ruin_resource',
-        'name': '极恶技·尽资源强化',
+        'name': '极恶技·灭资源强化',
         'phase': 'action',
         'condition': '非七相一闪姿态且蛇之狡谋不少于五十',
         'effect': '消耗资源，超出五十的部分提高爆发伤害，二命提高上限',

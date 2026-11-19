@@ -44,3 +44,20 @@ def test_bundled_character_contains_all_supported_stats():
     assert stats["hp"] == pytest.approx(13348.04, abs=0.005)
     assert stats["defense"] == pytest.approx(731.66, abs=0.005)
     assert stats["crit_rate"] == pytest.approx(0.242)
+
+
+def test_character_name_validation_detects_renames(tmp_path):
+    import json as _json
+    import pytest as _pytest
+    from gi_simulator.data.upstream import validate_character_names
+    base = tmp_path / 'ChineseSimplified'
+    for kind, record in (('talents', {'passive1': {'name': '停不了的圆舞', 'description': '众水的歌者'}}),
+                         ('constellations', {'c1': {'name': '甲', 'description': ''}})):
+        (base / kind).mkdir(parents=True)
+        (base / kind / 'demo.json').write_text(_json.dumps(record, ensure_ascii=False), encoding='utf-8')
+    validate_character_names('demo', tmp_path, talents={'passive1': '停不了的圆舞'},
+                             constellations={'c1': '甲'}, terms={'众水的歌者': ('talents', 'passive1')})
+    with _pytest.raises(ValueError, match='name changed'):
+        validate_character_names('demo', tmp_path, talents={'passive1': '止不住的独舞'})
+    with _pytest.raises(ValueError, match='no longer mentions'):
+        validate_character_names('demo', tmp_path, terms={'沙龙成员': ('talents', 'passive1')})

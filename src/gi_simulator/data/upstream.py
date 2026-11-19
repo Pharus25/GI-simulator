@@ -118,6 +118,28 @@ def validate_skill_arrays(parameters):
         check(values)
 
 
+def validate_character_names(character_key, directory=None, *, talents=None,
+                             constellations=None, terms=None):
+    """Check display names used by an implementation against upstream records.
+
+    ``talents`` / ``constellations`` map a record part (``combat2``, ``c1``...)
+    to its expected name. ``terms`` maps a term used in logs or buffs to the
+    ``(kind, part)`` whose description must mention it.
+    """
+    records = {kind: read_json(f'ChineseSimplified/{kind}/{character_key}.json', directory)
+               for kind in ('talents', 'constellations')}
+    for kind, names in (('talents', talents or {}), ('constellations', constellations or {})):
+        for part, expected in names.items():
+            actual = records[kind][part]['name']
+            if actual != expected:
+                raise ValueError(f'{character_key} {part} name changed upstream: {actual!r} '
+                                 f'(definition.py expects {expected!r})')
+    for term, (kind, part) in (terms or {}).items():
+        if term not in records[kind][part]['description']:
+            raise ValueError(f'{character_key} {part} description no longer mentions {term!r}; '
+                             'review definition.py names')
+
+
 def character_properties(snapshot, key, level, ascension):
     """Return Enka ratio-valued properties for a naked character."""
     if type(level) is not int or type(ascension) is not int:

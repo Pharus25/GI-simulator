@@ -4,6 +4,22 @@ from gi_simulator.catalog.characters import FURINA
 
 CHARACTER_ID = FURINA.character_id
 
+# 日志、治疗与 Buff 使用的上游中文名称；validation.validate_data 核对它们与数据一致。
+SKILL_NAME = '孤心沙龙'  # combat2
+BURST_NAME = '万众狂欢'  # combat3
+OVERFLOW_HEAL_NAME = '停不了的圆舞'  # passive1
+SALON_PASSIVE_NAME = '无人听的自白'  # passive2
+SINGER_NAME = '众水的歌者'
+SALON_MEMBER_NAME = '沙龙成员'
+FANFARE_STATE_NAME = '普世欢腾'
+FANFARE_NAME = '气氛值'
+C6_STATE_NAME = '万众瞩目'
+TALENT_NAMES = {'combat2': SKILL_NAME, 'combat3': BURST_NAME,
+                'passive1': OVERFLOW_HEAL_NAME, 'passive2': SALON_PASSIVE_NAME}
+TERMS = {SINGER_NAME: ('talents', 'combat2'), SALON_MEMBER_NAME: ('talents', 'combat2'),
+         FANFARE_STATE_NAME: ('talents', 'combat3'), FANFARE_NAME: ('talents', 'combat3'),
+         C6_STATE_NAME: ('constellations', 'c6')}
+
 PASSIVE_HEAL_PERCENT = 2
 
 C6_HEAL_PERCENT = 4
@@ -156,7 +172,7 @@ MECHANISMS = (
     },
     {
         'id': 'character:furina.overflow_healing',
-        'name': '止不住的独舞',
+        'name': '停不了的圆舞',
         'phase': 'on_health_events',
         'condition': '突破一，其他角色为前台治疗且存在溢出',
         'effect': '开启四秒全队持续治疗，每两秒按目标生命上限治疗',

@@ -19,7 +19,7 @@
 | `character:furina.c6_window`<br>万众瞩目次数 | action | 六命施放战技 | 刷新六次强化攻击与十秒窗口 | [c6_on_skill](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.fanfare_window`<br>普世欢腾开启与一命 | after_action | 元素爆发初始伤害结算完成 | 刷新爆发窗口与等级，清空溢出；一命初始一百五十气氛值并提高上限 | [start_fanfare_window](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.arkhe_alignment`<br>始基力切换 | after_action | 重击动作完成 | 切换芒性与荒性 | [toggle_arkhe_alignment](../../src/gi_simulator/skills/furina/mechanics.py) |
-| `character:furina.overflow_healing`<br>止不住的独舞 | on_health_events | 突破一，其他角色为前台治疗且存在溢出 | 开启四秒全队持续治疗，每两秒按目标生命上限治疗 | [start_overflow_healing](../../src/gi_simulator/skills/furina/mechanics.py) |
+| `character:furina.overflow_healing`<br>停不了的圆舞 | on_health_events | 突破一，其他角色为前台治疗且存在溢出 | 开启四秒全队持续治疗，每两秒按目标生命上限治疗 | [start_overflow_healing](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.salon_health`<br>沙龙与万众瞩目生命消耗 | after_hit | 沙龙成员攻击命中 | 消耗半血以上队友的生命上限百分比，随后统一结算生命变化 | [salon_health_cost](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.window_expire`<br>芙宁娜效果到期 | expiry | 调用方确认对应效果持续时间结束 | 清除指定窗口与其相关状态 | [expire_furina](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.c6_health`<br>万众瞩目扣血与治疗 | after_hit | 万众瞩目适用命中已经消耗一次次数 | 芒性消耗全队当前生命的百分之一；荒性安排持续全队治疗 | [c6_health_effects](../../src/gi_simulator/skills/furina/mechanics.py) |

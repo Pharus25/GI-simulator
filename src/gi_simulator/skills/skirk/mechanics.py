@@ -9,7 +9,7 @@ from gi_simulator.skills.skirk.models import SkirkState
 from gi_simulator.models.events import StateEvent
 from gi_simulator.models.constellations import constellation_level
 from . import actions as skirk
-from .definition import CHARACTER_ID, DEFINITION, action_combat
+from .definition import CHARACTER_ID, DEFINITION, action_combat, DEATH_CROSSING_NAME, RUIN_NAME, SUBTLETY_NAME
 from gi_simulator.catalog.characters import SKIRK
 
 ID = CHARACTER_ID
@@ -178,7 +178,7 @@ def apply_death_crossing_bonus(request, resolution, context, effects):
     resolution.talent_multiplier *= multiplier
     if multiplier != 1:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
-        resolution.modifier_usages.append(BuffUsage(name='死河渡断', recipient_id=ID,
+        resolution.modifier_usages.append(BuffUsage(name=DEATH_CROSSING_NAME, recipient_id=ID,
             origin=BuffOrigin(source='character:skirk', mechanism_id='character:skirk.death_crossing', owner_id=ID),
             values={'talent_multiplier': multiplier}, category='modifier'))
     record_rule(
@@ -191,7 +191,7 @@ def apply_death_crossing_bonus(request, resolution, context, effects):
 
 
 def apply_extinction_attack_bonus(request, resolution, context, effects):
-    """灭的二命攻击力窗口与追击快照。"""
+    """尽的二命攻击力窗口与追击快照。"""
     if request.party[request.caster_index].character.id != ID:
         return
     resolution.buffs.extend(
@@ -323,7 +323,7 @@ def c2_on_extinction(state, effects, cons, *, event):
         return
     if cons >= 2:
         state.c2_active = True
-        record_rule('c2_extinction', True, '施放灭刷新二命攻击力窗口')
+        record_rule('c2_extinction', True, '施放尽刷新二命攻击力窗口')
         event(effects, 'c2_active', 'refresh', duration=12.5)
 
 
@@ -379,8 +379,8 @@ def c6_after_normal_hit(state, effects, key, context, *, event, enqueue):
 
 def c6_on_burst(state, effects, cons, *, event, enqueue):
     if cons >= 6:
-        record_rule('c6_burst', state.c6_stacks > 0, '施放尽消耗全部层数生成追击', stacks=state.c6_stacks)
-        enqueue(effects, 'c6_burst', state.c6_stacks, '施放极恶技·灭', phase='after_cast')
+        record_rule('c6_burst', state.c6_stacks > 0, '施放灭消耗全部层数生成追击', stacks=state.c6_stacks)
+        enqueue(effects, 'c6_burst', state.c6_stacks, '施放' + RUIN_NAME, phase='after_cast')
         event(effects, 'c6_stacks', 'consume', amount=state.c6_stacks)
         state.c6_stacks = 0
 
@@ -427,7 +427,7 @@ def enter_seven_phase_stance(request, effects, state, cons, level, key):
 
 
 def activate_wither_window(request, effects, state, cons, level):
-    """施放灭：吸收裂隙，获得十次凋尽强化普攻并开启二命窗口。"""
+    """施放尽：吸收裂隙，获得十次凋尽强化普攻并开启二命窗口。"""
     if state.stance != 'flash' or state.subtlety <= 0:
         raise ValueError('Havoc Extinction requires active flash stance')
     previous_c2 = state.c2_active
@@ -435,26 +435,26 @@ def activate_wither_window(request, effects, state, cons, level):
     state.wither_rifts = count
     state.wither_level = level
     state.wither_remaining = 10
-    record_rule('wither_window', True, '施放灭吸收裂隙并获得十次凋尽强化普攻', absorbed_rifts=count)
+    record_rule('wither_window', True, '施放尽吸收裂隙并获得十次凋尽强化普攻', absorbed_rifts=count)
     event(effects, 'wither_remaining', 'refresh', amount=10)
     c2_on_extinction(state, effects, cons, event=event)
     return effects
 
 
 def release_havoc_ruin(request, effects, state, cons, level):
-    """施放尽：消耗蛇之狡谋，按额外资源提高爆发伤害。"""
+    """施放灭：消耗蛇之狡谋，按额外资源提高爆发伤害。"""
     if state.stance == 'flash' or state.subtlety < 50:
         raise ValueError('Havoc Ruin requires non-flash stance and at least 50 subtlety')
     effects.resource_multiplier = min(state.subtlety - 50, c2_burst_resource_cap(cons)) * semantic_parameter('ruin_resource_multiplier', level)
     if effects.resource_multiplier:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
-        effects.damage_modifier_usages.append(BuffUsage(name='尽·额外蛇之狡谋', recipient_id=ID,
+        effects.damage_modifier_usages.append(BuffUsage(name=f'灭·额外{SUBTLETY_NAME}', recipient_id=ID,
             origin=BuffOrigin(source='character:skirk', mechanism_id='character:skirk.ruin_resource', owner_id=ID),
             values={'resource_multiplier': effects.resource_multiplier}, category='modifier'))
     record_rule(
         'ruin_resource',
         True,
-        '消耗蛇之狡谋，超出五十点的部分按上限提高尽的伤害',
+        '消耗蛇之狡谋，超出五十点的部分按上限提高灭的伤害',
         resource_multiplier=effects.resource_multiplier,
         consumed=state.subtlety
     )
