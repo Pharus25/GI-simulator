@@ -110,6 +110,10 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 from .reaction_runtime import build_reaction_request, prepare_reaction_damage, observe_reaction_damage
                 from gi_simulator.skills import resolve_damage_skill
                 direct_skill = resolve_damage_skill(skill, caster.character, caster.constellation)
+                if resolution.talent_multiplier != 1:
+                    # Talent multipliers scale the direct reaction's skill-based base damage too.
+                    direct_skill = direct_skill.model_copy(update={
+                        'multiplier': direct_skill.multiplier * resolution.talent_multiplier})
                 direct = build_reaction_request(request, direct_skill.reaction_damage, direct_skill.element,
                     {caster.character.id}, origin='direct', skill=direct_skill,
                     coefficient=resolution.reaction_coefficient, extra_buffs=resolution.buffs)

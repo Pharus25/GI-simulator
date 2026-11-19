@@ -104,6 +104,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映通知；允许调整 `duration_frames`。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。
 - 每段命中的 `HitContext.enemy_auras` 记录本次附着后的敌人状态（元素名及 `frozen`/`quicken`/`burning`）；按帧战斗自动填写，显式接口由调用方提供，`None` 表示未知。装备通过 `EquipmentEffect.hit_buffs()` 读取它提供命中级增益（如冰风迷途的勇士）。
+- 直接月/星伤害（`Skill.reaction_damage`）的基础伤害同样乘以命中阶段的 `HitResolution.talent_multiplier`（如奥黛塔突破四）。
 
 装备复用 `EquipmentEffect.prepare_reaction_damage`（返回来源 ID 到修正列表的映射）和 `on_reaction_damage`。普通反应通知继续使用 `dispatch_events` 与 `ReactionEvent`。新变体是否兼容原反应由监听方明确判断，不默认向所有监听器额外发送原反应。
 

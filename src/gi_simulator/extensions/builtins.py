@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -319,4 +319,16 @@ def install():
         artifact_rules_loader='gi_simulator.equipment.artifacts.heart_of_depth.definition:ARTIFACT_RULES',
         passive_validator='gi_simulator.equipment.artifacts.heart_of_depth.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.heart_of_depth.definition:MECHANISMS',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ODETTE,
+        action_loader='gi_simulator.skills.odette.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.odette.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.odette.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.odette.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.odette.definition:MECHANISMS',
+        constellation_id=15001,
+        energy_max=60,
+        state_model='gi_simulator.skills.odette.models:OdetteState',
+        battle_adapter_loader='gi_simulator.skills.odette.battle:battle_adapter',
     ))
