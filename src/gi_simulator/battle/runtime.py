@@ -44,7 +44,7 @@ class Battle:
             selected=self.config.timing_profiles[self.config.profile]
             self.config.timing_profile={key:merge_timings(('selected',selected.get(key)),('direct',self.config.timing_profile.get(key)))[0]
                 for key in selected.keys() | self.config.timing_profile.keys()}
-        self.result=BattleResult(seed=request.seed)
+        self.result=BattleResult(seed=request.seed,damage_mode=request.damage_mode)
         self.log_mode=request.log_mode or ('full' if request.detailed_log else 'none')
         self.result.character_names={m.character.id:m.character.name for m in request.party}
         self.rng=random.Random(request.seed)
@@ -312,7 +312,12 @@ class Battle:
         for owner,report in effects.character_reports.items():
             self.bindings.call(owner,'report',execution,report)
 
-    def add_damage(self,owner,skill,amount,*,attribution=None,**details):
+    def add_damage(self,owner,skill,amount,*,attribution=None,expected_attribution=None,**details):
+        # amount/attribution are the rolled outcome; expected mode books details['expected'] instead.
+        if self.config.damage_mode=='expected':
+            amount=details['expected']
+            attribution=expected_attribution if expected_attribution is not None else (None if attribution is None else {owner:amount})
+            details['damage_mode']='expected'
         self.result.total_damage+=amount
         shares=attribution if attribution is not None else {owner:amount}
         if not math.isclose(sum(shares.values()),amount,rel_tol=1e-10,abs_tol=1e-7):

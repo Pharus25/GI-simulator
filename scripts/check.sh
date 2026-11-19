@@ -39,6 +39,17 @@ r = json.load(open('.cache/battle/result.json', encoding='utf-8'))
 print({k: r.get(k) for k in ('completed', 'seed', 'duration_frames', 'total_damage', 'dps', 'error')})
 print('by_character', r.get('damage_by_character'))
 PYEOF
+    echo; echo "## same configuration in sampled mode -> $OUT/sampled_result.json"
+    "$PY" - <<'PYEOF'
+import sys
+sys.path.insert(0, 'src')
+from gi_simulator import simulate_battle
+from gi_simulator.battle.config import _read_run, _compile
+request = _compile(_read_run('examples/battle.run.json')).model_copy(update={'damage_mode': 'sampled'})
+result = simulate_battle(request)
+open('.claude_out/sampled_result.json', 'w', encoding='utf-8').write(result.model_dump_json(indent=2) + '\n')
+print(f'completed={result.completed} damage={result.total_damage:.2f} DPS={result.dps:.2f}')
+PYEOF
   } > "$OUT/examples.txt" 2>&1
   echo "examples -> $OUT/examples.txt"; tail -2 "$OUT/examples.txt"
 }

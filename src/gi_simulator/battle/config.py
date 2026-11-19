@@ -61,7 +61,7 @@ def _compile(settings):
     party = [PartyMember(**{name: getattr(member, name) for name in PartyMember.model_fields})
              for member in team.party]
     request = BattleRequest(party=party, rotations=[Rotation(steps=[Wait(frames=0)])],
-                            seed=settings.seed, detailed_log=settings.detailed_log, log_mode=settings.log_mode,
+                            seed=settings.seed, damage_mode=settings.damage_mode, detailed_log=settings.detailed_log, log_mode=settings.log_mode,
                             max_frames=settings.max_frames, max_events=settings.max_events, **team_values)
     talents = {member.character.id: member.talents for member in team.party}
     active = party[request.active_index].character.id
@@ -138,7 +138,8 @@ def run_battle_config(path: str | Path) -> BattleResult:
             if destination is not None:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(content, encoding=encoding)
-        print(f'completed={result.completed} damage={result.total_damage:.2f} DPS={result.dps:.2f}')
+        mode = ' (expected)' if result.damage_mode == 'expected' else ''
+        print(f'completed={result.completed} damage={result.total_damage:.2f}{mode} DPS={result.dps:.2f}')
     if not result.completed:
         print(f'{result.error_path}: {result.error}')
     return result

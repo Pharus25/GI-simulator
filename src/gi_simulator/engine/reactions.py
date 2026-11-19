@@ -179,6 +179,21 @@ def calculate_reaction_damage(request):
             amplifying_multiplier=request.amplifying_multiplier, weights=weights))
 
 
+def expected_reaction_attribution(result):
+    """Expected damage per contributor over all crit outcomes; the shares sum to ``result.expected``."""
+    from itertools import product
+    contributions, weights = result.contributions, result.breakdown.weights
+    shares = {c.source_id: 0. for c in contributions}
+    for outcomes in product((False, True), repeat=len(contributions)):
+        probability = 1.
+        for c, crit in zip(contributions, outcomes):
+            probability *= c.crit_rate if crit else 1 - c.crit_rate
+        if probability:
+            for owner, amount in _ranked_damage(contributions, outcomes, weights)[2].items():
+                shares[owner] += probability * amount
+    return {owner: amount for owner, amount in shares.items() if amount}
+
+
 def roll_reaction_damage(result, rng):
     """Draw in stable contributor order, then rank realized outcomes."""
     outcomes = [c.crit_rate > 0 and rng.random() < c.crit_rate for c in result.contributions]

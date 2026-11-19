@@ -17,11 +17,12 @@ class Timeline:
         b = self.battle
         from gi_simulator.models.reactions import ReactionDamageResult
         if isinstance(damage, ReactionDamageResult):
-            from gi_simulator.engine.reactions import roll_reaction_damage
+            from gi_simulator.engine.reactions import roll_reaction_damage, expected_reaction_attribution
             rolled = roll_reaction_damage(damage, b.rng)
             damage.amount, damage.critical_hit, damage.attribution = rolled.amount, rolled.critical_hit, rolled.attribution
             context.critical = damage.critical_hit
             b.add_damage(execution.actor, skill.name, damage.amount, attribution=damage.attribution,
+                expected_attribution=expected_reaction_attribution(damage),
                 expected=damage.expected, critical=context.critical, hit=index, cast_frame=execution.start,
                 reaction=skill.reaction_damage.value, reaction_multiplier=damage.breakdown.reaction_multiplier,
                 element=skill.element.name.lower(),

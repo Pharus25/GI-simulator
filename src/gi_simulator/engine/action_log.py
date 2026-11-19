@@ -228,7 +228,7 @@ def format_attacks(entries, names=None):
         details = entry.details
         element = ELEMENT_LABELS.get(details.get('element'), details.get('element', '元素未记录'))
         hit = f" · 第{details['hit'] + 1}段" if 'hit' in details else ''
-        critical = '暴击' if details.get('critical') else '未暴击'
+        critical = '期望值' if details.get('damage_mode') == 'expected' else '暴击' if details.get('critical') else '未暴击'
         reaction = details.get('reaction')
         skill = details.get('skill', '未知攻击')
         skill_label = REACTION_LABELS.get(skill, skill)

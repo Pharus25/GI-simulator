@@ -149,6 +149,10 @@ class BattleRequest(StrictModel):
     freeze_immune: bool = False
     reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     seed: int = Field(default=0, strict=True)
+    # sampled: book each hit as its rolled crit/non-crit damage.
+    # expected: book each hit's expected damage; crit flags are still rolled (same RNG draws)
+    # so crit-triggered effects follow the same state path as a sampled run with this seed.
+    damage_mode: Literal['sampled', 'expected'] = 'sampled'
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
     equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)
@@ -215,6 +219,7 @@ class BattleResult(StrictModel):
     schema_version: Literal[1] = 1
     completed: bool = False
     seed: int = 0
+    damage_mode: Literal['sampled', 'expected'] = 'sampled'
     duration_frames: int = 0
     total_damage: float = 0
     dps: float = 0

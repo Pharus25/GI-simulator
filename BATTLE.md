@@ -8,13 +8,13 @@
 
 | 文件 | 用户填写的内容 |
 | --- | --- |
-| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、文本文件 `text`、`seed`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
+| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、文本文件 `text`、`seed`、`damage_mode`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
 | `examples/battle.team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
 | `examples/battle.json` | 角色动作顺序、重复次数和主动等待秒数 |
 
 运行配置里的相对路径以运行配置文件所在目录为基准。示例默认输出 `.cache/battle/result.json` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，所有输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
 
-`seed` 默认 0。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+`seed` 默认 0。`damage_mode` 可选 `sampled`（默认，按暴击抽样结果记伤害）或 `expected`（每段按期望伤害入账，示例配置使用此模式），说明见[运行和结算顺序](#运行和结算顺序)。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
 
 ### 只看攻击与本击 Buff
 
@@ -245,7 +245,9 @@ timing = ActionTiming(
 
 普通能量默认满额，血量默认满额，特殊资源采用角色模型初始值。粒子按拾取时的前台、队伍人数、元素与充能效率分配；直接回能不会乘充能效率，已由旧机制应用的回能不会重复入账。冷却、能量或特殊资源不足立即停止并保留已执行结果；程序不会自动补等待。
 
-概率机制与暴击使用每次运行独立的 `Random(seed)`，默认种子 0。`total_damage` 是实际抽样伤害，命中日志同时保留单击期望值。日志开关不改变抽样顺序。
+概率机制与暴击使用每次运行独立的 `Random(seed)`，默认种子 0。默认 `damage_mode="sampled"` 时，`total_damage` 是实际抽样伤害，命中日志同时保留单击期望值。日志开关不改变抽样顺序。
+
+`damage_mode="expected"` 时，每段直伤和反应伤害都按期望值入账，`total_damage`、角色/技能占比和 DPS 都是期望值之和；多人贡献的月/星反应按各贡献者的期望份额归属。暴击仍照常抽样，抽样次数和顺序与同种子的抽样模式完全一致，只用于“暴击时触发”的效果（如西风产球）；产球数量、概率触发等改变状态的随机同样照常抽样。因此一次运行得到的是“这条状态路径上的精确期望伤害”，暴击带来的波动被消除；只有当随机结果改变了能量、Buff 覆盖等状态时，不同种子之间才会有差异。攻击文本中这类命中标为“期望值”，JSON 日志仍保留 `critical` 抽样结果。
 
 自动反应支持七元素输入及全部普通反应；风、岩不作为普通留存附着。冻结、原激化、燃烧层与普通元素分别保存，附着来源各自记录余量。感电、燃烧与草原核复用事件队列，超导通过现有增益模型减抗，结晶输出晶片与护盾值。完整规则、限频和伤害公式见 [元素反应文档](docs/reactions.md)。
 

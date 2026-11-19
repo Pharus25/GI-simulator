@@ -14,7 +14,8 @@ from gi_simulator.engine.member_stats import resolve_member_snapshot
 from gi_simulator.engine.reaction_runtime import (
     build_reaction_request, prepare_reaction_damage, observe_reaction_damage,
 )
-from gi_simulator.engine.reactions import roll_reaction_damage, amplifying_multiplier, crystallize_shield
+from gi_simulator.engine.reactions import (roll_reaction_damage, expected_reaction_attribution,
+    amplifying_multiplier, crystallize_shield)
 from .gauges import Occurrence
 
 
@@ -132,6 +133,7 @@ class ReactionEffects:
         effects = ActionEffects()
         prepared.commit(b.world, effects)
         b.add_damage(owner, reaction.value, result.amount, attribution=result.attribution,
+                     expected_attribution=expected_reaction_attribution(result),
                      expected=result.expected, critical=result.critical_hit, cast_frame=cast_frame,
                      reaction=reaction.value, reaction_multiplier=result.breakdown.reaction_multiplier,
                      element=request.element.name.lower(),
