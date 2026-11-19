@@ -77,6 +77,8 @@ class Battle:
         if request.external_events:
             self.assume('External combat events are user-supplied inputs; their occurrence is not inferred.')
         self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
+        from .nightsoul import NightsoulBurst
+        self.nightsoul=NightsoulBurst(self)
 
     def assume(self,message):
         if message not in self.result.assumptions: self.result.assumptions.append(message)
@@ -340,6 +342,7 @@ class Battle:
             self.result.damage_by_character[contributor]=self.result.damage_by_character.get(contributor,0)+value
         self.result.damage_by_skill[skill]=self.result.damage_by_skill.get(skill,0)+amount
         self.log('damage',owner,skill=skill,amount=amount,attribution={str(k):v for k,v in shares.items()},**details)
+        self.nightsoul.observe(owner,details.get('element'))
 
     def energy_max(self,owner):
         registration=character_registration(owner)

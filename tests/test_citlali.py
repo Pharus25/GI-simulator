@@ -300,13 +300,14 @@ def test_state_validation_and_roundtrip():
 
 # ---- 按帧战斗 ----------------------------------------------------------------------------
 
-def battle(cons, steps, *, citlali_sets=None, seed=0):
+def battle(cons, steps, *, citlali_sets=None, seed=0, auto_nightsoul_burst=True):
     citlali = PartyMember(character=load_character('citlali'), constellation=cons)
     if citlali_sets:
         citlali.artifacts = artifacts_from_stats(main_stats=dict(sands='elemental_mastery', goblet='elemental_mastery',
                                                  circlet='elemental_mastery'), substats={}, sets=citlali_sets)
     r = BattleRequest(party=[citlali, PartyMember(character=load_character('furina'))],
-                      rotations=[Rotation(steps=steps)], log_mode='full', seed=seed)
+                      rotations=[Rotation(steps=steps)], log_mode='full', seed=seed,
+                      auto_nightsoul_burst=auto_nightsoul_burst)
     return simulate_battle(r)
 
 
@@ -331,7 +332,8 @@ def test_battle_c6_opal_fire_lasts_whole_blessing():
 
 
 def test_battle_opal_fire_ends_when_points_run_out():
-    out = battle(0, [act('skill'), act('burst'), Wait(frames=1300)])
+    # 关闭自动夜魂迸发，避免突破四的额外 4 点改变本用例的点数推算。
+    out = battle(0, [act('skill'), act('burst'), Wait(frames=1300)], auto_nightsoul_burst=False)
     assert out.completed, out.error
     skull = frames_of(out, '诸曜饬令 · 宿灵之髑伤害')
     burst_start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
@@ -359,3 +361,13 @@ def test_battle_freeze_marks_nightsoul_blessing_for_scroll():
     assert any(e.kind == 'buff' and e.details.get('effect', '').startswith('scroll.') and '28' in e.details['effect']
                for e in out.logs)
     assert Counter(e.details['key'] for e in out.logs if e.kind == 'state' and e.details['key'].startswith('citlali.a1'))
+
+
+def test_battle_nightsoul_burst_starts_opal_fire_earlier():
+    # 自动夜魂迸发（突破四 +4）：24 + 4 + 24 = 52 点，冰风暴命中即进入白燧，早于宿灵之髑。
+    out = battle(0, [act('skill'), act('burst'), Wait(frames=1300)])
+    assert out.completed, out.error
+    skull = frames_of(out, '诸曜饬令 · 宿灵之髑伤害')[0]
+    storm = frames_of(out, '诸曜饬令 · 冰风暴伤害')[0]
+    ticks = frames_of(out, '霜昼黑星 · 霜陨风暴伤害')
+    assert ticks[0] == storm + 59 and ticks[0] < skull

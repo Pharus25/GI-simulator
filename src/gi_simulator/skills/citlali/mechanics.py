@@ -1,8 +1,8 @@
 """茜特菈莉：动作效果、夜魂值、白燧、反应与命座规则；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/citlali.json、constellations/citlali.json。
-不模拟护盾承伤与破盾：白曜护盾视为持续到到期。夜魂迸发不由引擎自动产生，
-突破四的夜魂值只响应 NightsoulBurstEvent（外部事件或后续实现）。
+不模拟护盾承伤与破盾：白曜护盾视为持续到到期。突破四的夜魂值响应 NightsoulBurstEvent：
+按帧战斗由 battle/nightsoul.py 自动产生，显式接口由调用方提供。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.member_stats import resolve_member_stats
