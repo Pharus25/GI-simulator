@@ -32,6 +32,16 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
 
 talent_level = DEFINITION.talent_level
 
+# 日志、治疗与 Buff 使用的上游中文名称；validation.validate_data 核对它们与数据一致。
+SKILL_NAME = '低温烹饪'  # combat2
+BURST_NAME = '花刀技法'  # combat3
+RECOVERY_NAME = '美食胜过良药'  # passive1
+INSPIRATION_NAME = '灵感浸入调味'  # passive2
+C1_NAME = '味蕾绽放的餐前旋舞'  # c1
+TALENT_NAMES = {'combat2': SKILL_NAME, 'combat3': BURST_NAME,
+                'passive1': RECOVERY_NAME, 'passive2': INSPIRATION_NAME}
+CONSTELLATION_NAMES = {'c1': C1_NAME}
+
 RECOVERY_PERCENT = 138.24
 
 RECOVERY_DURATION = 9

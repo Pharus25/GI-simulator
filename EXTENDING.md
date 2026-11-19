@@ -66,6 +66,7 @@
 - 更新脚本自动发现并下载上游全部角色、武器、套装，无需给新内容手动增加下载清单。它先在暂存目录校验，成功后安装；不要绕过失败的机制校验。
 - 角色主要核对 `ChineseSimplified/characters/<key>.json`、`talents/<key>.json`、`constellations/<key>.json` 和 `stats/characters.json`、`stats/talents.json`、相关成长曲线。武器核对中文记录、`stats/weapons.json`、`curve/weapons.json`；套装核对中文套装记录。
 - 通过 `data.upstream.read_json()` 等现有读取器取值；校验函数必须使用传入的 `directory`，否则更新时可能误检旧安装数据。
+- 战斗路径上（`mechanics.py`、`hooks.py`、`battle.py`）只通过 `DEFINITION.parameter()` / `named_parameter()` 等带缓存的入口读取数值，不要在每次出手时用 `read_json()` 读整个文件或调用 `load_constellations()`。日志、治疗和 Buff 使用的中文名称写成 `definition.py` 中的常量，并在 `validation.py` 中与上游记录核对（参考 `skills/escoffier/`），这样数据更新改名时会在校验阶段报错。
 - 注册和模块导入不能读取资源。使用 `module.path:symbol` 延迟引用；不要在顶层调用 `load_character()`、读取 JSON 或把解析后的数据当作全局常量。
 - 上游可变数值使用数据读取；实现所需而上游未提供的常量集中放在 `definition.py`，注明依据。不要靠修改下载文件修补算法；确有基础数据错误时先评估现有 `data/character_corrections.json` 的修正方式，并补回归测试。
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # 用 py312 环境运行检查，完整输出写入 .claude_out/，供 Claude 直接读取。
-# 用法：bash scripts/check.sh [all|env|test|examples|docs] [传给 pytest 的参数...]
+# 用法：bash scripts/check.sh [all|env|test|examples|docs|bench] [传给 pytest 的参数...]
 #   all（默认）：环境 + 完整测试 + 示例 + 机制文档同步检查
 #   test tests/test_battle.py -x：只跑指定测试
+#   bench：示例战斗计时与性能热点（不包含在 all 中）
 # 可用 GI_PYTHON=/path/to/python 覆盖解释器。
 set -u
 cd "$(dirname "$0")/.."
@@ -60,11 +61,18 @@ run_docs() {
   echo "docs     -> $OUT/docs.txt (exit $code)"; tail -1 "$OUT/docs.txt"
 }
 
+run_bench() {
+  "$PY" scripts/benchmark_battle.py "$@" > "$OUT/benchmark.txt" 2>&1
+  local code=$?
+  echo "bench    -> $OUT/benchmark.txt (exit $code)"; head -4 "$OUT/benchmark.txt"
+}
+
 case "$mode" in
   env) run_env ;;
   test) run_test "$@" ;;
   examples) run_examples ;;
   docs) run_docs ;;
+  bench) run_bench "$@" ;;
   all) run_env; run_test "$@"; run_examples; run_docs ;;
   *) echo "unknown mode: $mode"; exit 2 ;;
 esac

@@ -16,15 +16,6 @@ from gi_simulator.skills.escoffier import actions as escoffier
 from gi_simulator.engine.member_stats import resolve_member_stats
 
 
-@pytest.fixture(autouse=True)
-def constellation_descriptions(monkeypatch):
-    from gi_simulator.data.constellations import load_constellations
-    from gi_simulator.skills.escoffier import mechanics as escoffier_mechanics
-    root = Path(__file__).with_name('fixtures') / 'constellations'
-    monkeypatch.setattr(escoffier_mechanics, 'load_constellations',
-                        lambda key: load_constellations(key, directory=root))
-
-
 def request(cons=0, action=None, *, full_party=False, **kwargs):
     party = [PartyMember(character=load_character('escoffier'), constellation=cons)]
     names = ('kaeya', 'barbara', 'xingqiu') if full_party else ('kaeya',)

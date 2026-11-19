@@ -1,10 +1,11 @@
 """Read native genshin-db files and adapt attributes to Enka property IDs."""
 import json
 import math
+from pathlib import Path
 from importlib.resources import files
 from enka.enums.gi import FightPropType
 from gi_simulator.data.paths import genshindb_directory
-from .json_cache import read_cached_json
+from .json_cache import cached_by_files, read_cached_json
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
@@ -40,25 +41,52 @@ def read_skill_parameters(character_key, directory=None):
     return definition.export_parameters(values)
 
 
-def read_character_metadata(character_id, *, name=None):
-    """Read weapon/artifact eligibility metadata without loading stats or growth curves."""
+def _find_character_record(character_id, name=None):
+    """Path of the character record with this ID, preferring the display-name index."""
+    root = genshindb_directory()
+    index = root / 'index/ChineseSimplified/characters.json'
+    if name is not None and index.is_file():
+        key = read_cached_json(index, keys=('names',)).get(name)
+        if key is not None:
+            if read_json(f'ChineseSimplified/characters/{key}.json', keys=('id',)) == character_id:
+                return str(root / 'ChineseSimplified' / 'characters' / f'{key}.json')
+    # Resolve by stable ID when no display name is supplied or the name has changed.
+    for path in (root / 'ChineseSimplified/characters').glob('*.json'):
+        if read_cached_json(path, keys=('id',)) == character_id:
+            return str(path)
+    return None
+
+
+def _character_index_files(character_id, name=None):
+    root = genshindb_directory()
+    return root / 'index/ChineseSimplified/characters.json', root / 'ChineseSimplified/characters'
+
+
+_cached_character_record = cached_by_files(_character_index_files, maxsize=512)(_find_character_record)
+
+
+def character_record_path(character_id, *, name=None):
+    """Record path, cached per index/directory version and re-checked against the record ID."""
     root = genshindb_directory()
     if not root.is_dir():
         raise FileNotFoundError(
             f'Missing asset {root}; run python scripts/update_game_data.py --skip-enka')
-    index = root / 'index/ChineseSimplified/characters.json'
-    if name is not None and index.is_file():
-        names = read_cached_json(index, keys=('names',))
-        key = names.get(name)
-        if key is not None:
-            record = read_json(f'ChineseSimplified/characters/{key}.json', keys=())
-            if record['id'] == character_id:
-                return record
-    # Resolve by stable ID when no display name is supplied or the name has changed.
-    for path in (root / 'ChineseSimplified/characters').glob('*.json'):
-        if read_cached_json(path, keys=('id',)) == character_id:
-            return read_cached_json(path)
-    return None
+    path = _cached_character_record(character_id, name)
+    if path is not None and read_cached_json(Path(path), keys=('id',)) != character_id:
+        path = _find_character_record(character_id, name)  # Record edited in place; search again.
+    return path
+
+
+def read_character_metadata(character_id, *, name=None):
+    """Read weapon/artifact eligibility metadata without loading stats or growth curves."""
+    path = character_record_path(character_id, name=name)
+    return None if path is None else read_cached_json(Path(path))
+
+
+def read_character_weapon_type(character_id, *, name=None):
+    """Weapon type of a character record, without copying the whole record."""
+    path = character_record_path(character_id, name=name)
+    return None if path is None else read_cached_json(Path(path), keys=('weaponType',))
 
 
 def read_character_data(directory=None):

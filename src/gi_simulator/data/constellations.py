@@ -1,4 +1,6 @@
 """Validated native constellation descriptions for implemented characters."""
+from .json_cache import cached_by_files
+from .paths import genshindb_directory
 from .upstream import read_json
 
 from gi_simulator.extensions.registry import characters, resolve
@@ -10,6 +12,19 @@ def constellation_paths():
 CONSTELLATION_PATHS = constellation_paths()
 
 
+def _registered_constellations(key=None, *, directory=None):
+    return tuple(sorted((r.key, r.character_id, r.constellation_id) for r in characters().values()
+                        if r.constellation_id is not None))
+
+
+def _constellation_files(key, *, directory=None):
+    root = directory or genshindb_directory()
+    return (root / 'ChineseSimplified' / 'constellations',
+            *(root / 'ChineseSimplified' / 'constellations' / f'{name}.json'
+              for name, _, _ in _registered_constellations()))
+
+
+@cached_by_files(_constellation_files, context=_registered_constellations)
 def load_constellations(key: str | int, *, directory=None) -> dict:
     registered = {r.key: (r.character_id, r.constellation_id) for r in characters().values() if r.constellation_id is not None}
     normalized = str(key).strip().casefold()

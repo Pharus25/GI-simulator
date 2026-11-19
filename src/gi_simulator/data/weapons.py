@@ -2,6 +2,8 @@
 import math
 import re
 
+from .json_cache import cached_by_files
+from .paths import genshindb_directory
 from .upstream import read_json
 
 
@@ -79,8 +81,20 @@ def read_weapon_data(key, directory=None):
     return meta, record, curves, ranks
 
 
+def _weapon_files(key, level=None, ascension=None, refinement=None, directory=None):
+    root = directory or genshindb_directory()
+    return (root / 'ChineseSimplified' / 'weapons' / f'{key}.json', root / 'stats' / 'weapons.json',
+            root / 'curve' / 'weapons.json')
+
+
 def weapon_properties(key, level, ascension, refinement, directory=None):
+    """Metadata, base attack, main stat and passive values; cached per file version."""
     validate_progression(level, ascension, refinement)
+    return _weapon_properties(resolve_weapon(key), level, ascension, refinement, directory)
+
+
+@cached_by_files(_weapon_files, context=lambda key, *_, **__: equipment_registration(f'weapon:{key}'))
+def _weapon_properties(key, level, ascension, refinement, directory=None):
     meta, record, curves, ranks = read_weapon_data(key, directory)
     growth = curves[str(level)]
     attack = record['base']['attack'] * growth[record['curve']['attack']] + record['promotion'][ascension]['attack']

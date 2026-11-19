@@ -1,6 +1,8 @@
 """Local artifact constants and supported genshin-db set records."""
 from copy import deepcopy
 
+from .json_cache import cached_by_files
+from .paths import genshindb_directory
 from .upstream import read_json
 
 # 固定属性按数值，百分比按百分数保存。
@@ -30,8 +32,16 @@ SLOT_TYPES = {
 
 
 def read_artifact_set(key: str, directory=None) -> dict:
+    """Validated set record; cached per file version and registration."""
     if key not in ARTIFACT_SETS:
         raise ValueError(f'Unsupported artifact set: {key}; use a registered set or sets={{}}')
+    return _read_artifact_set(key, directory)
+
+
+@cached_by_files(lambda key, directory=None: ((directory or genshindb_directory()) / 'ChineseSimplified'
+                                               / 'artifacts' / f'{key}.json',),
+                 context=lambda key, directory=None: equipment_registration(f'artifact:{key}'))
+def _read_artifact_set(key: str, directory=None) -> dict:
     data = read_json(f'ChineseSimplified/artifacts/{key}.json', directory)
     try:
         if type(data['id']) is not int or data['id'] != equipment_registration(f'artifact:{key}').identity:

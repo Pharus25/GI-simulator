@@ -3,7 +3,6 @@
 Rules: genshin-db ChineseSimplified/constellations/escoffier.json.
 C2 uses current source ATK and adds damage before the recipient's multipliers.
 """
-from gi_simulator.data.constellations import load_constellations
 from gi_simulator.models.trace import BuffOrigin
 from .definition import parameter as semantic_parameter
 from .buffs import cryo_critical_bonus, inspiration_shred
@@ -32,8 +31,10 @@ from .actions import (
 from .definition import CHARACTER_ID, DEFINITION
 from gi_simulator.models.actions import ActionEffects, ActionRequest, HealingEffect, PeriodicEffect
 from gi_simulator.models.healing import Healing
-from gi_simulator.data.upstream import read_json
 from .definition import (
+    SKILL_NAME,
+    BURST_NAME,
+    RECOVERY_NAME,
     RECOVERY_PERCENT,
     RECOVERY_DURATION,
     RECOVERY_INTERVAL,
@@ -85,11 +86,10 @@ def c1_on_cast(request, effects, member, cons):
         record_rule('c1_cast', False, reason)
         return
     record_rule('c1_cast', True, '全队为水冰且满足突破条件，施放战技或爆发赋予冰元素暴伤')
-    name = load_constellations('escoffier')['c1']['name']
     for index in range(4):
         effect = AppliedEffect(effect_id='escoffier.c1', source_id=CHARACTER_ID,
             target='member', target_index=index, duration=15,
-            buff=cryo_critical_bonus(name),
+            buff=cryo_critical_bonus(),
             origin=BuffOrigin(
                 source='character:escoffier',
                 mechanism_id='character:escoffier.c1_cast',
@@ -231,7 +231,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key not in ('skill', 'burst', 'skill_tick', 'recovery_tick', 'c6_followup'):
         raise ValueError(f'Unsupported Escoffier action: {key}')
     ascension = caster.ascension
-    text = read_json('ChineseSimplified/talents/escoffier.json')
 
     effects = ActionEffects()
     if key == 'recovery_tick':
@@ -239,7 +238,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             raise ValueError('Recovery healing requires ascension 1')
         record_rule('recovery_heal', True, '复苏周期治疗当前前台角色')
         effects.healings.append(HealingEffect(
-            healing=Healing(name=text['passive1']['name'], multiplier=RECOVERY_PERCENT),
+            healing=Healing(name=RECOVERY_NAME, multiplier=RECOVERY_PERCENT),
             target='active',
         ))
         return effects
@@ -248,18 +247,18 @@ def build_effects(request: ActionRequest) -> ActionEffects:
                       'skill_tick': skill_tick, 'burst': burst}
     effects.damages.append(damage_factory[key](level=level, level_mode='final'))
     if key == 'burst':
-        prepare_burst_recovery(effects, caster, cons, ascension, text, level)
+        prepare_burst_recovery(effects, caster, cons, ascension, level)
     elif key == 'skill':
         record_rule('cold_storage', True, '施放战技创建冷冻柜持续攻击效果')
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='escoffier.cold_storage', source_id=caster.id,
-            name=text['combat2']['name'], target='enemy',
+            name=SKILL_NAME, target='enemy',
             duration=semantic_parameter('cold_storage_duration', level), action=cast_skill_tick(level=base_level, level_mode=request.action.level_mode),
             # Upstream does not specify the tick interval as a numeric parameter.
             interval=None,
         ))
 
-    apply_inspiration_shred(request, effects, caster, ascension, text)
+    apply_inspiration_shred(request, effects, caster, ascension)
     return effects
 
 
@@ -271,11 +270,11 @@ def record_rule(key, applied, message, **details):
                status='triggered' if applied else 'skipped', owner_id=CHARACTER_ID, **details)
 
 
-def prepare_burst_recovery(effects, caster, cons, ascension, text, level):
+def prepare_burst_recovery(effects, caster, cons, ascension, level):
     """元素爆发的全队治疗与复苏周期。"""
     record_rule('burst_recovery', True, '元素爆发治疗全队，并按突破与命座设置复苏治疗周期')
     effects.healings.append(HealingEffect(
-        healing=Healing(name=text['combat3']['name'],
+        healing=Healing(name=BURST_NAME,
                         multiplier=DEFINITION.named_parameter('burst_heal_percent', level) * 100,
                         flat=DEFINITION.named_parameter('burst_heal_flat', level)),
         target='party',
@@ -283,12 +282,12 @@ def prepare_burst_recovery(effects, caster, cons, ascension, text, level):
     if ascension >= 1:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='escoffier.recovery', source_id=caster.id,
-            name=text['passive1']['name'], target='active', duration=RECOVERY_DURATION + (6 if cons >= 4 else 0),
+            name=RECOVERY_NAME, target='active', duration=RECOVERY_DURATION + (6 if cons >= 4 else 0),
             interval=RECOVERY_INTERVAL, action=recovery_tick(),
         ))
 
 
-def apply_inspiration_shred(request, effects, caster, ascension, text):
+def apply_inspiration_shred(request, effects, caster, ascension):
     """灵感浸渍的调味：水冰角色人数决定抗性降低。"""
     if ascension < 4:
         record_rule('inspiration', False, '未解锁突破四天赋')
@@ -310,7 +309,7 @@ def apply_inspiration_shred(request, effects, caster, ascension, text):
             )
             effects.applied_effects.append(AppliedEffect(
                 effect_id='escoffier.inspiration', source_id=caster.id, target='enemy',
-                duration=SHRED_DURATION, buff=inspiration_shred(amount, text),
+                duration=SHRED_DURATION, buff=inspiration_shred(amount),
                 origin=BuffOrigin(
                     source='character:escoffier',
                     mechanism_id='character:escoffier.inspiration',
