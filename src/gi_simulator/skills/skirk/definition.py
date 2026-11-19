@@ -32,8 +32,10 @@ FLASH_DRAIN_TICK_FRAMES = 12
 RIFT_ABSORB_DRAIN_PAUSE_FRAMES = 18  # 每汲取一枚裂隙暂停消耗的帧数
 RIFT_LIFETIME_FRAMES = 1054
 C6_TRIGGER_GATE_FRAMES = 14
-FLASH_PARTICLE_GATE_FRAMES = 900
-FLASH_PARTICLES = (4, 5)  # 各 50% 概率
+PARTICLE_GATE_FRAMES = 900  # 丝柯克任意冰元素伤害命中产球，15 秒一次
+PARTICLE_COUNT = 4
+FLASH_DURATION_FRAMES = 754  # 七相一闪模式持续帧数；上游 param13 为 12.5 秒
+FLASH_DURATION_SECONDS = 12.5  # validation 核对 param13 未变化
 
 # 日志、Buff 与追击使用的上游中文名称；validation.validate_data 核对它们与数据一致。
 SKILL_NAME = '极恶技·闪'  # combat2

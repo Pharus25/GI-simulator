@@ -222,7 +222,18 @@ def test_miss_and_arkhe_do_not_consume_c6():
     assert req.character_states[ID].c6_remaining == 6 and not result.damages
     req, result = step(req, furina.cast_arkhe(), hit=True, character_inputs={10000089: FurinaTriggers(arkhe_ready=True)})
     assert req.character_states[ID].c6_remaining == 6
-    assert result.damages[0].breakdown.additive_base_damage == 0
+    hp = resolve_member_stats(req, 0)["hp"]
+    assert result.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)
+
+
+def test_c6_arkhe_never_gets_pneuma_extra_bonus():
+    req = request(6)
+    req.character_states[ID].alignment = "pneuma"
+    req, _ = step(req, furina.cast_skill())
+    hp = resolve_member_stats(req, 0)["hp"]
+    req, result = step(req, furina.cast_arkhe(), character_inputs={ID: FurinaTriggers(arkhe_ready=True, c6_ready=True)})
+    assert result.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)
+    assert req.character_states[ID].c6_remaining == 6
 
 
 def test_singer_and_target_scaled_passive():

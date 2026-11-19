@@ -190,12 +190,13 @@ def apply_c6_infusion(request, resolution, context, effects):
     state = request.character_states[ID]
     skill = resolution.skill
     key = skill.source.key if skill.source else ''
-    if not state.c6_remaining or key == 'arkhe' or skill.damage_type not in ('normal', 'charged', 'plunge'):
+    if not state.c6_remaining or skill.damage_type not in ('normal', 'charged', 'plunge'):
         record_rule('c6_infusion', False, '没有万众瞩目次数或本段攻击类型不适用')
         return
     hp = resolve_member_stats(request, request.caster_index)['hp']
-    # 芒性的额外 25% 属于每 0.1 秒一次的触发效果，与次数消耗共用同一间隔确认。
-    triggered = (state.alignment == 'pneuma' and key != 'plunge_collision'
+    # 始基力攻击同样获得 18% 生命值加伤，但不参与每 0.1 秒一次的触发效果。
+    # 芒性的额外 25% 属于触发效果，与次数消耗共用同一间隔确认。
+    triggered = (state.alignment == 'pneuma' and key not in ('plunge_collision', 'arkhe')
                  and character_input(request, ID).c6_ready is True)
     addition = hp * (C6_HP_DAMAGE + (C6_PNEUMA_HP_DAMAGE if triggered else 0))
     resolution.skill = skill.model_copy(deep=True, update={'element': Element.HYDRO})

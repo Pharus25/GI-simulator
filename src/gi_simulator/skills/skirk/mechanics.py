@@ -14,7 +14,7 @@ from .definition import (
     SKILL_SUBTLETY, SUBTLETY_CAP, RUIN_MIN_SUBTLETY, RUIN_EXTRA_CAP, RIFT_SUBTLETY, RIFT_LIMIT,
     WITHER_CHARGES, CROSSING_DURATION, CROSSING_NORMAL_MULTIPLIERS, CROSSING_BURST_MULTIPLIERS,
     C2_SKILL_SUBTLETY, C2_RUIN_EXTRA_CAP, C2_DURATION, C6_STACK_LIMIT, C6_DURATION,
-    C6_DAMAGE_REDUCTION,
+    C6_DAMAGE_REDUCTION, FLASH_DURATION_FRAMES,
 )
 from gi_simulator.catalog.characters import SKIRK
 
@@ -426,7 +426,7 @@ def enter_seven_phase_stance(request, effects, state, cons, level, key):
     state.stance = 'flash' if key == 'skill' else 'hold'
     event(effects, 'subtlety', 'activate', amount=SKILL_SUBTLETY + c2_skill_resource_bonus(cons))
     if key == 'skill':
-        event(effects, 'stance', 'activate', duration=semantic_parameter('flash_duration', level))
+        event(effects, 'stance', 'activate', duration=FLASH_DURATION_FRAMES / 60)
     else:
         absorb(request, effects)
     return effects

@@ -104,7 +104,7 @@ MECHANISMS = (
         'id': 'character:furina.c6_infusion',
         'name': '万众瞩目附魔',
         'phase': 'before_hit',
-        'condition': '六命剩余次数内，普通、重击或下落攻击，排除始基力',
+        'condition': '六命剩余次数内，普通、重击或下落攻击；始基力攻击只获得十八%生命值加伤，不获得芒性额外加伤',
         'effect': '水附魔并增加生命值倍率基础伤害',
         'implementation': 'gi_simulator.skills.furina.mechanics:apply_c6_infusion',
     },

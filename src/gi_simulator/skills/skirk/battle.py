@@ -5,7 +5,7 @@ from .models import SkirkInputs, SkirkHitInputs
 from .definition import (
     parameter, C6_DURATION, RIFT_INTERVAL, WITHER_INTERVAL, FLASH_DRAIN_PER_TICK,
     FLASH_DRAIN_TICK_FRAMES, RIFT_ABSORB_DRAIN_PAUSE_FRAMES, RIFT_LIFETIME_FRAMES,
-    C6_TRIGGER_GATE_FRAMES, FLASH_PARTICLE_GATE_FRAMES, FLASH_PARTICLES,
+    C6_TRIGGER_GATE_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT,
 )
 
 
@@ -41,10 +41,10 @@ def sample_cast(ctx, execution):
 
 
 def resolved(ctx, execution, skill):
-    key = skill.source.key if skill.source else ''
-    if key.startswith('flash_') and ctx.ready('particles'):
-        ctx.gate('particles', FLASH_PARTICLE_GATE_FRAMES)
-        ctx.particles(FLASH_PARTICLES[0] if ctx.random() < .5 else FLASH_PARTICLES[1], 'cryo')
+    from enka.enums.gi import Element
+    if skill.element == Element.CRYO and ctx.ready('particles'):
+        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.particles(PARTICLE_COUNT, 'cryo')
 
 
 def end_stance(ctx):

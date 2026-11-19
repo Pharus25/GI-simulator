@@ -7,7 +7,7 @@
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
 | `character:furina.salon_damage`<br>沙龙成员增伤 | before_hit | 沙龙成员攻击，按生命值高于一半的队友人数与突破四判定 | 提升沙龙成员天赋倍率并添加生命值增伤 | [apply_salon_damage_bonus](../../src/gi_simulator/skills/furina/mechanics.py) |
-| `character:furina.c6_infusion`<br>万众瞩目附魔 | before_hit | 六命剩余次数内，普通、重击或下落攻击，排除始基力 | 水附魔并增加生命值倍率基础伤害 | [apply_c6_infusion](../../src/gi_simulator/skills/furina/mechanics.py) |
+| `character:furina.c6_infusion`<br>万众瞩目附魔 | before_hit | 六命剩余次数内，普通、重击或下落攻击；始基力攻击只获得十八%生命值加伤，不获得芒性额外加伤 | 水附魔并增加生命值倍率基础伤害 | [apply_c6_infusion](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.fanfare_gain`<br>气氛值获取 | on_health_events | 爆发生效期间发生生命值变化 | 获取气氛值，二命提高获取量并累积溢出生命加成 | [grant_fanfare](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.c4_energy`<br>四命回能 | after_hit | 四命沙龙攻击或歌者治疗，已确认五秒间隔且能量未满 | 恢复至多四点元素能量 | [restore_c4_energy](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.c6_consume`<br>万众瞩目命中 | after_hit | 六命有剩余次数且适用攻击命中并通过间隔确认 | 消耗次数，荒性延长治疗窗口，芒性执行扣血 | [c6_after_hit](../../src/gi_simulator/skills/furina/mechanics.py) |
