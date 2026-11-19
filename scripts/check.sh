@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# 用 py312 环境运行检查，完整输出写入 .claude_out/，供 Claude 直接读取。
+# 用法：bash scripts/check.sh [all|env|test|examples|docs] [传给 pytest 的参数...]
+#   all（默认）：环境 + 完整测试 + 示例 + 机制文档同步检查
+#   test tests/test_battle.py -x：只跑指定测试
+# 可用 GI_PYTHON=/path/to/python 覆盖解释器。
+set -u
+cd "$(dirname "$0")/.."
+PY="${GI_PYTHON:-$HOME/miniconda3/envs/py312/bin/python}"
+OUT=.claude_out
+mkdir -p "$OUT"
+mode="${1:-all}"; [ $# -gt 0 ] && shift
+
+run_env() {
+  {
+    echo "# $(date '+%F %T')"
+    echo "python: $PY"
+    "$PY" --version
+    "$PY" -c "import pydantic, enka, pytest; print('pydantic', pydantic.VERSION, '| pytest', pytest.__version__)"
+    "$PY" -c "import gi_simulator, os; print('gi_simulator:', os.path.dirname(gi_simulator.__file__))"
+  } > "$OUT/env.txt" 2>&1
+  echo "env      -> $OUT/env.txt (exit $?)"; tail -3 "$OUT/env.txt"
+}
+
+run_test() {
+  "$PY" -m pytest -q "$@" > "$OUT/tests.txt" 2>&1
+  local code=$?
+  echo "tests    -> $OUT/tests.txt (exit $code)"; tail -1 "$OUT/tests.txt"
+}
+
+run_examples() {
+  {
+    echo "## python -m examples.reactions"; "$PY" -m examples.reactions; echo "exit $?"
+    echo; echo "## python scripts/run_battle.py"; "$PY" scripts/run_battle.py; echo "exit $?"
+    echo; echo "## summary of .cache/battle/result.json"
+    "$PY" - <<'PYEOF'
+import json
+r = json.load(open('.cache/battle/result.json', encoding='utf-8'))
+print({k: r.get(k) for k in ('completed', 'seed', 'duration_frames', 'total_damage', 'dps', 'error')})
+print('by_character', r.get('damage_by_character'))
+PYEOF
+  } > "$OUT/examples.txt" 2>&1
+  echo "examples -> $OUT/examples.txt"; tail -2 "$OUT/examples.txt"
+}
+
+run_docs() {
+  "$PY" scripts/generate_mechanism_docs.py --check > "$OUT/docs.txt" 2>&1
+  local code=$?
+  echo "docs     -> $OUT/docs.txt (exit $code)"; tail -1 "$OUT/docs.txt"
+}
+
+case "$mode" in
+  env) run_env ;;
+  test) run_test "$@" ;;
+  examples) run_examples ;;
+  docs) run_docs ;;
+  all) run_env; run_test "$@"; run_examples; run_docs ;;
+  *) echo "unknown mode: $mode"; exit 2 ;;
+esac
+echo "done: $(date '+%T')"

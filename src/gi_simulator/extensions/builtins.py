@@ -30,6 +30,7 @@ def install():
         report_model=None,
         validate_data='gi_simulator.skills.skirk.validation:validate_data',
         energy_max=0,
+        energy_resource='none',
         constellation_id=11401,
         input_model='gi_simulator.skills.skirk.models:SkirkInputs',
         hit_input_model='gi_simulator.skills.skirk.models:SkirkHitInputs',
@@ -61,6 +62,8 @@ def install():
         energy_max=60,
         constellation_id=14001,
         mechanisms_loader='gi_simulator.skills.vodyanitsa.definition:MECHANISMS',
+        event_models=('gi_simulator.skills.vodyanitsa.models:VortexEvent',
+                      'gi_simulator.skills.vodyanitsa.models:StellarDamageEvent'),
     ))
     register_equipment(EquipmentRegistration(
         kind='weapon',

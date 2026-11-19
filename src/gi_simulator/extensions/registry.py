@@ -34,9 +34,13 @@ class CharacterRegistration:
     report_model: str | type['BaseModel'] | None = None
     validate_data: str | Callable | None = None
     energy_max: float | None = None
+    # 'none': the burst uses another resource (for example Skirk's subtlety); energy is always 0.
+    energy_resource: Literal['energy', 'none'] = 'energy'
     constellation_id: int | None = None
     mechanisms_loader: str | Callable | None = None
     battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
+    # Extra CombatEvent models (StrictModel with a Literal ``kind``) owned by this character.
+    event_models: tuple[str | type['BaseModel'], ...] = ()
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):
@@ -122,6 +126,10 @@ def register_character(registration: CharacterRegistration):
         raise ValueError('Character registration requires a valid key and positive integer ID')
     if registration.key in CHARACTERS or any(r.character_id == registration.character_id for r in CHARACTERS.values()):
         raise ValueError(f'Duplicate character registration: {registration.key}')
+    if registration.energy_resource not in ('energy', 'none'):
+        raise ValueError("energy_resource must be 'energy' or 'none'")
+    if registration.energy_resource == 'none' and registration.energy_max not in (None, 0):
+        raise ValueError("energy_resource='none' requires energy_max to be 0 or None")
     CHARACTERS[registration.key] = registration
 
 

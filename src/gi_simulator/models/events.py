@@ -1,7 +1,7 @@
 """External combat inputs, engine-produced notifications and shared outputs."""
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 from enka.enums.gi import Element
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import BeforeValidator, ConfigDict, Field, SerializeAsAny, field_validator, model_validator
 from .base import StrictModel, parse_element
 from gi_simulator.catalog.references import CharacterId
 from .enums import Reaction
@@ -10,7 +10,6 @@ from .reactions import ReactionDamageResult
 from .healing import TargetHealingResult
 from .health import HealthEvent
 from .skill import Skill
-from gi_simulator.skills.vodyanitsa.models import VortexEvent, StellarDamageEvent, StellarModifier
 
 
 class ReactionEvent(StrictModel):
@@ -38,8 +37,49 @@ class NightsoulBurstEvent(StrictModel):
     source_id: CharacterId
 
 
-CombatEvent = Annotated[ReactionEvent | NightsoulBurstEvent | VortexEvent | StellarDamageEvent,
-                        Field(discriminator='kind')]
+CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent)
+
+
+def _event_kinds(model):
+    field = model.model_fields.get('kind')
+    kinds = get_args(field.annotation) if field is not None else ()
+    if not kinds or not all(isinstance(kind, str) for kind in kinds):
+        raise ValueError(f'{model.__name__} must declare a Literal kind field')
+    return kinds
+
+
+def combat_event_models():
+    """Map event kinds to core and character-registered models; read lazily on validation."""
+    from gi_simulator.extensions.registry import characters, resolve
+    models = list(CORE_EVENT_MODELS)
+    for registration in characters().values():
+        models.extend(resolve(model) for model in registration.event_models)
+    result = {}
+    for model in models:
+        if not isinstance(model, type) or not issubclass(model, StrictModel):
+            raise ValueError('Combat event models must inherit StrictModel')
+        for kind in _event_kinds(model):
+            if result.setdefault(kind, model) is not model:
+                raise ValueError(f'Duplicate combat event kind: {kind}')
+    return result
+
+
+def validate_combat_event(value):
+    models = combat_event_models()
+    if isinstance(value, StrictModel):
+        if type(value) not in models.values():
+            raise ValueError(f'Unregistered combat event model: {type(value).__name__}')
+        return value
+    if not isinstance(value, dict):
+        raise ValueError('Combat events must be mappings or registered event models')
+    model = models.get(value.get('kind'))
+    if model is None:
+        raise ValueError(f"Unknown combat event kind: {value.get('kind')!r}; expected one of {sorted(models)}")
+    return model.model_validate(value)
+
+
+# Core events plus each registration's event_models, selected by their Literal ``kind``.
+CombatEvent = Annotated[SerializeAsAny[StrictModel], BeforeValidator(validate_combat_event)]
 
 
 class DamageResolvedEvent(StrictModel):

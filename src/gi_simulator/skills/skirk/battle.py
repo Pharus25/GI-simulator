@@ -125,8 +125,15 @@ def followup_delay(ctx, followup, ordinal):
     return 3 if key == 'c1_blade' else 12 if key == 'c6_burst' else ((ordinal % 3) + 1) * 3
 
 
+TALENT_CATEGORIES = {
+    'burst_ruin': 'burst', 'burst_extinction': 'burst',
+    **{f'flash_normal_attack_{index}': 'normal' for index in range(1, 6)},
+    **{f'flash_{key}': 'normal' for key in ('charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge')},
+}
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=5, resolve_action=resolve_action, adjust_timing=adjust_timing,
+    return BattleAdapter(normal_count=5, talent_categories=TALENT_CATEGORIES, resolve_action=resolve_action, adjust_timing=adjust_timing,
         prepare_hit=prepare_hit, sample_cast=sample_cast, resolved=resolved, state_event=state_event,
         expire_state=expire_state, finish=finish, before_switch=before_switch, on_event=on_event,
         followup_delay=followup_delay)

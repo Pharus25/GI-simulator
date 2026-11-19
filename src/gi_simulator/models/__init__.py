@@ -29,26 +29,15 @@ __all__ = [
     "SkillAction", "TargetHealingResult",
 ]
 
-from gi_simulator.skills.skirk.models import SkirkState
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import StateEvent
 from gi_simulator.models.actions import FollowupAction, HitContext
-__all__ += ["SkirkState", "EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
+__all__ += ["EquipmentState", "HitContext", "StateEvent", "FollowupAction"]
 
-from gi_simulator.equipment.weapons.azurelight.models import AzurelightState
-from gi_simulator.equipment.artifacts.finale_of_deep_galleries.models import FinaleState
-from gi_simulator.equipment.artifacts.golden_troupe.models import GoldenTroupeState
-__all__ += ["AzurelightState", "FinaleState", "GoldenTroupeState"]
-
-from gi_simulator.skills.vodyanitsa.models import VodyanitsaState
-from gi_simulator.equipment.weapons.thrilling_tales.models import ThrillingTalesState
-from .events import CombatEvent, ReactionEvent, NightsoulBurstEvent, VortexEvent, StellarDamageEvent, EnergyEvent, StellarModifier, CombatStatus
-__all__ += ['VodyanitsaState', 'ThrillingTalesState', 'CombatEvent', 'ReactionEvent',
-            'NightsoulBurstEvent', 'VortexEvent', 'StellarDamageEvent', 'EnergyEvent',
-            'StellarModifier', 'CombatStatus']
-
-from gi_simulator.skills.escoffier.models import EscoffierState
-__all__ += ["EscoffierState"]
+# Core models only: character/equipment payloads live in their own packages and are
+# re-exported lazily by ``gi_simulator`` (see tests/test_core_boundaries.py).
+from .events import CombatEvent, ReactionEvent, NightsoulBurstEvent, EnergyEvent, CombatStatus
+__all__ += ['CombatEvent', 'ReactionEvent', 'NightsoulBurstEvent', 'EnergyEvent', 'CombatStatus']
 
 from gi_simulator.models.registered import CharacterState
 __all__ += ["CharacterState"]

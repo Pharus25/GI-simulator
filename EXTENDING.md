@@ -54,7 +54,7 @@
   battle.py      有时间相关特例时提供 battle_adapter()
 ```
 
-不要为每个新内容在伤害公式、调度器或公共状态模型中堆叠名称判断。现有接口确实不能表达新机制时，先定义通用能力、补跨实现测试，再接入具体内容。已有兼容字段不是新增字段的默认模板。
+不要为每个新内容在伤害公式、调度器或公共状态模型中堆叠名称判断。**核心目录（`engine/`、`battle/`、`models/`、`data/`、`catalog/`、`extensions/` 以及 `skills/`、`equipment/` 下的共享模块）不得导入任何具体角色/武器/套装包**，只能通过注册表访问；唯一例外是 `extensions/builtins.py` 和顶层 `__init__.py` 的延迟导出表。`tests/test_core_boundaries.py` 会从磁盘发现全部具体包并检查这一点。现有接口确实不能表达新机制时，先定义通用能力、补跨实现测试，再接入具体内容。已有兼容字段不是新增字段的默认模板。
 
 ## 3. 数据、命名与单位
 
@@ -157,12 +157,20 @@ register_character(CharacterRegistration.for_character(
     energy_max=NEW_ENERGY_MAX,
     mechanisms_loader='gi_simulator.skills.newrole.definition:MECHANISMS',
     battle_adapter_loader='gi_simulator.skills.newrole.battle:battle_adapter',
+    # 可选：角色专属的外部战斗事件模型，每个模型用 Literal 的 kind 字段区分
+    event_models=('gi_simulator.skills.newrole.models:NewRoleEvent',),
+    # 可选：爆发不消耗元素能量时设为 'none'（如丝柯克的蛇之狡谋），energy_max 须为 0 或 None
+    energy_resource='energy',
 ))
 ```
 
 `energy_max` 按真实能量机制填写；`0` 与 `None` 不等价。若适配器也设置能量上限，核对两处语义一致。注册键和同类 ID 不能重复。
 
-通用 `CharacterStates` / `CharacterInputs` / `CharacterHitInputs` / `CharacterReports` 会使用注册模型校验，不需要把每名新角色塞进硬编码 Union。若需要顶层公开新模型，再更新 `__init__.py` 的导入和 `__all__`。
+`energy_resource='none'` 表示角色没有元素能量：`equipment.common.current_energy()` 对其恒返回 0，传入非零能量会报错。依赖能量的装备（如苍耀、深廊终曲）读这个声明，不再按角色 ID 判断。
+
+`event_models` 用于角色专属的外部事件（如沃雅妮莎的 `VortexEvent`、`StellarDamageEvent`）。每个模型继承 `StrictModel`，并声明 `kind: Literal[...]`；通用的 `CombatEvent` 按 `kind` 在核心事件与所有已注册模型中查找，`kind` 全局不能重复。模型留在角色自己的 `models.py`，不要加进 `models/events.py`。
+
+通用 `CharacterStates` / `CharacterInputs` / `CharacterHitInputs` / `CharacterReports` 会使用注册模型校验，不需要把每名新角色塞进硬编码 Union。新模型默认从自己的包导入（如 `from gi_simulator.skills.newrole.models import NewRoleState`），不必加到顶层；`gi_simulator` 里现有的内置模型通过 `_BUILTIN_EXPORTS` 延迟导出，只为兼容旧代码。不要在 `gi_simulator/models/__init__.py` 中导入具体角色或装备。
 
 `validation.validate_data(directory)` 至少调用 `DEFINITION.validate_components(directory)`，并验证业务使用的额外数据和机制假设。命座描述加载与命座效果计算是两件事，不能只接入描述就宣称支持命座。
 
@@ -294,9 +302,9 @@ register_equipment(EquipmentRegistration(
 
 ### 简化 JSON 手法
 
-支持 `ActionCommand` 不一定就支持 `examples/battle.json` 风格的简化手法。当前 [battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 有显式动作名集合，用来选择普攻/战技/爆发天赋等级。
+支持 `ActionCommand` 不一定就支持 `examples/battle.json` 风格的简化手法。[battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 只识别通用动作名：`normal`、`normal_attack_N`、`charged_attack`、`plunge_collision`、`low_plunge`、`high_plunge`、`dash`、`jump`（普攻天赋），`skill`、`skill_hold`（战技），`burst`（爆发）。
 
-优先沿用 `normal`、`normal_attack_N`、`charged_attack`、`skill`、`burst` 等已支持名称。确需用户直接填写新动作名时，补分类和配置测试；不要把伤害公式写进配置编译器。内部周期/追击动作不必全部暴露为用户指令。
+角色专属的用户动作名（形态动作、强化动作等）在 `BattleAdapter.talent_categories` 中声明，值为 `'normal'`、`'skill'` 或 `'burst'`，例如丝柯克的 `flash_normal_attack_1`、`burst_extinction`（见 `skills/skirk/battle.py::TALENT_CATEGORIES`）。不要修改配置编译器的通用集合，也不要把伤害公式写进编译器。确需用户直接填写新动作名时，补对应的配置测试；内部周期/追击动作不必全部暴露为用户指令。
 
 ## 9. 机制说明与运行日志
 
@@ -350,11 +358,12 @@ python scripts/generate_mechanism_docs.py --check
 | 静态套装与动态窗口 | `equipment/artifacts/golden_troupe/`、`tests/test_artifacts.py` |
 | 战技命中 / 反应触发套装 | `equipment/artifacts/tenacity/`、`equipment/artifacts/scroll/`、`tests/test_support_equipment.py` |
 | 通用扩展契约 | `tests/test_registration_extensions.py`、`tests/test_parameter_exports.py`、`tests/test_battle_adapters.py` |
+| 核心边界、事件注册、能量资源、动作分类 | `tests/test_core_boundaries.py` |
 
 所有命令从项目根目录执行。先运行新增机制及相关测试，再运行公共契约检查，例如：
 
 ```powershell
-python -m pytest -q tests/test_registration_extensions.py tests/test_character_catalog.py tests/test_parameter_exports.py tests/test_mechanism_catalog.py
+python -m pytest -q tests/test_core_boundaries.py tests/test_registration_extensions.py tests/test_character_catalog.py tests/test_parameter_exports.py tests/test_mechanism_catalog.py
 python -m pytest -q tests/test_shared_runtime.py tests/test_event_integration.py tests/test_battle_adapters.py tests/test_battle_config.py
 python scripts/generate_mechanism_docs.py --check
 ```

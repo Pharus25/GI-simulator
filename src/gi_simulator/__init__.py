@@ -40,36 +40,20 @@ from gi_simulator.models import (
     ArtifactBuild, ArtifactPiece,
     WeaponBuild,
 )
-from gi_simulator.skills.skirk.models import SkirkState
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import StateEvent
 from gi_simulator.models.actions import FollowupAction, HitContext
 from gi_simulator.engine.effects import apply_action_result, make_followup_request
-from gi_simulator.equipment.weapons.azurelight.models import AzurelightState
-from gi_simulator.equipment.artifacts.finale_of_deep_galleries.models import FinaleState
-from gi_simulator.equipment.artifacts.golden_troupe.models import GoldenTroupeState
 from gi_simulator.engine.effects import switch_active_member
 from gi_simulator.models.health import HealthState, HealthChange, HealthEvent
-from gi_simulator.skills.furina.models import FurinaState, FurinaTriggers
-from gi_simulator.equipment.weapons.splendor.models import SplendorState
-from gi_simulator.equipment.weapons.splendor.models import SplendorTriggers
 from gi_simulator.engine.health import initialize_health, apply_health_changes
-from gi_simulator.skills.furina.mechanics import expire_furina
-from gi_simulator.equipment.weapons.splendor.mechanics import expire_splendor
-from gi_simulator.skills.vodyanitsa.models import VodyanitsaState
-from gi_simulator.skills.vodyanitsa.mechanics import expire_vodyanitsa
-from gi_simulator.equipment.weapons.thrilling_tales.models import ThrillingTalesState
 from gi_simulator.models.events import (
     ReactionEvent,
     NightsoulBurstEvent,
-    VortexEvent,
-    StellarDamageEvent,
     EnergyEvent,
-    StellarModifier,
     CombatStatus,
 )
 from gi_simulator.engine.events import record_combat_events
-from gi_simulator.skills.escoffier.models import EscoffierState
 from gi_simulator.models.registered import CharacterState
 from gi_simulator.extensions.registry import (
     CharacterRegistration,
@@ -87,9 +71,6 @@ from gi_simulator.models.registered import (
     EquipmentInputs,
     EquipmentHitInputs,
 )
-from gi_simulator.skills.skirk.models import SkirkInputs, SkirkHitInputs
-from gi_simulator.equipment.weapons.favonius.models import FavoniusInputs
-from gi_simulator.equipment.artifacts.tenacity.models import TenacityInputs
 from gi_simulator.models.events import DamageResolvedEvent, HealingResolvedEvent
 from gi_simulator.models.trace import BuffOrigin, TraceEntry, BuffUsage
 from gi_simulator.engine.action_log import TraceCollector, format_trace
@@ -219,3 +200,44 @@ from .models.reactions import (ReactionContext, ReactionModifier, ReactionContri
 from .engine.reactions import calculate_reaction_damage
 __all__ += ['ReactionContext', 'ReactionModifier', 'ReactionContributor', 'ReactionDamageRequest',
             'ReactionDamageResult', 'ReactionDamageResolvedEvent', 'ReactionStateEvent', 'calculate_reaction_damage']
+
+# Built-in character/equipment models and helpers stay importable from ``gi_simulator``
+# but load on first access, so core modules never import concrete implementations.
+# New content does not need an entry here; import it from its own package.
+_BUILTIN_EXPORTS = {
+    'SkirkState': 'gi_simulator.skills.skirk.models',
+    'SkirkInputs': 'gi_simulator.skills.skirk.models',
+    'SkirkHitInputs': 'gi_simulator.skills.skirk.models',
+    'FurinaState': 'gi_simulator.skills.furina.models',
+    'FurinaTriggers': 'gi_simulator.skills.furina.models',
+    'expire_furina': 'gi_simulator.skills.furina.mechanics',
+    'VodyanitsaState': 'gi_simulator.skills.vodyanitsa.models',
+    'VortexEvent': 'gi_simulator.skills.vodyanitsa.models',
+    'StellarDamageEvent': 'gi_simulator.skills.vodyanitsa.models',
+    'StellarModifier': 'gi_simulator.skills.vodyanitsa.models',
+    'expire_vodyanitsa': 'gi_simulator.skills.vodyanitsa.mechanics',
+    'EscoffierState': 'gi_simulator.skills.escoffier.models',
+    'AzurelightState': 'gi_simulator.equipment.weapons.azurelight.models',
+    'SplendorState': 'gi_simulator.equipment.weapons.splendor.models',
+    'SplendorTriggers': 'gi_simulator.equipment.weapons.splendor.models',
+    'expire_splendor': 'gi_simulator.equipment.weapons.splendor.mechanics',
+    'ThrillingTalesState': 'gi_simulator.equipment.weapons.thrilling_tales.models',
+    'FavoniusInputs': 'gi_simulator.equipment.weapons.favonius.models',
+    'FinaleState': 'gi_simulator.equipment.artifacts.finale_of_deep_galleries.models',
+    'GoldenTroupeState': 'gi_simulator.equipment.artifacts.golden_troupe.models',
+    'TenacityInputs': 'gi_simulator.equipment.artifacts.tenacity.models',
+}
+
+
+def __getattr__(name):
+    module = _BUILTIN_EXPORTS.get(name)
+    if module is None:
+        raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+    from importlib import import_module
+    value = getattr(import_module(module), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted({*globals(), *_BUILTIN_EXPORTS})

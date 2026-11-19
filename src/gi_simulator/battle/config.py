@@ -1,5 +1,6 @@
 """Load user-authored action sequences and independent party/run configuration."""
 import math
+import re
 from pathlib import Path
 
 from gi_simulator.extensions.registry import character_registration
@@ -8,6 +9,7 @@ from gi_simulator.models.battle import ActionCommand, BattleRequest, BattleResul
 from gi_simulator.models.battle_config import (
     RunConfig, TeamConfig, SequenceConfig, SequenceRepeat, SequenceWait,
 )
+from .hooks import load_adapter
 from .runtime import simulate_battle
 from .timing import load_battle_timings
 
@@ -32,16 +34,20 @@ def _read_run(path):
     return settings
 
 
-def _talent_category(action):
+_NORMAL_ACTIONS = frozenset({'normal', 'charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge',
+                             'dash', 'jump'})
+_NORMAL_ATTACK = re.compile(r'normal_attack_[1-9]\d*')
+
+
+def _talent_category(action, adapter=None):
+    """Talent whose level applies to a user-facing action; adapters declare character-specific names."""
+    if adapter is not None and action in adapter.talent_categories:
+        return adapter.talent_categories[action]
     if action in ('skill', 'skill_hold'):
         return 'skill'
-    if action in ('burst', 'burst_ruin', 'burst_extinction'):
+    if action == 'burst':
         return 'burst'
-    normal_actions = {'normal', 'charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge',
-                      'flash_charged_attack', 'flash_plunge_collision', 'flash_low_plunge', 'flash_high_plunge',
-                      'dash', 'jump'}
-    normal_actions.update(f'{prefix}normal_attack_{index}' for prefix in ('', 'flash_') for index in range(1, 7))
-    if action in normal_actions:
+    if action in _NORMAL_ACTIONS or _NORMAL_ATTACK.fullmatch(action):
         return 'normal'
     raise ValueError(f'Unsupported action: {action}')
 
@@ -62,6 +68,7 @@ def _compile(settings):
     rotations = []
     paths = {}
     instruction_count = 0
+    adapters = {}
 
     def append(command, source, commands):
         nonlocal instruction_count
@@ -89,8 +96,9 @@ def _compile(settings):
                 for action_index, action in enumerate(step.actions):
                     action_path = f'{location}/actions/{action_index}'
                     try:
-                        character_registration(step.actor)
-                        category = _talent_category(action)
+                        if step.actor not in adapters:
+                            adapters[step.actor] = load_adapter(character_registration(step.actor))
+                        category = _talent_category(action, adapters[step.actor])
                     except ValueError as error:
                         raise ValueError(f'{action_path}: {error}') from error
                     if step.actor != active:

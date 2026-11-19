@@ -1,8 +1,9 @@
 """Optional time adapters, separate from the clock-free combat hooks."""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Callable, TYPE_CHECKING
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Callable, Literal, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .context import BattleContext
@@ -31,6 +32,10 @@ class BattleAdapter:
     """
     normal_count: int = 4
     energy_max: float | None = None
+    # Extra user-facing action names -> talent used for their level (e.g. Skirk's flash_* forms).
+    # Generic names (normal, normal_attack_N, charged_attack, plunges, dash, jump, skill,
+    # skill_hold, burst) are classified by the battle config compiler.
+    talent_categories: Mapping[str, Literal['normal', 'skill', 'burst']] = field(default_factory=dict)
     resolve_action: Callable[[BaseModel | None, str], str] | None = None
     timing_key: Callable[[BaseModel | None, str], str] | None = None
     adjust_timing: Callable[[BattleContext, str, str, ActionTiming, dict[str, str]], None] | None = None
@@ -60,6 +65,9 @@ class BattleAdapter:
             raise ValueError('normal_count must be a positive integer')
         if self.energy_max is not None and (not math.isfinite(self.energy_max) or self.energy_max < 0):
             raise ValueError('Battle energy_max must be finite and nonnegative')
+        invalid = {k: v for k, v in self.talent_categories.items() if v not in ('normal', 'skill', 'burst')}
+        if invalid:
+            raise ValueError(f'talent_categories values must be normal, skill or burst: {invalid}')
 
 
 def load_adapter(registration) -> BattleAdapter:
