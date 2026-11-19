@@ -2,12 +2,13 @@
 from gi_simulator.catalog.characters import VODYANITSA
 from gi_simulator.models.buffs import Buff
 from gi_simulator.engine.action_log import register_buff_source
-from .definition import C1_NAME, C4_NAME, C6_NAME, DUET_NAME, SONG_NAME
+from .definition import (C1_NAME, C4_NAME, C6_NAME, DUET_NAME, SONG_NAME, C1_ATTACK_PER_HP,
+                         C2_CRIT_DAMAGE, C4_HP_PERCENT, C6_DAMAGE_BONUS)
 
 def healing_layer_hp_bonus(layer_count: int) -> Buff:
     """构造四命生命上限层数，不读写战斗状态。"""
     return register_buff_source(
-        Buff(name=C4_NAME, hp_percent=20 * layer_count),
+        Buff(name=C4_NAME, hp_percent=C4_HP_PERCENT * layer_count),
         'character:vodyanitsa',
         'character:vodyanitsa.c4_hp_layer',
         owner_id=VODYANITSA.character_id
@@ -17,7 +18,7 @@ def healing_layer_hp_bonus(layer_count: int) -> Buff:
 def duet_critical_bonus() -> Buff:
     """构造黑与白的双音，不读写战斗状态。"""
     return register_buff_source(
-        Buff(name=DUET_NAME, elemental_crit_damage={'hydro': 50, 'cryo': 50}),
+        Buff(name=DUET_NAME, elemental_crit_damage={'hydro': C2_CRIT_DAMAGE, 'cryo': C2_CRIT_DAMAGE}),
         'character:vodyanitsa',
         'character:vodyanitsa.c2_duet',
         owner_id=VODYANITSA.character_id
@@ -27,7 +28,7 @@ def duet_critical_bonus() -> Buff:
 def eternal_song_bonus() -> Buff:
     """构造永不落幕的盛歌，不读写战斗状态。"""
     return register_buff_source(
-        Buff(name=C6_NAME, elemental_damage_bonus={'hydro': 60, 'cryo': 60}),
+        Buff(name=C6_NAME, elemental_damage_bonus={'hydro': C6_DAMAGE_BONUS, 'cryo': C6_DAMAGE_BONUS}),
         'character:vodyanitsa',
         'character:vodyanitsa.c6_song',
         owner_id=VODYANITSA.character_id
@@ -53,7 +54,7 @@ def elemental_shred(amount, key, elements) -> Buff:
 def spotlight_attack_bonus(hp) -> Buff:
     """构造聚光灯下的水华，不读写战斗状态。"""
     return register_buff_source(
-        Buff(name=C1_NAME, flat_attack=hp * .008),
+        Buff(name=C1_NAME, flat_attack=hp * C1_ATTACK_PER_HP),
         'character:vodyanitsa',
         'character:vodyanitsa.c1_spotlight',
         owner_id=VODYANITSA.character_id

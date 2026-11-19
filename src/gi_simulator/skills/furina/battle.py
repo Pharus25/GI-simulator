@@ -1,7 +1,12 @@
 """Furina's trigger gates, alignment-dependent timing and summon lifetimes."""
 from gi_simulator.battle.hooks import BattleAdapter
 from .models import FurinaTriggers
-from .mechanics import expire_window_in_place
+from .mechanics import expire_window_in_place, singer_interval_multiplier
+from .definition import parameter, C4_INTERVAL, C6_HEAL_DURATION, C6_TRIGGER_INTERVAL
+
+PARTICLE_GATE_FRAMES = 150  # 沙龙成员命中每 2.5 秒产生 1 个水元素微粒
+ARKHE_DELAY_FRAMES = 30  # 普攻命中到降下灵息之刺/流涌之刃的延迟
+CHARGED_AFTER_NORMAL_FRAMES = 11  # 普攻后接重击缩短的帧数
 
 
 def timing_key(state, key):
@@ -10,10 +15,10 @@ def timing_key(state, key):
 
 def adjust_timing(ctx, key, previous, timing, origins):
     if key == 'charged_attack' and previous == 'normal':
-        if origins.get('duration_frames') == 'builtin': timing.duration_frames -= 11
-        if origins.get('hit_frames') == 'builtin': timing.hit_frames = [h - 11 for h in timing.hit_frames]
+        if origins.get('duration_frames') == 'builtin': timing.duration_frames -= CHARGED_AFTER_NORMAL_FRAMES
+        if origins.get('hit_frames') == 'builtin': timing.hit_frames = [h - CHARGED_AFTER_NORMAL_FRAMES for h in timing.hit_frames]
         for transition in timing.transition_frames:
-            if origins.get('transition_frames.' + transition) == 'builtin': timing.transition_frames[transition] -= 11
+            if origins.get('transition_frames.' + transition) == 'builtin': timing.transition_frames[transition] -= CHARGED_AFTER_NORMAL_FRAMES
 
 
 def prepare_inputs(ctx, execution):
@@ -28,21 +33,21 @@ def prepare_hit(ctx, execution, hit):
 
 def after_hit(ctx, execution):
     before = execution.cursors.get(f'furina.c6:{ctx.owner}')
-    if before is not None and ctx.state.c6_remaining < before: ctx.gate('c6', 6)
+    if before is not None and ctx.state.c6_remaining < before: ctx.gate('c6', C6_TRIGGER_INTERVAL * 60)
 
 
 def resolved(ctx, execution, skill):
     key = skill.source.key if skill.source else ''
     if key in ('usher', 'chevalmarin', 'crabaletta') and ctx.ready('particles'):
-        ctx.gate('particles', 150)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES)
         ctx.particles(1, 'hydro')
     if skill.damage_type == 'normal' and key != 'arkhe' and ctx.ready('arkhe'):
-        ctx.gate('arkhe', 360)
-        ctx.schedule(ctx.frame + 30, lambda: ctx.start_action('arkhe'))
+        ctx.gate('arkhe', parameter('arkhe_interval', 1) * 60)
+        ctx.schedule(ctx.frame + ARKHE_DELAY_FRAMES, lambda: ctx.start_action('arkhe'))
 
 
 def state_event(ctx, event):
-    if event.operation in ('activate', 'refresh') and event.key == 'energy': ctx.gate('c4', 300)
+    if event.operation in ('activate', 'refresh') and event.key == 'energy': ctx.gate('c4', C4_INTERVAL * 60)
     if event.key == 'alignment':
         salon_keys = ('usher', 'chevalmarin', 'crabaletta', 'singer_tick')
         end = max(((ctx.get_period('furina.' + k) or {}).get('end', 0) for k in salon_keys), default=0)
@@ -57,7 +62,7 @@ def state_event(ctx, event):
                     action=action(name))
                 if name == 'singer_tick':
                     from gi_simulator.engine.member_stats import resolve_member_stats
-                    effect.interval_multiplier = 1 - min(.16, resolve_member_stats(ctx.world, ctx.index)['hp'] / 1000 * .004)
+                    effect.interval_multiplier = singer_interval_multiplier(resolve_member_stats(ctx.world, ctx.index)['hp'])
                 ctx.start_period(effect)
     return False
 
@@ -71,7 +76,7 @@ def expire_state(ctx, key, target):
 
 def refresh_period(ctx, effect, previous):
     if effect.effect_id == 'furina.c6_healing_tick' and previous and previous['end'] > ctx.frame:
-        previous['end'] += 174
+        previous['end'] += C6_HEAL_DURATION * 60
         ctx.state.c6_healing_duration = (previous['end'] - ctx.frame) / 60
         ctx.schedule(previous['end'], lambda: ctx.expire_period(effect.effect_id, previous), priority=0)
         return True

@@ -22,6 +22,31 @@ TERMS = {SINGER_NAME: ('talents', 'combat2'), SALON_MEMBER_NAME: ('talents', 'co
 
 PASSIVE_HEAL_PERCENT = 2
 
+# 上游描述给出的机制数值；业务代码只引用这些名称。
+SALON_HEALTH_THRESHOLD = 0.5  # 沙龙成员：生命值高于一半的角色计数并扣血
+SALON_BONUS_PER_MEMBER = 0.1  # 每名满足条件的角色使沙龙攻击提升 10%
+SALON_HP_BONUS_PER_1000 = 0.7  # 无人听的自白：每 1000 生命上限的沙龙增伤（百分点）
+SALON_HP_BONUS_CAP = 28
+SINGER_INTERVAL_REDUCTION_PER_1000 = 0.004
+SINGER_INTERVAL_REDUCTION_CAP = 0.16
+PASSIVE_HEAL_DURATION = 4
+PASSIVE_HEAL_INTERVAL = 2
+C1_INITIAL_FANFARE = 150
+C1_FANFARE_CAP_BONUS = 100
+C2_FANFARE_GAIN = 3.5  # 气氛值获取提升 250%
+C2_HP_PER_OVERFLOW = 0.35
+C2_OVERFLOW_CAP = 400  # 生命上限至多提升 140%
+C4_ENERGY = 4
+C4_INTERVAL = 5
+C6_CHARGES = 6
+C6_DURATION = 10
+C6_HP_DAMAGE = 0.18
+C6_PNEUMA_HP_DAMAGE = 0.25
+C6_PNEUMA_HP_COST = 0.01
+C6_HEAL_DURATION = 2.9
+C6_HEAL_INTERVAL = 1
+C6_TRIGGER_INTERVAL = 0.1
+
 C6_HEAL_PERCENT = 4
 
 DEFINITION = CharacterDefinition.for_character(FURINA, {
@@ -48,6 +73,7 @@ talent_level = DEFINITION.talent_level
 
 # 业务代码只引用语义名，上游 param 位置集中维护。
 PARAMETERS = {
+    'arkhe_interval': ('combat1', 'param11'),
     'salon_duration': ('combat2', 'param2'),
     'usher_hp_cost': ('combat2', 'param6'),
     'chevalmarin_hp_cost': ('combat2', 'param7'),

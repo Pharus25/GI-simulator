@@ -2,6 +2,16 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from .mechanics import clear_stance_in_place
 from .models import SkirkInputs, SkirkHitInputs
+from .definition import (
+    parameter, C6_DURATION, RIFT_INTERVAL, WITHER_INTERVAL, FLASH_DRAIN_PER_TICK,
+    FLASH_DRAIN_TICK_FRAMES, RIFT_ABSORB_DRAIN_PAUSE_FRAMES, RIFT_LIFETIME_FRAMES,
+    C6_TRIGGER_GATE_FRAMES, FLASH_PARTICLE_GATE_FRAMES, FLASH_PARTICLES,
+)
+
+
+def skill_cooldown_frames(ctx):
+    # 冷却不随等级变化，读取上游 combat2 param15 的任一等级即可。
+    return parameter('skill_cooldown', 1) * 60
 
 
 def resolve_action(state, key):
@@ -33,15 +43,15 @@ def sample_cast(ctx, execution):
 def resolved(ctx, execution, skill):
     key = skill.source.key if skill.source else ''
     if key.startswith('flash_') and ctx.ready('particles'):
-        ctx.gate('particles', 900)
-        ctx.particles(4 if ctx.random() < .5 else 5, 'cryo')
+        ctx.gate('particles', FLASH_PARTICLE_GATE_FRAMES)
+        ctx.particles(FLASH_PARTICLES[0] if ctx.random() < .5 else FLASH_PARTICLES[1], 'cryo')
 
 
 def end_stance(ctx):
     clear_stance_in_place(ctx.state)
     ctx.version('drain')
     ctx.invalidate_state('stance')
-    ctx.cooldown('skill', ctx.frame + 480)
+    ctx.cooldown('skill', ctx.frame + skill_cooldown_frames(ctx))
     ctx.log('stance_end')
 
 
@@ -51,11 +61,11 @@ def start_drain(ctx):
         state = ctx.state
         if not ctx.current('drain', version) or state.stance != 'flash': return
         if ctx.ready('drain_pause'):
-            state.subtlety = max(0, state.subtlety - 1.4)
+            state.subtlety = max(0, state.subtlety - FLASH_DRAIN_PER_TICK)
             ctx.log('resource', resource='subtlety', value=state.subtlety)
         if state.subtlety <= 0: end_stance(ctx)
-        else: ctx.schedule(ctx.frame + 12, tick)
-    ctx.schedule(ctx.frame + 12, tick)
+        else: ctx.schedule(ctx.frame + FLASH_DRAIN_TICK_FRAMES, tick)
+    ctx.schedule(ctx.frame + FLASH_DRAIN_TICK_FRAMES, tick)
 
 
 def state_event(ctx, event):
@@ -65,7 +75,7 @@ def state_event(ctx, event):
         if event.operation == 'consume':
             del stacks[:int(event.amount or 0)]
         elif event.operation in ('activate', 'refresh'):
-            duration = 900 if key == 'c6_stacks' else 1054
+            duration = C6_DURATION * 60 if key == 'c6_stacks' else RIFT_LIFETIME_FRAMES
             for _ in range(int(event.amount or 0)):
                 token = object()
                 stacks.append(token)
@@ -78,14 +88,14 @@ def state_event(ctx, event):
                 ctx.schedule(ctx.frame + duration, expire_stack, priority=0)
             return True
     if event.operation == 'consume':
-        if key == 'wither_remaining': ctx.gate('wither', 6)
-        if key == 'c6_stacks': ctx.gate('c6', 14)
-        if key == 'void_rifts': ctx.gate('drain_pause', 18 * (event.amount or 0))
+        if key == 'wither_remaining': ctx.gate('wither', WITHER_INTERVAL * 60)
+        if key == 'c6_stacks': ctx.gate('c6', C6_TRIGGER_GATE_FRAMES)
+        if key == 'void_rifts': ctx.gate('drain_pause', RIFT_ABSORB_DRAIN_PAUSE_FRAMES * (event.amount or 0))
     if key == 'stance':
         if event.operation == 'activate': start_drain(ctx)
         if event.operation == 'clear':
             ctx.version('drain')
-            ctx.cooldown('skill', ctx.frame + 480)
+            ctx.cooldown('skill', ctx.frame + skill_cooldown_frames(ctx))
     return False
 
 
@@ -114,7 +124,7 @@ def on_event(ctx, event):
     qualifies = event.reaction in (Reaction.FREEZE, Reaction.SUPERCONDUCT, Reaction.STELLAR_CONDUCT) or (
         event.reaction in (Reaction.SWIRL, Reaction.STELLAR_SWIRL, Reaction.CRYSTALLIZE) and Element.CRYO in event.elements)
     if not qualifies or not ctx.ready('rift') or ctx.member.character.ascension < 1: return
-    ctx.gate('rift', 150)
+    ctx.gate('rift', RIFT_INTERVAL * 60)
     ctx.start_action('record_rift', inputs={ctx.owner: SkirkInputs(rift_created=True)})
 
 

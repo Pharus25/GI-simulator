@@ -1000,6 +1000,10 @@
     "furina.singer_tick": [
       73,
       120
+    ],
+    "escoffier.recovery": [
+      157,
+      58.5
     ]
   }
 }

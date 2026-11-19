@@ -60,6 +60,20 @@ RESISTANCE_SHRED = (5, 10, 15, 55)
 
 SHRED_DURATION = 12
 
+# 命座描述给出的机制数值；业务代码只引用这些名称。
+C1_CRIT_DAMAGE = 60
+C1_DURATION = 15
+C2_STACKS = 5
+C2_DURATION = 15
+C2_ATTACK_RATIO = 2.4  # 冷煮追加爱可菲攻击力的 240%
+C4_RECOVERY_EXTENSION = 6
+C4_USES = 7
+C4_HEALING_MULTIPLIER = 2  # 治疗量提升 100%
+C4_ENERGY = 2
+C6_USES = 6
+C6_INTERVAL = 0.5
+COLD_STORAGE_TICKS = 21  # 按帧战斗：一次低温冷藏模式的冻霜芭菲次数
+
 # 业务代码只引用语义名，上游 param 位置集中维护。
 PARAMETERS = {
     'cold_storage_duration': ('combat2', 'param3'),

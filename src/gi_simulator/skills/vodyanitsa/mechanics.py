@@ -23,19 +23,18 @@ from .models import (
     VodyanitsaState,
     StellarDamageEvent,
     StellarModifier,
-    LEAD_CHARGES,
-    CHORUS_CHARGES,
 )
 from . import actions as a
 from .definition import CHARACTER_ID, DEFINITION, SONG_NAME, LEAD_NAME, CHORUS_NAME
+from .definition import (
+    LEAD_CHARGES, CHORUS_CHARGES, CHARGE_DURATION, HP_THRESHOLD, HP_CAP, ELEMENTAL_PER_HP,
+    STELLAR_PER_HP, ANEMO_SHRED, ANEMO_SHRED_DURATION, RADIANCE_EXTENSION,
+    VORTEX_AFTERGLOW_DURATION, C1_DURATION, C2_DURATION, C2_STELLAR_CRIT_DAMAGE,
+    C2_SONG_EXTENSION, C4_HEALTH_THRESHOLD, C4_HEALING_BONUS, C4_HP_PERCENT, C4_DURATION,
+    C4_MAX_LAYERS, C6_ELEVATION,
+)
 
 ID = CHARACTER_ID
-HP_THRESHOLD = 40_000
-HP_CAP = 65_000
-ELEMENTAL_PER_HP = 0.14
-STELLAR_PER_HP = 0.26
-CHARGE_DURATION = 30
-VORTEX_AFTERGLOW_DURATION = 5
 
 
 def owner(request):
@@ -198,7 +197,7 @@ def resolve_hit_triggers(request, resolution, context, effects, health_events):
     if skill.source.key == 'horn_tick' and constellation_level(member.character, member.constellation) >= 2:
         state.c2_active = True
         record_rule('c2_duet', True, '唤春角笛命中刷新黑与白的双音')
-        state_event(effects, 'c2', 'refresh', duration=5)
+        state_event(effects, 'c2', 'refresh', duration=C2_DURATION)
 
 
 def healing_snapshot(request):
@@ -229,7 +228,7 @@ def grant_spotlight_attack(request, phase, effects):
     if cons >= 1:
         record_rule('c1_spotlight', True, '遥久之歌治疗治疗后赋予全队攻击力')
         effects.applied_effects.extend(AppliedEffect(effect_id='vodyanitsa.c1', source_id=ID,
-            target='member', target_index=i, duration=5,
+            target='member', target_index=i, duration=C1_DURATION,
             buff=spotlight_attack_bonus(hp),
             origin=BuffOrigin(
                 source='character:vodyanitsa',
@@ -246,19 +245,19 @@ def grant_healing_hp_layer(request, phase, effects):
     if cons < 4:
         record_rule('c4_hp_layer', False, '未解锁四命')
         return
-    if ratio < .4:
+    if ratio < C4_HEALTH_THRESHOLD:
         record_rule('c4_hp_layer', False, '治疗前目标生命值低于四成，使用治疗强化分支')
         return
-    if ratio >= .4:
+    if ratio >= C4_HEALTH_THRESHOLD:
         record_rule('c4_hp_layer', True, '治疗前目标生命值不低于四成，获得一层生命上限加成')
         state = request.character_states[ID]
         layer = state.next_layer_id
         state.next_layer_id += 1
-        if len(state.c4_layers) == 3:
+        if len(state.c4_layers) == C4_MAX_LAYERS:
             expired = state.c4_layers.pop(0)
             state_event(effects, f'c4.{expired}', 'clear')
         state.c4_layers.append(layer)
-        state_event(effects, f'c4.{layer}', 'activate', duration=6, amount=20)
+        state_event(effects, f'c4.{layer}', 'activate', duration=C4_DURATION, amount=C4_HP_PERCENT)
 
 
 def create_vortex(request, effects):
@@ -267,7 +266,7 @@ def create_vortex(request, effects):
     state.vortex_present = True
     state.starlight_present = False
     state_event(effects, 'vortex', 'activate')
-    shred(effects, ('anemo',), 35, 6, 'anemo_shred')
+    shred(effects, ('anemo',), ANEMO_SHRED, ANEMO_SHRED_DURATION, 'anemo_shred')
 
 
 def resolve_combat_event(request, event, effects):
@@ -350,10 +349,10 @@ def capture_healing_snapshot(request, phase, effects):
 
 def apply_low_health_healing(request, phase, healing, target_index, effects):
     snapshot = phase.snapshots.get(ID)
-    if snapshot is not None and snapshot[1] is not None and snapshot[1] < .4:
-        healing.amount *= 1.5
+    if snapshot is not None and snapshot[1] is not None and snapshot[1] < C4_HEALTH_THRESHOLD:
+        healing.amount *= 1 + C4_HEALING_BONUS / 100
         record_rule('c4_low_health_heal', True, '治疗前目标生命值低于四成，本次治疗提高一半')
-        state_event(effects, 'c4.healing', 'activate', amount=50,
+        state_event(effects, 'c4.healing', 'activate', amount=C4_HEALING_BONUS,
                     target_id=request.party[target_index].character.id)
 
 
@@ -370,7 +369,7 @@ def start_eternal_song(request, effects, state, member, cons, level):
     state.song_active = True
     record_rule('song_start', True, '开启遥久之歌，安排唤春角笛与遥久之歌治疗周期，二命延长持续时间')
     state.skill_level = level
-    duration = semantic_parameter('song_duration', level) + (9 if cons >= 2 else 0)
+    duration = semantic_parameter('song_duration', level) + (C2_SONG_EXTENSION if cons >= 2 else 0)
     state_event(effects, 'song', 'refresh', duration=duration)
     if member.character.ascension >= 4:
         state.lead_remaining, state.chorus_remaining = LEAD_CHARGES, CHORUS_CHARGES
@@ -415,8 +414,8 @@ def stellar_modifier(request, source_id, base_damage, effects, state, cons):
     )
     modifier = StellarModifier(source_id=source_id, base_damage=base_damage,
         additive_base_damage=consume(request, index, effects, stellar=True),
-        crit_damage_bonus=.6 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
-        elevation=.25 if cons >= 6 and state.song_active else 0,
+        crit_damage_bonus=C2_STELLAR_CRIT_DAMAGE / 100 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
+        elevation=C6_ELEVATION / 100 if cons >= 6 and state.song_active else 0,
         anemo_resistance_shred=anemo_shred)
     record_rule(
         'stellar_modifier',
@@ -466,7 +465,7 @@ def reaction_state(request, event, effects):
     elif event.kind == 'radiance_entered' and event.reaction == Reaction.STELLAR_SWIRL:
         extend_radiance(state, member, event, effects)
         if state.song_active and member.character.ascension >= 1:
-            event.duration_frames += 240
+            event.duration_frames += RADIANCE_EXTENSION * 60
 
 
 def detonate_vortex(state, effects):
@@ -477,7 +476,7 @@ def detonate_vortex(state, effects):
     record_rule('vortex_detonate', True, '引爆流荡风旋，进入余辉并刷新风元素减抗')
     state_event(effects, 'vortex', 'clear')
     state_event(effects, 'vortex_afterglow', 'refresh', duration=VORTEX_AFTERGLOW_DURATION)
-    shred(effects, ('anemo',), 35, 6, 'anemo_shred')
+    shred(effects, ('anemo',), ANEMO_SHRED, ANEMO_SHRED_DURATION, 'anemo_shred')
 
 
 def extend_radiance(state, member, event, effects):
@@ -487,7 +486,7 @@ def extend_radiance(state, member, event, effects):
     if member.character.ascension < 1:
         record_rule('radiance_extension', False, '未解锁突破一天赋')
         return
-    state_event(effects, 'radiance_extension', 'activate', duration=4, amount=4,
+    state_event(effects, 'radiance_extension', 'activate', duration=RADIANCE_EXTENSION, amount=RADIANCE_EXTENSION,
                 target_id=event.source_id)
     record_rule('radiance_extension', True, '遥久之歌中进入辉映，延长对应角色辉映四秒',
                 target_id=event.source_id)

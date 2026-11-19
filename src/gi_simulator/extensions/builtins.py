@@ -130,6 +130,7 @@ def install():
         identity=15032,
         effect_loader='gi_simulator.equipment.artifacts.golden_troupe.hooks:GoldenTroupe',
         battle_adapter_loader='gi_simulator.equipment.artifacts.golden_troupe.battle:battle_adapter',
+        passive_validator='gi_simulator.equipment.artifacts.golden_troupe.validation:validate_record',
         min_pieces=4,
         artifact_rules_loader='gi_simulator.equipment.artifacts.golden_troupe.definition:ARTIFACT_RULES',
         state_model='gi_simulator.equipment.artifacts.golden_troupe.models:GoldenTroupeState',

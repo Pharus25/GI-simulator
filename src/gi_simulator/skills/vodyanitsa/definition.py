@@ -6,6 +6,34 @@ CHARACTER_ID = VODYANITSA.character_id
 
 LINKED_TALENT_IDS = ('N11400001', 'N11400002')
 
+# 上游描述或资料给出的机制数值；业务代码只引用这些名称。
+# 领唱/重唱：上游只有链接 ID，数值来自资料站：基于超过 40000 的生命值上限，
+# 65000 时达到上限 3500（水冰伤害）/ 6500（星扩散）。
+LEAD_CHARGES = 25
+CHORUS_CHARGES = 10
+CHARGE_DURATION = 30
+HP_THRESHOLD = 40_000
+HP_CAP = 65_000
+ELEMENTAL_PER_HP = 0.14
+STELLAR_PER_HP = 0.26
+ANEMO_SHRED = 35  # 突破一：流荡风旋降低风元素抗性（百分点）
+ANEMO_SHRED_DURATION = 6
+RADIANCE_EXTENSION = 4  # 突破一：辉映·星扩散延长秒数
+VORTEX_AFTERGLOW_DURATION = 5  # 二命：流荡风旋引爆后仍按星扩散分支判定的秒数
+C1_ATTACK_PER_HP = 0.008
+C1_DURATION = 5
+C2_DURATION = 5
+C2_CRIT_DAMAGE = 50
+C2_STELLAR_CRIT_DAMAGE = 60
+C2_SONG_EXTENSION = 9
+C4_HEALTH_THRESHOLD = 0.4
+C4_HEALING_BONUS = 50
+C4_HP_PERCENT = 20
+C4_DURATION = 6
+C4_MAX_LAYERS = 3
+C6_ELEVATION = 25
+C6_DAMAGE_BONUS = 60
+
 # 日志、治疗与 Buff 使用的上游中文名称；validation.validate_data 核对它们与数据一致。
 SKILL_NAME = '宣叙·晨声纷流'  # combat2
 BURST_NAME = '终奏·伴尔沉沦'  # combat3

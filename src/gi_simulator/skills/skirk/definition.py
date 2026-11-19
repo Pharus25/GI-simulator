@@ -4,6 +4,37 @@ from gi_simulator.catalog.characters import SKIRK
 
 CHARACTER_ID = SKIRK.character_id
 
+# 上游描述给出的机制数值；业务代码只引用这些名称。
+SKILL_SUBTLETY = 45  # 战技获得的蛇之狡谋
+SUBTLETY_CAP = 100  # 与 combat2 param14 一致，validation 核对
+RUIN_MIN_SUBTLETY = 50
+RUIN_EXTRA_CAP = 12  # 灭至多计入的额外蛇之狡谋
+RIFT_SUBTLETY = 8  # 每汲取一枚虚境裂隙获得的蛇之狡谋
+RIFT_LIMIT = 3
+RIFT_INTERVAL = 2.5  # 虚境裂隙生成间隔（秒）
+WITHER_CHARGES = 10
+WITHER_INTERVAL = 0.1
+CROSSING_DURATION = 20
+CROSSING_NORMAL_MULTIPLIERS = (1, 1.1, 1.2, 1.7)  # 按死河渡断层数：七相一闪普攻
+CROSSING_BURST_MULTIPLIERS = (1, 1.05, 1.15, 1.6)  # 按死河渡断层数：灭
+C2_SKILL_SUBTLETY = 10
+C2_RUIN_EXTRA_CAP = 10
+C2_ATTACK_PERCENT = 70
+C2_DURATION = 12.5
+C4_ATTACK_PERCENT = (0, 10, 20, 40)  # 按死河渡断层数
+C6_STACK_LIMIT = 3
+C6_DURATION = 15
+C6_DAMAGE_REDUCTION = 80
+
+# 按帧战斗使用的时间参数（帧，60 FPS）。
+FLASH_DRAIN_PER_TICK = 1.4  # 七相一闪期间每 12 帧消耗的蛇之狡谋
+FLASH_DRAIN_TICK_FRAMES = 12
+RIFT_ABSORB_DRAIN_PAUSE_FRAMES = 18  # 每汲取一枚裂隙暂停消耗的帧数
+RIFT_LIFETIME_FRAMES = 1054
+C6_TRIGGER_GATE_FRAMES = 14
+FLASH_PARTICLE_GATE_FRAMES = 900
+FLASH_PARTICLES = (4, 5)  # 各 50% 概率
+
 # 日志、Buff 与追击使用的上游中文名称；validation.validate_data 核对它们与数据一致。
 SKILL_NAME = '极恶技·闪'  # combat2
 RUIN_NAME = '极恶技·灭'  # combat3：消耗蛇之狡谋的元素爆发（burst_ruin）
@@ -96,6 +127,8 @@ talent_level = DEFINITION.talent_level
 # 业务代码只引用语义名，上游 param 位置集中维护。
 PARAMETERS = {
     'flash_duration': ('combat2', 'param13'),
+    'subtlety_cap': ('combat2', 'param14'),
+    'skill_cooldown': ('combat2', 'param15'),
     'ruin_resource_multiplier': ('combat3', 'param3'),
     'wither_zero_rifts': ('combat3', 'param4'),
     'wither_one_rift': ('combat3', 'param5'),

@@ -508,3 +508,10 @@ def test_removed_piece_input_is_rejected():
     with pytest.raises(ValueError, match='literal_error'):
         build_artifacts(dict(mode='pieces', pieces=[
             dict(slot='flower', main_stat='flat_hp', main_value=4780)]))
+
+
+def test_golden_troupe_validator_rejects_changed_description():
+    from gi_simulator.equipment.artifacts.golden_troupe.validation import EXPECTED, validate_record
+    validate_record({'effect2Pc': EXPECTED[0], 'effect4Pc': EXPECTED[1]})
+    with pytest.raises(ValueError, match='description changed'):
+        validate_record({'effect2Pc': EXPECTED[0], 'effect4Pc': EXPECTED[1].replace('25%', '30%', 1)})

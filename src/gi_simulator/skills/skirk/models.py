@@ -5,20 +5,21 @@ from gi_simulator.models.base import StrictModel
 from gi_simulator.models.character_state import OwnedCharacterState
 from gi_simulator.catalog.characters import CharacterIdentity, SKIRK
 from gi_simulator.catalog.references import CharacterId
+from .definition import SUBTLETY_CAP, RIFT_LIMIT, WITHER_CHARGES, C6_STACK_LIMIT
 
 
 class SkirkState(OwnedCharacterState):
     owner: ClassVar[CharacterIdentity] = SKIRK
     source_id: CharacterId = SKIRK.character_id
     stance: Literal['normal', 'flash', 'hold'] = 'normal'
-    subtlety: float = Field(default=0, ge=0, le=100, allow_inf_nan=False)
-    void_rifts: int = Field(default=0, strict=True, ge=0, le=3)
+    subtlety: float = Field(default=0, ge=0, le=SUBTLETY_CAP, allow_inf_nan=False)
+    void_rifts: int = Field(default=0, strict=True, ge=0, le=RIFT_LIMIT)
     crossing_sources: list[CharacterId] = Field(default_factory=list, max_length=3)
-    wither_remaining: int = Field(default=0, strict=True, ge=0, le=10)
-    wither_rifts: int = Field(default=0, strict=True, ge=0, le=3)
+    wither_remaining: int = Field(default=0, strict=True, ge=0, le=WITHER_CHARGES)
+    wither_rifts: int = Field(default=0, strict=True, ge=0, le=RIFT_LIMIT)
     wither_level: int = Field(default=10, strict=True, ge=1, le=15)
     c2_active: bool = False
-    c6_stacks: int = Field(default=0, strict=True, ge=0, le=3)
+    c6_stacks: int = Field(default=0, strict=True, ge=0, le=C6_STACK_LIMIT)
 
     @model_validator(mode='after')
     def check_sources(self):

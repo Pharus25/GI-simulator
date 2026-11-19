@@ -1,5 +1,7 @@
 """Timed sampling, recovery counts and coordinated attacks."""
 from gi_simulator.battle.hooks import BattleAdapter
+from .definition import (C6_INTERVAL, COLD_STORAGE_TICKS, RECOVERY_DURATION, RECOVERY_INTERVAL,
+                         C4_RECOVERY_EXTENSION)
 
 
 def sample_cast(ctx, execution):
@@ -12,7 +14,7 @@ def sample_cast(ctx, execution):
 def observe_hit(ctx, execution, skill):
     if skill.damage_type in ('normal', 'charged', 'plunge') and execution.actor == ctx.active_id:
         if ctx.state.c6_remaining and ctx.ready('c6'):
-            ctx.gate('c6', 30)
+            ctx.gate('c6', C6_INTERVAL * 60)
             def launch():
                 if ctx.state.c6_remaining:
                     ctx.state.c6_ready = True
@@ -33,13 +35,13 @@ def resolved(ctx, execution, skill):
 def configure_period(ctx, execution, effect, period):
     timing = execution.timing
     if effect.effect_id == 'escoffier.cold_storage':
-        if period.count is None: period.count = 21
+        if period.count is None: period.count = COLD_STORAGE_TICKS
     if effect.effect_id == 'escoffier.recovery':
         from gi_simulator.models.constellations import constellation_level
-        period.first = timing.periodic_first_frame if timing.periodic_first_frame is not None else 157
-        period.interval = timing.periodic_interval_frames if timing.periodic_interval_frames is not None else 58.5
+        # 首次延迟与间隔来自 battle_timings.json 的 periods['escoffier.recovery']。
         if period.count is None:
-            period.count = 15 if constellation_level(ctx.member.character, ctx.member.constellation) >= 4 else 9
+            extension = C4_RECOVERY_EXTENSION if constellation_level(ctx.member.character, ctx.member.constellation) >= 4 else 0
+            period.count = int((RECOVERY_DURATION + extension) / RECOVERY_INTERVAL)
 
 
 def report(ctx, execution, report):

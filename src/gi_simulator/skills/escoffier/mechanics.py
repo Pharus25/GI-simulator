@@ -42,6 +42,15 @@ from .definition import (
     RESISTANCE_SHRED,
     SHRED_DURATION,
     COLD_COOK_NAME,
+    C1_DURATION,
+    C2_STACKS,
+    C2_DURATION,
+    C2_ATTACK_RATIO,
+    C4_RECOVERY_EXTENSION,
+    C4_USES,
+    C4_HEALING_MULTIPLIER,
+    C4_ENERGY,
+    C6_USES,
 )
 
 
@@ -90,7 +99,7 @@ def c1_on_cast(request, effects, member, cons):
     record_rule('c1_cast', True, '全队为水冰且满足突破条件，施放战技或爆发赋予冰元素暴伤')
     for index in range(4):
         effect = AppliedEffect(effect_id='escoffier.c1', source_id=CHARACTER_ID,
-            target='member', target_index=index, duration=15,
+            target='member', target_index=index, duration=C1_DURATION,
             buff=cryo_critical_bonus(),
             origin=BuffOrigin(
                 source='character:escoffier',
@@ -102,10 +111,10 @@ def c1_on_cast(request, effects, member, cons):
 
 # C2: Skill grants stacks; qualifying ally hits consume them.
 def c2_on_skill(ctx, report, cons):
-    ctx.c2_stacks = 5 if cons >= 2 else 0
+    ctx.c2_stacks = C2_STACKS if cons >= 2 else 0
     record_rule('c2_grant', cons >= 2, '施放战技获得五次冷煮增伤', stacks=ctx.c2_stacks)
     if cons >= 2:
-        report.activated_durations['c2'] = 15
+        report.activated_durations['c2'] = C2_DURATION
 
 
 def c2_additive_damage(request, skill, report):
@@ -123,15 +132,15 @@ def c2_additive_damage(request, skill, report):
     record_rule('c2_consume', True, '前台其他角色冰伤命中消耗甜品并追加爱可菲攻击力倍率')
     ctx.c2_stacks -= 1
     report.c2_consumed += 1
-    return 2.4 * resolve_member_stats(request, source_index)['attack']
+    return C2_ATTACK_RATIO * resolve_member_stats(request, source_index)['attack']
 
 
 # C4: Burst grants recovery uses, then each recovery tick resolves its mode.
 def c4_on_burst(ctx, report, member, cons):
-    ctx.c4_remaining = 7 if cons >= 4 and member.character.ascension >= 1 else 0
+    ctx.c4_remaining = C4_USES if cons >= 4 and member.character.ascension >= 1 else 0
     record_rule('c4_grant', bool(ctx.c4_remaining), '施放爆发获得七次康复食疗治疗强化', uses=ctx.c4_remaining)
     if ctx.c4_remaining:
-        report.activated_durations['c4'] = 15
+        report.activated_durations['c4'] = RECOVERY_DURATION + C4_RECOVERY_EXTENSION
 
 
 def c4_on_recovery(request, effects, report, source_index, cons):
@@ -144,23 +153,23 @@ def c4_on_recovery(request, effects, report, source_index, cons):
             if not ctx.c4_remaining:
                 raise ValueError('C4 trigger requires remaining recovery uses')
             record_rule('c4_recovery', True, '康复食疗治疗翻倍并恢复两点元素能量')
-            effects.healing_multiplier = 2
+            effects.healing_multiplier = C4_HEALING_MULTIPLIER
             ctx.c4_remaining -= 1
             report.c4_consumed = 1
             effects.energy_events.append(EnergyEvent(kind='direct_energy', source_id=CHARACTER_ID,
-                target_id=CHARACTER_ID, amount=2, reason='爱可菲四命'))
+                target_id=CHARACTER_ID, amount=C4_ENERGY, reason='爱可菲四命'))
         elif ctx.c4_mode == 'expected' and ctx.c4_remaining:
             record_rule('c4_recovery', probability > 0, '按暴击率计算康复食疗治疗与回能期望', probability=probability)
-            effects.healing_multiplier = 1 + probability
+            effects.healing_multiplier = 1 + (C4_HEALING_MULTIPLIER - 1) * probability
             if probability > 0:
                 effects.energy_events.append(EnergyEvent(kind='expected_energy', source_id=CHARACTER_ID,
-                    target_id=CHARACTER_ID, amount=2 * probability, probability=probability,
+                    target_id=CHARACTER_ID, amount=C4_ENERGY * probability, probability=probability,
                     reason='爱可菲四命·期望回能'))
 
 
 # C6: Skill resets uses; launching a follow-up consumes one even on a miss.
 def c6_on_skill(ctx, effects, report, cons):
-    ctx.c6_remaining = 6 if cons >= 6 else 0
+    ctx.c6_remaining = C6_USES if cons >= 6 else 0
     ctx.c6_ready = False
     record_rule('c6_grant', cons >= 6, '施放战技刷新六次特级冻霜芭菲', uses=ctx.c6_remaining)
     if cons >= 6:
@@ -284,7 +293,7 @@ def prepare_burst_recovery(effects, caster, cons, ascension, level):
     if ascension >= 1:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='escoffier.recovery', source_id=caster.id,
-            name=RECOVERY_NAME, target='active', duration=RECOVERY_DURATION + (6 if cons >= 4 else 0),
+            name=RECOVERY_NAME, target='active', duration=RECOVERY_DURATION + (C4_RECOVERY_EXTENSION if cons >= 4 else 0),
             interval=RECOVERY_INTERVAL, action=recovery_tick(),
         ))
 

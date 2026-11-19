@@ -5,8 +5,7 @@ from gi_simulator.models.character_state import OwnedCharacterState
 from gi_simulator.catalog.characters import CharacterIdentity, VODYANITSA
 from gi_simulator.catalog.references import CharacterId
 
-LEAD_CHARGES = 25
-CHORUS_CHARGES = 10
+from .definition import LEAD_CHARGES, CHORUS_CHARGES, C4_MAX_LAYERS
 
 
 class VortexEvent(StrictModel):
@@ -42,7 +41,7 @@ class VodyanitsaState(OwnedCharacterState):
     vortex_present: bool = False
     vortex_afterglow: bool = False
     c2_active: bool = False
-    c4_layers: list[int] = Field(default_factory=list, max_length=3)
+    c4_layers: list[int] = Field(default_factory=list, max_length=C4_MAX_LAYERS)
     next_layer_id: int = Field(default=1, ge=1, strict=True)
 
     @model_validator(mode='after')

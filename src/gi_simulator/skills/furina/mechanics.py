@@ -13,6 +13,13 @@ from enka.enums.gi import Element
 from . import actions as furina
 from .definition import (CHARACTER_ID, DEFINITION, PASSIVE_HEAL_PERCENT, C6_HEAL_PERCENT,
                          SINGER_NAME, OVERFLOW_HEAL_NAME, SALON_MEMBER_NAME, C6_STATE_NAME)
+from .definition import (
+    SALON_HEALTH_THRESHOLD, SALON_BONUS_PER_MEMBER, SINGER_INTERVAL_REDUCTION_PER_1000,
+    SINGER_INTERVAL_REDUCTION_CAP, PASSIVE_HEAL_DURATION, PASSIVE_HEAL_INTERVAL,
+    C1_INITIAL_FANFARE, C1_FANFARE_CAP_BONUS, C2_FANFARE_GAIN, C2_OVERFLOW_CAP, C4_ENERGY,
+    C6_CHARGES, C6_DURATION, C6_HP_DAMAGE, C6_PNEUMA_HP_DAMAGE, C6_PNEUMA_HP_COST,
+    C6_HEAL_DURATION, C6_HEAL_INTERVAL,
+)
 from gi_simulator.catalog.characters import FURINA
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.events import EnergyEvent
@@ -43,7 +50,7 @@ def initialize_state(request):
         raise ValueError("Furina state requires corresponding constellation")
     if not state.burst_active and (state.fanfare or state.overflow):
         raise ValueError("Fanfare requires active burst")
-    if state.fanfare > (400 if cons >= 1 else 300):
+    if state.fanfare > semantic_parameter('fanfare_cap', state.burst_level) + (C1_FANFARE_CAP_BONUS if cons >= 1 else 0):
         raise ValueError("Fanfare exceeds constellation cap")
 
 
@@ -63,6 +70,11 @@ def collect_buffs(request, index):
         if request.party[index].character.id == ID and state.overflow:
             result.append(overflow_hp_bonus(state.overflow))
     return result
+
+
+def singer_interval_multiplier(hp):
+    """无人听的自白：按生命上限缩短众水的歌者治疗间隔。"""
+    return 1 - min(SINGER_INTERVAL_REDUCTION_CAP, hp / 1000 * SINGER_INTERVAL_REDUCTION_PER_1000)
 
 
 def periodic(effects, key, duration, target="party", interval=None):
@@ -154,13 +166,13 @@ def apply_salon_damage_bonus(request, resolution, context, effects):
     from gi_simulator.engine.health import require_health
     from gi_simulator.engine.member_stats import resolve_member_stats
     require_health(request)
-    count = sum(h.current / h.maximum > .5 for h in request.health_states.values())
-    resolution.talent_multiplier *= 1 + .1 * count
+    count = sum(h.current / h.maximum > SALON_HEALTH_THRESHOLD for h in request.health_states.values())
+    resolution.talent_multiplier *= 1 + SALON_BONUS_PER_MEMBER * count
     if count:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
         resolution.modifier_usages.append(BuffUsage(name=SALON_MEMBER_NAME + '·生命消耗倍率', recipient_id=ID,
             origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.salon_damage', owner_id=ID),
-            values={'talent_multiplier': 1 + .1 * count}, category='modifier'))
+            values={'talent_multiplier': 1 + SALON_BONUS_PER_MEMBER * count}, category='modifier'))
     if member(request).character.ascension >= 4:
         hp = resolve_member_stats(request, request.caster_index)['hp']
         resolution.buffs.append(salon_hp_bonus(hp))
@@ -185,7 +197,7 @@ def apply_c6_infusion(request, resolution, context, effects):
     # 芒性的额外 25% 属于每 0.1 秒一次的触发效果，与次数消耗共用同一间隔确认。
     triggered = (state.alignment == 'pneuma' and key != 'plunge_collision'
                  and character_input(request, ID).c6_ready is True)
-    addition = hp * (.18 + (.25 if triggered else 0))
+    addition = hp * (C6_HP_DAMAGE + (C6_PNEUMA_HP_DAMAGE if triggered else 0))
     resolution.skill = skill.model_copy(deep=True, update={'element': Element.HYDRO})
     resolution.additive_base_damage += addition
     if addition:
@@ -200,7 +212,7 @@ def salon_health_cost(request, state, key):
     """只构造本段扣血，待命中阶段统一结算，避免提前触发生命通知。"""
     changes = []
     for identity, health in request.health_states.items():
-        if health.current / health.maximum > .5:
+        if health.current / health.maximum > SALON_HEALTH_THRESHOLD:
             changes.append(HealthChange(
                 source_id=ID, target_id=identity,
                 amount=-health.maximum * semantic_parameter(SALON[key], state.skill_level),
@@ -215,11 +227,11 @@ def c6_health_effects(request, state, effects):
     """芒性扣除全队当前生命，荒性安排治疗；仍不提前结算生命事件。"""
     if state.alignment == 'pneuma':
         changes = [HealthChange(source_id=ID, target_id=identity,
-                                amount=-health.current * .01, reason='drain')
+                                amount=-health.current * C6_PNEUMA_HP_COST, reason='drain')
                    for identity, health in request.health_states.items()]
         record_rule('c6_health', True, '万众瞩目芒性命中扣除全队当前生命的百分之一')
         return changes
-    periodic(effects, 'c6_healing_tick', state.c6_healing_duration, interval=1)
+    periodic(effects, 'c6_healing_tick', state.c6_healing_duration, interval=C6_HEAL_INTERVAL)
     record_rule('c6_health', True, '万众瞩目荒性命中安排全队持续治疗',
                 duration=state.c6_healing_duration)
     return []
@@ -288,7 +300,7 @@ def accumulate_fanfare_from_health(request, events, effects):
             state,
             cons,
             points,
-            semantic_parameter('fanfare_cap', state.burst_level) + (100 if cons >= 1 else 0),
+            semantic_parameter('fanfare_cap', state.burst_level) + (C1_FANFARE_CAP_BONUS if cons >= 1 else 0),
         )
 
 
@@ -308,7 +320,7 @@ def start_overflow_healing(request, events, effects):
     ):
         state.passive_healing_active = True
         record_rule('overflow_healing', True, '其他角色为前台溢出治疗，开启四秒全队持续治疗')
-        periodic(effects, "passive_tick", 4, interval=2)
+        periodic(effects, "passive_tick", PASSIVE_HEAL_DURATION, interval=PASSIVE_HEAL_INTERVAL)
     else:
         record_rule('overflow_healing', False, '本批事件没有其他角色对前台的溢出治疗')
 
@@ -352,15 +364,15 @@ def gate(value, name):
 
 
 def c1_on_burst(state, cons):
-    state.fanfare = 150 if cons >= 1 else 0
+    state.fanfare = C1_INITIAL_FANFARE if cons >= 1 else 0
     state.overflow = 0
 
 
 def grant_fanfare(state, cons, points, cap):
     previous = (state.fanfare, state.overflow)
-    total = state.fanfare + points * (3.5 if cons >= 2 else 1)
+    total = state.fanfare + points * (C2_FANFARE_GAIN if cons >= 2 else 1)
     if cons >= 2:
-        state.overflow = min(400, state.overflow + max(0, total - cap))
+        state.overflow = min(C2_OVERFLOW_CAP, state.overflow + max(0, total - cap))
     state.fanfare = min(cap, total)
     record_rule(
         'fanfare_gain',
@@ -383,8 +395,8 @@ def restore_c4_energy(request, effects, cons):
         raise ValueError('C4 requires explicit current energy')
     from gi_simulator.extensions.registry import character_registration
     maximum = character_registration(ID).energy_max
-    restored = min(4, maximum - state.energy)
-    state.energy = min(maximum, state.energy + 4)
+    restored = min(C4_ENERGY, maximum - state.energy)
+    state.energy = min(maximum, state.energy + C4_ENERGY)
     record_rule('c4_energy', restored > 0,
                 '恢复元素能量' if restored else '当前元素能量已满', restored=restored)
     if restored > 0:
@@ -396,7 +408,7 @@ def restore_c4_energy(request, effects, cons):
 
 
 def c6_on_skill(state, cons):
-    state.c6_remaining = 6 if cons >= 6 else 0
+    state.c6_remaining = C6_CHARGES if cons >= 6 else 0
     record_rule('c6_window', cons >= 6, '施放战技刷新万众瞩目的六次强化攻击', remaining=state.c6_remaining)
 
 
@@ -410,7 +422,7 @@ def c6_after_hit(request, state, key):
     state.c6_remaining -= 1
     record_rule('c6_consume', True, '万众瞩目命中消耗一次，根据始基力执行治疗或扣血', remaining=state.c6_remaining)
     if state.alignment == "ousia":
-        state.c6_healing_duration += 2.9
+        state.c6_healing_duration += C6_HEAL_DURATION
     return True
 
 
@@ -430,7 +442,7 @@ def summon_salon(request, effects, state, m, cons, level):
     c6_on_skill(state, cons)
     if cons >= 6:
         effects.state_events.append(
-            StateEvent(source_id=ID, key="c6_remaining", operation="refresh", duration=10, amount=6)
+            StateEvent(source_id=ID, key="c6_remaining", operation="refresh", duration=C6_DURATION, amount=C6_CHARGES)
         )
     duration = semantic_parameter('salon_duration', level)
     for tick in (SALON if state.alignment == "ousia" else ["singer_tick"]):
@@ -439,8 +451,7 @@ def summon_salon(request, effects, state, m, cons, level):
             from gi_simulator.engine.member_stats import resolve_member_stats
 
             record_rule('singer_interval', True, '无人听的自白按生命上限缩短歌者治疗间隔')
-            effects.periodic_effects[-1].interval_multiplier = 1 - min(
-                0.16, resolve_member_stats(request, request.caster_index)["hp"] / 1000 * 0.004
-            )
+            effects.periodic_effects[-1].interval_multiplier = singer_interval_multiplier(
+                resolve_member_stats(request, request.caster_index)["hp"])
     if state.alignment == "ousia":
         effects.damages = [furina.damage("skill_initial", level, "final")]
