@@ -58,7 +58,7 @@
 - [x] 蝶变 `beyondthechrysalis`（2026-11-20）
 - [x] 超越之匙 `ateaspoonoftranscendence`（2026-11-20）
 - [x] 星鹫赤羽 `astralvulturescrimsonplumage`（2026-11-20）
-- [ ] 寝正月初晴 `sunnymorningsleepin`
+- [x] 寝正月初晴 `sunnymorningsleepin`（2026-11-20）
 
 ### 圣遗物
 

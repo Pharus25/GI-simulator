@@ -423,3 +423,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.models:AstralVulturesCrimsonPlumageState',
         battle_adapter_loader='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sunnymorningsleepin', identity=14518,
+        metadata=WeaponMetadata("寝正月初晴", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 5),
+        effect_loader='gi_simulator.equipment.weapons.sunny_morning_sleep_in.mechanics:SunnyMorningSleepIn',
+        passive_validator='gi_simulator.equipment.weapons.sunny_morning_sleep_in.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sunny_morning_sleep_in.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sunny_morning_sleep_in.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sunny_morning_sleep_in.models:SunnyMorningSleepInState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sunny_morning_sleep_in.battle:battle_adapter',
+    ))
