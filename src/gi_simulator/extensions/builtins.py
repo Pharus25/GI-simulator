@@ -451,3 +451,13 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.disenchantment_in_deep_shadow.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.disenchantment_in_deep_shadow.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='celestialgift', identity=15045,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.celestial_gift.mechanics:CelestialGift',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.celestial_gift.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.celestial_gift.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.celestial_gift.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.celestial_gift.models:CelestialGiftState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.celestial_gift.battle:battle_adapter',
+    ))

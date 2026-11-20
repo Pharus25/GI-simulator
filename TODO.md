@@ -64,7 +64,7 @@
 
 - [x] 血红之证 `scarletproof`（2026-11-20）
 - [x] 影中沉凝的幻灭 `disenchantmentindeepshadow`（2026-11-20）
-- [ ] 天之美赐 `celestialgift`
+- [x] 天之美赐 `celestialgift`（2026-11-20）
 - [ ] 昔时之歌 `songofdayspast`
 
 ## P2：通用武器
