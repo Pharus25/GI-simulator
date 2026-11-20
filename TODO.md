@@ -57,7 +57,7 @@
 - [x] 漩流颂歌 `hymnofthemaelstrom`（2026-11-20）
 - [x] 蝶变 `beyondthechrysalis`（2026-11-20）
 - [x] 超越之匙 `ateaspoonoftranscendence`（2026-11-20）
-- [ ] 星鹫赤羽 `astralvulturescrimsonplumage`
+- [x] 星鹫赤羽 `astralvulturescrimsonplumage`（2026-11-20）
 - [ ] 寝正月初晴 `sunnymorningsleepin`
 
 ### 圣遗物

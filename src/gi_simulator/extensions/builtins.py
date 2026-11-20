@@ -413,3 +413,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.teaspoon_of_transcendence.models:TeaspoonOfTranscendenceState',
         battle_adapter_loader='gi_simulator.equipment.weapons.teaspoon_of_transcendence.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='astralvulturescrimsonplumage', identity=15514,
+        metadata=WeaponMetadata("星鹫赤羽", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.mechanics:AstralVulturesCrimsonPlumage',
+        passive_validator='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.models:AstralVulturesCrimsonPlumageState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.astral_vultures_crimson_plumage.battle:battle_adapter',
+    ))
