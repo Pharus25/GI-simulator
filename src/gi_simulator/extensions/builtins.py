@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -573,4 +573,16 @@ def install():
         energy_max=70,
         state_model='gi_simulator.skills.kokomi.models:KokomiState',
         battle_adapter_loader='gi_simulator.skills.kokomi.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        XIANGLING,
+        action_loader='gi_simulator.skills.xiangling.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.xiangling.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.xiangling.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.xiangling.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.xiangling.definition:MECHANISMS',
+        constellation_id=2301,
+        energy_max=80,
+        state_model='gi_simulator.skills.xiangling.models:XianglingState',
+        battle_adapter_loader='gi_simulator.skills.xiangling.battle:battle_adapter',
     ))
