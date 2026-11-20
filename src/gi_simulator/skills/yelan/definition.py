@@ -108,6 +108,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:yelan.a4_bonus',
+        # gcsim 在伤害时结算（攻击修正，只对当时的场上角色），锁面板不冻结。
+        'snapshot': 'live',
         'name': '妙转随心',
         'phase': 'buffs',
         'condition': '突破四，玄掷玲珑存在，角色为当前场上角色',

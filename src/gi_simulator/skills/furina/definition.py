@@ -191,8 +191,8 @@ MECHANISMS = (
     {
         'id': 'character:furina.fanfare_window',
         'name': '普世欢腾开启与一命',
-        'phase': 'after_action',
-        'condition': '元素爆发初始伤害结算完成',
+        'phase': 'prepare_action',
+        'condition': '施放元素爆发（按帧战斗在第 95 帧，早于初始伤害，gcsim 实测）',
         'effect': '刷新爆发窗口与等级，清空溢出；一命初始一百五十气氛值并提高上限',
         'implementation': 'gi_simulator.skills.furina.mechanics:start_fanfare_window',
     },

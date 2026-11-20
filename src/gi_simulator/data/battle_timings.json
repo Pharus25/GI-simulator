@@ -477,7 +477,7 @@
       "hit_frames": [
         98.0
       ],
-      "effect_frame": 0.0,
+      "effect_frame": 95.0,
       "cooldown_frames": 900.0,
       "energy_frame": 7.0,
       "energy_cost": 60.0,

@@ -140,10 +140,13 @@ def rite_effects(request, effects, key):
     bonus, duration = (RITE_SKILL_BONUS, RITE_SKILL_DURATION) if skill else (RITE_BURST_BONUS, RITE_BURST_DURATION)
     targets = [i for i, m in enumerate(request.party) if skill or is_hexerei(m.character)]
     for target in targets:
-        effects.applied_effects.append(AppliedEffect(
+        # 施放时立即生效，本次战技/爆发的伤害也享受（gcsim 同）。
+        effect = AppliedEffect(
             effect_id=f'sucrose.rite_{key}', source_id=ID, target='member', target_index=target, duration=duration,
             buff=buff('rite', name=f'魔导·秘仪·{"元素战技" if skill else "元素爆发"}', damage_bonus=bonus,
-                      damage_types=list(RITE_DAMAGE_TYPES)), origin=origin('rite')))
+                      damage_types=list(RITE_DAMAGE_TYPES)), origin=origin('rite'))
+        effects.immediate_effects.append(effect)
+        effects.applied_effects.append(effect)
     record_rule('rite', True, '魔导·秘仪：提高伤害', cast=key, targets=targets, bonus=bonus)
 
 

@@ -108,7 +108,8 @@ MECHANISMS = (
     {'id': 'character:sucrose.c6', 'name': C6_NAME, 'phase': 'buffs',
      'condition': '六命，大型风灵发生元素转化', 'effect': '技能持续期间全队对应元素伤害加成 +20%',
      'implementation': 'gi_simulator.skills.sucrose.mechanics:collect_buffs'},
-    {'id': 'character:sucrose.rite', 'name': '魔导·秘仪', 'phase': 'action',
+    # gcsim 在伤害时结算（攻击修正），锁面板不冻结。
+    {'id': 'character:sucrose.rite', 'snapshot': 'live', 'name': '魔导·秘仪', 'phase': 'action',
      'condition': '队伍至少两名魔女会成员（gcsim）', 'effect': '施放战技：全队普攻、重击、下落、战技、爆发伤害 +5.71% 15 秒；施放爆发：魔女会成员 +7.14% 20 秒；六命魔女会成员另 +8.57%',
      'implementation': 'gi_simulator.skills.sucrose.mechanics:rite_effects'},
     {'id': 'character:sucrose.expire', 'name': '砂糖状态到期', 'phase': 'expiry',

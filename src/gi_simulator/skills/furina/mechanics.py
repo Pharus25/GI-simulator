@@ -279,7 +279,7 @@ def toggle_arkhe_alignment(request, effects):
 
 
 def start_fanfare_window(request, effects):
-    """爆发初始伤害结束后刷新气氛值窗口，一命改变初始气氛值。"""
+    """施放爆发时（按帧战斗在第 95 帧，早于初始伤害）刷新气氛值窗口，一命改变初始气氛值。"""
     if request.party[request.caster_index].character.id != ID or getattr(request.action, 'key', None) != 'burst':
         return
     state = request.character_states[ID]
@@ -289,7 +289,7 @@ def start_fanfare_window(request, effects):
     c1_on_burst(state, cons)
     effects.state_events.append(StateEvent(source_id=ID, key='burst_active', operation='refresh',
         duration=semantic_parameter('burst_duration', state.burst_level)))
-    record_rule('fanfare_window', True, '爆发初始伤害后重置气氛值，开启普世欢腾', initial_fanfare=state.fanfare)
+    record_rule('fanfare_window', True, '重置气氛值，开启普世欢腾（初始伤害也享受）', initial_fanfare=state.fanfare)
 
 
 def restore_energy_after_singer(request, effects):

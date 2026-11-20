@@ -16,9 +16,13 @@ def before_hit(request, resolution, context, effects):
 def after_hit(request, resolution, context, effects, health_events):
     return mechanics.resolve_hit_triggers(request, resolution, context, effects, health_events)
 
+def prepare_action(request, effects):
+    # 普世欢腾在爆发命中之前开启，初始伤害也享受一命的初始气氛值（gcsim 实测）。
+    mechanics.start_fanfare_window(request, effects)
+
+
 def after_action(request, effects):
     mechanics.toggle_arkhe_alignment(request, effects)
-    mechanics.start_fanfare_window(request, effects)
     mechanics.restore_energy_after_singer(request, effects)
 
 def on_health_events(request, events, effects):
@@ -29,6 +33,7 @@ def on_health_events(request, events, effects):
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
     return CharacterHooks(order=HOOK_ORDER,
+        prepare_action=prepare_action,
         after_action=after_action,
         after_hit=after_hit,
         before_hit=before_hit,

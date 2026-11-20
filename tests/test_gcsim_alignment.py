@@ -132,3 +132,33 @@ def test_coordinated_delay_data_covers_gcsim_start_delays():
     delays = load_battle_timings().coordinated_delays
     assert delays['kamisatoayaka']['xingqiu'] == 7 and delays['skirk']['xingqiu'] == 12
     assert delays['yelan'] == {'xingqiu': 9, 'yelan': 6}
+
+
+def test_sucrose_rite_applies_to_its_own_skill_hit():
+    from gi_simulator import ActionRequest, calculate_action
+    from gi_simulator.skills.sucrose import actions as sucrose
+    request = ActionRequest(action=sucrose.cast_skill(), party=[
+        PartyMember(character=load_character('sucrose')), PartyMember(character=load_character('varka'))])
+    result = calculate_action(request)
+    names = {u.name for u in result.damages[0].buff_usages}
+    # 魔导·秘仪在施放时立即生效（gcsim 为攻击修正），本次战技命中即享受。
+    assert '魔导·秘仪·元素战技' in names
+
+
+def test_furina_burst_hit_benefits_from_c1_initial_fanfare():
+    out = battle(['furina', 'escoffier'], [act('burst'), Wait(frames=60)])
+    c1 = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('furina'), constellation=1),
+               PartyMember(character=load_character('escoffier'))],
+        rotations=[Rotation(steps=[act('burst'), Wait(frames=60)])], log_mode='full', damage_mode='expected'))
+    def burst_hit(result):
+        return next(e for e in result.logs if e.kind == 'damage' and e.details['action'] == 'burst')
+    plain, boosted = burst_hit(out), burst_hit(c1)
+    assert plain.frame == boosted.frame == 98
+    assert '普世欢腾' in {u['name'] for u in boosted.details['buff_usages']}
+    assert boosted.details['amount'] > plain.details['amount']
+
+
+def test_yelan_a4_and_sucrose_rite_are_live():
+    from gi_simulator.catalog.mechanisms import live_mechanism_ids
+    assert {'character:yelan.a4_bonus', 'character:sucrose.rite'} <= live_mechanism_ids()

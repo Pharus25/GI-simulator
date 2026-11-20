@@ -17,7 +17,7 @@
 | `character:furina.salon_summon`<br>孤心沙龙召唤 | action | 施放孤心沙龙 | 按当前芒荒始基力建立沙龙攻击或歌者治疗周期 | [summon_salon](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.singer_interval`<br>无人听的自白治疗间隔 | action | 突破四且芒性施放战技 | 按生命上限缩短歌者治疗间隔 | [summon_salon](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.c6_window`<br>万众瞩目次数 | action | 六命施放战技 | 刷新六次强化攻击与十秒窗口 | [c6_on_skill](../../src/gi_simulator/skills/furina/mechanics.py) |
-| `character:furina.fanfare_window`<br>普世欢腾开启与一命 | after_action | 元素爆发初始伤害结算完成 | 刷新爆发窗口与等级，清空溢出；一命初始一百五十气氛值并提高上限 | [start_fanfare_window](../../src/gi_simulator/skills/furina/mechanics.py) |
+| `character:furina.fanfare_window`<br>普世欢腾开启与一命 | prepare_action | 施放元素爆发（按帧战斗在第 95 帧，早于初始伤害，gcsim 实测） | 刷新爆发窗口与等级，清空溢出；一命初始一百五十气氛值并提高上限 | [start_fanfare_window](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.arkhe_alignment`<br>始基力切换 | after_action | 重击动作完成 | 切换芒性与荒性 | [toggle_arkhe_alignment](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.overflow_healing`<br>停不了的圆舞 | on_health_events | 突破一，其他角色为前台治疗且存在溢出 | 开启四秒全队持续治疗，每两秒按目标生命上限治疗 | [start_overflow_healing](../../src/gi_simulator/skills/furina/mechanics.py) |
 | `character:furina.salon_health`<br>沙龙与万众瞩目生命消耗 | after_hit | 沙龙成员攻击命中 | 消耗半血以上队友的生命上限百分比，随后统一结算生命变化 | [salon_health_cost](../../src/gi_simulator/skills/furina/mechanics.py) |
