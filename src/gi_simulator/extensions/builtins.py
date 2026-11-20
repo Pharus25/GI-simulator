@@ -541,3 +541,12 @@ def install():
         state_model='gi_simulator.equipment.weapons.the_widsith.models:TheWidsithState',
         battle_adapter_loader='gi_simulator.equipment.weapons.the_widsith.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prototypeamber', identity=14406,
+        metadata=WeaponMetadata("试作金珀", 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_amber.mechanics:PrototypeAmber',
+        passive_validator='gi_simulator.equipment.weapons.prototype_amber.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_amber.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_amber.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_amber.battle:battle_adapter',
+    ))

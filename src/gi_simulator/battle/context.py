@@ -97,6 +97,10 @@ class BattleContext:
         return self.__battle.start_action(ActionCommand(actor=self.owner, action=action), background=True, inputs=inputs)
 
     def state_event(self, event): self.__battle.timeline.state_event(event)
+    def run_effects(self, effects, name):
+        """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster."""
+        self.__battle.side_effects(self.owner, effects, name)
+
     def get_period(self, key): return self.__battle.periods.get(('periodic', self.owner, key))
     def cancel_period(self, key): self.__battle.version(('periodic', self.owner, key))
     def expire_period(self, key, period):

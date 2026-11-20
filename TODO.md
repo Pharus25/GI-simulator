@@ -76,4 +76,4 @@
 - [x] 西风秘典 `favoniuscodex`（2026-11-20）
 - [x] 祭礼残章 `sacrificialfragments`（2026-11-20）
 - [x] 流浪乐章 `thewidsith`（2026-11-20）
-- [ ] 试作金珀 `prototypeamber`
+- [x] 试作金珀 `prototypeamber`（2026-11-20）
