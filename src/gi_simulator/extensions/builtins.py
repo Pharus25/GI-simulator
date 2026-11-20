@@ -113,6 +113,26 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.favonius.definition:MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='favoniuslance', identity=13407,
+        effect_loader='gi_simulator.equipment.weapons.favonius.hooks:FavoniusSword',
+        battle_adapter_loader='gi_simulator.equipment.weapons.favonius.battle:battle_adapter',
+        metadata=WeaponMetadata('西风长枪', 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        passive_validator='gi_simulator.equipment.weapons.favonius.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.favonius.definition:passive_summary',
+        hit_input_model='gi_simulator.equipment.weapons.favonius.models:FavoniusInputs',
+        mechanisms_loader='gi_simulator.equipment.weapons.favonius.definition:LANCE_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='favoniuscodex', identity=14401,
+        effect_loader='gi_simulator.equipment.weapons.favonius.hooks:FavoniusSword',
+        battle_adapter_loader='gi_simulator.equipment.weapons.favonius.battle:battle_adapter',
+        metadata=WeaponMetadata('西风秘典', 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        passive_validator='gi_simulator.equipment.weapons.favonius.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.favonius.definition:passive_summary',
+        hit_input_model='gi_simulator.equipment.weapons.favonius.models:FavoniusInputs',
+        mechanisms_loader='gi_simulator.equipment.weapons.favonius.definition:CODEX_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon',
         key='thrillingtalesofdragonslayers',
         identity=14302,
@@ -267,6 +287,16 @@ def install():
         passive_validator='gi_simulator.equipment.weapons.sacrificial_sword.validation:validate_passive',
         summary_builder='gi_simulator.equipment.weapons.sacrificial_sword.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_sword.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificialfragments', identity=14403,
+        metadata=WeaponMetadata("祭礼残章", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.sacrificial_sword.mechanics:SacrificialSword',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificial_sword.battle:battle_adapter',
+        hit_input_model='gi_simulator.equipment.weapons.sacrificial_sword.models:SacrificialInputs',
+        passive_validator='gi_simulator.equipment.weapons.sacrificial_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificial_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_sword.definition:FRAGMENTS_MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
         kind='weapon', key='freedomsworn', identity=11503,
