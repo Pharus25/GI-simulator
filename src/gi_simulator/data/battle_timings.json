@@ -3093,6 +3093,237 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "provisional": false
+    },
+    "kamisatoayaka.normal_attack_1": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 9.0,
+        "skill": 8.0,
+        "burst": 8.0,
+        "dash": 8.0,
+        "jump": 8.0,
+        "swap": 8.0
+      },
+      "hit_frames": [
+        8.0
+      ],
+      "persist_hits": false,
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.normal_attack_2": {
+      "duration_frames": 20.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "persist_hits": false,
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.normal_attack_3": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "charged": 31.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "persist_hits": false,
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.normal_attack_4": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        8.0,
+        15.0,
+        22.0
+      ],
+      "persist_hits": false,
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.normal_attack_5": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "skill": 27.0,
+        "burst": 27.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "persist_hits": false,
+      "icd_group": "kamisatoayaka.normal_attack_5",
+      "icd_frames": 30.0,
+      "icd_sequence": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.charged_attack": {
+      "duration_frames": 71.0,
+      "transition_frames": {
+        "skill": 62.0,
+        "burst": 63.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0
+      },
+      "hit_frames": [
+        27.0,
+        33.0,
+        39.0
+      ],
+      "persist_hits": false,
+      "icd_group": "kamisatoayaka.charged_attack",
+      "icd_frames": 30.0,
+      "icd_sequence": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": false
+    },
+    "kamisatoayaka.plunge_collision": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "provisional": true,
+      "transition_frames": {},
+      "effect_frame": 0.0,
+      "persist_hits": true
+    },
+    "kamisatoayaka.low_plunge": {
+      "duration_frames": 73.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 57.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "provisional": true,
+      "effect_frame": 0.0,
+      "persist_hits": true
+    },
+    "kamisatoayaka.high_plunge": {
+      "duration_frames": 74.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 59.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "provisional": true,
+      "effect_frame": 0.0,
+      "persist_hits": true
+    },
+    "kamisatoayaka.senho": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "dash": 30.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 20.0,
+      "aura_units": 1.0,
+      "icd_group": "kamisatoayaka.senho",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kamisatoayaka.skill": {
+      "duration_frames": 49.0,
+      "transition_frames": {
+        "burst": 48.0,
+        "dash": 30.0,
+        "jump": 32.0,
+        "swap": 48.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kamisatoayaka.burst": {
+      "duration_frames": 125.0,
+      "transition_frames": {
+        "normal": 124.0,
+        "skill": 124.0,
+        "jump": 113.0,
+        "swap": 123.0
+      },
+      "hit_frames": [],
+      "effect_frame": 104.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 8.0,
+      "energy_cost": 80.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kamisatoayaka.frostflake_cut": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "aura_units": 1.0,
+      "icd_group": "kamisatoayaka.burst",
+      "transition_frames": {},
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kamisatoayaka.frostflake_bloom": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "aura_units": 1.0,
+      "icd_group": "kamisatoayaka.burst",
+      "transition_frames": {},
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -3131,6 +3362,14 @@
     "sucrose.field": [
       137,
       113
+    ],
+    "ayaka.frostflake_cut": [
+      104,
+      15
+    ],
+    "ayaka.frostflake_bloom": [
+      404,
+      1
     ]
   }
 }

@@ -84,7 +84,7 @@
 
 ### 角色
 
-- [ ] 神里绫华 `kamisatoayaka`
+- [x] 神里绫华 `kamisatoayaka`（2026-11-21）
 - [ ] 珊瑚宫心海 `sangonomiyakokomi`
 - [ ] 香菱 `xiangling`
 - [ ] 班尼特 `bennett`
