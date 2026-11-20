@@ -87,7 +87,7 @@
 - [x] 神里绫华 `kamisatoayaka`（2026-11-21）
 - [x] 珊瑚宫心海 `sangonomiyakokomi`（2026-11-21）
 - [x] 香菱 `xiangling`（2026-11-21）
-- [ ] 班尼特 `bennett`
+- [x] 班尼特 `bennett`（2026-11-21）
 
 ### 武器
 
