@@ -95,13 +95,16 @@ def initialize_state(request):
 
 # ---- 四风将起的可用次数 ---------------------------------------------------------------------
 
+RECOVERY_EPSILON = 1e-9  # 秒；按帧换算的累计浮点误差不应留下一次“几乎完成”的恢复
+
+
 def advance_in_place(state, seconds):
     """经过 seconds 秒：正在恢复的一次完成后，下一次从 11 秒开始。"""
     while seconds > 0 and state.charges < FOUR_WINDS_CHARGES:
-        if seconds < state.recovery:
+        if seconds < state.recovery - RECOVERY_EPSILON:
             state.recovery -= seconds
             return
-        seconds -= state.recovery
+        seconds = max(0, seconds - state.recovery)
         state.charges += 1
         state.recovery = FOUR_WINDS_COOLDOWN if state.charges < FOUR_WINDS_CHARGES else 0
 

@@ -373,3 +373,23 @@ def test_secret_rite_doubles_cooldown_reduction():
     assert state(r).recovery == pytest.approx(4)
     r, _ = step(request(team=('xingqiu',), state=storm(recovery=5)), v.cast_normal_attack(1))
     assert state(r).recovery == pytest.approx(4.5)
+
+
+def test_recovery_float_residue_completes_instead_of_rescheduling():
+    from gi_simulator.skills.varka.mechanics import advance_in_place
+    r = request(state=storm(recovery=.5))
+    s = state(r)
+    advance_in_place(s, .5 - 1e-12)  # 帧换算的浮点残差
+    assert s.charges == 1 and s.recovery == 11
+
+
+def test_battle_c6_stellar_team_finishes():
+    # 回归：恢复计时只剩浮点残差时曾在同一帧无限重排，触发 max_events。
+    party = [PartyMember(character=load_character(k), constellation=6)
+             for k in ('odette', 'sandrone', 'sucrose', 'varka')]
+    steps = [act('skill'), act('burst'), Swap(actor='sandrone'), act('skill'), act('burst'),
+             Swap(actor='sucrose'), act('skill'), act('burst'),
+             Swap(actor='varka'), act('skill'), *[act('normal')] * 5, act('charged_attack'),
+             *[act('normal')] * 5, act('burst'), *[act('normal')] * 5, Wait(frames=120)]
+    out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], log_mode='none'))
+    assert out.completed, out.error

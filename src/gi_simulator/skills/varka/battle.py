@@ -52,7 +52,8 @@ def battle_adapter():
         clock['synced'] = ctx.frame
         version = ctx.version('recharge')
         if state.charges < FOUR_WINDS_CHARGES:
-            ctx.schedule(ctx.frame + math.ceil(state.recovery * 60 - 1e-9),
+            # 至少 1 帧：剩余时间不足 1 帧的恢复在下一帧完成，避免同帧反复调度。
+            ctx.schedule(ctx.frame + max(1, math.ceil(state.recovery * 60 - 1e-9)),
                          lambda: ctx.current('recharge', version) and sync(ctx))
 
     def hook(ctx, execution):
