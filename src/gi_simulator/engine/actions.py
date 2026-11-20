@@ -102,9 +102,14 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             _dispatch_hook(request, 'before_hit', resolution, context, effects)
             if on_prepared is not None:
                 on_prepared(index, resolution, context)
-            from gi_simulator.equipment.runtime import collect_hit_buffs
+            from gi_simulator.equipment.runtime import collect_hit_buffs, collect_party_hit_modifiers
             resolution.buffs.extend(collect_hit_buffs(request, resolution.skill, context))
             skill = resolution.skill
+            if skill.reaction_damage is None:
+                for modifier in collect_party_hit_modifiers(request, skill, context):
+                    resolution.additive_base_damage += modifier.additive_base_damage
+                    resolution.modifier_usages.extend(modifier.usages)
+                    apply_equipment_changes(request, modifier.effects, effects)
             buff_trace = []
             if skill.reaction_damage is not None:
                 from .reaction_runtime import build_reaction_request, prepare_reaction_damage, observe_reaction_damage

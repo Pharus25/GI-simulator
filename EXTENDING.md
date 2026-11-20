@@ -226,7 +226,7 @@ register_equipment(EquipmentRegistration(
 
 基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
 
-只在本次命中成立的条件属性（如敌人附着状态）实现 `EquipmentEffect.hit_buffs(context, request, skill, hit_context)`，读取 `hit_context.enemy_auras`；需要给**其他队员**（如当前场上角色）提供的条件属性，实现 `EquipmentEffect.party_buffs(context, request, index)`，引擎在收集该队员 Buff 时调用（只读查询，参考 `equipment/weapons/starcallers_watch/`）；全队无条件效果仍用 `applied_effects`。
+只在本次命中成立的条件属性（如敌人附着状态）实现 `EquipmentEffect.hit_buffs(context, request, skill, hit_context)`，读取 `hit_context.enemy_auras`；需要给**其他队员**（如当前场上角色）提供的条件属性，实现 `EquipmentEffect.party_buffs(context, request, index)`，引擎在收集该队员 Buff 时调用（只读查询，参考 `equipment/weapons/starcallers_watch/`）；全队无条件效果仍用 `applied_effects`。需要在**任意队员的命中**时附加基础伤害并消耗自身状态（如昔时之歌的彼时的浪潮），实现 `EquipmentEffect.party_hit(context, request, skill, hit_context)`，返回 `HitModifier`（附加基础伤害、日志用 `BuffUsage` 与命中前提交的状态变化）。
 
 装备 Hook **不能直接修改 `context` 或 `request`**。复制自身状态后返回 `EquipmentEffects`：
 

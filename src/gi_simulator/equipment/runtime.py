@@ -55,6 +55,19 @@ def collect_hit_buffs(request, skill, hit_context):
     return buffs
 
 
+def collect_party_hit_modifiers(request, skill, hit_context):
+    """Hit modifiers from every party member's equipment for the caster's current hit."""
+    modifiers = []
+    for holder in range(len(request.party)):
+        context = _member_context(request, holder)
+        for handler in _handlers(context):
+            with trace_scope(phase='hit'):
+                modifier = handler.party_hit(context, request, skill, hit_context)
+            if modifier is not None:
+                modifiers.append(modifier)
+    return modifiers
+
+
 def collect_party_equipment_buffs(request, index):
     """Buffs that party members' equipment grants member ``index`` (read-only query)."""
     buffs = []

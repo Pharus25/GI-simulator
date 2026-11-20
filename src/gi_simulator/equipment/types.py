@@ -49,6 +49,14 @@ class EquipmentEffects:
         self.energy_events.extend(other.energy_events)
 
 
+@dataclass
+class HitModifier:
+    """A party member's equipment changing another member's current hit (for example Song of Days Past)."""
+    additive_base_damage: float = 0
+    usages: list = field(default_factory=list)  # BuffUsage entries for the damage log
+    effects: EquipmentEffects = field(default_factory=EquipmentEffects)  # applied before this hit's damage
+
+
 class EquipmentEffect:
     """Override only relevant hooks. Hooks must not mutate the context/request."""
     def collect_buffs(self, context: EquipmentContext) -> list[Buff]:
@@ -57,6 +65,10 @@ class EquipmentEffect:
     def hit_buffs(self, context, request, skill, hit_context) -> list[Buff]:
         """Read-only buffs for the holder's current hit (e.g. enemy-aura conditions in ``hit_context``)."""
         return []
+
+    def party_hit(self, context, request, skill, hit_context) -> 'HitModifier | None':
+        """Called for every party member's hit (``request.caster_index`` is the attacker); may consume state."""
+        return None
 
     def party_buffs(self, context, request, index) -> list[Buff]:
         """Read-only buffs this holder's equipment grants party member ``index`` (e.g. the active one)."""

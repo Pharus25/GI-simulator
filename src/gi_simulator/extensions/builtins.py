@@ -461,3 +461,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.celestial_gift.models:CelestialGiftState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.celestial_gift.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='songofdayspast', identity=15033,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.song_of_days_past.mechanics:SongOfDaysPast',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.song_of_days_past.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.song_of_days_past.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.song_of_days_past.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.song_of_days_past.models:SongOfDaysPastState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.song_of_days_past.battle:battle_adapter',
+    ))
