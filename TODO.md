@@ -69,11 +69,11 @@
 
 ## P2：通用武器
 
-- [ ] 雾切之回光 `mistsplitterreforged`
-- [ ] 灰河渡手 `fleuvecendreferryman`
-- [ ] 狼牙 `wolffang`
+- [x] 雾切之回光 `mistsplitterreforged`（2026-11-20）
+- [x] 灰河渡手 `fleuvecendreferryman`（2026-11-20）
+- [x] 狼牙 `wolffang`（2026-11-20）
 - [x] 西风长枪 `favoniuslance`（2026-11-20）
 - [x] 西风秘典 `favoniuscodex`（2026-11-20）
 - [x] 祭礼残章 `sacrificialfragments`（2026-11-20）
-- [ ] 流浪乐章 `thewidsith`
+- [x] 流浪乐章 `thewidsith`（2026-11-20）
 - [ ] 试作金珀 `prototypeamber`

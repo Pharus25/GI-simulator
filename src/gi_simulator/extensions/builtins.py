@@ -501,3 +501,43 @@ def install():
         state_model='gi_simulator.equipment.artifacts.song_of_days_past.models:SongOfDaysPastState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.song_of_days_past.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='mistsplitterreforged', identity=11509,
+        metadata=WeaponMetadata("雾切之回光", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.mistsplitter_reforged.mechanics:MistsplitterReforged',
+        passive_validator='gi_simulator.equipment.weapons.mistsplitter_reforged.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.mistsplitter_reforged.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.mistsplitter_reforged.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.mistsplitter_reforged.models:MistsplitterReforgedState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.mistsplitter_reforged.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fleuvecendreferryman', identity=11426,
+        metadata=WeaponMetadata("灰河渡手", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.mechanics:FleuveCendreFerryman',
+        passive_validator='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.models:FleuveCendreFerrymanState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fleuve_cendre_ferryman.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wolffang', identity=11424,
+        metadata=WeaponMetadata("狼牙", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.wolf_fang.mechanics:WolfFang',
+        passive_validator='gi_simulator.equipment.weapons.wolf_fang.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wolf_fang.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wolf_fang.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.wolf_fang.models:WolfFangState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.wolf_fang.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thewidsith', identity=14402,
+        metadata=WeaponMetadata("流浪乐章", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_widsith.mechanics:TheWidsith',
+        passive_validator='gi_simulator.equipment.weapons.the_widsith.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_widsith.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_widsith.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_widsith.models:TheWidsithState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_widsith.battle:battle_adapter',
+    ))
