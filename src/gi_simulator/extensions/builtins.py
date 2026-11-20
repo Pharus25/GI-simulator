@@ -403,3 +403,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.beyond_the_chrysalis.models:BeyondTheChrysalisState',
         battle_adapter_loader='gi_simulator.equipment.weapons.beyond_the_chrysalis.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ateaspoonoftranscendence', identity=12516,
+        metadata=WeaponMetadata("超越之匙", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.teaspoon_of_transcendence.mechanics:TeaspoonOfTranscendence',
+        passive_validator='gi_simulator.equipment.weapons.teaspoon_of_transcendence.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.teaspoon_of_transcendence.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.teaspoon_of_transcendence.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.teaspoon_of_transcendence.models:TeaspoonOfTranscendenceState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.teaspoon_of_transcendence.battle:battle_adapter',
+    ))
