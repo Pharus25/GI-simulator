@@ -33,6 +33,7 @@ class Execution:
     remaining: int = 0
     finished: bool = False
     snapshot: object = None  # StatSnapshot for 锁面板 actions (e.g. a snapshotted periodic tick)
+    period_effect: object = None  # PeriodicEffect for a periodic tick; re-checked when the tick takes effect
 
 from .adapters import Timeline
 from .context import BattleBindings
@@ -170,7 +171,7 @@ class Battle:
         if adapter.resolve_action is not None: key=adapter.resolve_action(state,key)
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
 
-    def start_action(self,command,template=None,background=False,inputs=None,snapshot=None):
+    def start_action(self,command,template=None,background=False,inputs=None,snapshot=None,period_effect=None):
         actor=command.actor or self.ids[self.world.active_index]
         if actor not in self.ids: raise ValueError('Action actor does not belong to party')
         if not background and actor!=self.ids[self.world.active_index]:
@@ -203,7 +204,7 @@ class Battle:
         if self.world.equipment_states[actor].energy<cost:
             raise ValueError(f'{char}.{key}: needs {cost:g} energy, has {self.world.equipment_states[actor].energy:g}')
         execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {},
-                            snapshot=snapshot)
+                            snapshot=snapshot,period_effect=period_effect)
         if timing.cooldown_frames:
             self.start_cooldown(actor,cooldown_key,timing)
             self.schedule(self.frame+(timing.cooldown_start_frame or 0),
@@ -247,6 +248,11 @@ class Battle:
 
     def begin(self,execution):
         if execution.cancelled: return
+        if execution.period_effect is not None and not self.bindings.allow_tick(execution.actor,execution.period_effect):
+            # State changed between the tick's start and its effect frame (e.g. Furina switching arkhe).
+            execution.cancelled=True
+            self.log('tick_skipped',execution.actor,effect=execution.period_effect.effect_id)
+            return
         self.activate(execution)
         key=getattr(execution.action,'key','')
         if key in ('dash','jump'):

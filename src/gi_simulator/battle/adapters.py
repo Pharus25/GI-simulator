@@ -102,7 +102,8 @@ class Timeline:
         def tick(n):
             if b.versions.get(identity) != version or b.frame >= period['end']: return
             if not b.bindings.allow_tick(owner, effect): return
-            b.start_action(ActionCommand(actor=owner, action=effect.action), background=True, snapshot=period['snapshot'])
+            b.start_action(ActionCommand(actor=owner, action=effect.action), background=True, snapshot=period['snapshot'],
+                           period_effect=effect)
             next_frame = math.ceil(Fraction(str(anchor)) + Fraction(str(first)) + (n + 1) * Fraction(str(interval)))
             if count is None or n + 1 < count: b.schedule(next_frame, lambda: tick(n + 1))
         b.schedule(anchor + first, lambda: tick(0))
