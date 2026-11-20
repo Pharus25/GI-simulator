@@ -268,3 +268,22 @@ def test_reduce_cooldown_single_use_and_charges():
     ctx, b = fake_context(100, {}, {}, 1)
     ctx.reduce_cooldown('skill', 60)
     assert not b.logs
+
+
+# ---- 魔导·秘仪 ---------------------------------------------------------------------------
+
+def test_secret_rite_party_bonuses():
+    r = request(team=('varka', 'xingqiu'))
+    _, skill = step(r, s.cast_skill())
+    rite = [e for e in skill.applied_effects if e.effect_id == 'sucrose.rite_skill']
+    assert sorted(e.target_index for e in rite) == [0, 1, 2] and rite[0].duration == 15
+    assert rite[0].buff.damage_bonus == pytest.approx(.0571428)
+    assert set(rite[0].buff.damage_types) == {'normal', 'charged', 'plunge', 'skill', 'burst'}
+    r6, burst = step(request(6, team=('varka', 'xingqiu')), s.cast_burst())
+    rite = [e for e in burst.applied_effects if e.effect_id == 'sucrose.rite_burst']
+    assert sorted(e.target_index for e in rite) == [0, 1] and rite[0].duration == 20
+    r6 = absorb_element(r6, 'hydro')
+    assert c6_buffs(r6, 1)[0].elemental_damage_bonus[Element.HYDRO] == pytest.approx(.285714)
+    assert c6_buffs(r6, 2)[0].elemental_damage_bonus[Element.HYDRO] == pytest.approx(.2)
+    _, plain = step(request(), s.cast_skill())
+    assert not [e for e in plain.applied_effects if e.effect_id.startswith('sucrose.rite')]

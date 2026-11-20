@@ -365,3 +365,10 @@ def test_battle_swirls_stack_oath():
     out = battle(0, [act('skill'), act('normal'), act('normal'), Wait(frames=30)])
     assert out.completed, out.error
     assert final(out)['oath'] >= 1
+
+
+def test_secret_rite_doubles_cooldown_reduction():
+    r, _ = step(request(team=('sucrose', 'xingqiu'), state=storm(recovery=5)), v.cast_normal_attack(1))
+    assert state(r).recovery == pytest.approx(4)
+    r, _ = step(request(team=('xingqiu',), state=storm(recovery=5)), v.cast_normal_attack(1))
+    assert state(r).recovery == pytest.approx(4.5)

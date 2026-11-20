@@ -14,6 +14,9 @@ from gi_simulator.models.trace import BuffOrigin
 from .definition import (CHARACTER_ID, DEFINITION, BURST_NAME, ABSORB_ELEMENTS, SWIRL_REACTIONS, A1_MASTERY,
                          A1_DURATION, A4_MASTERY_RATIO, A4_DURATION, C6_BONUS, A1_NAME, A4_NAME, C6_NAME,
                          field_frames)
+from gi_simulator.catalog.affiliations import is_hexerei, secret_rite
+from .definition import (RITE_DAMAGE_TYPES, RITE_SKILL_BONUS, RITE_SKILL_DURATION, RITE_BURST_BONUS,
+                         RITE_BURST_DURATION, RITE_C6_BONUS)
 from .models import SucroseState
 
 ID = CHARACTER_ID
@@ -125,7 +128,23 @@ def collect_buffs(request, index):
     if state is None or member is None or cons_of(member) < 6 or not state.field_active or state.field_absorb is None:
         return []
     element = Element[state.field_absorb.upper()]
-    return [buff('c6', name=f'{C6_NAME}·{state.field_absorb}', elemental_damage_bonus={element: C6_BONUS})]
+    bonus = C6_BONUS + (RITE_C6_BONUS if secret_rite(request.party) and is_hexerei(request.party[index].character) else 0)
+    return [buff('c6', name=f'{C6_NAME}·{state.field_absorb}', elemental_damage_bonus={element: bonus})]
+
+
+def rite_effects(request, effects, key):
+    """魔导·秘仪（gcsim）：施放战技为全队、施放爆发为魔女会成员提高普攻、重击、下落、战技与爆发伤害。"""
+    if not secret_rite(request.party):
+        return
+    skill = key == 'skill'
+    bonus, duration = (RITE_SKILL_BONUS, RITE_SKILL_DURATION) if skill else (RITE_BURST_BONUS, RITE_BURST_DURATION)
+    targets = [i for i, m in enumerate(request.party) if skill or is_hexerei(m.character)]
+    for target in targets:
+        effects.applied_effects.append(AppliedEffect(
+            effect_id=f'sucrose.rite_{key}', source_id=ID, target='member', target_index=target, duration=duration,
+            buff=buff('rite', name=f'魔导·秘仪·{"元素战技" if skill else "元素爆发"}', damage_bonus=bonus,
+                      damage_types=list(RITE_DAMAGE_TYPES)), origin=origin('rite')))
+    record_rule('rite', True, '魔导·秘仪：提高伤害', cast=key, targets=targets, bonus=bonus)
 
 
 # ---- 到期 ---------------------------------------------------------------------------------
@@ -168,9 +187,11 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.damages = [DEFINITION.damage(key, DEFINITION.action_level(request, 'combat1'), 'final')]
     elif key == 'skill':
         effects.damages = [DEFINITION.damage('skill', DEFINITION.action_level(request, 'combat2'), 'final')]
+        rite_effects(request, effects, 'skill')
     elif key == 'burst':
         level = DEFINITION.action_level(request, 'combat3')
         state.field_active, state.field_level, state.field_absorb = True, level, None
+        rite_effects(request, effects, 'burst')
         duration = field_frames(cons_of(member)) / 60
         record_rule('field', True, '生成大型风灵', duration=duration)
         state_event(effects, 'field', 'refresh', duration)

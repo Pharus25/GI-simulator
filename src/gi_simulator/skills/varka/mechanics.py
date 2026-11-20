@@ -6,6 +6,7 @@
 from typing import Literal
 
 from enka.enums.gi import Element
+from gi_simulator.catalog.affiliations import secret_rite
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
 from gi_simulator.engine.effects import active_buffs
 from gi_simulator.engine.stats import resolve_combat_stats
@@ -16,7 +17,7 @@ from gi_simulator.models.events import ReactionEvent, StateEvent
 from gi_simulator.models.trace import BuffOrigin
 from .definition import (
     CHARACTER_ID, DEFINITION, CONVERSION_PRIORITY, MODE_DURATION, FOUR_WINDS_COOLDOWN, FOUR_WINDS_CHARGES,
-    FOUR_WINDS_REDUCTION, MAX_REDUCTIONS, BURST_MODE_EXTENSION, AZURE_DEVOUR_HITS, A1_BONUS_PER_1000_ATK,
+    FOUR_WINDS_REDUCTION, RITE_FOUR_WINDS_REDUCTION, MAX_REDUCTIONS, BURST_MODE_EXTENSION, AZURE_DEVOUR_HITS, A1_BONUS_PER_1000_ATK,
     A1_MAX_BONUS, A1_MULTIPLIERS, A4_BONUS_PER_STACK, A4_DURATION, A4_MAX_STACKS, A4_MEMBER_INTERVAL,
     C1_MULTIPLIER, C4_BONUS, C4_DURATION, C6_CRIT_DAMAGE_PER_STACK, C6_WINDOW, A1_NAME, A4_NAME, OATH_NAME,
 )
@@ -126,15 +127,16 @@ def restore_charge(state):
     state.recovery = FOUR_WINDS_COOLDOWN if state.charges < FOUR_WINDS_CHARGES else 0
 
 
-def reduce_recovery(state):
-    """狂飙突进普攻缩短当前恢复（gcsim）：每次 0.5 秒，每次模式至多 15 次，超出剩余时间只完成当前一次。"""
+def reduce_recovery(state, rite=False):
+    """狂飙突进普攻缩短当前恢复（gcsim）：每次 0.5 秒（魔导·秘仪时 1 秒），每次模式至多 15 次，超出剩余时间只完成当前一次。"""
     if state.charges >= FOUR_WINDS_CHARGES or state.reductions >= MAX_REDUCTIONS:
         return
     state.reductions += 1
-    if FOUR_WINDS_REDUCTION >= state.recovery:
+    amount = RITE_FOUR_WINDS_REDUCTION if rite else FOUR_WINDS_REDUCTION
+    if amount >= state.recovery:
         restore_charge(state)
     else:
-        state.recovery -= FOUR_WINDS_REDUCTION
+        state.recovery -= amount
     record_rule('cd_reduction', True, '狂飙突进普攻缩短四风将起冷却', charges=state.charges,
                 recovery=state.recovery, reductions=state.reductions)
 
@@ -353,7 +355,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
                            for k in STORM_ATTACKS[key]]
         if key != 'charged_attack':
             # gcsim 在本段第一次命中时缩短；此处在施放时结算一次。
-            reduce_recovery(state)
+            reduce_recovery(state, secret_rite(request.party))
     elif key in BASIC_ATTACKS:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(k, level, 'final') for k in BASIC_ATTACKS[key]]

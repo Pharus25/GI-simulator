@@ -57,6 +57,14 @@ C4_MAX_REDUCTION = 7
 C4_COUNT_INTERVAL = .1
 C6_BONUS = 20
 
+# 魔导·秘仪（队伍至少两名魔女会成员，见 catalog.affiliations）：本地数据未收录，按 gcsim。
+RITE_DAMAGE_TYPES = ('normal', 'charged', 'plunge', 'skill', 'burst')
+RITE_SKILL_BONUS = 5.71428      # 施放元素战技：全队上述伤害 +5.71428%，15 秒
+RITE_SKILL_DURATION = 15
+RITE_BURST_BONUS = 7.14285      # 施放元素爆发：魔女会成员上述伤害 +7.14285%，20 秒
+RITE_BURST_DURATION = 20
+RITE_C6_BONUS = 8.5714          # 六命：魔女会成员的对应元素伤害加成另 +8.5714%
+
 # 按帧战斗（gcsim）：首跳在施放后 137 帧、之后每 113 帧，持续到 6 秒（二命 8 秒）后 5 帧，即 3 跳（二命 4 跳）；
 # 领域状态保持到最后一跳。吸收检查从第 136 帧起每 18 帧一次，持续期间至多 duration/18 次。
 FIELD_FIRST_TICK = 137
@@ -100,6 +108,9 @@ MECHANISMS = (
     {'id': 'character:sucrose.c6', 'name': C6_NAME, 'phase': 'buffs',
      'condition': '六命，大型风灵发生元素转化', 'effect': '技能持续期间全队对应元素伤害加成 +20%',
      'implementation': 'gi_simulator.skills.sucrose.mechanics:collect_buffs'},
+    {'id': 'character:sucrose.rite', 'name': '魔导·秘仪', 'phase': 'action',
+     'condition': '队伍至少两名魔女会成员（gcsim）', 'effect': '施放战技：全队普攻、重击、下落、战技、爆发伤害 +5.71% 15 秒；施放爆发：魔女会成员 +7.14% 20 秒；六命魔女会成员另 +8.57%',
+     'implementation': 'gi_simulator.skills.sucrose.mechanics:rite_effects'},
     {'id': 'character:sucrose.expire', 'name': '砂糖状态到期', 'phase': 'expiry',
      'condition': '大型风灵结束', 'effect': '清除领域与吸收的元素', 'implementation': 'gi_simulator.skills.sucrose.mechanics:expire_sucrose'},
     {'id': 'character:sucrose.talent_levels', 'name': '命座与队伍天赋等级', 'phase': 'talent_bonus',
