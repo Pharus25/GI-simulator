@@ -1,5 +1,6 @@
 """Read the same mechanism declarations used to generate the reference guide."""
 from collections.abc import Iterable
+from typing import Literal
 
 from gi_simulator.extensions.registry import characters, equipment, resolve
 from gi_simulator.models.base import StrictModel
@@ -15,6 +16,8 @@ class MechanismInfo(StrictModel):
     condition: str
     effect: str
     implementation: str
+    # 'live'：该增益总在命中时读取，任何锁面板都不冻结它（对应 gcsim 在伤害时结算的攻击修正）。
+    snapshot: Literal['frozen', 'live'] = 'frozen'
 
 
 def list_mechanisms(source: str | None = None) -> list[MechanismInfo]:
@@ -57,3 +60,8 @@ def list_mechanisms(source: str | None = None) -> list[MechanismInfo]:
             seen.add(entry.id)
             result.append(entry)
     return result
+
+
+def live_mechanism_ids() -> set[str]:
+    """Mechanisms declared ``snapshot='live'``; stat snapshots keep reading them at hit time."""
+    return {m.id for m in list_mechanisms() if m.snapshot == 'live'}

@@ -20,9 +20,10 @@ def _live_buffs(request, index):
 
 def capture_stat_snapshot(request, index, *, dynamic_mechanisms=()) -> StatSnapshot:
     """冻结第 ``index`` 名队员此刻的进攻属性输入；``dynamic_mechanisms`` 中的机制不冻结，命中时实时读取。"""
+    from gi_simulator.catalog.mechanisms import live_mechanism_ids
     member = request.party[index]
     owner = member.character.id
-    dynamic = list(dynamic_mechanisms)
+    dynamic = sorted({*dynamic_mechanisms, *live_mechanism_ids()})
     entries = []
     for buff in _live_buffs(request, index):
         source, mechanism = buff_source(buff)

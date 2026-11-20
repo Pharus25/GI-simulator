@@ -140,6 +140,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:furina.fanfare',
+        # gcsim 在伤害时结算（攻击修正），锁面板不冻结。
+        'snapshot': 'live',
         'name': '普世欢腾增益',
         'phase': 'buffs',
         'condition': '元素爆发生效期间',

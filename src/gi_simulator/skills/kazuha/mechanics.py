@@ -230,7 +230,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='kazuha.field', source_id=ID, name=BURST_NAME, target='enemy', duration=duration,
             action=DEFINITION.action('field_tick', request.action.level, request.action.level_mode),
-            interval=None))  # 首跳与间隔见 battle_timings.json periods
+            # 首跳与间隔见 battle_timings.json periods；持续伤害与附加元素伤害在初始斩击前一帧锁定面板（gcsim 同）。
+            interval=None, snapshot=True))
         start_c6(state, effects, cons)
     elif key == 'field_tick':
         if not state.field_active:

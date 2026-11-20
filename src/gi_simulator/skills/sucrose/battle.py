@@ -31,7 +31,7 @@ def sample_cast(ctx, execution):
     count = (BURST_DURATION + (C2_EXTENSION if _cons(ctx) >= 2 else 0)) * 60 // ABSORB_INTERVAL
 
     def check(n):
-        present = ctx.aura_elements
+        present = ctx.absorbable_elements
         element = next((e for e in ABSORB_ELEMENTS if e in present), None)
         if (element is not None and absorb_in_place(ctx.state, element)) or not ctx.state.field_active or n + 1 >= count:
             return

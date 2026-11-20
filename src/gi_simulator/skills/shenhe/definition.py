@@ -109,6 +109,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:shenhe.a4_press',
+        # gcsim 在伤害时结算（攻击修正），锁面板不冻结。
+        'snapshot': 'live',
         'name': '缚灵通真法印·点按',
         'phase': 'action',
         'condition': '突破四，点按施放元素战技',
@@ -117,6 +119,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:shenhe.a4_hold',
+        # gcsim 在伤害时结算（攻击修正），锁面板不冻结。
+        'snapshot': 'live',
         'name': '缚灵通真法印·长按',
         'phase': 'action',
         'condition': '突破四，长按施放元素战技',

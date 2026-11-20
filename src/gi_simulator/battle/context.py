@@ -48,6 +48,13 @@ class BattleContext:
         from copy import deepcopy
         return deepcopy(self.__battle.elements.values)
     @property
+    def absorbable_elements(self):
+        """Elements an Elemental-absorption check can pick up from the enemy; Frozen counts as Cryo (gcsim)."""
+        present = set(self.__battle.elements.aura_names())
+        if 'frozen' in present:
+            present.add('cryo')
+        return present
+    @property
     def radiance(self):
         from copy import deepcopy
         return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))

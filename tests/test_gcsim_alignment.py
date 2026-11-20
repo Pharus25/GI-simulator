@@ -66,3 +66,36 @@ def test_endless_waltz_keeps_two_second_cadence_while_refreshed():
     assert out.completed, out.error
     starts = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'passive_tick']
     assert len(starts) >= 2 and all(b - a == 120 for a, b in zip(starts, starts[1:]))
+
+
+def test_frozen_enemy_counts_as_cryo_for_absorption():
+    from types import SimpleNamespace
+    from gi_simulator.battle.context import BattleContext
+    battle = SimpleNamespace(elements=SimpleNamespace(aura_names=lambda: ['frozen']))
+    assert BattleContext(battle, 1, 'character').absorbable_elements == {'frozen', 'cryo'}
+    battle.elements.aura_names = lambda: ['hydro']
+    assert BattleContext(battle, 1, 'character').absorbable_elements == {'hydro'}
+
+
+def test_kazuha_field_ticks_are_snapshotted():
+    out = battle(['kaedeharakazuha'], [act('burst'), Wait(frames=700)])
+    assert out.completed, out.error
+    snapshots = [e for e in out.logs if e.kind == 'stat_snapshot' and e.details.get('effect') == 'kazuha.field']
+    assert [e.frame for e in snapshots] == [81]
+
+
+def test_live_mechanisms_stay_dynamic_in_any_snapshot():
+    from gi_simulator.catalog.mechanisms import live_mechanism_ids
+    assert {'character:shenhe.a4_press', 'character:shenhe.a4_hold', 'character:furina.fanfare',
+            'weapon:starcallerswatch.mirror_bonus'} <= live_mechanism_ids()
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character(k)) for k in ('shenhe', 'kamisatoayaka')],
+        equipment_states={'kamisatoayaka': {'energy': 80}},
+        rotations=[Rotation(steps=[act('skill'), Swap(actor='kamisatoayaka'), Wait(frames=330), act('burst'),
+                                   Wait(frames=500)])],
+        log_mode='full', damage_mode='expected'))
+    assert out.completed, out.error
+    cuts = [e for e in out.logs if e.kind == 'damage' and e.details['skill'] == '神里流·霜灭 · 切割伤害']
+    names = [{u['name'] for u in e.details['buff_usages']} for e in cuts]
+    # 申鹤点按的突破四增伤持续 10 秒：在其结束后的切割不再享受（尽管切割锁定了面板）。
+    assert '缚灵通真法印·点按' in names[0] and '缚灵通真法印·点按' not in names[-1]

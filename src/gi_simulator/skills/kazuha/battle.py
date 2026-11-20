@@ -45,7 +45,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 def check_absorb(ctx, which):
-    present = ctx.aura_elements
+    present = ctx.absorbable_elements
     element = next((e for e in ABSORB_ELEMENTS if e in present), None)
     return element is not None and absorb_in_place(ctx.state, which, element)
 

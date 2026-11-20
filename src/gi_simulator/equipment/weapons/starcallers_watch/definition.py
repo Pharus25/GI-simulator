@@ -34,6 +34,8 @@ MECHANISMS = (
     },
     {
         'id': 'weapon:starcallerswatch.mirror_bonus',
+        # gcsim 在伤害时结算（攻击修正），锁面板不冻结。
+        'snapshot': 'live',
         'name': '照夜之镜增伤',
         'phase': 'collect',
         'condition': '照夜之镜存在，对象为队伍中的当前场上角色',
