@@ -31,6 +31,7 @@ class Execution:
     inputs: dict = field(default_factory=dict)
     remaining: int = 0
     finished: bool = False
+    snapshot: object = None  # StatSnapshot for 锁面板 actions (e.g. a snapshotted periodic tick)
 
 from .adapters import Timeline
 from .context import BattleBindings
@@ -117,7 +118,11 @@ class Battle:
             from gi_simulator.engine.action_log import TraceCollector,trace_scope
             collector=TraceCollector(context=self.world)
             before={k:v.model_dump(mode='json') for k,v in self.world.character_states.items()}
-            with trace_scope(collector):callback()
+            try:
+                with trace_scope(collector):callback()
+            finally:
+                # A stat snapshot belongs to one action execution; never leak it into later callbacks.
+                object.__setattr__(self.world,'stat_snapshot',None)
             for entry in collector.entries:
                 if entry.mechanism_id and entry.status=='triggered':
                     self.log('mechanism',entry.details.get('owner_id'),trace=entry.model_dump(mode='json'))
@@ -140,7 +145,7 @@ class Battle:
         for key,value in dict(action=execution.action,caster_index=self.ids.index(execution.actor),
             hit=execution.command.hit,hit_contexts=None,followup=None,cast_type=None,
             incoming_damage=execution.command.incoming_damage,combat_events=[],
-            character_inputs=dict(execution.inputs),equipment_inputs={}).items():
+            character_inputs=dict(execution.inputs),equipment_inputs={},stat_snapshot=execution.snapshot).items():
             object.__setattr__(w,key,value)
         self.bindings.party('prepare_inputs',execution)
 
@@ -162,7 +167,7 @@ class Battle:
         if adapter.resolve_action is not None: key=adapter.resolve_action(state,key)
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
 
-    def start_action(self,command,template=None,background=False,inputs=None):
+    def start_action(self,command,template=None,background=False,inputs=None,snapshot=None):
         actor=command.actor or self.ids[self.world.active_index]
         if actor not in self.ids: raise ValueError('Action actor does not belong to party')
         if not background and actor!=self.ids[self.world.active_index]:
@@ -194,7 +199,8 @@ class Battle:
         cost=timing.energy_cost or 0
         if self.world.equipment_states[actor].energy<cost:
             raise ValueError(f'{char}.{key}: needs {cost:g} energy, has {self.world.equipment_states[actor].energy:g}')
-        execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {})
+        execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {},
+                            snapshot=snapshot)
         if timing.cooldown_frames:
             self.start_cooldown(actor,cooldown_key,timing)
             self.schedule(self.frame+(timing.cooldown_start_frame or 0),

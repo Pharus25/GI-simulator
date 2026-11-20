@@ -335,3 +335,66 @@ def test_battle_skirk_flash_attacks_spend_quill():
     assert out.completed, out.error
     remaining = out.final_state['characters'][str(ID)]['quill']
     assert int(remaining[str(SKIRK)]) < 5
+
+
+# ---- 锁面板：元素爆发持续伤害 ---------------------------------------------------------------
+
+def test_burst_dot_snapshots_offense_and_keeps_target_side_live():
+    r, result = step(request(), s.cast_burst())
+    period = result.periodic_effects[0]
+    snapshot = period.stat_snapshot
+    assert period.snapshot and snapshot is not None and snapshot.source_id == ID
+    assert 'character:shenhe.a1_field' in snapshot.dynamic_mechanisms
+    assert all(e.origin.mechanism_id not in snapshot.dynamic_mechanisms for e in snapshot.buffs)
+
+    def tick(req):
+        return calculate_action(req.model_copy(deep=True, update={'action': period.action, 'caster_index': 0,
+                                                                  'active_index': 1, 'hit': True})).damages[0]
+    live = tick(r)
+    locked = r.model_copy(deep=True, update={'stat_snapshot': snapshot})
+    assert tick(locked).expected == pytest.approx(live.expected)
+    # 捕获之后才获得的攻击力增益不进入锁定面板；实时计算会吃到。
+    later = Buff(name='later ATK', attack_percent=50)
+    r.party[0].buffs.append(later)
+    locked.party[0].buffs.append(later)
+    assert tick(r).expected > live.expected
+    assert tick(locked).expected == pytest.approx(live.expected)
+    usages = tick(locked).buff_usages
+    assert all(u.timing == 'snapshot' for u in usages if u.origin.source == 'external' and 'ATK' in u.name)
+    # 敌人减抗仍按实时状态。
+    locked.enemy_buffs.append(Buff(name='late shred', resistance_shred=20))
+    assert tick(locked).expected > live.expected
+
+
+def test_stat_snapshot_is_cleared_between_actions():
+    r, result = step(request(), s.cast_burst())
+    r.stat_snapshot = result.periodic_effects[0].stat_snapshot
+    nxt = apply_action_result(r, calculate_action(r.model_copy(update={'action': result.periodic_effects[0].action})))
+    assert nxt.stat_snapshot is None
+
+
+def test_battle_burst_dot_uses_locked_stats():
+    from gi_simulator import load_weapon
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('shenhe'), weapon=load_weapon('calamityqueller')),
+               PartyMember(character=load_character('skirk'))],
+        rotations=[Rotation(steps=[act('skill'), act('burst'), Wait(frames=12 * 60 + 60)])], log_mode='full',
+        equipment_states={ID: {'energy': 80}}))
+    assert out.completed, out.error
+    assert any(e.kind == 'stat_snapshot' and e.actor == ID for e in out.logs)
+    ticks = [e for e in out.logs if e.kind == 'damage' and e.details['skill'] == '神女遣灵真诀 · 持续伤害']
+    # 息灾在后台持续叠层；锁面板后、不触发冰翎的各跳伤害保持一致（冰翎首轮按次数消耗）。
+    groups = {}
+    for e in ticks:
+        names = {u['name'] for u in e.details['buff_usages']}
+        if any(n.startswith('冰翎') for n in names):
+            continue
+        # 突破四增伤为实时增益（KQM 直接增益），按是否生效分组；组内伤害应完全一致。
+        groups.setdefault(any(n.startswith('缚灵通真法印') for n in names), []).append(e.details['expected'])
+    assert sum(map(len, groups.values())) >= 3
+    for values in groups.values():
+        assert max(values) == pytest.approx(min(values))
+    text = out.format_attacks()
+    assert '息灾·圆顿 [锁定快照]' in text
+    # 领域内的突破一按命中时实时判断，不标记为锁定。
+    assert '申鹤 / 大洞弥罗尊法：' in text

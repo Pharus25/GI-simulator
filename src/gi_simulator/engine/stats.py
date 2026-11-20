@@ -62,13 +62,22 @@ def used_buff_values(buff, fields, *, element=None):
 
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                          off_field=False, equipment_state=None, damage_type=None,
-                         usage_fields=None, element=None) -> ResolvedStats:
-    """Collect equipment once and share the same filtered modifiers with logs."""
+                         usage_fields=None, element=None, equipment_snapshot=False) -> ResolvedStats:
+    """Collect equipment once and share the same filtered modifiers with logs.
+
+    ``equipment_snapshot`` marks equipment modifiers as read from a stat snapshot (锁面板) in usages.
+    """
     from gi_simulator.equipment import collect_buffs
     from .effects import active_buffs
-    collected = [*active_buffs(buffs), *collect_buffs(
+    from .action_log import is_snapshot_buff
+    given = list(active_buffs(buffs))
+    equipment = collect_buffs(
         character, weapon=weapon, artifacts=artifacts, off_field=off_field,
-        equipment_state=equipment_state, damage_type=damage_type)]
+        equipment_state=equipment_state, damage_type=damage_type)
+    collected = [*given, *equipment]
+    locked = {id(buff) for buff in given if is_snapshot_buff(buff)}
+    if equipment_snapshot:
+        locked.update(id(buff) for buff in equipment)
     used, usages = [], []
     fields = usage_fields if usage_fields is not None else (
         *BUFF_FIELDS, 'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage')
@@ -89,7 +98,8 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
         if values and source != 'artifact:stats':
             # Artifact main/substats belong to the equipped panel, not passives.
             usages.append(BuffUsage(name=buff.name, origin=origin, recipient_id=character.id,
-                values=values, element=element.name.lower() if element is not None else None))
+                values=values, element=element.name.lower() if element is not None else None,
+                timing='snapshot' if id(buff) in locked else 'dynamic'))
     _explain_collected_buffs(character, collected, damage_type=damage_type,
                              usage_fields=usage_fields, element=element)
     totals = sum_buffs(used, damage_type)

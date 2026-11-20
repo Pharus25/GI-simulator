@@ -129,6 +129,9 @@ def open_burst_field(request, effects, caster, cons, level, base_level):
         duration=duration, action=cast_field_tick(level=base_level, level_mode=request.action.level_mode),
         # 上游只给出持续时间；按帧战斗的首跳与间隔见 battle_timings.json periods。
         interval=None,
+        # 持续伤害锁定面板（KQM）；领域内的突破一、二命，以及突破四的增伤属于 KQM 所说的直接增益，
+        # 不锁定，命中时实时判断。
+        snapshot=True, dynamic_mechanisms=[f'{SOURCE}.{rule}' for rule in ('a1_field', 'c2_field', 'a4_press', 'a4_hold')],
     ))
 
 

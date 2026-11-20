@@ -116,6 +116,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
     resolved = resolve_combat_stats(
         character, request.buffs, weapon=request.weapon, artifacts=request.artifacts,
         equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type, element=skill.element,
+        equipment_snapshot=request.equipment_snapshot,
         usage_fields=None if skill.reaction_damage else [*sorted(scaling_fields(skill.scaling_stat.value)),
             'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred',
             'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage',

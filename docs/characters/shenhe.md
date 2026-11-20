@@ -11,7 +11,7 @@
 | `character:shenhe.quill_expire`<br>冰翎到期 | expiry | 调用方确认冰翎持续时间结束 | 清除所有角色剩余的冰翎次数 | [expire_shenhe](../../src/gi_simulator/skills/shenhe/mechanics.py) |
 | `character:shenhe.a4_press`<br>缚灵通真法印·点按 | action | 突破四，点按施放元素战技 | 全队元素战技与元素爆发伤害提高百分之十五，持续十秒 | [grant_a4](../../src/gi_simulator/skills/shenhe/mechanics.py) |
 | `character:shenhe.a4_hold`<br>缚灵通真法印·长按 | action | 突破四，长按施放元素战技 | 全队普攻、重击与下落攻击伤害提高百分之十五，持续十五秒 | [grant_a4](../../src/gi_simulator/skills/shenhe/mechanics.py) |
-| `character:shenhe.burst_field`<br>箓灵领域 | action | 施放元素爆发 | 领域持续期间降低敌人冰与物理抗性，并安排持续冰元素伤害；二命延长六秒 | [open_burst_field](../../src/gi_simulator/skills/shenhe/mechanics.py) |
+| `character:shenhe.burst_field`<br>箓灵领域 | action | 施放元素爆发 | 领域持续期间降低敌人冰与物理抗性，并安排持续冰元素伤害（锁定施放时的面板；领域增益、突破四增伤与减抗实时读取）；二命延长六秒 | [open_burst_field](../../src/gi_simulator/skills/shenhe/mechanics.py) |
 | `character:shenhe.a1_field`<br>大洞弥罗尊法 | buffs | 突破一，箓灵领域存在，且角色为当前场上角色 | 冰元素伤害加成提高百分之十五 | [collect_buffs](../../src/gi_simulator/skills/shenhe/mechanics.py) |
 | `character:shenhe.c2_field`<br>定蒙 | buffs | 二命，箓灵领域存在，且角色为当前场上角色 | 冰元素伤害的暴击伤害提高百分之十五 | [collect_buffs](../../src/gi_simulator/skills/shenhe/mechanics.py) |
 | `character:shenhe.field_expire`<br>箓灵领域到期 | expiry | 调用方确认领域持续时间结束 | 结束突破一与二命的场上角色增益 | [expire_shenhe](../../src/gi_simulator/skills/shenhe/mechanics.py) |

@@ -108,6 +108,7 @@ def apply_action_result(request: ActionRequest, result) -> ActionRequest:
     updated.cast_type = None
     updated.followup = None
     updated.combat_events = []
+    updated.stat_snapshot = None
     return updated
 
 

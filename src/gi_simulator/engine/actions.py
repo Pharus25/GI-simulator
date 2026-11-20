@@ -59,6 +59,8 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     sync_health(request)
     _dispatch_hook(request, 'finalize_action', effects)
     effects.combat_statuses = collect_party_values(request, 'statuses')
+    from .snapshots import attach_periodic_snapshots
+    attach_periodic_snapshots(request, effects.periodic_effects)
     buff_log.extend(event_log(effects, request))
     result = ActionResult(
         health_states=request.health_states, health_events=health_events,
@@ -133,15 +135,17 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 damage_logs.append(damage_buff_line(skill, damage, index, None, []))
                 observe_reaction_damage(request, caster.character.id, damage, effects)
                 continue
-            damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
+            from .snapshots import member_inputs
+            caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)
+            damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
             damage = calculate_damage(SimulationRequest(
                 modifier_usages=[*effects.damage_modifier_usages, *resolution.modifier_usages],
                 character=caster.character, skill=skill, buffs=[*damage_buffs, *resolution.buffs],
                 constellation=caster.constellation,
                 additive_base_damage=resolution.additive_base_damage,
                 resource_multiplier=effects.resource_multiplier, talent_multiplier=resolution.talent_multiplier,
-                artifacts=caster.artifacts, equipment_state=request.equipment_states.get(caster.character.id),
-                weapon=caster.weapon, off_field=request.caster_index != request.active_index,
+                artifacts=caster.artifacts, equipment_state=caster_state,
+                weapon=caster.weapon, off_field=caster_off_field, equipment_snapshot=snapshotted,
                 enemy=request.enemy, reaction=resolution.reaction,
             ), buff_trace=buff_trace)
             if on_resolved is not None:
@@ -173,7 +177,8 @@ def _resolve_healing_phase(request, effects, caster):
     health_changes = []
     healing_phase = HealingPhase()
     _dispatch_hook(request, 'prepare_healing', healing_phase, effects)
-    caster_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index)]
+    from .snapshots import member_inputs
+    caster_buffs, caster_state, caster_off_field, _ = member_inputs(request, request.caster_index)
     for effect in effects.healings:
         targets = range(len(request.party)) if effect.target == 'party' else [
             request.active_index if effect.target == 'active' else request.caster_index]
@@ -183,9 +188,9 @@ def _resolve_healing_phase(request, effects, caster):
                 caster=caster.character, target=target.character, healing=effect.healing, scaling_owner=effect.scaling_owner,
                 caster_artifacts=caster.artifacts, target_artifacts=target.artifacts,
                 caster_weapon=caster.weapon, target_weapon=target.weapon,
-                caster_equipment_state=request.equipment_states.get(caster.character.id),
+                caster_equipment_state=caster_state,
                 target_equipment_state=request.equipment_states.get(target.character.id),
-                caster_off_field=request.caster_index != request.active_index,
+                caster_off_field=caster_off_field,
                 target_off_field=index != request.active_index,
                 caster_buffs=caster_buffs, target_buffs=[*active_buffs(target.buffs), *collect_character_buffs(request,index)],
             ), trace=healing_traces)

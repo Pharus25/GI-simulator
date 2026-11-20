@@ -29,6 +29,7 @@ class SimulationRequest(StrictModel):
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
     off_field: bool = False
+    equipment_snapshot: bool = False  # equipment_state/off_field 来自锁面板记录（仅影响明细标注）
     skill: Skill  # 本次计算的技能或伤害段
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性

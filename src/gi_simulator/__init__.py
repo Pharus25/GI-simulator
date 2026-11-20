@@ -36,7 +36,7 @@ from gi_simulator.models import (
     Buff, DamageBreakdown, DamageResult, Element, Enemy, Reaction,
     ScalingStat, SimulationRequest, Skill,
     Healing, HealingRequest, HealingResult, ActionRequest, ActionResult, AppliedEffect,
-    PartyMember, PeriodicEffect, SkillAction,
+    PartyMember, PeriodicEffect, SkillAction, StatSnapshot,
     ArtifactBuild, ArtifactPiece,
     WeaponBuild,
 )
@@ -125,6 +125,7 @@ __all__ = [
     'AppliedEffect',
     'PartyMember',
     'PeriodicEffect',
+    'StatSnapshot',
     'SkillAction',
     'SkirkState',
     'EquipmentState',

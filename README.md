@@ -261,7 +261,7 @@ request = apply_action_result(request, next_result)
 
 `hit=False` 跳过伤害命中，但不一定取消施放效果或治疗。多段动作可通过 `hit_contexts=[HitContext(hit=True), HitContext(hit=False)]` 指定每段命中，列表长度必须匹配伤害段数；具体角色的额外触发字段见角色文档。
 
-持续效果由 `periodic_effects` 提供后续动作、时长和可能的间隔；调用方在相应时间执行 `effect.action`。`interval=None` 表示没有提供间隔，不能据此计算自动攻击频率。动作结果的 `followups` 如需执行，应逐项使用 `make_followup_request()` 构造请求，并在每次执行后应用结果；它不会自动执行追加攻击。
+持续效果由 `periodic_effects` 提供后续动作、时长和可能的间隔；调用方在相应时间执行 `effect.action`。`effect.snapshot=True` 表示锁面板：结果里已附带施放时冻结的 `effect.stat_snapshot`，执行每次 tick 时把它赋给 `request.stat_snapshot`；`apply_action_result()` 会清除这个字段，规则见 [BATTLE.md](BATTLE.md#运行和结算顺序)。`interval=None` 表示没有提供间隔，不能据此计算自动攻击频率。动作结果的 `followups` 如需执行，应逐项使用 `make_followup_request()` 构造请求，并在每次执行后应用结果；它不会自动执行追加攻击。
 
 ## 5. 命座、天赋等级与说明数据
 

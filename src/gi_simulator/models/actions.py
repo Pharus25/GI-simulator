@@ -94,6 +94,26 @@ class PartyMember(StrictModel):
         return self
 
 
+class SnapshotBuff(StrictModel):
+    """One caster-side modifier frozen by a stat snapshot, with the provider it had when captured."""
+    buff: Buff
+    origin: BuffOrigin = Field(default_factory=lambda: BuffOrigin(source='external'))
+
+
+class StatSnapshot(StrictModel):
+    """锁面板：技能开始时冻结的施法者进攻属性输入（角色、队伍、装备增益与装备状态）。
+
+    使用时，该角色自身的属性读取（伤害、直接月/星反应、按其面板计算的附加伤害与治疗）都改用这份记录；
+    敌人减抗、减防仍按实时状态，命中级条件增益（如冰风迷途的勇士、粉碎之冰）仍在命中时判断。
+    """
+    source_id: CharacterId
+    buffs: list[SnapshotBuff] = Field(default_factory=list)
+    equipment_state: EquipmentState = Field(default_factory=EquipmentState)
+    off_field: bool = False
+    # Mechanism ids that are never frozen; they are read live at each hit (for example a field buff).
+    dynamic_mechanisms: list[str] = Field(default_factory=list)
+
+
 class FollowupAction(StrictModel):
     source_id: CharacterId
     skill: Skill
@@ -125,6 +145,9 @@ class ActionRequest(StrictModel):
     reaction: HitReaction | None = None
     # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
     elemental_resonance: bool = True
+    # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
+    # cleared by apply_action_result.
+    stat_snapshot: StatSnapshot | None = None
 
     @model_validator(mode='after')
     def validate_context(self):
@@ -150,6 +173,8 @@ class ActionRequest(StrictModel):
         if not 0 <= self.caster_index < len(self.party) or not 0 <= self.active_index < len(self.party):
             raise ValueError('Caster and active indices must refer to party members')
         ids = [member.character.id for member in self.party]
+        if self.stat_snapshot is not None and self.stat_snapshot.source_id not in ids:
+            raise ValueError('Stat snapshot source must belong to the party')
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
         for event in self.combat_events:
@@ -247,6 +272,12 @@ class PeriodicEffect(StrictModel):
     interval_multiplier: float = Field(default=1, gt=0, allow_inf_nan=False)
     interval: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     action: SkillAction
+    # True: ticks use the caster's stats frozen when the effect starts (锁面板). The engine fills
+    # stat_snapshot; explicit callers pass it as ActionRequest.stat_snapshot when running a tick.
+    snapshot: bool = False
+    stat_snapshot: StatSnapshot | None = None
+    # With snapshot=True: mechanism ids that stay live instead of being frozen.
+    dynamic_mechanisms: list[str] = Field(default_factory=list)
 
 
 class ActionEffects(StrictModel):

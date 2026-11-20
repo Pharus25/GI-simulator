@@ -89,13 +89,20 @@ class Timeline:
         previous = b.periods.get(identity)
         if b.bindings.handle(owner, 'refresh_period', effect, previous): return
         version = b.version(identity)
-        period = dict(end=end, version=version, anchor=anchor, first=first, interval=interval)
+        snapshot = effect.stat_snapshot
+        if effect.snapshot and snapshot is None:
+            # 锁面板：持续效果开始时冻结来源角色的进攻属性，之后每次结算都使用这份记录。
+            from gi_simulator.engine.snapshots import capture_stat_snapshot
+            snapshot = capture_stat_snapshot(b.world, b.ids.index(owner), dynamic_mechanisms=effect.dynamic_mechanisms)
+            b.log('stat_snapshot', owner, effect=key, buffs=[entry.buff.name for entry in snapshot.buffs],
+                  off_field=snapshot.off_field)
+        period = dict(end=end, version=version, anchor=anchor, first=first, interval=interval, snapshot=snapshot)
         b.periods[identity] = period
         b.log('summon', owner, effect=key, first_frame=math.ceil(anchor + first), interval=interval, end_frame=end)
         def tick(n):
             if b.versions.get(identity) != version or b.frame >= period['end']: return
             if not b.bindings.allow_tick(owner, effect): return
-            b.start_action(ActionCommand(actor=owner, action=effect.action), background=True)
+            b.start_action(ActionCommand(actor=owner, action=effect.action), background=True, snapshot=period['snapshot'])
             next_frame = math.ceil(Fraction(str(anchor)) + Fraction(str(first)) + (n + 1) * Fraction(str(interval)))
             if count is None or n + 1 < count: b.schedule(next_frame, lambda: tick(n + 1))
         b.schedule(anchor + first, lambda: tick(0))

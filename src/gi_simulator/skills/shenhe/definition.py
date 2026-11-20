@@ -127,7 +127,7 @@ MECHANISMS = (
         'name': '箓灵领域',
         'phase': 'action',
         'condition': '施放元素爆发',
-        'effect': '领域持续期间降低敌人冰与物理抗性，并安排持续冰元素伤害；二命延长六秒',
+        'effect': '领域持续期间降低敌人冰与物理抗性，并安排持续冰元素伤害（锁定施放时的面板；领域增益、突破四增伤与减抗实时读取）；二命延长六秒',
         'implementation': 'gi_simulator.skills.shenhe.mechanics:open_burst_field',
     },
     {

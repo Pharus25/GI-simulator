@@ -16,6 +16,8 @@ class TraceCollector:
         self.mode = mode
         self.entries: list[TraceEntry] = []
         self.buff_sources: dict[int, tuple[Any, str, str | None, int | None]] = {}
+        # Buffs read from a stat snapshot (锁面板); keyed by id with the object kept alive.
+        self.snapshot_buffs: dict[int, Any] = {}
         members = getattr(context, 'party', None)
         characters = [member.character for member in members] if members is not None else []
         self.party = [character.name for character in characters] if members is not None else None
@@ -159,7 +161,22 @@ def copy_buff_source(original, copied):
     source, mechanism_id = buff_source(original)
     if source != 'external':
         register_buff_source(copied, source, mechanism_id, owner_id=buff_owner(original))
+    if is_snapshot_buff(original):
+        mark_snapshot_buff(copied)
     return copied
+
+
+def mark_snapshot_buff(buff):
+    """Record that this exact object comes from a stat snapshot, so its usage is shown as locked."""
+    collector = _context.get()[0]
+    if collector is not None:
+        collector.snapshot_buffs[id(buff)] = buff
+    return buff
+
+
+def is_snapshot_buff(buff):
+    collector = _context.get()[0]
+    return collector is not None and collector.snapshot_buffs.get(id(buff)) is buff
 
 
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
