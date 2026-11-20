@@ -78,6 +78,16 @@ def test_mistsplitter_conditions():
     assert not effect(expire_mistsplitter(r, 'vesna', 'burst'), VESNA, 'weapon:mistsplitterreforged').burst
 
 
+
+def test_mistsplitter_energy_stack_for_characters_without_energy():
+    # 丝柯克没有元素能量（能量恒为 0），常驻“能量低于 100%”这一层（gcsim 同）。
+    r = ActionRequest(action=vesna.cast_skill(), caster_index=1, active_index=1, party=[
+        PartyMember(character=load_character('skirk'), weapon=load_weapon('mistsplitterreforged')),
+        PartyMember(character=load_character('vesna'))])
+    bonus = next(b.elemental_damage_bonus[Element.CRYO] for b in collect_member_buffs(r, 0)
+                 if b.name.startswith('雾切之回光·'))
+    assert bonus == pytest.approx(.08)
+
 # ---- 灰河渡手 -------------------------------------------------------------------------------
 
 @pytest.mark.parametrize('refinement', range(1, 6))

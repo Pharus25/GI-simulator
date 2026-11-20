@@ -23,7 +23,7 @@ MECHANISMS = (
      'condition': '装备即生效', 'effect': '所有元素伤害加成按精炼提升',
      'implementation': 'gi_simulator.equipment.weapons.mistsplitter_reforged.mechanics:collect_passive_buffs'},
     {'id': 'weapon:mistsplitterreforged.emblem', 'name': EMBLEM_NAME, 'phase': 'collect',
-     'condition': '普攻（含重击，gcsim）造成元素伤害后 5 秒、在场施放元素爆发后 10 秒、元素能量未满（需提供当前能量）各计一层',
+     'condition': '普攻（含重击，gcsim）造成元素伤害后 5 秒、在场施放元素爆发后 10 秒、元素能量未满（需提供当前能量；无元素能量的角色常驻此层，gcsim）各计一层',
      'effect': '按层数获得自身元素类型的伤害加成',
      'implementation': 'gi_simulator.equipment.weapons.mistsplitter_reforged.mechanics:collect_passive_buffs'},
     {'id': 'weapon:mistsplitterreforged.expiry', 'name': '巴印结束', 'phase': 'expiry',

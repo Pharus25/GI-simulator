@@ -13,9 +13,13 @@ from .definition import SOURCE, KEY, EMBLEM_NAME, NORMAL_DURATION, BURST_DURATIO
 def energy_not_full(context):
     from gi_simulator.extensions.registry import character_registration
     try:
-        maximum = character_registration(context.character.id).energy_max
+        registration = character_registration(context.character.id)
     except ValueError:
-        maximum = None
+        registration = None
+    if registration is not None and registration.energy_resource == 'none':
+        # 没有元素能量的角色（如丝柯克，能量恒为 0）视为“能量低于 100%”，常驻这一层（gcsim 同）。
+        return True
+    maximum = registration.energy_max if registration is not None else None
     if not maximum:
         observe(SOURCE, 'emblem', owner_id=context.character.id, reason='energy_max_unknown')
         return False
