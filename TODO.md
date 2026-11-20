@@ -54,7 +54,7 @@
 
 ### 武器
 
-- [ ] 漩流颂歌 `hymnofthemaelstrom`
+- [x] 漩流颂歌 `hymnofthemaelstrom`（2026-11-20）
 - [ ] 蝶变 `beyondthechrysalis`
 - [ ] 超越之匙 `ateaspoonoftranscendence`
 - [ ] 星鹫赤羽 `astralvulturescrimsonplumage`

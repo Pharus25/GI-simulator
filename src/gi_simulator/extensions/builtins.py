@@ -380,3 +380,13 @@ def install():
         state_model='gi_simulator.skills.sucrose.models:SucroseState',
         battle_adapter_loader='gi_simulator.skills.sucrose.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='hymnofthemaelstrom', identity=14524,
+        metadata=WeaponMetadata("漩流颂歌", 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.mechanics:HymnOfTheMaelstrom',
+        passive_validator='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.models:HymnOfTheMaelstromState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.battle:battle_adapter',
+    ))
