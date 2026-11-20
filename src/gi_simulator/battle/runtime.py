@@ -292,10 +292,12 @@ class Battle:
             resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
             if resolution.skill.reaction_damage is not None:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
+        def resolved(i,skill,damage,context):
+            # Only landed hits reach here (_resolve_damage_phase skips misses).
+            self.timeline.resolved(execution,i,skill,damage,context)
+            self.attack_energy.observe(execution.actor,skill)
         damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
-            on_prepared=prepare,
-            on_resolved=lambda i,s,d,c:(self.timeline.resolved(execution,i,s,d,c),
-                                        c.hit and self.attack_energy.observe(execution.actor,s)))
+            on_prepared=prepare,on_resolved=resolved)
         if not contexts[index].hit: self.log('miss',execution.actor,hit=index)
         self.bindings.party('after_hit',execution)
         self.drain(execution)
