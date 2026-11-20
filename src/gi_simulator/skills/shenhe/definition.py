@@ -71,8 +71,9 @@ C2_CRYO_CRIT_DAMAGE = 15
 C4_BONUS_PER_STACK = 5
 C4_MAX_STACKS = 50
 C4_DURATION = 60
-# 按帧战斗：领域每次持续伤害的数量。gcsim 在 12 秒内安排 6 组、每组 2 次（二命再加 3 组）；
-# 本项目使用均匀间隔（battle_timings.json 的 periods['shenhe.burst_field']）近似。
+# 按帧战斗：领域每次持续伤害的数量。gcsim 从爆发第 47 帧起安排 6 组、每组 2 次（二命再加 3 组），
+# 首跳在施放后 47 + 82 = 129 帧，第 12 跳在 748 帧；本项目用首跳 129 帧、均匀间隔 619 / 11 帧
+# （battle_timings.json 的 periods['shenhe.burst_field']）近似，首末跳与 gcsim 对齐。
 BURST_TICKS = 12
 C2_EXTRA_TICKS = 6
 
