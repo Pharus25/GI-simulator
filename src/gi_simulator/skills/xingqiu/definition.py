@@ -66,6 +66,12 @@ C6_WAVE_PATTERN = (2, 3, 5)
 # 按帧战斗（gcsim）：当前场上角色开始普通攻击时触发，每 60 帧至多一次；持续普攻期间每 60 帧再触发；剑雨在 20 帧后命中。
 WAVE_GATE_FRAMES = 60
 WAVE_HIT_FRAME = 20
+# 按帧战斗（gcsim）：雨帘剑环绕对附近敌人施加 1U 水元素（无伤害、无附着冷却），每 135 帧一次；
+# 战技后第 44 帧、爆发后（环绕未生效时）第 19 帧首次施加。战技持续 15 秒，爆发按虹剑势时长重新设定结束时间。
+ORBITAL_UNITS = 1
+ORBITAL_INTERVAL_FRAMES = 135
+ORBITAL_SKILL_DELAY_FRAMES = 44
+ORBITAL_BURST_DELAY_FRAMES = 19
 
 
 MECHANISMS = (
@@ -76,6 +82,14 @@ MECHANISMS = (
         'condition': '施放元素战技，或施放元素爆发',
         'effect': '生成最大数量的雨帘剑（一命多一柄）；之后的施放重新设定持续时间',
         'implementation': 'gi_simulator.skills.xingqiu.mechanics:summon_rain_swords',
+    },
+    {
+        'id': 'character:xingqiu.orbital',
+        'name': '雨帘剑环绕',
+        'phase': 'battle',
+        'condition': '按帧战斗中施放元素战技或元素爆发，环绕持续期间（战技十五秒，爆发为虹剑势时长）',
+        'effect': '每 135 帧对敌人施加一次 1U 水元素，不造成伤害、不受附着冷却限制（gcsim）；首次在战技后 44 帧或爆发后 19 帧',
+        'implementation': 'gi_simulator.skills.xingqiu.battle:start_orbital',
     },
     {
         'id': 'character:xingqiu.rain_sword_shatter',

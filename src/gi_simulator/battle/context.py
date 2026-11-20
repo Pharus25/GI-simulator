@@ -65,6 +65,11 @@ class BattleContext:
         self.__battle.schedule(frame, callback, priority=priority)
     def log(self, kind, **details): self.__battle.log(kind, self.owner, **details)
     def assume(self, message): self.__battle.assume(message)
+    def apply_element(self, element, units):
+        """无伤害的元素附着（如雨帘剑环绕）：走与反应产物相同的附着与反应流程，来源记为持有者。"""
+        b = self.__battle
+        b.elements.apply_secondary(element, units, self.owner, b.frame)
+
     def particles(self, count, element, delay=None):
         from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
         self.__battle.particles(self.owner, count, element, DEFAULT_PARTICLE_DELAY_FRAMES if delay is None else delay)

@@ -7,6 +7,7 @@
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
 | `character:xingqiu.rain_screen`<br>雨帘剑 | action | 施放元素战技，或施放元素爆发 | 生成最大数量的雨帘剑（一命多一柄）；之后的施放重新设定持续时间 | [summon_rain_swords](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
+| `character:xingqiu.orbital`<br>雨帘剑环绕 | battle | 按帧战斗中施放元素战技或元素爆发，环绕持续期间（战技十五秒，爆发为虹剑势时长） | 每 135 帧对敌人施加一次 1U 水元素，不造成伤害、不受附着冷却限制（gcsim）；首次在战技后 44 帧或爆发后 19 帧 | [start_orbital](../../src/gi_simulator/skills/xingqiu/battle.py) |
 | `character:xingqiu.rain_sword_shatter`<br>雨帘剑破碎 | finalize_action | 当前场上角色本次动作受到伤害且有雨帘剑 | 按技能减伤比例与水伤加成换算的额外减伤（至多百分之二十四）降低受到的伤害；虹剑势期间数量维持不变，否则破碎一柄 | [shatter_rain_sword](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.a1_heal`<br>生水要诀 | action | 突破一，雨帘剑受击破碎或持续时间结束（每柄一次） | 基于行秋生命值上限的百分之六治疗当前场上角色 | [build_effects](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.rain_screen_expire`<br>雨帘剑到期 | expiry | 雨帘剑持续时间结束 | 移除剩余雨帘剑，按剩余柄数安排突破一治疗 | [expire_xingqiu](../../src/gi_simulator/skills/xingqiu/mechanics.py) |

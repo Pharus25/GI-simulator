@@ -269,3 +269,40 @@ def test_battle_sword_rain_ticker_stops_outside_normal_attacks():
     waves = sorted({e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN})
     # 冲刺打断普攻状态后不再召唤；等待期间同样不召唤。
     assert waves and waves[0] == start + 20 and all(f - 20 < dash for f in waves)
+
+
+# ---- 雨帘剑环绕：按帧战斗中的水元素附着 ------------------------------------------------------
+
+def orbital_frames(out):
+    return [e.frame for e in out.logs if e.kind == 'aura' and e.details.get('secondary')
+            and e.details['element'] == 'hydro' and e.actor == 10000025]
+
+
+def test_battle_orbital_applies_hydro_on_gcsim_schedule():
+    out = battle(0, [act('skill'), Wait(frames=200), act('burst'), Wait(frames=1200)])
+    assert out.completed, out.error
+    frames = orbital_frames(out)
+    burst = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    # 战技后 44 帧首次，之后每 135 帧；爆发只重新设定结束时间（施放后 15 秒），不重新起算。
+    assert frames[:3] == [44, 179, 314]
+    assert all(b - a == 135 for a, b in zip(frames, frames[1:]))
+    assert frames[-1] < burst + 15 * 60 <= frames[-1] + 135
+    # 只附着，不产生伤害记录。
+    assert not any(e.kind == 'damage' and e.frame in frames and e.actor == 10000025 and e.details['amount'] == 0
+                   for e in out.logs)
+    assert any('Rain Screen orbital' in a for a in out.assumptions)
+
+
+def test_battle_orbital_starts_after_burst_and_reacts():
+    out = battle(0, [act('burst'), Wait(frames=60)])
+    assert out.completed, out.error
+    burst = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    assert orbital_frames(out)[0] == burst + 19
+    # 冰元素附着上的环绕水元素触发冻结（爆发本身无水元素命中），来源记为行秋。
+    r = BattleRequest(party=[PartyMember(character=load_character('xingqiu')), PartyMember(character=load_character('shenhe'))],
+                      rotations=[Rotation(steps=[Swap(actor='shenhe'), act('skill'), Swap(actor='xingqiu'),
+                                                 act('burst'), Wait(frames=60)])], log_mode='full')
+    out = simulate_battle(r)
+    assert out.completed, out.error
+    assert any(e.kind == 'reaction' and e.details['reaction'] == 'freeze' and e.actor == 10000025
+               and e.frame in orbital_frames(out) for e in out.logs)

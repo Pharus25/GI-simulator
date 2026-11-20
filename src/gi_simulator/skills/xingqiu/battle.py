@@ -2,7 +2,7 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.watchers import watch_normal_attacks
 from gi_simulator.models.constellations import constellation_level
-from .definition import WAVE_GATE_FRAMES, WAVE_HIT_FRAME
+from .definition import WAVE_GATE_FRAMES, WAVE_HIT_FRAME, ORBITAL_UNITS, ORBITAL_INTERVAL_FRAMES
 from .mechanics import EXPIRY_KEYS, expire_in_place, wave_size
 
 
@@ -28,9 +28,34 @@ def heal(ctx, count):
         ctx.schedule(ctx.frame, lambda: ctx.state.pending_heals and ctx.start_action('rain_sword_heal'))
 
 
-def state_event(ctx, event):
+def start_orbital(ctx, event, clock):
+    """雨帘剑环绕（gcsim applyOrbital）：重新设定结束时间；未在环绕中时，按事件给定的帧数开始施加水元素。"""
+    from .mechanics import record_rule
+    clock['end'] = ctx.frame + round(event.duration * 60)
+    if clock.get('active'):
+        return
+    clock['active'] = True
+    version = ctx.version('orbital')
+    ctx.assume('Xingqiu Rain Screen orbital applies 1U Hydro every 135 frames; the enemy is assumed in range (gcsim).')
+
+    def tick():
+        if not ctx.current('orbital', version):
+            return
+        if ctx.frame >= clock['end']:
+            clock['active'] = False
+            return
+        ctx.apply_element('hydro', ORBITAL_UNITS)
+        record_rule('orbital', True, '雨帘剑环绕施加水元素', units=ORBITAL_UNITS)
+        ctx.schedule(ctx.frame + ORBITAL_INTERVAL_FRAMES, tick)
+    ctx.schedule(ctx.frame + int(event.amount or 0), tick)
+
+
+def state_event(ctx, event, clock):
     if event.key == 'xingqiu.rain_heal' and event.operation == 'activate':
         heal(ctx, int(event.amount or 1))
+        return True
+    if event.key == 'xingqiu.orbital' and event.operation == 'refresh':
+        start_orbital(ctx, event, clock)
         return True
     return False
 
@@ -44,5 +69,6 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
+    clock = {}  # 每场战斗一份：环绕结束帧与是否正在施加
     return BattleAdapter(normal_count=5, adjust_timing=adjust_timing, prepare_inputs=prepare_inputs,
-                         state_event=state_event, expire_state=expire_state)
+                         state_event=lambda ctx, event: state_event(ctx, event, clock), expire_state=expire_state)

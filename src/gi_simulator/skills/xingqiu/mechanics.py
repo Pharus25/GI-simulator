@@ -2,6 +2,8 @@
 
 规则来源：genshin-db ChineseSimplified/talents/xingqiu.json、constellations/xingqiu.json。
 雨帘剑只在动作带有 ``incoming_damage`` 时受击破碎；不模拟雨帘剑对自身施加的水元素附着。
+雨帘剑环绕对敌人的水元素附着由按帧战斗处理：战技、爆发发出 ``xingqiu.orbital`` 状态事件（duration 为持续秒数、
+amount 为首次施加的帧数），显式动作接口只描述它，不自动施加。
 突破一：上游未说明结束时是否每柄各治疗一次，gcsim 未实现；按每柄一次处理（未查到，使用默认值）。
 """
 from enka.enums.gi import Element
@@ -13,6 +15,7 @@ from gi_simulator.models.healing import Healing
 from gi_simulator.models.trace import BuffOrigin
 from .buffs import a4_hydro, c2_shred
 from .definition import (CHARACTER_ID, DEFINITION, A1_NAME, RAIN_SWORDS, C1_EXTRA_SWORDS, HYDRO_TO_REDUCTION,
+                         ORBITAL_SKILL_DELAY_FRAMES, ORBITAL_BURST_DELAY_FRAMES,
                          MAX_EXTRA_REDUCTION, A1_HEAL_HP_PERCENT, C2_DURATION_EXTENSION, C2_HYDRO_SHRED,
                          C2_SHRED_DURATION, C4_SKILL_MULTIPLIER, C6_ENERGY, WAVE_PATTERN, C6_WAVE_PATTERN)
 from .models import XingqiuState
@@ -126,6 +129,7 @@ def start_stance(state, effects, level, cons):
     record_rule('burst_stance', True, '展开虹剑势', duration=duration)
     state_event(effects, 'stance', 'refresh', duration)
     summon_rain_swords(state, effects, cons, duration)
+    state_event(effects, 'orbital', 'refresh', duration, amount=ORBITAL_BURST_DELAY_FRAMES)
 
 
 def apply_c4(request, resolution, context, effects):
@@ -216,7 +220,9 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat2')
         state.skill_level = level
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in ('skill_hit_1', 'skill_hit_2')]
-        summon_rain_swords(state, effects, cons, DEFINITION.named_parameter('rain_screen_duration', level))
+        duration = DEFINITION.named_parameter('rain_screen_duration', level)
+        summon_rain_swords(state, effects, cons, duration)
+        state_event(effects, 'orbital', 'refresh', duration, amount=ORBITAL_SKILL_DELAY_FRAMES)
     elif key == 'burst':
         start_stance(state, effects, DEFINITION.action_level(request, 'combat3'), cons)
     elif key == 'sword_rain':
