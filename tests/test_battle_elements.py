@@ -204,7 +204,8 @@ def test_icd_group_isolated_by_actor():
 
 @pytest.mark.parametrize('blunt', [False, True])
 def test_frozen_pyro_resolves_shatter_before_melt(blunt):
-    steps = [elemental_hit('hydro'), elemental_hit('cryo'), elemental_hit('pyro', blunt=blunt)]
+    # 冰附着上施加较少的水：冻结之下保留原冰附着的剩余量，钝击火先碎冰再与剩余冰融化。
+    steps = [elemental_hit('cryo'), elemental_hit('hydro', aura_units=.5), elemental_hit('pyro', blunt=blunt)]
     battle = Battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
     out = battle.run()
     assert out.completed, out.error
@@ -212,6 +213,17 @@ def test_frozen_pyro_resolves_shatter_before_melt(blunt):
     assert reactions == (['freeze', 'shatter', 'melt'] if blunt else ['freeze', 'melt'])
     assert (battle.ids[0], 'pyro') in battle.elements.icd
     assert out.final_state['frozen_until'] == 0
+
+
+def test_freeze_discards_trigger_excess_but_keeps_origin_aura():
+    # KQM Evidence「Simultaneous Hydro/Frozen Application」：1U 冰 → 2U 水只冻结；2U 水 → 1U 冰冻结并保留水。
+    def auras(first, second):
+        out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=[
+            elemental_hit(first[0], aura_units=first[1]), elemental_hit(second[0], aura_units=second[1])])]))
+        assert out.completed, out.error
+        return set(out.final_state['aura']), out.final_state['frozen_until'] > 0
+    assert auras(('cryo', 1), ('hydro', 2)) == (set(), True)
+    assert auras(('hydro', 2), ('cryo', 1)) == ({'hydro'}, True)
 
 
 @pytest.mark.parametrize('mode', ['zero', 'icd', 'miss', 'immune'])

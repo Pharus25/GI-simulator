@@ -243,7 +243,9 @@ class Aura:
                         self.frozen_source_units[source] = max(self.frozen_source_units.get(source, 0), 2 * used)
                     self.frozen_contributors = set(self.frozen_source_units)
                 remaining -= used
-                preserve_trigger = True
+                # KQM（Simultaneous Hydro/Frozen Application）：1U 冰附着上施加 2U 水只得到冻结；
+                # 共存于冻结之下的是原附着的剩余量，触发元素的剩余量不留作附着（gcsim 同）。
+                preserve_trigger = False
                 continue
             remaining -= used / factor
             # Reactions consume excess trigger without leaving ordinary aura.
