@@ -139,6 +139,8 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         if buff_trace is not None:
             buff_trace.extend(resolved.buffs)
         return calculate_reaction_damage(direct)
+    if skill.fixed_damage is not None:
+        return _fixed_damage_result(request, skill, buff_totals, stats, resolved, buff_trace)
     reaction_mods = modifier_totals(buff_totals.get('reaction_modifiers', []), request.reaction, 'direct', skill.element)
     additive = 0.
     if request.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
@@ -210,6 +212,30 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
             damage_bonus_multiplier=damage_bonus,
             reaction_multiplier=reaction,
             defense_multiplier=defense,
+            resistance_multiplier=resistance,
+        ),
+    )
+
+
+def _fixed_damage_result(request, skill, buff_totals, stats, resolved, buff_trace):
+    """固定伤害：只乘敌人抗性区（含减抗），不计防御、增伤、增幅反应与暴击。"""
+    effective_resistance = (
+        request.enemy.resistance_for(skill.element) - buff_totals.get("resistance_shred", 0.0)
+        - buff_totals.get("elemental_resistance_shred", {}).get(skill.element, 0.0)
+    )
+    resistance = _resistance_multiplier(effective_resistance)
+    amount = skill.fixed_damage * resistance
+    emit_trace('damage_resolved', str(request.character.id), skill=skill.name, non_critical=amount, critical=amount,
+               expected=amount, raw_damage=skill.fixed_damage, resistance=resistance, fixed=True)
+    if buff_trace is not None:
+        buff_trace.extend(resolved.buffs)
+    shred = {'resistance_shred', 'elemental_resistance_shred'}
+    return DamageResult(
+        buff_usages=[u for u in resolved.buff_usages if shred & set(u.values)],
+        non_critical=amount, critical=amount, expected=amount, effective_crit_rate=0, effective_crit_damage=0,
+        breakdown=DamageBreakdown(
+            additive_base_damage=skill.fixed_damage, scaling_stat=skill.scaling_stat, scaling_stat_value=0,
+            skill_multiplier=0, damage_bonus_multiplier=1, reaction_multiplier=1, defense_multiplier=1,
             resistance_multiplier=resistance,
         ),
     )

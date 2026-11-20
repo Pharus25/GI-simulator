@@ -97,9 +97,9 @@
 
 ### 圣遗物
 
-- [ ] 海染砗磲 `oceanhuedclam`
-- [ ] 炽烈的炎之魔女 `crimsonwitchofflames`
-- [ ] 角斗士的终幕礼 `gladiatorsfinale`
+- [x] 海染砗磲 `oceanhuedclam`（2026-11-21）
+- [x] 炽烈的炎之魔女 `crimsonwitchofflames`（2026-11-21）
+- [x] 角斗士的终幕礼 `gladiatorsfinale`（2026-11-21）
 
 ### gcsim 对照
 

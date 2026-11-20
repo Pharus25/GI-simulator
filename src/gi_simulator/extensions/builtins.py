@@ -626,3 +626,31 @@ def install():
         state_model='gi_simulator.equipment.weapons.skyward_blade.models:SkywardBladeState',
         battle_adapter_loader='gi_simulator.equipment.weapons.skyward_blade.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='gladiatorsfinale', identity=15001,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.gladiators_finale.mechanics:GladiatorsFinale',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.gladiators_finale.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.gladiators_finale.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.gladiators_finale.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='crimsonwitchofflames', identity=15006,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.crimson_witch.mechanics:CrimsonWitch',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.crimson_witch.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.crimson_witch.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.crimson_witch.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.crimson_witch.models:CrimsonWitchState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.crimson_witch.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='oceanhuedclam', identity=15022,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.mechanics:OceanHuedClam',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.ocean_hued_clam.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.ocean_hued_clam.models:OceanHuedClamState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.battle:battle_adapter',
+    ))

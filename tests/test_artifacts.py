@@ -261,7 +261,7 @@ def test_set_aliases_scatter_and_unsupported_sets():
         assert build(sets={key: 4}).sets == {'goldentroupe': 4}
     assert build(sets={}).sets == {}
     for sets in ({'goldentroupe': 6}, {'goldentroupe': 0}, {'goldentroupe': True},
-                 {'goldentroupe': 2, 15032: 2}, {'gladiatorsfinale': 2}, {15001: 1}):
+                 {'goldentroupe': 2, 15032: 2}, {'thunderingfury': 2}, {15005: 1}):
         with pytest.raises(ValueError):
             build(sets=sets)
 
@@ -336,7 +336,7 @@ def test_import_partial_non_max_equipment_and_override():
 
 def test_unknown_imported_set_requires_override(monkeypatch):
     donor = donor_for(build())
-    monkeypatch.setattr(api, '_enka_items', lambda: {str(i): {'SetId': 15001} for i in range(1, 6)})
+    monkeypatch.setattr(api, '_enka_items', lambda: {str(i): {'SetId': 15005} for i in range(1, 6)})
     with pytest.raises(ValueError, match='Unsupported artifact set'):
         artifacts_from_enka(donor)
     assert artifacts_from_enka(donor, sets={}).sets == {}
