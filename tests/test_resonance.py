@@ -1,0 +1,102 @@
+"""元素共鸣：满四人、同元素两名生效；常驻属性、粉碎之冰按敌人状态、迅捷之风缩短冷却与开关。"""
+import pytest
+
+from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Skill, Wait,
+                          calculate_action, load_character, simulate_battle)
+from gi_simulator.engine import resonance
+from gi_simulator.engine.member_stats import collect_member_buffs, resolve_member_stats
+from gi_simulator.models.actions import HitContext
+from gi_simulator.models.battle_config import TeamConfig
+from gi_simulator.skills.shenhe import actions as shenhe
+
+HYDRO_TEAM = ('furina', 'xingqiu', 'yelan', 'kaedeharakazuha')
+CRYO_TEAM = ('shenhe', 'citlali', 'furina', 'kaedeharakazuha')
+ANEMO_TEAM = ('kaedeharakazuha', 'sucrose', 'furina', 'shenhe')
+
+
+def party(keys):
+    return [PartyMember(character=load_character(key)) for key in keys]
+
+
+def request(keys, *, enabled=True, action=None, **kwargs):
+    action = action or Skill(name='查询', multiplier=0, element='none')
+    return ActionRequest(party=party(keys), action=action, elemental_resonance=enabled, **kwargs)
+
+
+@pytest.mark.parametrize('keys,expected', [
+    (HYDRO_TEAM, {'hydro'}),
+    (CRYO_TEAM, {'cryo'}),
+    (('shenhe', 'citlali', 'kaedeharakazuha', 'sucrose'), {'cryo', 'anemo'}),
+    (('shenhe', 'furina', 'kaedeharakazuha', 'xingqiu'), {'hydro'}),
+    (('shenhe', 'citlali', 'furina'), set()),  # 不满四人
+])
+def test_active_resonances(keys, expected):
+    assert resonance.active_resonances(party(keys)) == expected
+    assert resonance.active_resonances(party(keys), enabled=False) == frozenset()
+
+
+def test_hydro_resonance_raises_every_members_hp():
+    on, off = request(HYDRO_TEAM), request(HYDRO_TEAM, enabled=False)
+    for index, member in enumerate(on.party):
+        base_hp = resolve_member_stats(off, index)['hp']
+        assert resolve_member_stats(on, index)['hp'] > base_hp
+        names = [buff.name for buff in collect_member_buffs(on, index)]
+        assert names.count('愈疗之水') == 1
+        assert '愈疗之水' not in [buff.name for buff in collect_member_buffs(off, index)]
+
+
+def test_static_buffs_are_absent_below_four_members():
+    req = request(('furina', 'xingqiu', 'yelan'))
+    assert not resonance.party_buffs(req)
+
+
+def test_cryo_resonance_needs_cryo_or_frozen_enemy():
+    def hit(auras, enabled=True):
+        req = request(CRYO_TEAM, enabled=enabled, action=shenhe.cast_skill(),
+                      hit_contexts=[HitContext(enemy_auras=auras)])
+        return calculate_action(req).damages[0]
+
+    plain = hit([])
+    for auras in (['cryo'], ['frozen'], ['hydro', 'cryo']):
+        boosted = hit(auras)
+        assert boosted.effective_crit_rate == pytest.approx(plain.effective_crit_rate + .15)
+        assert boosted.expected > plain.expected
+        usage = next(u for u in boosted.buff_usages if u.name == '粉碎之冰')
+        assert usage.origin.source == 'resonance' and usage.values == {'crit_rate': pytest.approx(.15)}
+    assert hit(['hydro']).effective_crit_rate == pytest.approx(plain.effective_crit_rate)
+    assert hit(['cryo'], enabled=False).effective_crit_rate == pytest.approx(plain.effective_crit_rate)
+    # 敌人状态未知（显式动作未提供）时不生效。
+    unknown = calculate_action(request(CRYO_TEAM, action=shenhe.cast_skill())).damages[0]
+    assert unknown.effective_crit_rate == pytest.approx(plain.effective_crit_rate)
+
+
+def test_cryo_resonance_label_in_attack_log():
+    out = simulate_battle(BattleRequest(party=party(CRYO_TEAM), log_mode='attacks', rotations=[Rotation(steps=[
+        ActionCommand(action='skill'), Wait(frames=120)])]))
+    assert out.completed, out.error
+    text = out.format_attacks()
+    assert '元素共鸣 / 粉碎之冰：暴击率 +15%' in text
+    assert any('粉碎之冰 (cryo)' in a for a in out.assumptions)
+
+
+def ready_frame(out, actor):
+    return next(e.details['ready_frame'] for e in out.logs if e.kind == 'cooldown' and e.actor == actor)
+
+
+def test_anemo_resonance_shortens_cooldowns():
+    def run(enabled):
+        return simulate_battle(BattleRequest(party=party(ANEMO_TEAM), log_mode='full', elemental_resonance=enabled,
+                                             rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=60)])]))
+    on, off = run(True), run(False)
+    assert on.completed and off.completed
+    kazuha = load_character('kaedeharakazuha').id
+    cooldown_off = ready_frame(off, kazuha)
+    cooldown_on = ready_frame(on, kazuha)
+    assert cooldown_on < cooldown_off
+    # 冷却起点相同，缩短 5%（按帧向上取整）。
+    start = next(e.frame for e in off.logs if e.kind == 'action_start' and e.actor == kazuha)
+    assert cooldown_on - start == pytest.approx((cooldown_off - start) * .95, abs=1)
+
+
+def test_team_config_switch():
+    assert TeamConfig.model_validate({'party': [{'character': 'furina'}], 'elemental_resonance': False}).elemental_resonance is False

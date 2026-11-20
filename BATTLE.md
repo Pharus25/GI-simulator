@@ -41,7 +41,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 ### 队伍与动作配置
 
-队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
+队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`elemental_resonance`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
 
 敌人抗性以百分数填写。`"resistance": 10` 表示所有元素和物理都是 10%；需要按元素区分时写成字典，例如 `"enemy": {"level": 90, "resistance": {"default": 10, "cryo": 50, "physical": 30}}`。未列出的元素使用 `default`，省略 `default` 时为 10%；物理写 `physical` 或 `none`，元素名也可用 `Ice`、`Water` 等 Enka 取值。直伤、剧变/月/星反应伤害都按本次伤害的元素读取对应抗性，减抗仍在其上扣除。也可以分开写 `"resistance": 10, "element_resistance": {"cryo": 50}`，但不能与字典写法同时使用。
 
@@ -261,7 +261,22 @@ timing = ActionTiming(
 
 `reaction_context.enabled_variants` 开启 `lunar_charged/lunar_bloom/lunar_crystallize/stellar_conduct/stellar_swirl`，不与基础反应重复结算。月兆等级、月兆成员、辉映资格和草露资源独立保存。已有角色不包含所有开启者，显式能力注入会记录为模拟假设；沃雅妮莎强化星扩散但不自行开启它。直接月/星伤害使用 `Skill.reaction_damage`，默认不附着，草露消耗使用 `verdant_dew_cost`。简化 `team.json` 同样支持 `reaction_context`。
 
-`ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。队伍中有纳塔角色（上游 `associationType` 为 `ASSOC_NATLAN`）时，任一队员造成元素伤害（含反应伤害，不含物理）会自动产生 `NightsoulBurstEvent`，冷却按纳塔角色数 1/2/3 名及以上为 18/12/9 秒（gcsim 同），日志为 `nightsoul_burst`；`BattleRequest.auto_nightsoul_burst=false` 关闭自动产生，只保留手工安排的事件。手工反应事件仍仅通知；旧星扩散伤害事件仍仅输出修正报告，不会因启用自动系统而入账伤害。自动星扩散的伤害、风旋与辉映使用通用反应生命周期，并共享沃雅妮莎已有修正与状态函数。
+`ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。队伍中有纳塔角色（上游 `associationType` 为 `ASSOC_NATLAN`）时，任一队员造成元素伤害（含反应伤害，不含物理）会自动产生 `NightsoulBurstEvent`，冷却按纳塔角色数 1/2/3 名及以上为 18/12/9 秒（gcsim 同），日志为 `nightsoul_burst`；`BattleRequest.auto_nightsoul_burst=false` 关闭自动产生，只保留手工安排的事件。元素共鸣的规则见下节。手工反应事件仍仅通知；旧星扩散伤害事件仍仅输出修正报告，不会因启用自动系统而入账伤害。自动星扩散的伤害、风旋与辉映使用通用反应生命周期，并共享沃雅妮莎已有修正与状态函数。
+
+### 元素共鸣
+
+队伍满四人且同元素角色至少两名时自动生效，规则与 gcsim 一致，实现见 [engine/resonance.py](src/gi_simulator/engine/resonance.py)。按帧战斗和显式动作都会应用；`BattleRequest.elemental_resonance`、`team.json` 顶层 `elemental_resonance` 或 `ActionRequest.elemental_resonance` 设为 `false` 可关闭。生效的共鸣写入 `assumptions`，Buff 明细的来源显示“元素共鸣”。
+
+| 共鸣 | 已实现效果 |
+| --- | --- |
+| 热诚之火（火） | 全队攻击力 +25% |
+| 愈疗之水（水） | 全队生命值上限 +25% |
+| 粉碎之冰（冰） | 攻击处于冰元素影响或冻结的敌人时暴击率 +15%；按命中时的敌人状态判断，可暴击的月/星反应伤害同样适用，显式动作未提供 `HitContext.enemy_auras` 时不生效 |
+| 蔓生之草（草） | 全队元素精通 +50 |
+| 坚定之岩（岩） | 全队护盾强效 +15% |
+| 迅捷之风（风） | 按帧战斗中由帧表冷却管理的动作（战技、爆发等）冷却缩短 5% |
+
+未实现：强能之雷的反应产球，蔓生之草触发反应后的额外精通，坚定之岩护盾保护下的增伤与减抗（未模拟护盾），迅捷之风的体力与移速，愈疗之水缩短火元素持续时间，交织之护的抗性。角色自行管理的恢复计时（例如法尔伽的四风将起）不受迅捷之风影响。
 
 ## 角色与装备适配
 

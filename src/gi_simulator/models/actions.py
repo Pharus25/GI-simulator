@@ -123,6 +123,8 @@ class ActionRequest(StrictModel):
     enemy_buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     hit: bool = True
     reaction: HitReaction | None = None
+    # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
+    elemental_resonance: bool = True
 
     @model_validator(mode='after')
     def validate_context(self):

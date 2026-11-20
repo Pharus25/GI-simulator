@@ -150,6 +150,8 @@ class BattleRequest(StrictModel):
     # Emit NightsoulBurstEvent when party members deal elemental damage, if the party has Natlan
     # members (cooldown 18/12/9 s for 1/2/3+). False keeps only user-scheduled events.
     auto_nightsoul_burst: bool = True
+    # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
+    elemental_resonance: bool = True
     reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     seed: int = Field(default=0, strict=True)
     # sampled: book each hit as its rolled crit/non-crit damage.

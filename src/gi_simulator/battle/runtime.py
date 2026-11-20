@@ -55,8 +55,13 @@ class Battle:
         self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
-            enemy=self.config.enemy,active_index=request.active_index,
+            enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
             character_states=self.config.character_states,equipment_states=self.config.equipment_states)
+        from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
+        self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
+        resonances=active_resonances(self.world.party,request.elemental_resonance)
+        if resonances:
+            self.assume('Elemental resonance: '+', '.join(f'{NAMES[e]} ({e})' for e in sorted(resonances))+'.')
         from gi_simulator.engine.health import initialize_health
         self.world=initialize_health(self.world)
         for owner,state in request.health_states.items(): self.world.health_states[owner]=state.model_copy(deep=True)
@@ -220,11 +225,12 @@ class Battle:
         """Single-use keys keep one ready frame; extra charges recover one after another."""
         start=self.frame+(timing.cooldown_start_frame or 0)
         charges=self.bindings.charges(actor,key)
+        cooldown=timing.cooldown_frames*self.cooldown_factor
         if charges==1:
-            self.cooldowns[actor,key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+timing.cooldown_frames)
+            self.cooldowns[actor,key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+cooldown)
             return
         pending=[f for f in self.recharges.get((actor,key),[]) if f>self.frame]
-        pending.append(math.ceil(max(start,pending[-1] if pending else start)+timing.cooldown_frames))
+        pending.append(math.ceil(max(start,pending[-1] if pending else start)+cooldown))
         self.recharges[actor,key]=pending
         self.cooldowns[actor,key]=pending[0] if len(pending)>=charges else self.frame
 

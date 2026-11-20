@@ -163,6 +163,7 @@ def copy_buff_source(original, copied):
 
 
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
+SOURCE_LABELS = {'resonance': '元素共鸣'}
 
 VALUE_LABELS = {
     'attack_percent': '攻击力', 'flat_attack': '固定攻击力', 'hp_percent': '生命值', 'flat_hp': '固定生命值',
@@ -196,7 +197,7 @@ def format_buff_usage(usage, names=None):
     if usage.origin.source == 'external':
         provider = '外部输入' + (f'（{provider}）' if provider else '')
     else:
-        provider = provider or usage.origin.source
+        provider = provider or SOURCE_LABELS.get(usage.origin.source, usage.origin.source)
     values = []
     for key, value in usage.values.items():
         label = VALUE_LABELS.get(key, key)

@@ -72,4 +72,6 @@ def collect_character_buffs(request, index):
     """Conditional buffs for one member from party role hooks and party-facing equipment."""
     from .runtime import collect_party_values
     from gi_simulator.equipment.runtime import collect_party_equipment_buffs
-    return [*collect_party_values(request, 'buffs', index), *collect_party_equipment_buffs(request, index)]
+    from gi_simulator.engine.resonance import party_buffs
+    return [*collect_party_values(request, 'buffs', index), *collect_party_equipment_buffs(request, index),
+            *party_buffs(request)]

@@ -254,6 +254,7 @@ request = apply_action_result(request, next_result)
 ```
 
 - `caster_index` 是施法者，`active_index` 是前台角色；队伍最多四人，角色不能重复。
+- 满四人时自动应用元素共鸣，`elemental_resonance=False` 关闭；规则见 [BATTLE.md](BATTLE.md#元素共鸣)。
 - `calculate_action()` 不修改输入，返回伤害、治疗、新效果与状态。
 - `apply_action_result()` 将增益、命座、角色、装备和生命值状态传给后续动作。只调用 `apply_effects()` 会仅应用增益，不携带其他状态。
 - 施放时、命中后、治疗后触发的效果按各自时机生效；后触发的增益不会倒灌到此前的伤害或治疗。

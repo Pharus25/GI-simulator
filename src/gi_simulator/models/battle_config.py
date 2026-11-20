@@ -40,6 +40,7 @@ class TeamConfig(StrictModel):
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
     freeze_immune: bool = False
+    elemental_resonance: bool = True
     reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)

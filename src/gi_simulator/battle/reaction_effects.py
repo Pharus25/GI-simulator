@@ -110,7 +110,9 @@ class ReactionEffects:
         b = self.battle
         if not self.allowed_damage(reaction, element, owner):
             return None
-        request = build_reaction_request(b.world, reaction, element, owners or {owner}, coefficient=coefficient)
+        from gi_simulator.engine.resonance import cryo_buffs
+        request = build_reaction_request(b.world, reaction, element, owners or {owner}, coefficient=coefficient,
+                                         extra_buffs=cryo_buffs(b.world, b.elements.aura_names()))
         if snapshot is not None:
             # Character offensive stats snapshot; target resistance is dynamic.
             from gi_simulator.engine.buff_usage import RESISTANCE_FIELDS, select_usages
