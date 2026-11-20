@@ -2434,6 +2434,665 @@
       "persist_hits": true,
       "aura_units": 1.0,
       "provisional": false
+    },
+    "vesna.normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.normal_attack_3": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        12.0,
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.normal_attack_4": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 24.0,
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.normal_attack_5": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "skill": 20.0,
+        "burst": 20.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.normal_attack_6": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.charged_attack": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "normal": 28.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "vesna.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "vesna.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "vesna.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "vesna.skill": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "skill": 30.0,
+        "burst": 30.0,
+        "dash": 30.0,
+        "jump": 30.0,
+        "swap": 30.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 1080.0,
+      "particle_frame": 20.0,
+      "particle_count": 3.0,
+      "particle_delay_frames": 100.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": true
+    },
+    "vesna.windborne": {
+      "duration_frames": 45.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "skill": 40.0,
+        "burst": 40.0,
+        "dash": 40.0,
+        "jump": 40.0,
+        "swap": 40.0
+      },
+      "hit_frames": [
+        18.0,
+        30.0,
+        36.0,
+        42.0,
+        54.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": true
+    },
+    "vesna.transpose": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "normal": 34.0,
+        "skill": 34.0,
+        "burst": 34.0,
+        "dash": 34.0,
+        "jump": 34.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        15.0,
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "aura_units": 1.0,
+      "provisional": true
+    },
+    "vesna.burst": {
+      "duration_frames": 100.0,
+      "transition_frames": {
+        "normal": 95.0,
+        "skill": 95.0,
+        "burst": 95.0,
+        "dash": 95.0,
+        "jump": 95.0,
+        "swap": 95.0
+      },
+      "hit_frames": [
+        90.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 900.0,
+      "energy_frame": 5.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "provisional": true
+    },
+    "varka.normal_attack_1": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "charged": 22.0,
+        "skill": 19.0,
+        "burst": 19.0,
+        "dash": 19.0,
+        "jump": 19.0,
+        "swap": 19.0
+      },
+      "hit_frames": [
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.normal_attack_2": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "charged": 30.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        18.0,
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.normal_attack_3": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 48.0,
+        "skill": 43.0,
+        "burst": 43.0,
+        "dash": 43.0,
+        "jump": 43.0,
+        "swap": 43.0
+      },
+      "hit_frames": [
+        27.0,
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.normal_attack_4": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "charged": 28.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        19.0,
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.normal_attack_5": {
+      "duration_frames": 82.0,
+      "transition_frames": {
+        "normal": 73.0,
+        "charged": 48.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 45.0,
+        "jump": 45.0,
+        "swap": 45.0
+      },
+      "hit_frames": [
+        44.0,
+        45.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.charged_attack": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 59.0,
+        "burst": 58.0,
+        "dash": 41.0,
+        "jump": 41.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        41.0,
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.azure_devour": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 64.0,
+        "charged": 74.0,
+        "skill": 66.0,
+        "burst": 65.0,
+        "dash": 60.0,
+        "jump": 60.0,
+        "swap": 60.0
+      },
+      "hit_frames": [
+        40.0,
+        40.0,
+        60.0,
+        60.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "varka.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "varka.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "varka.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "varka.skill": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 49.0,
+        "charged": 49.0,
+        "skill": 44.0,
+        "burst": 44.0,
+        "dash": 46.0,
+        "jump": 43.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 960.0,
+      "cooldown_start_frame": 39.0,
+      "particle_frame": 40.0,
+      "particle_count": 6.0,
+      "particle_delay_frames": 100.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "varka.four_winds": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 64.0,
+        "skill": 56.0,
+        "burst": 55.0,
+        "dash": 56.0,
+        "jump": 55.0
+      },
+      "hit_frames": [
+        34.0,
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "varka.burst": {
+      "duration_frames": 152.0,
+      "transition_frames": {
+        "normal": 137.0,
+        "skill": 138.0,
+        "dash": 138.0,
+        "jump": 137.0,
+        "swap": 136.0
+      },
+      "hit_frames": [
+        112.0,
+        131.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 900.0,
+      "energy_frame": 4.0,
+      "energy_cost": 60.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "sucrose.normal_attack_1": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 17.0,
+        "charged": 20.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sucrose.normal_attack_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "charged": 18.0,
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sucrose.normal_attack_3": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 28.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sucrose.normal_attack_4": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "charged": 54.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": false
+    },
+    "sucrose.charged_attack": {
+      "duration_frames": 71.0,
+      "transition_frames": {
+        "normal": 69.0,
+        "charged": 66.0,
+        "skill": 60.0,
+        "burst": 61.0,
+        "dash": 54.0,
+        "jump": 54.0,
+        "swap": 54.0
+      },
+      "hit_frames": [
+        54.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "sucrose.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "sucrose.low_plunge": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 56.0,
+        "charged": 47.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 45.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "sucrose.high_plunge": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "charged": 49.0,
+        "skill": 46.0,
+        "burst": 46.0,
+        "dash": 46.0,
+        "swap": 51.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "sucrose.skill": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 56.0,
+        "skill": 56.0,
+        "burst": 57.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        42.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 9.0,
+      "particle_frame": 42.0,
+      "particle_count": 4.0,
+      "particle_delay_frames": 100.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "sucrose.burst": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 49.0,
+        "charged": 48.0,
+        "skill": 48.0,
+        "dash": 47.0,
+        "jump": 47.0,
+        "swap": 47.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 18.0,
+      "energy_frame": 21.0,
+      "energy_cost": 80.0,
+      "provisional": false
+    },
+    "sucrose.field_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
     }
   },
   "periods": {
@@ -2468,6 +3127,10 @@
     "kazuha.field": [
       140,
       117
+    ],
+    "sucrose.field": [
+      137,
+      113
     ]
   }
 }

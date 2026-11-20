@@ -32,7 +32,10 @@ XINGQIU = CharacterIdentity('xingqiu', 10000025)
 KAEDEHARAKAZUHA = CharacterIdentity('kaedeharakazuha', 10000047)
 ODETTE = CharacterIdentity('odette', 10000150)
 SANDRONE = CharacterIdentity('sandrone', 10000133)
-BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE)})
+VESNA = CharacterIdentity('vesna', 10000143)
+VARKA = CharacterIdentity('varka', 10000128)
+SUCROSE = CharacterIdentity('sucrose', 10000043)
+BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE)})
 
 
 def get_character_identity(key: str) -> CharacterIdentity:

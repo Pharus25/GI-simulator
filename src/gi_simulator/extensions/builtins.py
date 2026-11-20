@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -343,4 +343,40 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.sandrone.models:SandroneState',
         battle_adapter_loader='gi_simulator.skills.sandrone.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        VESNA,
+        action_loader='gi_simulator.skills.vesna.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.vesna.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.vesna.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.vesna.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.vesna.definition:MECHANISMS',
+        constellation_id=14301,
+        energy_max=60,
+        state_model='gi_simulator.skills.vesna.models:VesnaState',
+        battle_adapter_loader='gi_simulator.skills.vesna.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        VARKA,
+        action_loader='gi_simulator.skills.varka.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.varka.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.varka.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.varka.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.varka.definition:MECHANISMS',
+        constellation_id=12801,
+        energy_max=60,
+        state_model='gi_simulator.skills.varka.models:VarkaState',
+        battle_adapter_loader='gi_simulator.skills.varka.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        SUCROSE,
+        action_loader='gi_simulator.skills.sucrose.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.sucrose.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.sucrose.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.sucrose.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.sucrose.definition:MECHANISMS',
+        constellation_id=4301,
+        energy_max=80,
+        state_model='gi_simulator.skills.sucrose.models:SucroseState',
+        battle_adapter_loader='gi_simulator.skills.sucrose.battle:battle_adapter',
     ))
