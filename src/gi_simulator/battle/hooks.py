@@ -57,6 +57,9 @@ class BattleAdapter:
     allow_tick: Callable[[BattleContext, PeriodicEffect], bool] | None = None
     expire_period: Callable[[BattleContext, str], None] | None = None
     followup_delay: Callable[[BattleContext, FollowupAction, int], float | None] | None = None
+    # Called once before the first command; the bool says whether the user supplied this
+    # character's state (character_states), so defaults apply only when it did not.
+    initialize: Callable[[BattleContext, bool], None] | None = None
     before_switch: Callable[[BattleContext], None] | None = None
     after_switch: Callable[[BattleContext], None] | None = None
     on_event: Callable[[BattleContext, CombatEvent], None] | None = None

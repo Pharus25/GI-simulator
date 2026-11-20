@@ -66,6 +66,7 @@ class Battle:
         self.world=initialize_health(self.world)
         for owner,state in request.health_states.items(): self.world.health_states[owner]=state.model_copy(deep=True)
         self.bindings=BattleBindings(self)
+        for owner in self.ids: self.bindings.call(owner,'initialize',owner in request.character_states)
         self.timeline=Timeline(self)
         self.elements.initialize()
         for member in self.world.party:

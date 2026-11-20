@@ -1,12 +1,12 @@
 """Skirk's clock-dependent inputs and scheduling; damage rules stay in mechanics."""
 from gi_simulator.battle.hooks import BattleAdapter
 from .mechanics import clear_stance_in_place
-from .models import SkirkInputs, SkirkHitInputs
+from .models import SkirkInputs, SkirkHitInputs, SkirkState
 from .definition import (
     parameter, C6_DURATION, RIFT_INTERVAL, WITHER_INTERVAL, FLASH_DRAIN_PER_TICK,
     FLASH_DRAIN_TICK_FRAMES, RIFT_ABSORB_DRAIN_PAUSE_FRAMES, RIFT_LIFETIME_FRAMES,
     C6_TRIGGER_GATE_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT, N1_WINDUP_FRAMES, RIFT_LIMIT,
-    C6_STACK_LIMIT, C1_BLADE_DELAY_FRAMES, C6_BURST_DELAY_FRAMES, C6_HIT_SPACING_FRAMES,
+    C6_STACK_LIMIT, C1_BLADE_DELAY_FRAMES, C6_BURST_DELAY_FRAMES, C6_HIT_SPACING_FRAMES, SUBTLETY_CAP,
 )
 
 
@@ -145,8 +145,15 @@ TALENT_CATEGORIES = {
 }
 
 
+def initialize(ctx, provided):
+    """与其他角色默认满能量一致：未提供丝柯克状态时，蛇之狡谋从上限开始（gcsim 同）。"""
+    if not provided:
+        ctx.world.character_states[ctx.owner] = SkirkState(subtlety=SUBTLETY_CAP)
+        ctx.log('resource', resource='subtlety', value=SUBTLETY_CAP, reason='initial')
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=5, talent_categories=TALENT_CATEGORIES, resolve_action=resolve_action, adjust_timing=adjust_timing,
+    return BattleAdapter(normal_count=5, initialize=initialize, talent_categories=TALENT_CATEGORIES, resolve_action=resolve_action, adjust_timing=adjust_timing,
         prepare_hit=prepare_hit, sample_cast=sample_cast, resolved=resolved, state_event=state_event,
         expire_state=expire_state, finish=finish, before_switch=before_switch, on_event=on_event,
         followup_delay=followup_delay)

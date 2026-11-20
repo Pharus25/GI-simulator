@@ -226,7 +226,8 @@ def test_missing_timing_points_to_maintained_data(tmp_path, monkeypatch):
 def test_initial_active_member_and_special_resource_failure(tmp_path):
     run = config_files(tmp_path, [{'actor': 'skirk', 'actions': ['burst']}],
                        party=[{'character': 'escoffier'}, {'character': 'skirk'}],
-                       team_options={'active_index': 1}, output='../results/failed.json')
+                       team_options={'active_index': 1, 'character_states': {'skirk': {'subtlety': 0}}},
+                       output='../results/failed.json')
     request = load_battle_config(run)
     assert isinstance(request.rotations[0].steps[0], ActionCommand)
     result = run_battle_config(run)
