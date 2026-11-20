@@ -331,6 +331,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.odette.models:OdetteState',
         battle_adapter_loader='gi_simulator.skills.odette.battle:battle_adapter',
+        skill_casts=('skill_recast',),
     ))
     register_character(CharacterRegistration.for_character(
         SANDRONE,
@@ -355,6 +356,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.vesna.models:VesnaState',
         battle_adapter_loader='gi_simulator.skills.vesna.battle:battle_adapter',
+        skill_casts=('windborne', 'transpose'),
     ))
     register_character(CharacterRegistration.for_character(
         VARKA,
@@ -367,6 +369,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.varka.models:VarkaState',
         battle_adapter_loader='gi_simulator.skills.varka.battle:battle_adapter',
+        skill_casts=('four_winds',),
     ))
     register_character(CharacterRegistration.for_character(
         SUCROSE,
@@ -389,4 +392,14 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.models:HymnOfTheMaelstromState',
         battle_adapter_loader='gi_simulator.equipment.weapons.hymn_of_the_maelstrom.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='beyondthechrysalis', identity=11522,
+        metadata=WeaponMetadata("蝶变", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.beyond_the_chrysalis.mechanics:BeyondTheChrysalis',
+        passive_validator='gi_simulator.equipment.weapons.beyond_the_chrysalis.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.beyond_the_chrysalis.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.beyond_the_chrysalis.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.beyond_the_chrysalis.models:BeyondTheChrysalisState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.beyond_the_chrysalis.battle:battle_adapter',
     ))

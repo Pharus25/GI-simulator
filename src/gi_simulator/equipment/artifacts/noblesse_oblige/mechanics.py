@@ -2,17 +2,16 @@
 
 gcsim 中部分角色的爆发不享受装备者自己的四件套（其 hacks 列表）；本实现在施放时立即生效，未模拟该特例。
 """
-from gi_simulator.models import AppliedEffect, Buff, SkillAction
+from gi_simulator.models import AppliedEffect, Buff
+from ...common import cast_kind
 from ...types import EquipmentEffect, EquipmentEffects
 from ...explanation import explain, collected, effect_origin
 from .definition import SOURCE, PARTY_ATTACK, PARTY_DURATION, EXCLUSIVE_GROUP
 
 
 def is_burst_cast(request):
-    if isinstance(request.action, SkillAction):
-        # 约定：只有施放元素爆发的动作键以 burst 开头（见 EXTENDING.md）。
-        return request.action.key.startswith('burst')
-    return request.cast_type == 'burst'
+    # 约定：只有施放元素爆发的动作键以 burst 开头（见 EXTENDING.md）。
+    return cast_kind(request) == 'burst'
 
 
 def grant_party_attack(context, request):

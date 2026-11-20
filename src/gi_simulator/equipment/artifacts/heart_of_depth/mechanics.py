@@ -1,8 +1,9 @@
 """沉沦之心：施放元素战技后的普攻重击增伤窗口；二件套由 ARTIFACT_RULES 收集。"""
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.engine.action_log import trace_scope
-from gi_simulator.models import Buff, SkillAction
+from gi_simulator.models import Buff
 from gi_simulator.models.events import StateEvent
+from ...common import cast_kind
 from ...types import EquipmentEffect, EquipmentEffects, StateChange
 from ...explanation import explain, collected, observe
 from .definition import SOURCE, KEY, ATTACK_BONUS, WINDOW_DURATION, WINDOW_KEY
@@ -18,9 +19,7 @@ def collect_passive_buffs(context):
 
 
 def open_window(context, request):
-    cast = request.cast_type
-    if isinstance(request.action, SkillAction):
-        cast = 'skill' if request.action.key in ('skill', 'skill_hold') else None
+    cast = cast_kind(request)
     identity = context.character.id
     if cast != 'skill' or request.followup is not None:
         explain(SOURCE, 'window', owner_id=identity, triggered=False,

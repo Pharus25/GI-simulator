@@ -15,3 +15,28 @@ def current_energy(character, state):
     if state is None or state.energy is None:
         raise ValueError('Conditional equipment requires explicit current elemental energy')
     return state.energy
+
+
+SKILL_CASTS = ('skill', 'skill_hold')
+
+
+def cast_kind(request):
+    """'skill' / 'burst' when this action casts the caster's Elemental Skill or Burst, else None.
+
+    Burst casts start with ``burst`` (see EXTENDING.md); Skill casts are ``skill`` / ``skill_hold`` plus the
+    caster's registered ``skill_casts``. Raw ``Skill`` actions use ``request.cast_type``.
+    """
+    from gi_simulator.models import SkillAction
+    from gi_simulator.extensions.registry import character_registration
+    if not isinstance(request.action, SkillAction):
+        return request.cast_type
+    key = request.action.key
+    if key.startswith('burst'):
+        return 'burst'
+    if key in SKILL_CASTS:
+        return 'skill'
+    try:
+        extra = character_registration(request.action.character_id).skill_casts
+    except ValueError:
+        extra = ()
+    return 'skill' if key in extra else None

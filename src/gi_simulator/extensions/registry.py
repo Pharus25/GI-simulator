@@ -41,6 +41,9 @@ class CharacterRegistration:
     battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
     # Extra CombatEvent models (StrictModel with a Literal ``kind``) owned by this character.
     event_models: tuple[str | type['BaseModel'], ...] = ()
+    # Action keys, besides 'skill' / 'skill_hold', that cast the Elemental Skill (for example a recast form
+    # such as Vesna's Windborne Sword). Equipment reads them through equipment.common.cast_kind.
+    skill_casts: tuple[str, ...] = ()
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):

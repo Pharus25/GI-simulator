@@ -1,8 +1,9 @@
 """息灾：常驻元素伤害加成、圆顿窗口与叠层；返回描述，不修改调用方状态。"""
 from gi_simulator.equipment.models import EquipmentState
-from gi_simulator.models import Buff, SkillAction
+from gi_simulator.models import Buff
 from gi_simulator.models.events import StateEvent
 from gi_simulator.engine.action_log import trace_scope
+from ...common import cast_kind
 from ...types import EquipmentEffect, EquipmentEffects, StateChange
 from ...explanation import explain, collected, observe
 from ..builds import resolve_weapon_properties
@@ -30,9 +31,7 @@ def collect_passive_buffs(context):
 
 
 def activate_consummation(context, request):
-    cast = request.cast_type
-    if isinstance(request.action, SkillAction):
-        cast = 'skill' if request.action.key in ('skill', 'skill_hold') else None
+    cast = cast_kind(request)
     identity = context.character.id
     if cast != 'skill' or request.followup is not None:
         explain(SOURCE, 'consummation', owner_id=identity, triggered=False,
