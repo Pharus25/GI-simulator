@@ -152,6 +152,8 @@ class BattleRequest(StrictModel):
     auto_nightsoul_burst: bool = True
     # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
     elemental_resonance: bool = True
+    # Normal/charged attack hits restore 1 energy by weapon-type chance (battle/attack_energy.py).
+    normal_attack_energy: bool = True
     reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     seed: int = Field(default=0, strict=True)
     # sampled: book each hit as its rolled crit/non-crit damage.

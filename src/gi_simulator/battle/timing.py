@@ -4,6 +4,9 @@ from importlib.resources import files
 
 from gi_simulator.models.battle import ActionTiming, BattleTimingData
 
+# 元素微粒从产生到拾取的默认帧数，动作未填 particle_delay_frames 时使用（gcsim 角色默认 ParticleDelay 同为 100）。
+DEFAULT_PARTICLE_DELAY_FRAMES = 100
+
 
 @cache
 def load_battle_timings() -> BattleTimingData:

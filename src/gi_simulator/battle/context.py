@@ -65,7 +65,9 @@ class BattleContext:
         self.__battle.schedule(frame, callback, priority=priority)
     def log(self, kind, **details): self.__battle.log(kind, self.owner, **details)
     def assume(self, message): self.__battle.assume(message)
-    def particles(self, count, element, delay=30): self.__battle.particles(self.owner, count, element, delay)
+    def particles(self, count, element, delay=None):
+        from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
+        self.__battle.particles(self.owner, count, element, DEFAULT_PARTICLE_DELAY_FRAMES if delay is None else delay)
     def cooldown(self, key, frame): self.__battle.cooldowns[self.owner, key] = frame
     def on_cooldown(self, key):
         """True while any use of ``key`` ('skill' / 'burst') is still recovering."""

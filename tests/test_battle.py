@@ -161,7 +161,7 @@ def test_burst_energy_and_recovery_count():
 def test_pickup_uses_front_character_at_pickup():
     r=BattleRequest(party=[dict(character='escoffier'),dict(character='skirk'),dict(character='furina')],
         equipment_states={'escoffier':dict(energy=0),'furina':dict(energy=0)},
-        rotations=[Rotation(steps=[ActionCommand(action='skill'),Swap(actor='furina'),Wait(frames=50)])])
+        rotations=[Rotation(steps=[ActionCommand(action='skill'),Swap(actor='furina'),Wait(frames=120)])])
     out=simulate_battle(r);assert out.completed,out.error
     pickup=next(e for e in out.logs if e.kind=='particles_pickup')
     assert pickup.details['active']==10000089

@@ -141,4 +141,5 @@ class Timeline:
         b.bindings.call(owner, 'after_switch')
         b.normal.pop(active, None)
         b.last_kind.pop(active, None)
+        b.attack_energy.reset()
         b.log('swap', owner, previous=active)

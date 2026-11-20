@@ -5,6 +5,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
+from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
 from .timing import resolve_timing, category
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
@@ -85,7 +86,9 @@ class Battle:
             self.assume('External combat events are user-supplied inputs; their occurrence is not inferred.')
         self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
         from .nightsoul import NightsoulBurst
+        from .attack_energy import AttackEnergy
         self.nightsoul=NightsoulBurst(self)
+        self.attack_energy=AttackEnergy(self)
 
     def assume(self,message):
         if message not in self.result.assumptions: self.result.assumptions.append(message)
@@ -225,7 +228,8 @@ class Battle:
         self.schedule(self.frame+timing.effect_frame,lambda:self.begin(execution))
         if timing.particle_count and command.hit:
             self.schedule(self.frame+(timing.particle_frame or 0),lambda:self.particles(actor,timing.particle_count,
-                self.world.party[self.ids.index(actor)].character.element.name.lower(),timing.particle_delay_frames or 30))
+                self.world.party[self.ids.index(actor)].character.element.name.lower(),
+                timing.particle_delay_frames if timing.particle_delay_frames is not None else DEFAULT_PARTICLE_DELAY_FRAMES))
         return execution
 
     def start_cooldown(self,actor,key,timing):
@@ -284,7 +288,8 @@ class Battle:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
         damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
             on_prepared=prepare,
-            on_resolved=lambda i,s,d,c:self.timeline.resolved(execution,i,s,d,c))
+            on_resolved=lambda i,s,d,c:(self.timeline.resolved(execution,i,s,d,c),
+                                        c.hit and self.attack_energy.observe(execution.actor,s)))
         if not contexts[index].hit: self.log('miss',execution.actor,hit=index)
         self.bindings.party('after_hit',execution)
         self.drain(execution)
@@ -379,7 +384,7 @@ class Battle:
         self.log('energy',owner,before=before,after=state.energy,reason=reason)
 
     def energy_event(self,event):
-        if event.kind=='particles': self.particles(event.source_id,event.amount,event.element,30)
+        if event.kind=='particles': self.particles(event.source_id,event.amount,event.element,DEFAULT_PARTICLE_DELAY_FRAMES)
         elif event.kind=='direct_energy':
             if not event.applied: self.energy(event.target_id,event.amount,event.reason)
             else: self.log('energy',event.target_id,after=self.world.equipment_states[event.target_id].energy,reason=event.reason,already_applied=True)
