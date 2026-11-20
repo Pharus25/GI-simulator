@@ -91,9 +91,9 @@
 
 ### 武器
 
-- [ ] 不灭月华 `everlastingmoonglow`（心海）
-- [ ] 「渔获」 `thecatch`（香菱）
-- [ ] 天空之刃 `skywardblade`（班尼特）
+- [x] 不灭月华 `everlastingmoonglow`（心海，2026-11-21）
+- [x] 「渔获」 `thecatch`（香菱，2026-11-21）
+- [x] 天空之刃 `skywardblade`（班尼特，2026-11-21）
 
 ### 圣遗物
 

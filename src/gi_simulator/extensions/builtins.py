@@ -598,3 +598,31 @@ def install():
         state_model='gi_simulator.skills.bennett.models:BennettState',
         battle_adapter_loader='gi_simulator.skills.bennett.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thecatch', identity=13415,
+        metadata=WeaponMetadata("「渔获」", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_catch.mechanics:TheCatch',
+        passive_validator='gi_simulator.equipment.weapons.the_catch.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_catch.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_catch.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='everlastingmoonglow', identity=14506,
+        metadata=WeaponMetadata("不灭月华", 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.everlasting_moonglow.mechanics:EverlastingMoonglow',
+        passive_validator='gi_simulator.equipment.weapons.everlasting_moonglow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.everlasting_moonglow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.everlasting_moonglow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.everlasting_moonglow.models:EverlastingMoonglowState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.everlasting_moonglow.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skywardblade', identity=11502,
+        metadata=WeaponMetadata("天空之刃", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 5),
+        effect_loader='gi_simulator.equipment.weapons.skyward_blade.mechanics:SkywardBlade',
+        passive_validator='gi_simulator.equipment.weapons.skyward_blade.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyward_blade.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyward_blade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.skyward_blade.models:SkywardBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyward_blade.battle:battle_adapter',
+    ))
