@@ -819,7 +819,7 @@
       "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        0.0
+        5.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -858,7 +858,7 @@
       "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        0.0
+        40.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -868,7 +868,7 @@
       "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        0.0
+        20.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -878,7 +878,7 @@
       "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        0.0
+        41.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -3888,15 +3888,15 @@
       58.5
     ],
     "furina.chevalmarin": [
-      110.3333,
+      90.3333,
       97.5858
     ],
     "furina.usher": [
-      132.5,
+      92.5,
       202.138
     ],
     "furina.crabaletta": [
-      130.5926,
+      89.5926,
       313.859
     ],
     "furina.singer_tick": [

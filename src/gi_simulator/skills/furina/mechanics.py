@@ -166,7 +166,8 @@ def apply_salon_damage_bonus(request, resolution, context, effects):
     from gi_simulator.engine.health import require_health
     from gi_simulator.engine.member_stats import resolve_member_stats
     require_health(request)
-    count = sum(h.current / h.maximum > SALON_HEALTH_THRESHOLD for h in request.health_states.values())
+    launched = getattr(character_input(request, ID), 'salon_count', None)
+    count = launched if launched is not None else salon_member_count(request)
     resolution.talent_multiplier *= 1 + SALON_BONUS_PER_MEMBER * count
     if count:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
@@ -209,10 +210,20 @@ def apply_c6_infusion(request, resolution, context, effects):
     record_rule('c6_infusion', True, '水附魔并追加生命值倍率伤害', additive_base_damage=addition)
 
 
+def salon_member_count(request):
+    """生命值高于一半的队友人数（沙龙攻击的增伤人数）。"""
+    return sum(h.current / h.maximum > SALON_HEALTH_THRESHOLD for h in request.health_states.values())
+
+
 def salon_health_cost(request, state, key):
     """只构造本段扣血，待命中阶段统一结算，避免提前触发生命通知。"""
     changes = []
+    trigger = character_input(request, ID)
+    iframe = getattr(trigger, 'iframe_id', None)
     for identity, health in request.health_states.items():
+        if identity == iframe:
+            record_rule('salon_health', False, '当前场上角色处于元素爆发无敌帧，不扣血', target=identity)
+            continue
         if health.current / health.maximum > SALON_HEALTH_THRESHOLD:
             changes.append(HealthChange(
                 source_id=ID, target_id=identity,
@@ -248,7 +259,8 @@ def resolve_hit_triggers(request, resolution, context, effects, health_events):
     key = skill.source.key if skill.source else ''
     changes = []
     if key in SALON:
-        changes = salon_health_cost(request, state, key)
+        if not getattr(character_input(request, ID), 'salon_drained', False):
+            changes = salon_health_cost(request, state, key)
         restore_c4_energy(request, effects, cons)
     if skill.damage_type in ('normal', 'charged', 'plunge') and c6_after_hit(request, state, key):
         changes = c6_health_effects(request, state, effects)
@@ -297,12 +309,18 @@ def accumulate_fanfare_from_health(request, events, effects):
         return
     if state.burst_active:
         points = sum(abs(e.after - e.before) / e.maximum * 100 for e in events)
-        grant_fanfare(
-            state,
-            cons,
-            points,
-            semantic_parameter('fanfare_cap', state.burst_level) + (C1_FANFARE_CAP_BONUS if cons >= 1 else 0),
-        )
+        if state.defer_fanfare:
+            # 按帧战斗：交给适配器延迟结算（gcsim 的气氛值获取延迟与合并窗口）。
+            if points > 0:
+                state.fanfare_pending += points
+                from gi_simulator.models.events import StateEvent
+                effects.state_events.append(StateEvent(source_id=ID, key='fanfare_pending', operation='activate'))
+            return
+        grant_fanfare(state, cons, points, fanfare_cap(state, cons))
+
+
+def fanfare_cap(state, cons):
+    return semantic_parameter('fanfare_cap', state.burst_level) + (C1_FANFARE_CAP_BONUS if cons >= 1 else 0)
 
 
 def start_overflow_healing(request, events, effects):

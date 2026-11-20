@@ -132,7 +132,8 @@ def test_fractional_period_has_no_drift_and_expected_count():
     out=simulate_battle(request([ActionCommand(action='skill'),Wait(frames=1400)]))
     ticks=[e.frame for e in out.logs if e.kind=='damage' and e.details.get('action')=='skill_tick']
     import math
-    assert ticks==[math.ceil(148+58.5*n) for n in range(21)]
+    # 每次冻霜芭菲在跳动后 5 帧命中（gcsim 的飞行时间）。
+    assert ticks==[math.ceil(148+58.5*n)+5 for n in range(21)]
 
 
 def test_background_interleaves_multihit():

@@ -472,7 +472,8 @@ class Battle:
                     self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
                 if isinstance(command,Swap):
                     self.last_action_path=self.path
-                    self.timeline.swap(command.actor);self.advance(self.frame+command.frames);continue
+                    # 切人耗时内原角色仍在场，耗时结束时才换人（gcsim 同）。
+                    self.advance(self.frame+command.frames);self.timeline.swap(command.actor);continue
                 next_category=''
                 for following in instructions[index+1:]:
                     if following.operation=='command':

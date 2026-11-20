@@ -1,10 +1,10 @@
 """Furina's trigger gates, alignment-dependent timing and summon lifetimes."""
 from gi_simulator.battle.hooks import BattleAdapter
 from .models import FurinaTriggers
-from .mechanics import expire_window_in_place, singer_interval_multiplier
+from .mechanics import expire_window_in_place, singer_interval_multiplier, grant_fanfare, fanfare_cap
 from .definition import (parameter, C4_INTERVAL, C6_HEAL_DURATION, C6_TRIGGER_INTERVAL,
                          PARTICLE_GATE_FRAMES, PARTICLE_COUNT, ARKHE_DELAY_FRAMES,
-                         CHARGED_AFTER_NORMAL_FRAMES)
+                         CHARGED_AFTER_NORMAL_FRAMES, PASSIVE_HEAL_DURATION)
 
 
 def timing_key(state, key):
@@ -19,10 +19,50 @@ def adjust_timing(ctx, key, previous, timing, origins):
             if origins.get('transition_frames.' + transition) == 'builtin': timing.transition_frames[transition] -= CHARGED_AFTER_NORMAL_FRAMES
 
 
+# gcsim：沙龙成员在发动攻击时扣血并确定增伤人数，攻击飞行这些帧后才命中。
+# periods 的首跳已按发动时刻填写，battle_timings.json 中各成员动作的 hit_frames 即飞行帧数。
+SALON_KEYS = ('chevalmarin', 'usher', 'crabaletta')
+
+
+def burst_iframe(ctx):
+    """当前场上角色是否正在元素爆发动画（无敌帧）中。"""
+    front = ctx.foreground
+    if front is None or front.actor != ctx.active_id or not front.key.startswith('burst'):
+        return None
+    return front.actor if front.start <= ctx.frame < front.end else None
+
+
+def launch_salon(ctx, execution):
+    """沙龙成员发动攻击：此刻扣除半血以上队友（无敌帧中的场上角色除外）的生命值，并记录增伤人数。"""
+    from gi_simulator.engine.health import settle_health
+    from gi_simulator.models.actions import ActionEffects
+    from .mechanics import salon_health_cost, salon_member_count
+    key = getattr(execution.action, 'key', '')
+    world = ctx.world
+    count = salon_member_count(world)
+    world.character_inputs[ctx.owner] = FurinaTriggers(iframe_id=burst_iframe(ctx))
+    changes = salon_health_cost(world, ctx.state, key)
+    effects = ActionEffects()
+    for event in settle_health(world, changes, effects) if changes else ():
+        ctx.log('health', **event.model_dump(exclude={'source_id'}))
+    execution.cursors['furina.salon'] = count
+    if effects.state_events or effects.energy_events or effects.applied_effects:
+        # 在本动作结算完之后同帧处理扣血引起的效果（例如气氛值），不打断本动作的上下文。
+        ctx.schedule(ctx.frame, lambda: ctx.run_effects(effects, key))
+
+
+def sample_cast(ctx, execution):
+    if getattr(execution.action, 'key', '') in SALON_KEYS:
+        launch_salon(ctx, execution)
+
+
 def prepare_inputs(ctx, execution):
+    key = getattr(execution.action, 'key', '')
+    launched = execution.cursors.get('furina.salon') if key in SALON_KEYS else None
     ctx.world.character_inputs[ctx.owner] = FurinaTriggers(
-        arkhe_ready=(execution.background and getattr(execution.action, 'key', '') == 'arkhe') or ctx.ready('arkhe'),
-        c4_ready=ctx.ready('c4'), c6_ready=ctx.ready('c6'))
+        arkhe_ready=(execution.background and key == 'arkhe') or ctx.ready('arkhe'),
+        c4_ready=ctx.ready('c4'), c6_ready=ctx.ready('c6'),
+        salon_drained=launched is not None, salon_count=launched)
 
 
 def prepare_hit(ctx, execution, hit):
@@ -44,7 +84,43 @@ def resolved(ctx, execution, skill):
         ctx.schedule(ctx.frame + ARKHE_DELAY_FRAMES, lambda: ctx.start_action('arkhe'))
 
 
-def state_event(ctx, event):
+# gcsim（估计值）：生命值变化 6 帧后才转为气氛值；之后 35 帧内的变化合并到窗口结束时一起结算。
+FANFARE_GAIN_DELAY = 6
+FANFARE_DEBOUNCE_FRAMES = 30 + FANFARE_GAIN_DELAY - 1
+
+
+def initialize(ctx, supplied):
+    if ctx.state is not None:
+        ctx.state.defer_fanfare = True
+
+
+def queue_fanfare(ctx, debounce):
+    """结算待定的气氛值：窗口外 6 帧后，窗口内在窗口结束时。``debounce`` 为本场战斗的窗口结束帧。"""
+    from gi_simulator.models.constellations import constellation_level
+    points, ctx.state.fanfare_pending = ctx.state.fanfare_pending, 0
+    if ctx.frame < debounce['end']:
+        delay = debounce['end'] - ctx.frame
+    else:
+        delay = FANFARE_GAIN_DELAY
+        if not debounce['queued']:
+            debounce['queued'] = True
+
+            def open_window():
+                debounce['end'], debounce['queued'] = ctx.frame + FANFARE_DEBOUNCE_FRAMES, False
+            ctx.schedule(ctx.frame + 1, open_window)
+
+    def apply():
+        state = ctx.state
+        if state.burst_active:
+            cons = constellation_level(ctx.member.character, ctx.member.constellation)
+            grant_fanfare(state, cons, points, fanfare_cap(state, cons))
+    ctx.schedule(ctx.frame + delay, apply)
+
+
+def state_event(ctx, event, debounce=None):
+    if event.key == 'fanfare_pending':
+        queue_fanfare(ctx, debounce)
+        return True
     if event.operation in ('activate', 'refresh') and event.key == 'energy': ctx.gate('c4', C4_INTERVAL * 60)
     if event.key == 'alignment':
         salon_keys = ('usher', 'chevalmarin', 'crabaletta', 'singer_tick')
@@ -73,6 +149,11 @@ def expire_state(ctx, key, target):
 
 
 def refresh_period(ctx, effect, previous):
+    if effect.effect_id == 'furina.passive_tick' and previous and previous['end'] > ctx.frame:
+        # 停不了的圆舞：再次溢出治疗只把持续时间刷新为 4 秒，治疗仍按首次触发起每 2 秒一次（gcsim 同）。
+        previous['end'] = ctx.frame + round(PASSIVE_HEAL_DURATION * 60)
+        ctx.schedule(previous['end'], lambda: ctx.expire_period(effect.effect_id, previous), priority=0)
+        return True
     if effect.effect_id == 'furina.c6_healing_tick' and previous and previous['end'] > ctx.frame:
         previous['end'] += C6_HEAL_DURATION * 60
         ctx.state.c6_healing_duration = (previous['end'] - ctx.frame) / 60
@@ -98,7 +179,9 @@ def expire_period(ctx, key):
 
 
 def battle_adapter():
+    debounce = {'end': -1, 'queued': False}  # 每场战斗独立的气氛值合并窗口
     return BattleAdapter(normal_count=4, timing_key=timing_key, adjust_timing=adjust_timing,
         prepare_inputs=prepare_inputs, prepare_hit=prepare_hit, after_hit=after_hit, resolved=resolved,
-        state_event=state_event, expire_state=expire_state, refresh_period=refresh_period,
-        allow_tick=allow_tick, expire_period=expire_period)
+        state_event=lambda ctx, event: state_event(ctx, event, debounce), expire_state=expire_state,
+        refresh_period=refresh_period, allow_tick=allow_tick, expire_period=expire_period, initialize=initialize,
+        sample_cast=sample_cast)
