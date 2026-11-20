@@ -63,7 +63,7 @@
 ### 圣遗物
 
 - [x] 血红之证 `scarletproof`（2026-11-20）
-- [ ] 影中沉凝的幻灭 `disenchantmentindeepshadow`
+- [x] 影中沉凝的幻灭 `disenchantmentindeepshadow`（2026-11-20）
 - [ ] 天之美赐 `celestialgift`
 - [ ] 昔时之歌 `songofdayspast`
 
