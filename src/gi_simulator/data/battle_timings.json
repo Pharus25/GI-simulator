@@ -3657,7 +3657,8 @@
       "aura_units": 1.0,
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "periodic_snapshot_frame": 56.0
     },
     "xiangling.pyronado_tick": {
       "duration_frames": 0.0,
@@ -3943,5 +3944,53 @@
       34,
       60
     ]
+  },
+  "coordinated_delays": {
+    "bennett": {
+      "xingqiu": 7.0
+    },
+    "citlali": {
+      "xingqiu": 13.0,
+      "yelan": 3.0
+    },
+    "escoffier": {
+      "xingqiu": 11.0
+    },
+    "furina": {
+      "xingqiu": 13.0
+    },
+    "kaedeharakazuha": {
+      "xingqiu": 10.0
+    },
+    "kamisatoayaka": {
+      "xingqiu": 7.0
+    },
+    "odette": {
+      "xingqiu": 12.0
+    },
+    "sandrone": {
+      "xingqiu": 24.0,
+      "yelan": 17.0
+    },
+    "shenhe": {
+      "xingqiu": 12.0
+    },
+    "skirk": {
+      "xingqiu": 12.0
+    },
+    "varka": {
+      "xingqiu": 21.0,
+      "yelan": 4.0
+    },
+    "xiangling": {
+      "xingqiu": 7.0
+    },
+    "xingqiu": {
+      "xingqiu": 7.0
+    },
+    "yelan": {
+      "xingqiu": 9.0,
+      "yelan": 6.0
+    }
   }
 }

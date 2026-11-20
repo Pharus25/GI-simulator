@@ -90,13 +90,24 @@ class Timeline:
         if b.bindings.handle(owner, 'refresh_period', effect, previous): return
         version = b.version(identity)
         snapshot = effect.stat_snapshot
-        if effect.snapshot and snapshot is None:
-            # 锁面板：持续效果开始时冻结来源角色的进攻属性，之后每次结算都使用这份记录。
+        delayed = effect.snapshot and snapshot is None and timing.periodic_snapshot_frame is not None
+
+        def capture():
+            # 锁面板：冻结来源角色的进攻属性，之后每次结算都使用这份记录。
             from gi_simulator.engine.snapshots import capture_stat_snapshot
-            snapshot = capture_stat_snapshot(b.world, b.ids.index(owner), dynamic_mechanisms=effect.dynamic_mechanisms)
-            b.log('stat_snapshot', owner, effect=key, buffs=[entry.buff.name for entry in snapshot.buffs],
-                  off_field=snapshot.off_field)
+            frozen = capture_stat_snapshot(b.world, b.ids.index(owner), dynamic_mechanisms=effect.dynamic_mechanisms)
+            b.log('stat_snapshot', owner, effect=key, buffs=[entry.buff.name for entry in frozen.buffs],
+                  off_field=frozen.off_field)
+            return frozen
+        if effect.snapshot and snapshot is None and not delayed:
+            snapshot = capture()
         period = dict(end=end, version=version, anchor=anchor, first=first, interval=interval, snapshot=snapshot)
+        if delayed:
+            def capture_later():
+                if b.versions.get(identity) == version:
+                    period['snapshot'] = capture()
+            # 优先于同一帧的首跳执行。
+            b.schedule(execution.start + timing.periodic_snapshot_frame, capture_later, priority=0)
         b.periods[identity] = period
         b.log('summon', owner, effect=key, first_frame=math.ceil(anchor + first), interval=interval, end_frame=end)
         def tick(n):

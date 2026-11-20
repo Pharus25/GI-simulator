@@ -116,8 +116,16 @@ MECHANISMS = (
         'name': C6_NAME,
         'phase': 'action',
         'condition': '六命，领域判定时当前场上角色使用单手剑、双手剑或长柄武器并获得攻击力加成',
-        'effect': '火元素伤害加成提高百分之十五（不模拟火元素附魔）',
+        'effect': '火元素伤害加成提高百分之十五',
         'implementation': 'gi_simulator.skills.bennett.mechanics:field_tick',
+    },
+    {
+        'id': 'character:bennett.c6_infusion',
+        'name': f'{C6_NAME}·火元素附魔',
+        'phase': 'before_hit',
+        'condition': '六命，持有鼓舞领域攻击力加成的单手剑、双手剑或长柄武器角色的普攻、重击或下落攻击为物理伤害',
+        'effect': '转为火元素伤害（不覆盖角色自身的元素伤害）',
+        'implementation': 'gi_simulator.skills.bennett.mechanics:apply_c6_infusion',
     },
     {
         'id': 'character:bennett.talent_levels',

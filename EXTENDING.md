@@ -325,6 +325,7 @@ register_equipment(EquipmentRegistration(
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
 5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
+6. 锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错。锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜）。
 

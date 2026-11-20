@@ -51,6 +51,8 @@ class ActionTiming(AttachmentConfig):
     periodic_count: int | None = Field(default=None, ge=1, strict=True)
     periodic_first_frame: Frame | None = None
     periodic_interval_frames: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    # 锁面板的持续效果在动作开始后第几帧冻结属性；None 表示在持续效果开始时（动作生效帧）冻结。
+    periodic_snapshot_frame: Frame | None = None
     persist_hits: bool | None = None
     snapshot: bool | None = None
     hit_applications: dict[Annotated[int, Field(ge=0)], AttachmentConfig] = Field(default_factory=dict)
@@ -67,6 +69,8 @@ class BattleTimingData(StrictModel):
     default_swap_frames: Frame
     actions: dict[str, ActionTiming]
     periods: dict[str, tuple[Frame, Annotated[float, Field(gt=0, allow_inf_nan=False)]]]
+    # 普攻协同攻击（行秋、夜兰等）的触发延迟：{场上角色键: {触发者键: 帧数}}，对应 gcsim 的 AnimationStartDelay。
+    coordinated_delays: dict[str, dict[str, Frame]] = Field(default_factory=dict)
 
 
 class ActionCommand(StrictModel):

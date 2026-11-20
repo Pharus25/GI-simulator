@@ -23,14 +23,25 @@ def normal_attack_ongoing(ctx) -> bool:
             and ctx.frame < current.end)
 
 
-def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, interval=TICK_FRAMES):
+def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, interval=TICK_FRAMES, delay_key=None):
     """Normal-attack coordinated trigger, as gcsim's ``minazuki`` watcher.
 
     Every normal attack start triggers when ``key``'s gate is ready. Each trigger then re-checks
     every ``interval`` frames and triggers again while the active member is still in a normal
     attack animation and ``active()`` holds; a newer trigger replaces the older ticker.
+    ``delay_key`` names the trigger in ``battle_timings.json`` ``coordinated_delays``: the start check
+    then runs that many frames after the attack starts (gcsim's per-character start delay).
     """
-    if active() and normal_attack_started(ctx, execution) and ctx.ready(key):
+    if not normal_attack_started(ctx, execution):
+        return
+    delay = ctx.coordinated_delay(delay_key) if delay_key else 0
+    if delay > 0:
+        def check():
+            if active() and ctx.ready(key):
+                _fire(ctx, key, gate_frames, active, trigger, interval)
+        ctx.schedule(ctx.frame + delay, check)
+        return
+    if active() and ctx.ready(key):
         _fire(ctx, key, gate_frames, active, trigger, interval)
 
 

@@ -119,12 +119,20 @@ def open_pyronado(request, effects, state, level, cons):
         effect_id='xiangling.pyronado', source_id=ID, name=BURST_NAME, target='enemy', duration=duration,
         action=cast_pyronado_tick(level=request.action.level, level_mode=request.action.level_mode),
         interval=None, snapshot=True))
-    if cons >= 6:
-        record_rule('c6', True, '旋火轮持续期间全队火元素伤害加成提高', bonus=C6_PYRO_BONUS)
-        for index in range(len(request.party)):
-            effects.applied_effects.append(AppliedEffect(
-                effect_id='xiangling.c6', source_id=ID, target='member', target_index=index, duration=duration,
-                origin=origin('c6'), buff=_buff('c6', name=C6_NAME, elemental_damage_bonus={Element.PYRO: C6_PYRO_BONUS})))
+    state.c6_pending = cons >= 6
+
+
+def start_c6(request, effects, state, cons):
+    """六命：旋火轮开始（第一次伤害）时，全队在旋火轮持续期间火元素伤害加成提高（在该次伤害之后生效）。"""
+    if not state.c6_pending:
+        return
+    state.c6_pending = False
+    duration = burst_duration(state.pyronado_level, cons)
+    record_rule('c6', True, '旋火轮持续期间全队火元素伤害加成提高', bonus=C6_PYRO_BONUS)
+    for index in range(len(request.party)):
+        effects.applied_effects.append(AppliedEffect(
+            effect_id='xiangling.c6', source_id=ID, target='member', target_index=index, duration=duration,
+            origin=origin('c6'), buff=_buff('c6', name=C6_NAME, elemental_damage_bonus={Element.PYRO: C6_PYRO_BONUS})))
 
 
 # ---- 二命：内爆 --------------------------------------------------------------------------
@@ -204,6 +212,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not state.pyronado_active:
             raise ValueError('Pyronado tick requires an active Pyronado')
         effects.damages.append(DEFINITION.damage('pyronado', state.pyronado_level, 'final'))
+        start_c6(request, effects, state, cons)
     else:
         raise ValueError(f'Unsupported Xiangling action: {key}')
     return effects

@@ -2,7 +2,7 @@
 
 规则来源：genshin-db ChineseSimplified/talents/bennett.json、constellations/bennett.json；
 领域判定间隔、加成持续时间与首次不治疗参考 gcsim。攻击力加成按施放时班尼特的基础攻击力计算。
-不支持二段蓄力与四命追击；不模拟领域为角色施加的火元素附着与六命的火元素附魔。
+不支持二段蓄力与四命追击；不模拟领域为角色施加的火元素附着。六命附魔不覆盖角色自身的元素伤害。
 """
 from enka.enums.gi import Element, FightPropType
 from gi_simulator.data.upstream import read_character_weapon_type
@@ -128,6 +128,24 @@ def field_tick(request, effects, state, cons):
     effects.applied_effects.append(AppliedEffect(
         effect_id='bennett.field_attack', source_id=ID, target='member', target_index=request.active_index,
         duration=FIELD_BUFF_DURATION, origin=origin(rule), buff=_buff(rule, **fields)))
+
+
+def apply_c6_infusion(request, resolution, context, effects):
+    """六命：持有鼓舞领域攻击力加成的近战角色，普攻、重击与下落攻击的物理伤害转为火元素伤害。"""
+    _, owner_member = owner(request)
+    if owner_member is None or cons_of(owner_member) < 6:
+        return
+    attacker = request.party[request.caster_index]
+    skill = resolution.skill
+    if (skill.element != Element.NONE or skill.damage_type not in ('normal', 'charged', 'plunge')
+            or skill.source is None or skill.source.character_id != attacker.character.id):
+        return
+    if read_character_weapon_type(attacker.character.id, name=attacker.character.name) not in C6_WEAPONS:
+        return
+    if not any(getattr(e, 'effect_id', None) == 'bennett.field_attack' for e in attacker.buffs):
+        return
+    resolution.skill = skill.model_copy(update={'element': Element.PYRO})
+    record_rule('c6_infusion', True, '鼓舞领域内的近战角色获得火元素附魔', target=attacker.character.id)
 
 
 def in_field_buff(request):

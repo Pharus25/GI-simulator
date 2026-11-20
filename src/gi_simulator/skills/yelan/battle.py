@@ -48,7 +48,7 @@ def throw(ctx):
 def prepare_inputs(ctx, execution):
     """当前场上角色开始普通攻击时触发协同攻击，每 60 帧至多一次；持续普攻期间每 60 帧再触发（gcsim）。"""
     watch_normal_attacks(ctx, execution, 'throw', THROW_GATE_FRAMES,
-                         lambda: bool(ctx.state and ctx.state.burst_active), lambda: throw(ctx))
+                         lambda: bool(ctx.state and ctx.state.burst_active), lambda: throw(ctx), delay_key='yelan')
 
 
 def observe_hit(ctx, execution, skill):

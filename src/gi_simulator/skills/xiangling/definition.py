@@ -128,9 +128,9 @@ MECHANISMS = (
         'id': 'character:xiangling.c6',
         'name': C6_NAME,
         'phase': 'action',
-        'condition': '六命，旋火轮持续期间',
-        'effect': '队伍中所有角色火元素伤害加成提高百分之十五',
-        'implementation': 'gi_simulator.skills.xiangling.mechanics:open_pyronado',
+        'condition': '六命，旋火轮开始（第一次旋火轮伤害之后）至持续时间结束',
+        'effect': '队伍中所有角色火元素伤害加成提高百分之十五（gcsim 同，锁面板不含此加成）',
+        'implementation': 'gi_simulator.skills.xiangling.mechanics:start_c6',
     },
     {
         'id': 'character:xiangling.talent_levels',

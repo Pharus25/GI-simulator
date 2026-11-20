@@ -198,7 +198,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='sucrose.field', source_id=ID, name=BURST_NAME, target='enemy', duration=duration,
             action=DEFINITION.action('field_tick', request.action.level, request.action.level_mode),
-            interval=None))  # 首跳与间隔见 battle_timings.json periods
+            # 首跳与间隔见 battle_timings.json periods；持续伤害与附加元素伤害在施放时锁定面板（gcsim 同）。
+            interval=None, snapshot=True))
     elif key == 'field_tick':
         if not state.field_active:
             raise ValueError('Sucrose field tick requires an active Forbidden Creation')

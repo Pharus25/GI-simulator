@@ -99,3 +99,36 @@ def test_live_mechanisms_stay_dynamic_in_any_snapshot():
     names = [{u['name'] for u in e.details['buff_usages']} for e in cuts]
     # 申鹤点按的突破四增伤持续 10 秒：在其结束后的切割不再享受（尽管切割锁定了面板）。
     assert '缚灵通真法印·点按' in names[0] and '缚灵通真法印·点按' not in names[-1]
+
+
+def test_pyronado_snapshots_at_frame_56_and_sucrose_field_at_cast():
+    out = battle(['xiangling', 'sucrose'], [act('burst'), Swap(actor='sucrose'), act('burst'), Wait(frames=200)],
+                 equipment_states={'xiangling': {'energy': 80}, 'sucrose': {'energy': 80}})
+    assert out.completed, out.error
+    casts = {e.actor: e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst'}
+    snaps = {e.details['effect']: e.frame for e in out.logs if e.kind == 'stat_snapshot'}
+    assert snaps['xiangling.pyronado'] == casts[10000023] + 56
+    assert snaps['sucrose.field'] == casts[10000043]
+
+
+def test_bennett_c6_infuses_melee_members_in_field():
+    from gi_simulator import BattleRequest as Request
+    out = simulate_battle(Request(
+        party=[PartyMember(character=load_character('bennett'), constellation=6),
+               PartyMember(character=load_character('xingqiu')),
+               PartyMember(character=load_character('sangonomiyakokomi'))],
+        equipment_states={'bennett': {'energy': 60}},
+        rotations=[Rotation(steps=[act('burst'), act('normal'), Swap(actor='xingqiu'), Wait(frames=60), act('normal'),
+                                   Swap(actor='sangonomiyakokomi'), Wait(frames=60), act('normal')])],
+        log_mode='full', damage_mode='expected'))
+    assert out.completed, out.error
+    normals = {e.actor: e.details['element'] for e in out.logs if e.kind == 'damage' and 'normal' in e.details['action']}
+    # 单手剑的班尼特与行秋获得火元素附魔；法器角色心海保持自身的水元素伤害。
+    assert normals == {10000032: 'pyro', 10000025: 'pyro', 10000054: 'hydro'}
+
+
+def test_coordinated_delay_data_covers_gcsim_start_delays():
+    from gi_simulator.battle.timing import load_battle_timings
+    delays = load_battle_timings().coordinated_delays
+    assert delays['kamisatoayaka']['xingqiu'] == 7 and delays['skirk']['xingqiu'] == 12
+    assert delays['yelan'] == {'xingqiu': 9, 'yelan': 6}

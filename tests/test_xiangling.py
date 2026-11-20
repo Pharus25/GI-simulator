@@ -117,10 +117,15 @@ def test_burst_swings_pyronado_c4_c6():
     assert tick.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat3', 'param4'))
     with pytest.raises(ValueError, match='Pyronado'):
         step(expire_xiangling(r, 'pyronado'), x.cast_pyronado_tick())
-    _, c6 = step(request(6), x.cast_burst())
+    r6, c6 = step(request(6), x.cast_burst())
     assert c6.periodic_effects[0].duration == pytest.approx(14)
-    bonus = [e for e in c6.applied_effects if e.effect_id == 'xiangling.c6']
+    # 六命加成在旋火轮第一次伤害时开始（gcsim 同），之后的伤害不再重复施加。
+    assert not [e for e in c6.applied_effects if e.effect_id == 'xiangling.c6']
+    r6, first = step(r6, x.cast_pyronado_tick())
+    bonus = [e for e in first.applied_effects if e.effect_id == 'xiangling.c6']
     assert {e.target_index for e in bonus} == {0, 1} and bonus[0].duration == pytest.approx(14)
+    _, second = step(r6, x.cast_pyronado_tick())
+    assert not [e for e in second.applied_effects if e.effect_id == 'xiangling.c6']
 
 
 def test_c2_implosion_once_until_it_explodes():

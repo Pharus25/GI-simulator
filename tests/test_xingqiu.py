@@ -229,7 +229,7 @@ def act(action, **kwargs):
     return ActionCommand(action=action, **kwargs)
 
 
-from coordinated_helpers import expected_triggers, foreground_spans
+from coordinated_helpers import expected_triggers, foreground_spans, start_delay
 
 RAIN = '古华剑·裁雨留虹 · 剑雨伤害'
 
@@ -240,9 +240,10 @@ def test_battle_sword_rain_on_normal_start_with_gate():
     normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')
                and e.actor == 10000114]
     rain = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN]
-    triggers = expected_triggers(foreground_spans(out), active_from=normals[0])
-    # 普攻开始触发并限频 60 帧；持续普攻期间每 60 帧再召唤一波。
-    assert triggers[0] == normals[0] and any(f not in normals for f in triggers)
+    delay = start_delay('skirk', 'xingqiu')
+    triggers = expected_triggers(foreground_spans(out), active_from=normals[0], delay=delay)
+    # 普攻开始（再过丝柯克的起手延迟 12 帧，gcsim）触发并限频 60 帧；持续普攻期间每 60 帧再召唤一波。
+    assert delay == 12 and triggers[0] == normals[0] + delay and any(f - delay not in normals for f in triggers)
     sizes = [2, 3, 2, 3, 2, 3]
     assert rain == [f + 20 for f, n in zip(triggers, sizes) for _ in range(n)]
 
@@ -268,7 +269,7 @@ def test_battle_sword_rain_ticker_stops_outside_normal_attacks():
     dash = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'dash')
     waves = sorted({e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN})
     # 冲刺打断普攻状态后不再召唤；等待期间同样不召唤。
-    assert waves and waves[0] == start + 20 and all(f - 20 < dash for f in waves)
+    assert waves and waves[0] == start + start_delay('skirk', 'xingqiu') + 20 and all(f - 20 < dash for f in waves)
 
 
 # ---- 雨帘剑环绕：按帧战斗中的水元素附着 ------------------------------------------------------

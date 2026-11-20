@@ -21,4 +21,6 @@ class XianglingState(OwnedCharacterState):
     pyronado_active: bool = Field(default=False, strict=True)
     pyronado_level: int = Field(default=10, ge=1, le=15, strict=True)
     implosion: bool = Field(default=False, strict=True)
+    # 六命：旋火轮的第一次伤害时开始全队火伤加成（gcsim 在旋火轮开始时施加，晚于锁面板）。
+    c6_pending: bool = Field(default=False, strict=True)
     chili_pickup: bool = Field(default=True, strict=True)

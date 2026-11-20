@@ -20,7 +20,8 @@ def prepare_inputs(ctx, execution):
     """当前场上角色开始普通攻击时召唤剑雨，每 60 帧至多一次；持续普攻期间每 60 帧再召唤（gcsim）。"""
     watch_normal_attacks(ctx, execution, 'sword_rain', WAVE_GATE_FRAMES,
                          lambda: bool(ctx.state and ctx.state.stance_active),
-                         lambda: ctx.schedule(ctx.frame, lambda: ctx.state.stance_active and ctx.start_action('sword_rain')))
+                         lambda: ctx.schedule(ctx.frame, lambda: ctx.state.stance_active and ctx.start_action('sword_rain')),
+                         delay_key='xingqiu')
 
 
 def heal(ctx, count):

@@ -47,6 +47,12 @@ class BattleContext:
         """Elements currently attached to the enemy (e.g. for absorption checks); read-only."""
         from copy import deepcopy
         return deepcopy(self.__battle.elements.values)
+    def coordinated_delay(self, trigger):
+        """Frames the active member's normal attack delays ``trigger``'s coordinated attack (gcsim start delay)."""
+        from gi_simulator.extensions.registry import character_registration
+        from .timing import load_battle_timings
+        active = character_registration(self.active_id).key
+        return load_battle_timings().coordinated_delays.get(active, {}).get(trigger, 0)
     @property
     def absorbable_elements(self):
         """Elements an Elemental-absorption check can pick up from the enemy; Frozen counts as Cryo (gcsim)."""

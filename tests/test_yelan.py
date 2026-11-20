@@ -255,7 +255,7 @@ def starts(out, action):
             and not e.details['background']]
 
 
-from coordinated_helpers import expected_triggers, foreground_spans
+from coordinated_helpers import expected_triggers, foreground_spans, start_delay
 
 THROW = '渊图玲珑骰 · 玄掷玲珑伤害'
 
@@ -265,10 +265,11 @@ def test_battle_throw_triggers_on_normal_start_with_gate():
     assert out.completed, out.error
     normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')]
     throws = damage_frames(out, THROW)
-    triggers = expected_triggers(foreground_spans(out), active_from=normals[0])
+    delay = start_delay('yelan', 'yelan')  # gcsim：夜兰自己的普攻起手延迟 6 帧
+    triggers = expected_triggers(foreground_spans(out), active_from=normals[0], delay=delay)
     # 普攻开始触发并限频 60 帧；持续普攻期间每 60 帧再触发，普攻动画结束（等待）后停止。
-    assert triggers[0] == normals[0] and normals[3] in triggers
-    assert any(f not in normals for f in triggers)
+    assert delay == 6 and triggers[0] == normals[0] + delay and normals[3] + delay in triggers
+    assert any(f - delay not in normals for f in triggers)
     assert throws == [f + d for f in triggers for d in (20, 26, 32)]
 
 
@@ -278,9 +279,9 @@ def test_battle_c2_arrow_gate_and_skill_trigger():
     assert out.completed, out.error
     arrows = damage_frames(out, '玄掷玲珑·额外水箭')
     normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')]
-    assert arrows[0] == normals[0] + 17
+    assert arrows[0] == normals[0] + start_delay('yelan', 'yelan') + 17
     # 第二次协同攻击距第一次不足 1.8 秒，不发射额外水箭。
-    assert normals[1] + 17 not in arrows
+    assert normals[1] + start_delay('yelan', 'yelan') + 17 not in arrows
     skill_hit = damage_frames(out, '萦络纵命索 · 技能伤害')[0]
     assert skill_hit + 20 in damage_frames(out, THROW)
 
