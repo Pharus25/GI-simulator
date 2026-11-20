@@ -12,7 +12,7 @@
 | `character:xingqiu.rain_screen_expire`<br>雨帘剑到期 | expiry | 雨帘剑持续时间结束 | 移除剩余雨帘剑，按剩余柄数安排突破一治疗 | [expire_xingqiu](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.a4_hydro`<br>虚实工笔 | buffs | 突破四 | 行秋水元素伤害加成提高百分之二十 | [collect_buffs](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.burst_stance`<br>虹剑势 | action | 施放元素爆发 | 十五秒内当前场上角色普通攻击时召唤剑雨（每秒一次）；二命延长三秒 | [start_stance](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
-| `character:xingqiu.sword_rain`<br>剑雨 | action | 虹剑势期间，调用方确认或按帧战斗中场上角色开始普通攻击 | 按 2、3 柄交替（六命 2、3、5 循环）造成水元素爆发伤害，等级取施放时的爆发等级 | [build_effects](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
+| `character:xingqiu.sword_rain`<br>剑雨 | action | 虹剑势期间，调用方确认或按帧战斗中场上角色开始普通攻击（持续普攻时每 60 帧再触发） | 按 2、3 柄交替（六命 2、3、5 循环）造成水元素爆发伤害，等级取施放时的爆发等级 | [build_effects](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.c2_shred`<br>天青现虹 | after_hit | 二命，剑雨命中 | 敌人水元素抗性降低百分之十五，持续四秒 | [after_own_hit](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.c4_skill`<br>孤舟斩蛟 | before_hit | 四命，虹剑势期间元素战技命中 | 元素战技伤害提升百分之五十 | [apply_c4](../../src/gi_simulator/skills/xingqiu/mechanics.py) |
 | `character:xingqiu.c6_energy`<br>万文集此 | after_hit | 六命，五柄剑雨的首次命中 | 为行秋恢复三点元素能量 | [after_own_hit](../../src/gi_simulator/skills/xingqiu/mechanics.py) |

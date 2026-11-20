@@ -1,8 +1,17 @@
 """A bounded view of an existing battle, and per-battle adapter bindings."""
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from .hooks import load_adapter
 from gi_simulator.extensions.registry import character_registration
+
+
+class ForegroundAction(NamedTuple):
+    actor: int
+    key: str
+    start: int
+    end: float
 
 
 class BattleContext:
@@ -23,6 +32,14 @@ class BattleContext:
     def state(self): return self.world.character_states.get(self.owner)
     @property
     def active_id(self): return self.__battle.ids[self.world.active_index]
+    @property
+    def foreground(self):
+        """The latest user-issued action as (actor, action key, start frame, animation end frame); read-only."""
+        pending = self.__battle.pending
+        if pending is None:
+            return None
+        return ForegroundAction(pending.actor, getattr(pending.action, 'key', ''), pending.start,
+                                pending.start + pending.timing.duration_frames)
     @property
     def reaction_context(self): return self.__battle.elements.effects.context.model_copy(deep=True)
     @property

@@ -1,6 +1,6 @@
 """夜兰的时间相关特例：协同攻击触发与限频、破局概率、突破四计时、一命充能、形态动作映射。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from gi_simulator.battle.watchers import normal_attack_started
+from gi_simulator.battle.watchers import watch_normal_attacks
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import DEFINITION, C1_SKILL_CHARGES, THROW_GATE_FRAMES, MARKED_ENEMIES
@@ -46,12 +46,9 @@ def throw(ctx):
 
 
 def prepare_inputs(ctx, execution):
-    """当前场上角色开始普通攻击时触发协同攻击，每 60 帧至多一次（与 gcsim 的状态监听一致）。"""
-    if (not ctx.state or not ctx.state.burst_active or not normal_attack_started(ctx, execution)
-            or not ctx.ready('throw')):
-        return
-    ctx.gate('throw', THROW_GATE_FRAMES)
-    throw(ctx)
+    """当前场上角色开始普通攻击时触发协同攻击，每 60 帧至多一次；持续普攻期间每 60 帧再触发（gcsim）。"""
+    watch_normal_attacks(ctx, execution, 'throw', THROW_GATE_FRAMES,
+                         lambda: bool(ctx.state and ctx.state.burst_active), lambda: throw(ctx))
 
 
 def observe_hit(ctx, execution, skill):

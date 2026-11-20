@@ -229,6 +229,8 @@ def act(action, **kwargs):
     return ActionCommand(action=action, **kwargs)
 
 
+from coordinated_helpers import expected_triggers, foreground_spans
+
 RAIN = '古华剑·裁雨留虹 · 剑雨伤害'
 
 
@@ -238,12 +240,10 @@ def test_battle_sword_rain_on_normal_start_with_gate():
     normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')
                and e.actor == 10000114]
     rain = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN]
-    triggers, last = [], None
-    for frame in normals:
-        if last is None or frame - last >= 60:
-            triggers.append(frame)
-            last = frame
-    sizes = [2, 3, 2, 3]
+    triggers = expected_triggers(foreground_spans(out), active_from=normals[0])
+    # 普攻开始触发并限频 60 帧；持续普攻期间每 60 帧再召唤一波。
+    assert triggers[0] == normals[0] and any(f not in normals for f in triggers)
+    sizes = [2, 3, 2, 3, 2, 3]
     assert rain == [f + 20 for f, n in zip(triggers, sizes) for _ in range(n)]
 
 
@@ -259,3 +259,13 @@ def test_battle_rain_screen_expiry_heals_and_shatter():
     damage = next(e for e in out.logs if e.kind == 'health' and e.details['reason'] == 'damage')
     assert damage.details['theoretical'] < 500
     assert out.final_state['characters'][str(ID)]['rain_swords'] == 0
+
+
+def test_battle_sword_rain_ticker_stops_outside_normal_attacks():
+    out = battle(0, [act('burst'), Swap(actor='skirk'), act('normal'), act('normal'), act('dash'), Wait(frames=180)])
+    assert out.completed, out.error
+    start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1')
+    dash = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'dash')
+    waves = sorted({e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN})
+    # 冲刺打断普攻状态后不再召唤；等待期间同样不召唤。
+    assert waves and waves[0] == start + 20 and all(f - 20 < dash for f in waves)

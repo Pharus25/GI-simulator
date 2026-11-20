@@ -128,7 +128,7 @@ def restore_charge(state):
 
 
 def reduce_recovery(state, rite=False):
-    """狂飙突进普攻缩短当前恢复（gcsim）：每次 0.5 秒（魔导·秘仪时 1 秒），每次模式至多 15 次，超出剩余时间只完成当前一次。"""
+    """狂飙突进普攻每一下命中缩短当前恢复（gcsim）：每次 0.5 秒（魔导·秘仪时 1 秒），每次模式至多 15 次，超出剩余时间只完成当前一次。"""
     if state.charges >= FOUR_WINDS_CHARGES or state.reductions >= MAX_REDUCTIONS:
         return
     state.reductions += 1
@@ -354,8 +354,10 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.damages = [convert(DEFINITION.damage(k, level, 'final'), element if k.endswith('_elem') else None)
                            for k in STORM_ATTACKS[key]]
         if key != 'charged_attack':
-            # gcsim 在本段第一次命中时缩短；此处在施放时结算一次。
-            reduce_recovery(state, secret_rite(request.party))
+            # gcsim 为每一下命中各挂一个缩短回调（第一段一下，其余两下）；此处在施放时按段内命中数结算。
+            rite = secret_rite(request.party)
+            for _ in STORM_ATTACKS[key]:
+                reduce_recovery(state, rite)
     elif key in BASIC_ATTACKS:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(k, level, 'final') for k in BASIC_ATTACKS[key]]

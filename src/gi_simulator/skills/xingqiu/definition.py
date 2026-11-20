@@ -63,7 +63,7 @@ C6_ENERGY = 3
 WAVE_PATTERN = (2, 3)
 C6_WAVE_PATTERN = (2, 3, 5)
 
-# 按帧战斗（gcsim）：当前场上角色开始普通攻击时触发，每 60 帧至多一次；剑雨在 20 帧后命中。
+# 按帧战斗（gcsim）：当前场上角色开始普通攻击时触发，每 60 帧至多一次；持续普攻期间每 60 帧再触发；剑雨在 20 帧后命中。
 WAVE_GATE_FRAMES = 60
 WAVE_HIT_FRAME = 20
 
@@ -121,7 +121,7 @@ MECHANISMS = (
         'id': 'character:xingqiu.sword_rain',
         'name': '剑雨',
         'phase': 'action',
-        'condition': '虹剑势期间，调用方确认或按帧战斗中场上角色开始普通攻击',
+        'condition': '虹剑势期间，调用方确认或按帧战斗中场上角色开始普通攻击（持续普攻时每 60 帧再触发）',
         'effect': '按 2、3 柄交替（六命 2、3、5 循环）造成水元素爆发伤害，等级取施放时的爆发等级',
         'implementation': 'gi_simulator.skills.xingqiu.mechanics:build_effects',
     },

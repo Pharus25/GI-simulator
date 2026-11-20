@@ -9,7 +9,7 @@
 | `character:varka.mode`<br>狂飙突进 | action | 点按元素战技 | 风元素伤害，进入十二秒狂飙突进；四风将起两次可用次数全部进入冷却；退场时结束 | [enter_mode](../../src/gi_simulator/skills/varka/mechanics.py) |
 | `character:varka.storm_attacks`<br>狂飙突进·普攻与重击 | action | 处于狂飙突进 | 普攻与重击改用狂飙突进倍率，双剑分别造成转化元素（无则物理）与风元素伤害；不可下落攻击 | [build_effects](../../src/gi_simulator/skills/varka/mechanics.py) |
 | `character:varka.four_winds`<br>四风将起 | action | 狂飙突进中、队伍有火水雷冰角色且有可用次数 | 战技改为四风将起；重击改为不耗体力的苍噬；各消耗一次可用次数（十一秒依次恢复） | [use_four_winds](../../src/gi_simulator/skills/varka/mechanics.py) |
-| `character:varka.cd_reduction`<br>四风将起冷却缩短 | action | 狂飙突进中的普攻（gcsim） | 每次缩短当前恢复 0.5 秒（魔导·秘仪时 1 秒），每次狂飙突进至多 15 次 | [reduce_recovery](../../src/gi_simulator/skills/varka/mechanics.py) |
+| `character:varka.cd_reduction`<br>四风将起冷却缩短 | action | 狂飙突进中的普攻（gcsim） | 每一下命中缩短当前恢复 0.5 秒（魔导·秘仪时 1 秒），每次狂飙突进至多 15 次 | [reduce_recovery](../../src/gi_simulator/skills/varka/mechanics.py) |
 | `character:varka.burst`<br>我即朔风 | action | 施放元素爆发 | 两段伤害，第一段按优先级转为转化元素；延长狂飙突进 2.3 秒（gcsim） | [build_effects](../../src/gi_simulator/skills/varka/mechanics.py) |
 | `character:varka.a1`<br>晓风的行军 | buffs / before_hit | 突破一；队伍有火水雷冰角色（伤害加成） | 每 1000 攻击力风与转化元素伤害加成 +10%（至多 25%）；按队伍构成狂飙突进的攻击造成 140% / 220% 伤害 | [apply_hit_modifiers](../../src/gi_simulator/skills/varka/mechanics.py) |
 | `character:varka.a4`<br>风帜的先引 | on_event / before_hit | 突破四，队伍中角色触发扩散或星扩散（每名角色 1 秒一次） | 苍牙之誓：普攻、重击、苍噬、四风将起伤害每层 +7.5%，8 秒，至多 4 层 | [on_swirl](../../src/gi_simulator/skills/varka/mechanics.py) |

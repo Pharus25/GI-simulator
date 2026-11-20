@@ -255,6 +255,8 @@ def starts(out, action):
             and not e.details['background']]
 
 
+from coordinated_helpers import expected_triggers, foreground_spans
+
 THROW = '渊图玲珑骰 · 玄掷玲珑伤害'
 
 
@@ -263,9 +265,11 @@ def test_battle_throw_triggers_on_normal_start_with_gate():
     assert out.completed, out.error
     normals = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack')]
     throws = damage_frames(out, THROW)
-    # 第一、二、三段间隔不足 60 帧：只有第一段与等待后的第四段触发。
-    expected_triggers = [normals[0], normals[3]]
-    assert throws == [f + d for f in expected_triggers for d in (20, 26, 32)]
+    triggers = expected_triggers(foreground_spans(out), active_from=normals[0])
+    # 普攻开始触发并限频 60 帧；持续普攻期间每 60 帧再触发，普攻动画结束（等待）后停止。
+    assert triggers[0] == normals[0] and normals[3] in triggers
+    assert any(f not in normals for f in triggers)
+    assert throws == [f + d for f in triggers for d in (20, 26, 32)]
 
 
 def test_battle_c2_arrow_gate_and_skill_trigger():

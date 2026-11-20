@@ -92,7 +92,7 @@ C6_CRIT_DAMAGE_PER_STACK = 20
 
 # 本地数据未给出的机制，按 gcsim：
 FOUR_WINDS_CHARGES = 2         # 四风将起两次可用次数，依次恢复
-FOUR_WINDS_REDUCTION = .5      # 狂飙突进普攻每次缩短当前恢复 0.5 秒
+FOUR_WINDS_REDUCTION = .5      # 狂飙突进普攻每一下命中缩短当前恢复 0.5 秒
 RITE_FOUR_WINDS_REDUCTION = 1  # 队伍有魔导·秘仪（至少两名魔女会成员，见 catalog.affiliations）时 1 秒
 MAX_REDUCTIONS = 15            # 每次狂飙突进至多缩短 15 次
 BURST_MODE_EXTENSION = 2.3     # 元素爆发延长狂飙突进 2.3 秒（描述未提及，gcsim 实测）
@@ -114,7 +114,7 @@ MECHANISMS = (
      'condition': '狂飙突进中、队伍有火水雷冰角色且有可用次数', 'effect': '战技改为四风将起；重击改为不耗体力的苍噬；各消耗一次可用次数（十一秒依次恢复）',
      'implementation': 'gi_simulator.skills.varka.mechanics:use_four_winds'},
     {'id': 'character:varka.cd_reduction', 'name': '四风将起冷却缩短', 'phase': 'action',
-     'condition': '狂飙突进中的普攻（gcsim）', 'effect': '每次缩短当前恢复 0.5 秒（魔导·秘仪时 1 秒），每次狂飙突进至多 15 次',
+     'condition': '狂飙突进中的普攻（gcsim）', 'effect': '每一下命中缩短当前恢复 0.5 秒（魔导·秘仪时 1 秒），每次狂飙突进至多 15 次',
      'implementation': 'gi_simulator.skills.varka.mechanics:reduce_recovery'},
     {'id': 'character:varka.burst', 'name': '我即朔风', 'phase': 'action',
      'condition': '施放元素爆发', 'effect': '两段伤害，第一段按优先级转为转化元素；延长狂飙突进 2.3 秒（gcsim）',

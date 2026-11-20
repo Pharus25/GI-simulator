@@ -171,8 +171,8 @@ def test_storm_normal_attacks_reduce_recovery_up_to_fifteen_times():
     r, _ = step(r, v.cast_normal_attack(1))
     assert state(r).recovery == pytest.approx(.5) and state(r).reductions == 1
     r, _ = step(r, v.cast_normal_attack(2))
-    # 剩余时间不足一次缩短：只完成当前一次，下一次从 11 秒开始。
-    assert state(r).charges == 1 and state(r).recovery == 11
+    # 第二段两下命中各缩短一次：第一下剩余不足，只完成当前一次；第二下缩短下一次的 11 秒。
+    assert state(r).charges == 1 and state(r).recovery == pytest.approx(10.5) and state(r).reductions == 3
     r, _ = step(request(state=storm(reductions=15)), v.cast_normal_attack(1))
     assert state(r).recovery == 11
     r, _ = step(request(state=storm()), v.cast_charged_attack())
@@ -338,7 +338,8 @@ def test_battle_charges_recover_during_mode():
     names = [e.details['skill'] for e in damages(out)]
     assert any('四风将起' in n for n in names)
     assert sum('苍噬' in n for n in names) == 0  # 唯一的一次已用于四风将起
-    assert final(out)['reductions'] == 10
+    # 每轮五段共 9 下命中（第一段一下），两轮 18 下，按上限只计 15 次。
+    assert final(out)['reductions'] == 15
 
 
 def test_battle_mode_lasts_twelve_seconds_and_burst_extends():

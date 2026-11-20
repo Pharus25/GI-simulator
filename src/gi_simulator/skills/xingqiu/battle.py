@@ -1,6 +1,6 @@
 """行秋的时间相关特例：剑雨触发与限频、每波柄数对应的命中帧、雨帘剑治疗与到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from gi_simulator.battle.watchers import normal_attack_started
+from gi_simulator.battle.watchers import watch_normal_attacks
 from gi_simulator.models.constellations import constellation_level
 from .definition import WAVE_GATE_FRAMES, WAVE_HIT_FRAME
 from .mechanics import EXPIRY_KEYS, expire_in_place, wave_size
@@ -17,12 +17,10 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 def prepare_inputs(ctx, execution):
-    """当前场上角色开始普通攻击时召唤剑雨，每 60 帧至多一次（与 gcsim 的状态监听一致）。"""
-    if (not ctx.state or not ctx.state.stance_active or not normal_attack_started(ctx, execution)
-            or not ctx.ready('sword_rain')):
-        return
-    ctx.gate('sword_rain', WAVE_GATE_FRAMES)
-    ctx.schedule(ctx.frame, lambda: ctx.state.stance_active and ctx.start_action('sword_rain'))
+    """当前场上角色开始普通攻击时召唤剑雨，每 60 帧至多一次；持续普攻期间每 60 帧再召唤（gcsim）。"""
+    watch_normal_attacks(ctx, execution, 'sword_rain', WAVE_GATE_FRAMES,
+                         lambda: bool(ctx.state and ctx.state.stance_active),
+                         lambda: ctx.schedule(ctx.frame, lambda: ctx.state.stance_active and ctx.start_action('sword_rain')))
 
 
 def heal(ctx, count):
