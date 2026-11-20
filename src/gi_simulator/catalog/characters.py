@@ -36,7 +36,8 @@ VESNA = CharacterIdentity('vesna', 10000143)
 VARKA = CharacterIdentity('varka', 10000128)
 SUCROSE = CharacterIdentity('sucrose', 10000043)
 KAMISATOAYAKA = CharacterIdentity('kamisatoayaka', 10000002)
-BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA)})
+SANGONOMIYAKOKOMI = CharacterIdentity('sangonomiyakokomi', 10000054)
+BUILTIN_CHARACTERS = MappingProxyType({c.key: c for c in (ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI)})
 
 
 def get_character_identity(key: str) -> CharacterIdentity:
