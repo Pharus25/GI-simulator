@@ -433,3 +433,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.sunny_morning_sleep_in.models:SunnyMorningSleepInState',
         battle_adapter_loader='gi_simulator.equipment.weapons.sunny_morning_sleep_in.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='scarletproof', identity=15047,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.scarlet_proof.mechanics:ScarletProof',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.scarlet_proof.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.scarlet_proof.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.scarlet_proof.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.scarlet_proof.models:ScarletProofState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.scarlet_proof.battle:battle_adapter',
+    ))
