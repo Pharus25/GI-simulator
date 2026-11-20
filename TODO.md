@@ -77,3 +77,32 @@
 - [x] 祭礼残章 `sacrificialfragments`（2026-11-20）
 - [x] 流浪乐章 `thewidsith`（2026-11-20）
 - [x] 试作金珀 `prototypeamber`（2026-11-20）
+
+## P3：经典队伍（可与 gcsim 对照）
+
+对照队伍：永冻（神里绫华 / 申鹤 / 枫原万叶 / 珊瑚宫心海）、国家队（香菱 / 班尼特 / 行秋 / 砂糖）、丝柯克队（丝柯克 / 爱可菲 / 芙宁娜 / 茜特菈莉，均已实现）。三队角色 gcsim 都有，可用相同配装和手法对比。
+
+### 角色
+
+- [ ] 神里绫华 `kamisatoayaka`
+- [ ] 珊瑚宫心海 `sangonomiyakokomi`
+- [ ] 香菱 `xiangling`
+- [ ] 班尼特 `bennett`
+
+### 武器
+
+- [ ] 不灭月华 `everlastingmoonglow`（心海）
+- [ ] 「渔获」 `thecatch`（香菱）
+- [ ] 天空之刃 `skywardblade`（班尼特）
+
+### 圣遗物
+
+- [ ] 海染砗磲 `oceanhuedclam`
+- [ ] 炽烈的炎之魔女 `crimsonwitchofflames`
+- [ ] 角斗士的终幕礼 `gladiatorsfinale`
+
+### gcsim 对照
+
+- [ ] 丝柯克队与 gcsim 对照（相同配装、手法，比较各角色伤害与能量），记录并修复差异
+- [ ] 永冻队与 gcsim 对照
+- [ ] 国家队与 gcsim 对照
