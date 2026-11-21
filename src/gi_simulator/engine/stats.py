@@ -1,4 +1,4 @@
-from gi_simulator.engine.action_log import emit_trace, buff_source, buff_owner
+from gi_simulator.engine.action_log import emit_trace, buff_source, buff_owner, copy_buff_source
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable
 
@@ -78,6 +78,7 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
     locked = {id(buff) for buff in given if is_snapshot_buff(buff)}
     if equipment_snapshot:
         locked.update(id(buff) for buff in equipment)
+    collected = _materialize_conversions(character, collected, locked, weapon=weapon, damage_type=damage_type)
     used, usages = [], []
     fields = usage_fields if usage_fields is not None else (
         *BUFF_FIELDS, 'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage')
@@ -104,6 +105,28 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                              usage_fields=usage_fields, element=element)
     totals = sum_buffs(used, damage_type)
     return ResolvedStats(tuple(used), totals, resolve_stats(character, totals, weapon=weapon), tuple(usages))
+
+
+def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
+    """把 ``StatConversion`` 换算成具体数值：来源属性取不含换算结果的面板，只计算一次。"""
+    pending = [b for b in buffs if b.conversions and (not b.damage_types or damage_type in b.damage_types)]
+    if not pending:
+        return buffs
+    plain = [b for b in buffs if not b.conversions]
+    stats = resolve_stats(character, sum_buffs(plain, damage_type), weapon=weapon)
+    result = []
+    for buff in buffs:
+        if not buff.conversions:
+            result.append(buff)
+            continue
+        update = {'conversions': []}
+        for conversion in buff.conversions:
+            update[conversion.target] = getattr(buff, conversion.target) + conversion.amount(stats)
+        converted = copy_buff_source(buff, buff.model_copy(update=update, deep=True))
+        if id(buff) in locked:
+            locked.add(id(converted))
+        result.append(converted)
+    return result
 
 
 def _explain_collected_buffs(character, buffs, *, damage_type, usage_fields, element):

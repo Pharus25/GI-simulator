@@ -1,5 +1,5 @@
 """Attribute modifiers for damage and healing."""
-from typing import Dict
+from typing import Dict, Literal
 
 from enka.enums.gi import Element
 from pydantic import Field, field_validator
@@ -7,6 +7,28 @@ from pydantic import Field, field_validator
 from .base import StrictModel, parse_element, percent_to_ratio
 from .artifacts import DamageType
 from .reactions import ReactionModifier
+
+
+ConversionSource = Literal['attack', 'hp', 'defense', 'elemental_mastery', 'energy_recharge']
+ConversionTarget = Literal['flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery', 'energy_recharge',
+                           'crit_rate', 'crit_damage', 'damage_bonus', 'all_elemental_damage_bonus', 'healing_bonus']
+
+
+class StatConversion(StrictModel):
+    """按持有者面板换算的属性（如「攻击力的 8% 转为元素精通」）。
+
+    在其余增益结算出面板后计算一次：来源属性不含任何换算结果（与 gcsim 的 Extra 属性一致），
+    因而不会循环。``ratio`` 乘以来源属性得到目标字段的内部数值（百分比字段为比例，如 0.2 表示 20%），
+    ``cap`` 为目标字段的上限（同一单位），``None`` 表示不设上限。
+    """
+    source: ConversionSource
+    target: ConversionTarget
+    ratio: float = Field(gt=0, allow_inf_nan=False)
+    cap: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+    def amount(self, stats) -> float:
+        value = max(0.0, stats[self.source]) * self.ratio
+        return value if self.cap is None else min(self.cap, value)
 
 
 class Buff(StrictModel):
@@ -36,6 +58,7 @@ class Buff(StrictModel):
     defense_shred: float = Field(default=0, ge=0, le=0.9)  # 敌人防御降低，按百分数输入，最高 90%
     reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
     reaction_modifiers: list[ReactionModifier] = Field(default_factory=list)
+    conversions: list[StatConversion] = Field(default_factory=list)  # 见 StatConversion；结算面板时换算一次
 
     @field_validator(
         "attack_percent",

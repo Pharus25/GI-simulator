@@ -226,6 +226,8 @@ register_equipment(EquipmentRegistration(
 
 基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
 
+按持有者面板换算的属性（如「元素精通提升攻击力的 8%」、护摩之杖的生命值转攻击力）使用 `Buff.conversions` 中的 `StatConversion(source, target, ratio, cap)`：引擎在其余增益结算出面板后换算一次，来源属性不含任何换算结果，因此不会递归，也不要在 `collect_buffs()` 中自行读取持有者面板来计算这类数值。
+
 只在本次命中成立的条件属性（如敌人附着状态）实现 `EquipmentEffect.hit_buffs(context, request, skill, hit_context)`，读取 `hit_context.enemy_auras`；需要给**其他队员**（如当前场上角色）提供的条件属性，实现 `EquipmentEffect.party_buffs(context, request, index)`，引擎在收集该队员 Buff 时调用（只读查询，参考 `equipment/weapons/starcallers_watch/`）；全队无条件效果仍用 `applied_effects`。需要在**任意队员的命中**时附加基础伤害并消耗自身状态（如昔时之歌的彼时的浪潮），实现 `EquipmentEffect.party_hit(context, request, skill, hit_context)`，返回 `HitModifier`（附加基础伤害、日志用 `BuffUsage` 与命中前提交的状态变化）。
 
 装备 Hook **不能直接修改 `context` 或 `request`**。复制自身状态后返回 `EquipmentEffects`：
@@ -311,6 +313,7 @@ register_equipment(EquipmentRegistration(
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
 - `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
 - 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`；角色另有以其他键施放的战技（如薇斯纳的 `windborne`、法尔伽的 `four_winds`）时，在注册中写 `skill_casts=(...)`，装备通过 `equipment.common.cast_kind` 统一识别。
+- 动作的冷却键默认为：`burst*` → `'burst'`，`skill`/`skill_hold` → `'skill'`，其余为动作键本身。不受普通爆发冷却限制的爆发变体（如菲林斯的雷霆交响 `burst_symphony`）在 `BattleAdapter.cooldown_keys` 中映射到自己的键；冷却不受其他效果影响时，在 `sample_cast` 用 `ctx.cooldown(key, frame)` 直接记录就绪帧（如北国枪阵）。
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
 

@@ -261,7 +261,7 @@ timing = ActionTiming(
 
 标准 ICD 的计数触发不重置计时起点，时间触发重置计数；`0/30/60/90/150` 帧命中在 `0/90/150` 帧允许附着。默认单窗口序列为 `[1,0,0] × 8`，自定义 `icd_sequence` 可提供特殊附着量序列。附着 ICD、反应伤害限频和造物生成限频分别保存。
 
-`reaction_context.enabled_variants` 开启 `lunar_charged/lunar_bloom/lunar_crystallize/stellar_conduct/stellar_swirl`，不与基础反应重复结算。月兆等级、月兆成员、辉映资格和草露资源独立保存。已实现的开启者（奥黛塔、桑多涅、薇斯纳开启星反应，伊涅芙开启月感电并计为月兆角色）自动声明能力；其余开启者需显式注入，记录为模拟假设。沃雅妮莎强化星扩散但不自行开启它。直接月/星伤害使用 `Skill.reaction_damage`，默认不附着，草露消耗使用 `verdant_dew_cost`。简化 `team.json` 同样支持 `reaction_context`。
+`reaction_context.enabled_variants` 开启 `lunar_charged/lunar_bloom/lunar_crystallize/stellar_conduct/stellar_swirl`，不与基础反应重复结算。月兆等级、月兆成员、辉映资格和草露资源独立保存。已实现的开启者（奥黛塔、桑多涅、薇斯纳开启星反应，伊涅芙、菲林斯开启月感电并计为月兆角色）自动声明能力；其余开启者需显式注入，记录为模拟假设。沃雅妮莎强化星扩散但不自行开启它。直接月/星伤害使用 `Skill.reaction_damage`，默认不附着，草露消耗使用 `verdant_dew_cost`。简化 `team.json` 同样支持 `reaction_context`。
 
 `ScheduledEvent(frame=..., event=...)` 可安排现有 `ReactionEvent`、`NightsoulBurstEvent`、`VortexEvent`、`StellarDamageEvent`。队伍中有纳塔角色（上游 `associationType` 为 `ASSOC_NATLAN`）时，任一队员造成元素伤害（含反应伤害，不含物理）会自动产生 `NightsoulBurstEvent`，冷却按纳塔角色数 1/2/3 名及以上为 18/12/9 秒（gcsim 同），日志为 `nightsoul_burst`；`BattleRequest.auto_nightsoul_burst=false` 关闭自动产生，只保留手工安排的事件。元素共鸣的规则见下节。手工反应事件仍仅通知；旧星扩散伤害事件仍仅输出修正报告，不会因启用自动系统而入账伤害。自动星扩散的伤害、风旋与辉映使用通用反应生命周期，并共享沃雅妮莎已有修正与状态函数。
 

@@ -197,7 +197,8 @@ class Battle:
         self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
         if not background:self.last_kind[actor]=category(key)
         if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')
-        cooldown_key='burst' if key.startswith('burst') else 'skill' if key in ('skill','skill_hold') else key
+        cooldown_key=self.bindings.adapter(actor).cooldown_keys.get(key) or (
+            'burst' if key.startswith('burst') else 'skill' if key in ('skill','skill_hold') else key)
         if not background and self.frame<self.cooldowns.get((actor,cooldown_key),0):
             raise ValueError(f'{char}.{key} cooldown: ready at frame {self.cooldowns[actor,cooldown_key]}')
         cost=timing.energy_cost or 0

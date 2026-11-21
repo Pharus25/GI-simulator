@@ -39,6 +39,9 @@ class BattleAdapter:
     # Generic names (normal, normal_attack_N, charged_attack, plunges, dash, jump, skill,
     # skill_hold, burst) are classified by the battle config compiler.
     talent_categories: Mapping[str, Literal['normal', 'skill', 'burst']] = field(default_factory=dict)
+    # Cooldown key per action key when it differs from the default ('burst' for burst*, 'skill' for
+    # skill/skill_hold, else the key itself), e.g. a burst variant that ignores the normal burst cooldown.
+    cooldown_keys: Mapping[str, str] = field(default_factory=dict)
     resolve_action: Callable[[BaseModel | None, str], str] | None = None
     timing_key: Callable[[BaseModel | None, str], str] | None = None
     adjust_timing: Callable[[BattleContext, str, str, ActionTiming, dict[str, str]], None] | None = None

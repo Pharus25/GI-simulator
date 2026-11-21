@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -665,4 +665,16 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.ineffa.models:IneffaState',
         battle_adapter_loader='gi_simulator.skills.ineffa.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        FLINS,
+        action_loader='gi_simulator.skills.flins.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.flins.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.flins.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.flins.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.flins.definition:MECHANISMS',
+        constellation_id=12001,
+        energy_max=80,
+        state_model='gi_simulator.skills.flins.models:FlinsState',
+        battle_adapter_loader='gi_simulator.skills.flins.battle:battle_adapter',
     ))
