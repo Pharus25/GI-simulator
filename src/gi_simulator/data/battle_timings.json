@@ -5897,6 +5897,175 @@
       "effect_frame": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "kukishinobu.normal_attack_1": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.normal_attack_2": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "normal": 17.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.normal_attack_3": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "normal": 42.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.normal_attack_4": {
+      "duration_frames": 57.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.charged_attack": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "dash": 31.0,
+        "jump": 31.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        14.0,
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kukishinobu.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kukishinobu.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kukishinobu.skill": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "dash": 12.0,
+        "jump": 11.0,
+        "swap": 50.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 7.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.ring_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        2.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "kukishinobu.ring",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kukishinobu.burst": {
+      "duration_frames": 63.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "skill": 62.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        50.0,
+        67.0,
+        84.0,
+        101.0,
+        118.0,
+        135.0,
+        152.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 4.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_group": "kukishinobu.burst",
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -5987,6 +6156,10 @@
     "baizhu.shield": [
       223,
       146
+    ],
+    "kukishinobu.ring": [
+      113,
+      90
     ]
   },
   "coordinated_delays": {
@@ -6064,6 +6237,9 @@
       "xingqiu": 11.0
     },
     "baizhu": {
+      "xingqiu": 12.0
+    },
+    "kukishinobu": {
       "xingqiu": 12.0
     }
   }

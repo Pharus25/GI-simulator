@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -828,4 +828,16 @@ def install():
         energy_max=80,
         state_model='gi_simulator.skills.baizhu.models:BaizhuState',
         battle_adapter_loader='gi_simulator.skills.baizhu.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        KUKISHINOBU,
+        action_loader='gi_simulator.skills.kukishinobu.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.kukishinobu.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.kukishinobu.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.kukishinobu.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.kukishinobu.definition:MECHANISMS',
+        constellation_id=6501,
+        energy_max=60,
+        state_model='gi_simulator.skills.kukishinobu.models:KukishinobuState',
+        battle_adapter_loader='gi_simulator.skills.kukishinobu.battle:battle_adapter',
     ))
