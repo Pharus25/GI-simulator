@@ -125,7 +125,7 @@
 ### 武器
 
 - [x] 支离轮光 `fracturedhalo`（伊涅芙，2026-11-21）
-- [ ] 血染荒城 `bloodsoakedruins`（菲林斯）
+- [x] 血染荒城 `bloodsoakedruins`（菲林斯，2026-11-21）
 - [ ] 纺夜天镜 `nightweaverslookingglass`（菈乌玛）
 - [ ] 帷间夜曲 `nocturnescurtaincall`（哥伦比娅）
 

@@ -725,3 +725,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.fractured_halo.models:FracturedHaloState',
         battle_adapter_loader='gi_simulator.equipment.weapons.fractured_halo.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='bloodsoakedruins', identity=13516,
+        metadata=WeaponMetadata("血染荒城", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.bloodsoaked_ruins.mechanics:BloodsoakedRuins',
+        passive_validator='gi_simulator.equipment.weapons.bloodsoaked_ruins.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.bloodsoaked_ruins.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.bloodsoaked_ruins.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.bloodsoaked_ruins.models:BloodsoakedRuinsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.bloodsoaked_ruins.battle:battle_adapter',
+    ))
