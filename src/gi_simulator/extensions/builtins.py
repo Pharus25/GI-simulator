@@ -715,3 +715,13 @@ def install():
         state_model='gi_simulator.skills.columbina.models:ColumbinaState',
         battle_adapter_loader='gi_simulator.skills.columbina.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fracturedhalo', identity=13515,
+        metadata=WeaponMetadata("支离轮光", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.fractured_halo.mechanics:FracturedHalo',
+        passive_validator='gi_simulator.equipment.weapons.fractured_halo.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fractured_halo.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fractured_halo.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fractured_halo.models:FracturedHaloState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fractured_halo.battle:battle_adapter',
+    ))
