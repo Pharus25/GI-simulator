@@ -13,7 +13,7 @@ BUFF_FIELDS = (
     "attack_percent", "flat_attack", "hp_percent", "flat_hp", "defense_percent",
     "flat_defense", "elemental_mastery", "energy_recharge", "crit_rate", "crit_damage", "damage_bonus",
     "all_elemental_damage_bonus", "resistance_shred",
-    "defense_shred", "reaction_bonus", "healing_bonus", "incoming_healing_bonus", "shield_strength",
+    "defense_shred", "defense_ignore", "reaction_bonus", "healing_bonus", "incoming_healing_bonus", "shield_strength",
 )
 
 
@@ -121,7 +121,12 @@ def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
             continue
         update = {'conversions': []}
         for conversion in buff.conversions:
-            update[conversion.target] = getattr(buff, conversion.target) + conversion.amount(stats)
+            if conversion.target == 'elemental_damage_bonus':
+                bonus = dict(update.get('elemental_damage_bonus', buff.elemental_damage_bonus))
+                bonus[conversion.element] = bonus.get(conversion.element, 0) + conversion.amount(stats)
+                update['elemental_damage_bonus'] = bonus
+            else:
+                update[conversion.target] = update.get(conversion.target, getattr(buff, conversion.target)) + conversion.amount(stats)
         converted = copy_buff_source(buff, buff.model_copy(update=update, deep=True))
         if id(buff) in locked:
             locked.add(id(converted))

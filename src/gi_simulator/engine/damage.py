@@ -70,12 +70,12 @@ def _damage_bonus_multiplier(
 
 
 def _defense_multiplier(
-    character_level: int, enemy_level: int, defense_shred: float
+    character_level: int, enemy_level: int, defense_shred: float, defense_ignore: float = 0.0
 ) -> float:
-    """Calculate the level-based defense multiplier after defense reduction."""
+    """Calculate the level-based defense multiplier after defense reduction and defense ignore."""
     effective_shred = min(0.9, defense_shred)
     attacker_factor = character_level + 100
-    enemy_factor = (enemy_level + 100) * (1 - effective_shred)
+    enemy_factor = (enemy_level + 100) * (1 - effective_shred) * (1 - min(1.0, defense_ignore))
     return attacker_factor / (attacker_factor + enemy_factor)
 
 
@@ -118,7 +118,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type, element=skill.element,
         equipment_snapshot=request.equipment_snapshot,
         usage_fields=None if skill.reaction_damage else [*sorted(scaling_fields(skill.scaling_stat.value)),
-            'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred',
+            'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred', 'defense_ignore',
             'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage',
             *(['all_elemental_damage_bonus'] if skill.element != Element.NONE else []),
             *(['elemental_mastery'] if request.reaction else []),
@@ -165,6 +165,7 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         character.level,
         request.enemy.level,
         buff_totals.get("defense_shred", 0.0),
+        buff_totals.get("defense_ignore", 0.0),
     )
     effective_resistance = (
         request.enemy.resistance_for(skill.element) - buff_totals.get("resistance_shred", 0.0)

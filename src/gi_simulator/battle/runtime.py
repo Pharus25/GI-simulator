@@ -409,6 +409,7 @@ class Battle:
                 er=resolve_member_stats(self.world,i)['energy_recharge']
                 self.energy(m.character.id,count*base*share*er,'particle_pickup')
             self.log('particles_pickup',source,active=self.ids[self.world.active_index],count=count,element=element)
+            self.bindings.party('on_particles',count,element)
         self.schedule(self.frame+delay,pickup)
 
     def version(self,key):

@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -780,4 +780,16 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.models:AubadeState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        RAIDENSHOGUN,
+        action_loader='gi_simulator.skills.raidenshogun.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.raidenshogun.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.raidenshogun.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.raidenshogun.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.raidenshogun.definition:MECHANISMS',
+        constellation_id=5201,
+        energy_max=90,
+        state_model='gi_simulator.skills.raidenshogun.models:RaidenShogunState',
+        battle_adapter_loader='gi_simulator.skills.raidenshogun.battle:battle_adapter',
     ))

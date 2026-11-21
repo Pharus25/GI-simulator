@@ -188,7 +188,7 @@ VALUE_LABELS = {
     'crit_rate': '暴击率', 'crit_damage': '暴击伤害', 'elemental_crit_damage': '元素暴击伤害',
     'damage_bonus': '伤害加成', 'elemental_damage_bonus': '元素伤害加成',
     'all_elemental_damage_bonus': '全元素伤害加成', 'resistance_shred': '敌人全抗降低',
-    'elemental_resistance_shred': '敌人元素抗性降低', 'defense_shred': '敌人防御降低',
+    'elemental_resistance_shred': '敌人元素抗性降低', 'defense_shred': '敌人防御降低', 'defense_ignore': '无视防御',
     'reaction_bonus': '增幅反应加成', 'talent_multiplier': '天赋倍率修正',
     'additive_base_damage': '附加基础伤害', 'resource_multiplier': '资源附加倍率',
     'reaction.damage_bonus': '反应伤害加成', 'reaction.base_damage_bonus': '反应基础提升',
@@ -314,7 +314,7 @@ def damage_buff_line(skill, result, index, reaction, buff_trace):
         return f'伤害段 {index + 1}「{skill.name}」：{details}；实际倍率 {result.breakdown.skill_multiplier:.4%}'
     fields = [*_stat_fields(skill.scaling_stat.value),
               'crit_rate', 'crit_damage', 'elemental_crit_damage', 'damage_bonus',
-              'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred']
+              'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred', 'defense_ignore']
     if skill.element.name != 'NONE':
         fields.append('all_elemental_damage_bonus')
     if reaction is not None:

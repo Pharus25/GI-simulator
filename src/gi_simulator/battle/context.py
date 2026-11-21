@@ -107,26 +107,28 @@ class BattleContext:
         b.recharges.pop((self.owner, key), None)
         b.log('cooldown', self.owner, action=key, ready_frame=b.frame, reset=True)
 
-    def reduce_cooldown(self, key, frames):
+    def reduce_cooldown(self, key, frames, *, member=None):
         """Shorten the recovering use of ``key`` by ``frames``; uses queued behind it shift with it.
 
         A reduction longer than the remaining time only finishes the current use (no carry-over).
+        ``member`` (a party member's id) targets another member's cooldown, e.g. 雷电将军六命.
         """
         b = self.__battle
+        owner = self.owner if member is None else member
         frames = max(0, round(frames))
-        pending = [f for f in b.recharges.get((self.owner, key), ()) if f > b.frame]
+        pending = [f for f in b.recharges.get((owner, key), ()) if f > b.frame]
         if pending:
             shift = min(frames, pending[0] - b.frame)
             pending = [f - shift for f in pending if f - shift > b.frame]
-            b.recharges[self.owner, key] = pending
-            charges = b.bindings.charges(self.owner, key)
-            b.cooldowns[self.owner, key] = pending[0] if len(pending) >= charges else b.frame
+            b.recharges[owner, key] = pending
+            charges = b.bindings.charges(owner, key)
+            b.cooldowns[owner, key] = pending[0] if len(pending) >= charges else b.frame
         else:
-            ready = b.cooldowns.get((self.owner, key), 0)
+            ready = b.cooldowns.get((owner, key), 0)
             if ready <= b.frame:
                 return
-            b.cooldowns[self.owner, key] = max(b.frame, ready - frames)
-        b.log('cooldown', self.owner, action=key, ready_frame=b.cooldowns[self.owner, key], reduced=frames)
+            b.cooldowns[owner, key] = max(b.frame, ready - frames)
+        b.log('cooldown', owner, action=key, ready_frame=b.cooldowns[owner, key], reduced=frames)
 
     def version(self, key):
         return self.__battle.version((self.extension, self.owner, key))

@@ -66,6 +66,8 @@ class BattleAdapter:
     before_switch: Callable[[BattleContext], None] | None = None
     after_switch: Callable[[BattleContext], None] | None = None
     on_event: Callable[[BattleContext, CombatEvent], None] | None = None
+    # Called for every adapter after the party picks up particles or orbs: (ctx, count, element).
+    on_particles: Callable[[BattleContext, float, str], None] | None = None
     report: Callable[[BattleContext, Execution, BaseModel], None] | None = None
 
     def __post_init__(self):

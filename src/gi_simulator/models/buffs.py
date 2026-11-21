@@ -2,7 +2,7 @@
 from typing import Dict, Literal
 
 from enka.enums.gi import Element
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from .base import StrictModel, parse_element, percent_to_ratio
 from .artifacts import DamageType
@@ -11,7 +11,8 @@ from .reactions import ReactionModifier
 
 ConversionSource = Literal['attack', 'hp', 'defense', 'elemental_mastery', 'energy_recharge']
 ConversionTarget = Literal['flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery', 'energy_recharge',
-                           'crit_rate', 'crit_damage', 'damage_bonus', 'all_elemental_damage_bonus', 'healing_bonus']
+                           'crit_rate', 'crit_damage', 'damage_bonus', 'all_elemental_damage_bonus', 'healing_bonus',
+                           'elemental_damage_bonus']
 
 
 class StatConversion(StrictModel):
@@ -19,15 +20,29 @@ class StatConversion(StrictModel):
 
     在其余增益结算出面板后计算一次：来源属性不含任何换算结果（与 gcsim 的 Extra 属性一致），
     因而不会循环。``ratio`` 乘以来源属性得到目标字段的内部数值（百分比字段为比例，如 0.2 表示 20%），
-    ``cap`` 为目标字段的上限（同一单位），``None`` 表示不设上限。
+    ``cap`` 为目标字段的上限（同一单位），``None`` 表示不设上限。``threshold`` 先从来源属性中扣除
+    （如「元素充能效率超过 100% 的部分」为 ``threshold=1``）。目标为 ``elemental_damage_bonus`` 时需给出 ``element``。
     """
     source: ConversionSource
     target: ConversionTarget
     ratio: float = Field(gt=0, allow_inf_nan=False)
     cap: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    threshold: float = Field(default=0, ge=0, allow_inf_nan=False)
+    element: Element | None = None
+
+    @field_validator('element', mode='before')
+    @classmethod
+    def parse_target_element(cls, value):
+        return None if value is None else parse_element(value)
+
+    @model_validator(mode='after')
+    def element_target(self):
+        if (self.target == 'elemental_damage_bonus') != (self.element is not None):
+            raise ValueError('element is required exactly for elemental_damage_bonus conversions')
+        return self
 
     def amount(self, stats) -> float:
-        value = max(0.0, stats[self.source]) * self.ratio
+        value = max(0.0, stats[self.source] - self.threshold) * self.ratio
         return value if self.cap is None else min(self.cap, value)
 
 
@@ -56,6 +71,7 @@ class Buff(StrictModel):
     healing_bonus: float = 0  # 治疗加成，按百分数输入
     incoming_healing_bonus: float = 0  # 受治疗加成，按百分数输入
     defense_shred: float = Field(default=0, ge=0, le=0.9)  # 敌人防御降低，按百分数输入，最高 90%
+    defense_ignore: float = Field(default=0, ge=0, le=1)  # 无视敌人防御，按百分数输入（与防御降低相乘）
     reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
     reaction_modifiers: list[ReactionModifier] = Field(default_factory=list)
     conversions: list[StatConversion] = Field(default_factory=list)  # 见 StatConversion；结算面板时换算一次
@@ -72,6 +88,7 @@ class Buff(StrictModel):
         "all_elemental_damage_bonus",
         "resistance_shred",
         "defense_shred",
+        "defense_ignore",
         "reaction_bonus",
         "healing_bonus",
         "incoming_healing_bonus",

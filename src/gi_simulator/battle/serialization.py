@@ -6,7 +6,7 @@ from gi_simulator.models.buffs import Buff
 
 PERCENT_BUFFS = {'attack_percent','energy_recharge','shield_strength','hp_percent','defense_percent',
     'crit_rate','crit_damage','damage_bonus','all_elemental_damage_bonus','resistance_shred',
-    'defense_shred','reaction_bonus','healing_bonus','incoming_healing_bonus'}
+    'defense_shred','defense_ignore','reaction_bonus','healing_bonus','incoming_healing_bonus'}
 ELEMENT_BUFFS = {'elemental_damage_bonus','elemental_resistance_shred','elemental_crit_damage'}
 
 def input_units(original, serialized, root=False):
