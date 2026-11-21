@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -816,4 +816,16 @@ def install():
         energy_max=70,
         state_model='gi_simulator.skills.nilou.models:NilouState',
         battle_adapter_loader='gi_simulator.skills.nilou.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        BAIZHU,
+        action_loader='gi_simulator.skills.baizhu.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.baizhu.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.baizhu.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.baizhu.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.baizhu.definition:MECHANISMS',
+        constellation_id=8201,
+        energy_max=80,
+        state_model='gi_simulator.skills.baizhu.models:BaizhuState',
+        battle_adapter_loader='gi_simulator.skills.baizhu.battle:battle_adapter',
     ))
