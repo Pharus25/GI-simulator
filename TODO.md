@@ -219,7 +219,7 @@
 ### 圣遗物
 
 - [ ] 黑曜秘典 `obsidiancodex`
-- [ ] 逐影猎人 `marechausseehunter`
+- [x] 逐影猎人 `marechausseehunter`
 
 ### 引擎能力
 

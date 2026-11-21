@@ -969,3 +969,13 @@ def install():
         summary_builder='gi_simulator.equipment.weapons.staff_of_homa.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.staff_of_homa.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='marechausseehunter', identity=15031,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.mechanics:MarechausseeHunter',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.marechaussee_hunter.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.marechaussee_hunter.models:MarechausseeHunterState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.battle:battle_adapter',
+    ))
