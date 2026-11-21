@@ -114,6 +114,7 @@ def test_battle_flower_stacks_cap_and_expire():
 
 def test_gilded_dreams_counts_party_elements():
     r = request('gildeddreams', party=('xingqiu', 'baizhu', 'raidenshogun'))
+    r = r.model_copy(update={'elemental_resonance': False})  # 排除蔓生之草的反应后精通
     before = resolve_member_stats(r, 0)
     r = dispatch(r, reaction(Reaction.QUICKEN))
     after = resolve_member_stats(r, 0)
@@ -122,7 +123,7 @@ def test_gilded_dreams_counts_party_elements():
     buff = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name == '饰金之梦')
     assert buff.attack_percent == pytest.approx(.14) and after['attack'] > before['attack']
     assert resolve_member_stats(r, 1)['elemental_mastery'] == resolve_member_stats(request('gildeddreams', party=(
-        'xingqiu', 'baizhu', 'raidenshogun')), 1)['elemental_mastery']
+        'xingqiu', 'baizhu', 'raidenshogun')).model_copy(update={'elemental_resonance': False}), 1)['elemental_mastery']
 
 
 def test_battle_gilded_dreams_window_is_eight_seconds():

@@ -9,13 +9,18 @@
 - 粉碎之冰（冰）：攻击处于冰元素影响或冻结状态的敌人时，暴击率 +15%；按命中时的敌人元素状态判断，
   也作用于可暴击的月/星反应伤害。
 - 迅捷之风（风）：按帧战斗中战技、爆发等动作冷却缩短 5%。
+- 蔓生之草（草）的反应后精通：燃烧、绽放、月绽放、原激化后全队精通 +30（6 秒）；超激化、蔓激化、超绽放、
+  烈绽放后全队精通 +20（6 秒）。两类各自刷新、可同时存在。
+- 强能之雷（雷）：按帧战斗中超载、超导、感电、月感电、原激化、超激化、超绽放反应后掉落 1 个雷元素微粒，
+  每 5 秒至多一次（gcsim 同：立即拾取，不计飞行时间）。
 
-未实现（模拟器没有对应系统，不伪装成已生效）：强能之雷的反应产球、蔓生之草的反应后额外精通、
-坚定之岩的护盾下增伤与减抗、迅捷之风的体力与移速、愈疗之水的火元素持续时间缩短、交织之护的抗性。
+未实现（模拟器没有对应系统，不伪装成已生效）：坚定之岩的护盾下增伤与减抗、迅捷之风的体力与移速、
+愈疗之水的火元素持续时间缩短、交织之护的抗性。
 """
 from collections import Counter
 
 from gi_simulator.models.buffs import Buff
+from gi_simulator.models.enums import Reaction
 from .action_log import emit_trace, register_buff_source
 
 SOURCE = 'resonance'
@@ -78,3 +83,36 @@ def cryo_buffs(request, enemy_auras):
 def cooldown_factor(party, enabled=True):
     """迅捷之风缩短冷却后的倍率。"""
     return 1 - ANEMO_COOLDOWN_REDUCTION if 'anemo' in active_resonances(party, enabled) else 1
+
+
+DENDRO_REACTION_BUFFS = (
+    ('dendro_30', 30, frozenset({Reaction.BURNING, Reaction.BLOOM, Reaction.LUNAR_BLOOM, Reaction.QUICKEN})),
+    ('dendro_20', 20, frozenset({Reaction.AGGRAVATE, Reaction.SPREAD, Reaction.HYPERBLOOM, Reaction.BURGEON})),
+)
+DENDRO_REACTION_DURATION = 6
+ELECTRO_REACTIONS = frozenset({Reaction.OVERLOADED, Reaction.SUPERCONDUCT, Reaction.STELLAR_CONDUCT,
+                               Reaction.ELECTRO_CHARGED, Reaction.LUNAR_CHARGED, Reaction.QUICKEN,
+                               Reaction.AGGRAVATE, Reaction.HYPERBLOOM})
+ELECTRO_PARTICLE_INTERVAL = 300
+
+
+def reaction_effects(request, event):
+    """蔓生之草：反应后全队获得的限时精通（AppliedEffect，按种类分组、多个来源不叠加）。"""
+    from gi_simulator.models.actions import AppliedEffect
+    from gi_simulator.models.events import ReactionEvent
+    if not isinstance(event, ReactionEvent) or 'dendro' not in active_resonances(request.party, _enabled(request)):
+        return []
+    effects = []
+    for rule, mastery, reactions in DENDRO_REACTION_BUFFS:
+        if event.reaction not in reactions:
+            continue
+        for index in range(len(request.party)):
+            effects.append(AppliedEffect(effect_id=f'{SOURCE}.{rule}', exclusive_group=f'{SOURCE}.{rule}',
+                strength=mastery, source_id=event.source_id, target='member', target_index=index,
+                duration=DENDRO_REACTION_DURATION, buff=_collected('dendro', rule, elemental_mastery=mastery)))
+    return effects
+
+
+def electro_particle(party, enabled, reaction):
+    """强能之雷：该反应是否掉落雷元素微粒（限频由调用方按帧处理）。"""
+    return reaction in ELECTRO_REACTIONS and 'electro' in active_resonances(party, enabled)

@@ -100,3 +100,40 @@ def test_anemo_resonance_shortens_cooldowns():
 
 def test_team_config_switch():
     assert TeamConfig.model_validate({'party': [{'character': 'furina'}], 'elemental_resonance': False}).elemental_resonance is False
+
+
+DENDRO_TEAM = ('nahida', 'baizhu', 'xingqiu', 'raidenshogun')
+ELECTRO_TEAM = ('raidenshogun', 'kukishinobu', 'nahida', 'xingqiu')
+
+
+@pytest.mark.parametrize('reaction,mastery', [('bloom', 30), ('hyperbloom', 20), ('swirl', 0)])
+def test_dendro_resonance_mastery_after_reactions(reaction, mastery):
+    from gi_simulator import apply_action_result, record_combat_events
+    from gi_simulator.models.events import ReactionEvent
+    elements = {'bloom': ['hydro', 'dendro'], 'hyperbloom': ['electro', 'hydro', 'dendro'], 'swirl': ['anemo', 'hydro']}
+    r = request(DENDRO_TEAM)
+    before = resolve_member_stats(r, 2)['elemental_mastery']
+    event = ReactionEvent(source_id='xingqiu', reaction=reaction, elements=elements[reaction])
+    after = apply_action_result(r, record_combat_events(r, [event, event]))
+    assert resolve_member_stats(after, 2)['elemental_mastery'] - before == pytest.approx(mastery)
+    off = request(DENDRO_TEAM, enabled=False)
+    off = apply_action_result(off, record_combat_events(off, [event]))
+    assert resolve_member_stats(off, 2)['elemental_mastery'] == resolve_member_stats(request(DENDRO_TEAM, enabled=False),
+                                                                                     2)['elemental_mastery']
+
+
+def test_electro_resonance_particles_every_five_seconds():
+    from gi_simulator import Swap
+    steps = [ActionCommand(action='skill'), Swap(actor='kukishinobu'), ActionCommand(action='skill'),
+             Swap(actor='raidenshogun'), *[ActionCommand(action='normal') for _ in range(15)], Wait(frames=300)]
+
+    def run(enabled):
+        return simulate_battle(BattleRequest(party=[PartyMember(character=load_character(k)) for k in (
+            'nahida', 'raidenshogun', 'kukishinobu', 'xingqiu')], log_mode='full', elemental_resonance=enabled,
+            rotations=[Rotation(steps=steps)]))
+    on, off = run(True), run(False)
+    assert on.completed and off.completed, on.error
+    count = lambda out: [e.frame for e in out.logs if e.kind == 'particles_spawn' and e.details['count'] == 1
+                         and e.details['element'] == 'electro' and e.details['pickup_frame'] == e.frame]
+    frames = count(on)
+    assert frames and not count(off) and all(b - a >= 300 for a, b in zip(frames, frames[1:]))

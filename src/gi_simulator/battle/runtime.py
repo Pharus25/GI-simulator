@@ -62,6 +62,7 @@ class Battle:
             character_states=self.config.character_states,equipment_states=self.config.equipment_states)
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
+        self.electro_resonance_frame=None  # 强能之雷上次产球的帧
         resonances=active_resonances(self.world.party,request.elemental_resonance)
         if resonances:
             self.assume('Elemental resonance: '+', '.join(f'{NAMES[e]} ({e})' for e in sorted(resonances))+'.')
@@ -436,6 +437,13 @@ class Battle:
         self.log('external_event' if assumed else 'reaction_event',event.source_id,event=event.model_dump(mode='json'))
         for owner,report in effects.character_reports.items():self.log('mechanism_report',owner,report=report.model_dump(mode='json'))
         self.bindings.party('on_event',event)
+        if not assumed and getattr(event,'kind','')=='reaction':
+            from gi_simulator.engine.resonance import electro_particle,ELECTRO_PARTICLE_INTERVAL
+            last=self.electro_resonance_frame
+            if (electro_particle(self.world.party,self.world.elemental_resonance,event.reaction)
+                    and (last is None or self.frame-last>=ELECTRO_PARTICLE_INTERVAL)):
+                self.electro_resonance_frame=self.frame
+                self.particles(event.source_id,1,'electro',0)
         self.drain(Execution(ActionCommand(action='external'),self.world.action,event.source_id,ActionTiming(),self.frame,
                              self.path,effects=effects))
 
