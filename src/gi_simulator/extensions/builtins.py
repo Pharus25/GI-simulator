@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -653,4 +653,16 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.ocean_hued_clam.models:OceanHuedClamState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.ocean_hued_clam.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        INEFFA,
+        action_loader='gi_simulator.skills.ineffa.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.ineffa.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.ineffa.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.ineffa.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.ineffa.definition:MECHANISMS',
+        constellation_id=11601,
+        energy_max=60,
+        state_model='gi_simulator.skills.ineffa.models:IneffaState',
+        battle_adapter_loader='gi_simulator.skills.ineffa.battle:battle_adapter',
     ))

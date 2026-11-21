@@ -61,6 +61,11 @@ class BattleContext:
             present.add('cryo')
         return present
     @property
+    def thundercloud(self):
+        """True while a Lunar-Charged Thundercloud exists (single target: always in range)."""
+        cloud = self.__battle.elements.effects.cloud
+        return cloud is not None and self.frame < cloud['expires']
+    @property
     def radiance(self):
         from copy import deepcopy
         return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))
