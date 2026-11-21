@@ -6288,6 +6288,242 @@
       "icd_group": "ganyu.burst",
       "persist_hits": true,
       "provisional": false
+    },
+    "zhongli.normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0,
+        "normal": 18.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "skill": 9.0,
+        "burst": 9.0,
+        "dash": 9.0,
+        "jump": 9.0,
+        "swap": 9.0,
+        "normal": 13.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.normal_attack_3": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "skill": 8.0,
+        "burst": 8.0,
+        "dash": 8.0,
+        "jump": 8.0,
+        "swap": 8.0,
+        "normal": 19.0
+      },
+      "hit_frames": [
+        8.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.normal_attack_4": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0,
+        "charged": 33.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.normal_attack_5": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "skill": 5.0,
+        "burst": 5.0,
+        "dash": 5.0,
+        "jump": 5.0,
+        "swap": 4.0
+      },
+      "hit_frames": [
+        11.0,
+        18.0,
+        23.0,
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.normal_attack_6": {
+      "duration_frames": 54.0,
+      "transition_frames": {
+        "skill": 29.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.charged_attack": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "skill": 33.0,
+        "burst": 33.0,
+        "dash": 4.0,
+        "jump": 4.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        4.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "zhongli.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "zhongli.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "zhongli.skill": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 37.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 37.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 23.0,
+      "cooldown_frames": 240.0,
+      "cooldown_start_frame": 22.0,
+      "aura_units": 2.0,
+      "icd_group": "zhongli.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.skill_hold": {
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "dash": 55.0,
+        "jump": 55.0
+      },
+      "hit_frames": [
+        48.0,
+        48.0
+      ],
+      "effect_frame": 48.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 47.0,
+      "aura_units": 1.0,
+      "icd_group": "zhongli.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.resonance": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "zhongli.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.resonance_2": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "zhongli.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "zhongli.burst": {
+      "duration_frames": 139.0,
+      "transition_frames": {
+        "dash": 123.0,
+        "jump": 123.0,
+        "swap": 138.0
+      },
+      "hit_frames": [
+        101.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 7.0,
+      "energy_cost": 40.0,
+      "aura_units": 4.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -6386,6 +6622,14 @@
     "ganyu.burst": [
       122,
       18
+    ],
+    "zhongli.stele": [
+      144,
+      120
+    ],
+    "zhongli.stele_2": [
+      144,
+      120
     ]
   },
   "coordinated_delays": {
@@ -6472,6 +6716,9 @@
     },
     "ganyu": {
       "xingqiu": 10.0
+    },
+    "zhongli": {
+      "xingqiu": 9.0
     }
   }
 }

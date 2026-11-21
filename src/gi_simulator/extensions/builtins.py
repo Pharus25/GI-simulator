@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -936,4 +936,16 @@ def install():
         passive_validator='gi_simulator.equipment.weapons.amos_bow.validation:validate_passive',
         summary_builder='gi_simulator.equipment.weapons.amos_bow.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.amos_bow.definition:MECHANISMS',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ZHONGLI,
+        action_loader='gi_simulator.skills.zhongli.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.zhongli.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.zhongli.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.zhongli.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.zhongli.definition:MECHANISMS',
+        constellation_id=3001,
+        energy_max=40,
+        state_model='gi_simulator.skills.zhongli.models:ZhongliState',
+        battle_adapter_loader='gi_simulator.skills.zhongli.battle:battle_adapter',
     ))
