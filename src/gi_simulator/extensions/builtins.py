@@ -879,3 +879,41 @@ def install():
         state_model='gi_simulator.equipment.weapons.iron_sting.models:IronStingState',
         battle_adapter_loader='gi_simulator.equipment.weapons.iron_sting.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='deepwoodmemories', identity=15025,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.deepwood_memories.mechanics:DeepwoodMemories',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.deepwood_memories.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.deepwood_memories.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.deepwood_memories.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='flowerofparadiselost', identity=15028,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.flower_of_paradise_lost.mechanics:FlowerOfParadiseLost',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.flower_of_paradise_lost.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.flower_of_paradise_lost.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.flower_of_paradise_lost.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.flower_of_paradise_lost.models:FlowerOfParadiseLostState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.flower_of_paradise_lost.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='gildeddreams', identity=15026,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.gilded_dreams.mechanics:GildedDreams',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.gilded_dreams.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.gilded_dreams.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.gilded_dreams.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.gilded_dreams.models:GildedDreamsState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.gilded_dreams.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='vourukashasglow', identity=15030,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.vourukashas_glow.mechanics:VourukashasGlow',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.vourukashas_glow.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.vourukashas_glow.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.vourukashas_glow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.vourukashas_glow.models:VourukashasGlowState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.vourukashas_glow.battle:battle_adapter',
+    ))

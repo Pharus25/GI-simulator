@@ -166,10 +166,10 @@
 
 ### 圣遗物
 
-- [ ] 深林的记忆 `deepwoodmemories`
-- [ ] 乐园遗落之花 `flowerofparadiselost`
-- [ ] 饰金之梦 `gildeddreams`
-- [ ] 花海甘露之光 `vourukashasglow`
+- [x] 深林的记忆 `deepwoodmemories`
+- [x] 乐园遗落之花 `flowerofparadiselost`
+- [x] 饰金之梦 `gildeddreams`
+- [x] 花海甘露之光 `vourukashasglow`
 
 ### 引擎能力
 
