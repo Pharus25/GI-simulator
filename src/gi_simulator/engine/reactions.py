@@ -176,7 +176,7 @@ def calculate_reaction_damage(request):
         effective_crit_rate=crit_probability, effective_crit_damage=critical / noncrit - 1 if noncrit else 0,
         contributions=contributions, breakdown=ReactionDamageBreakdown(reaction=request.reaction,
             origin=request.origin, element=request.element, reaction_multiplier=coefficient,
-            amplifying_multiplier=request.amplifying_multiplier, weights=weights))
+            amplifying_multiplier=request.amplifying_multiplier, weights=weights, variant=request.variant))
 
 
 def expected_reaction_attribution(result):

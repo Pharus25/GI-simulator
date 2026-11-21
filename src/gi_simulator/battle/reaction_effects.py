@@ -25,6 +25,8 @@ class DendroCore:
     owner: int
     created: int
     expires: int
+    # 丰穰之核（如妮露突破一）：更快迸发，不能触发超绽放与烈绽放，伤害带 variant='bountiful'。
+    bountiful: bool = False
 
 
 class ReactionEffects:
@@ -106,13 +108,14 @@ class ReactionEffects:
         return True
 
     def damage(self, reaction, element, owner, cast_frame, *, owners=None, coefficient=None,
-               snapshot=None, amplifying=None):
+               snapshot=None, amplifying=None, variant=None):
         b = self.battle
         if not self.allowed_damage(reaction, element, owner):
             return None
         from gi_simulator.engine.resonance import cryo_buffs
         request = build_reaction_request(b.world, reaction, element, owners or {owner}, coefficient=coefficient,
                                          extra_buffs=cryo_buffs(b.world, b.elements.aura_names()))
+        request.variant = variant
         if snapshot is not None:
             # Character offensive stats snapshot; target resistance is dynamic.
             from gi_simulator.engine.buff_usage import RESISTANCE_FIELDS, select_usages
@@ -211,7 +214,9 @@ class ReactionEffects:
         if len(self.cores) == CORE_LIMIT:
             self.explode_core(min(self.cores), 'overflow')
         self.next_core += 1
-        core = DendroCore(self.next_core, owner, b.frame, b.frame + CORE_LIFETIME)
+        lifetime = self.bountiful_lifetime(owner)
+        core = DendroCore(self.next_core, owner, b.frame, b.frame + (lifetime or CORE_LIFETIME),
+                          bountiful=lifetime is not None)
         self.cores[core.identity] = core
         b.log('reaction_construct', owner, construct='dendro_core', operation='create', **core.__dict__)
         b.schedule(core.expires, lambda: self.explode_core(core.identity, 'expiry'))
@@ -230,13 +235,24 @@ class ReactionEffects:
         if core is None:
             return
         self.battle.log('reaction_construct', core.owner, construct='dendro_core', operation=reason, identity=identity)
-        self.damage(R.BLOOM, 'dendro', core.owner, core.created)
+        self.damage(R.BLOOM, 'dendro', core.owner, core.created, variant='bountiful' if core.bountiful else None)
+
+    def bountiful_lifetime(self, owner):
+        """全队声明的丰穰之核寿命（帧）；None 表示生成普通草原核。"""
+        from gi_simulator.skills.runtime import party_handlers
+        world = self.battle.world
+        values = [h.bloom_core_lifetime(world, owner) for h in party_handlers(world, 'bloom_core_lifetime')
+                  if h.bloom_core_lifetime is not None]
+        values = [v for v in values if v is not None]
+        return min(values) if values else None
 
     def transform_cores(self, identities, element, owner, cast_frame):
         if element not in ('pyro', 'electro'):
             return
         reaction = R.BURGEON if element == 'pyro' else R.HYPERBLOOM
         for identity in identities:
+            if identity in self.cores and self.cores[identity].bountiful:
+                continue  # 丰穰之核不能触发超绽放与烈绽放
             core = self.remove_core(identity)
             if core is None:
                 continue

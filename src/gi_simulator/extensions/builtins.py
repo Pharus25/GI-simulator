@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -804,4 +804,16 @@ def install():
         energy_max=50,
         state_model='gi_simulator.skills.nahida.models:NahidaState',
         battle_adapter_loader='gi_simulator.skills.nahida.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        NILOU,
+        action_loader='gi_simulator.skills.nilou.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.nilou.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.nilou.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.nilou.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.nilou.definition:MECHANISMS',
+        constellation_id=7001,
+        energy_max=70,
+        state_model='gi_simulator.skills.nilou.models:NilouState',
+        battle_adapter_loader='gi_simulator.skills.nilou.battle:battle_adapter',
     ))

@@ -98,6 +98,8 @@ class ReactionDamageRequest(StrictModel):
     contributors: list[ReactionContributor] = Field(min_length=1, max_length=4)
     coefficient: Nonnegative | None = None
     amplifying_multiplier: Nonnegative = 1
+    # 反应伤害的来源变体（如 'bountiful' 表示丰穰之核）；供角色与装备区分同类反应。
+    variant: str | None = None
 
     @model_serializer(mode='wrap', when_used='json')
     def serialize_input_units(self, handler):
@@ -151,6 +153,7 @@ class ReactionDamageBreakdown(StrictModel):
     reaction_multiplier: float
     amplifying_multiplier: float = 1
     weights: list[float]
+    variant: str | None = None
 
 
 class ReactionDamageResult(StrictModel):
