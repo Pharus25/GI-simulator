@@ -260,3 +260,34 @@ def test_battle_c1_triggers_on_skill():
     out = battle(1, [act('skill'), Wait(frames=100)])
     assert out.completed, out.error
     assert frames(out, '引力干涉')[0] == 21 + 43
+
+
+def test_a4_extra_hit_chance_only_in_domain():
+    r = request()
+    assert mechanics.reaction_extra_hit(r, Reaction.LUNAR_CHARGED) == 0
+    r, _ = step(r, co.cast_burst())
+    assert mechanics.reaction_extra_hit(r, Reaction.LUNAR_CHARGED) == pytest.approx(.33)
+    assert mechanics.reaction_extra_hit(r, Reaction.LUNAR_CRYSTALLIZE) == pytest.approx(.33)
+    assert mechanics.reaction_extra_hit(r, Reaction.LUNAR_BLOOM) == 0
+    low, _ = step(request(ascension=1), co.cast_burst())
+    assert mechanics.reaction_extra_hit(low, Reaction.LUNAR_CHARGED) == 0
+
+
+def test_battle_a4_extra_thundercloud_strikes():
+    steps = [act('burst'), Swap(actor='ineffa'), act('skill'), Swap(actor='xingqiu'), act('skill'), Wait(frames=900)]
+    strikes = []
+    for seed in range(8):
+        out = battle(0, steps, seed=seed)
+        assert out.completed, out.error
+        strikes.append(len([e for e in out.logs if e.kind == 'reaction_construct'
+                            and e.details.get('operation') == 'extra_hit']))
+    # 33% 概率：不同种子下次数不同，且确有额外雷击。
+    assert sum(strikes) > 0 and len(set(strikes)) > 1
+
+
+def test_battle_a4_moonridge_dew_in_domain():
+    steps = [act('burst'), Swap(actor='lauma'), act('skill'), Swap(actor='xingqiu'), act('skill'), Wait(frames=400)]
+    out = battle(0, steps, party=('columbina', 'lauma', 'xingqiu'))
+    assert out.completed, out.error
+    gained = [e for e in out.logs if e.kind == 'reaction_output' and e.details.get('output_kind') == 'moonridge_dew']
+    assert [e.details['amount'] for e in gained] == [1, 2, 3]  # 18 秒内至多 3 枚

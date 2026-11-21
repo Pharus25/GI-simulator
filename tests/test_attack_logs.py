@@ -162,7 +162,7 @@ def test_dynamic_lunar_uses_new_stats_and_keeps_contributor_sources():
     out = b.run()
     b.advance(10)
     b.world.party[0].buffs[:] = [Buff(name='new EM', elemental_mastery=300)]
-    b.advance(130)
+    b.advance(136)
     ticks = [e for e in out.logs if e.details.get('reaction') == R.LUNAR_CHARGED.value]
     assert set(usages(ticks[0])) == {'first EM', 'second EM'}
     assert set(usages(ticks[1])) == {'new EM', 'second EM'}

@@ -18,6 +18,8 @@ class CharacterHooks:
     prepare_reaction_damage: Callable | None = None
     on_reaction_damage: Callable | None = None
     on_reaction_state: Callable | None = None
+    # 返回给定月曜反应（雷暴云雷击、月笼谐奏）的额外一次攻击概率（0~1），取全队最大值。
+    reaction_extra_hit: Callable | None = None
     initialize: Callable[[ActionRequest], None] | None = None
     prepare_action: Callable[[ActionRequest, ActionEffects], None] | None = None
     validate_action: Callable[[ActionRequest, list[HitContext]], None] | None = None

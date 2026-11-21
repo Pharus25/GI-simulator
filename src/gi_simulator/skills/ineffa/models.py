@@ -1,5 +1,5 @@
 """伊涅芙的持久状态；无时钟，到期由调用方或按帧适配器推进。"""
-from typing import ClassVar
+from typing import ClassVar, Literal
 from pydantic import Field
 from gi_simulator.catalog.characters import CharacterIdentity, INEFFA
 from gi_simulator.catalog.references import CharacterId
@@ -9,6 +9,7 @@ from gi_simulator.models.character_state import OwnedCharacterState
 class IneffaState(OwnedCharacterState):
     """伊涅芙状态。
 
+    ``birgitta_slot``：最近一次召唤所用的周期槽位（a / b 交替；新的薇尔琪塔在其召唤帧才替换旧的，gcsim 同）。
     ``birgitta_active`` / ``skill_level``：薇尔琪塔在场，以及最近一次元素战技的最终等级（放电按该等级计算；
     由爆发召唤时沿用，默认 10）。``thundercloud`` 表示薇尔琪塔附近存在月感电雷暴云（突破一）：显式接口由
     调用方写入，按帧战斗在每次放电前从元素系统同步。
@@ -19,6 +20,7 @@ class IneffaState(OwnedCharacterState):
     owner: ClassVar[CharacterIdentity] = INEFFA
     source_id: CharacterId = INEFFA.character_id
     birgitta_active: bool = Field(default=False, strict=True)
+    birgitta_slot: Literal['a', 'b'] = 'b'
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
     thundercloud: bool = Field(default=False, strict=True)
     shield_active: bool = Field(default=False, strict=True)

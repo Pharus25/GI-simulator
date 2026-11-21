@@ -90,7 +90,7 @@ class ElementalSystem:
         result = ReactionResolution(index, element, units, resource_cost=skill.verdant_dew_cost)
         if skill.reaction_damage and skill.reaction_damage not in self.effects.context.enabled_variants:
             raise ValueError(f'{skill.reaction_damage.value} requires a registered or explicit reaction capability')
-        if result.resource_cost > self.effects.context.verdant_dew:
+        if result.resource_cost > self.effects.context.dew:
             raise ValueError('Insufficient Verdant Dew')
         physical = element in ('none', 'physical')
         blunt = bool(config.blunt or skill.damage_type == 'plunge' or element == 'geo')

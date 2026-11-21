@@ -14,7 +14,7 @@ def sample_cast(ctx, execution):
     """长按：消耗至多三枚草露（第 29 帧），把数量交给动作规则。"""
     if getattr(execution.action, 'key', '') != 'skill_hold':
         return
-    dew = min(MAX_DEW, ctx.reaction_context.verdant_dew)
+    dew = min(MAX_DEW, ctx.reaction_context.dew)
     if dew < 1:
         raise ValueError('lauma.skill_hold requires at least one Verdant Dew')
     ctx.consume_verdant_dew(dew)

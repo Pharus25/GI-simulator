@@ -253,7 +253,7 @@ def test_lunar_cloud_dynamic_contributors_and_lifetime():
     b, out = run([hit('hydro', units=4), Swap(actor='furina', frames=0), hit('electro', units=4), Wait(frames=340)],
         party=[dict(character='escoffier'), dict(character='furina')], variants={R.LUNAR_CHARGED})
     ticks = reaction_damage(out, 'lunar_charged')
-    assert [e.frame for e in ticks] == [9, 129, 249]
+    assert [e.frame for e in ticks] == [9, 135, 261]
     assert all(set(e.details['attribution']) == {str(ESCO), str(FURI)} for e in ticks)
     assert b.elements.effects.cloud is None
     assert out.total_damage == pytest.approx(sum(out.damage_by_character.values()))
@@ -424,14 +424,14 @@ def test_ec_snapshots_mastery_but_lunar_cloud_reads_current_stats(lunar):
     b.advance(10)
     first = reaction_damage(out)[0].details['amount']
     b.world.party[0].buffs.append(Buff(name='late EM', elemental_mastery=1000))
-    b.advance(130 if lunar else 61)
+    b.advance(136 if lunar else 61)
     second = reaction_damage(out)[1].details['amount']
     assert second / first == pytest.approx(3 if lunar else 1)
 
 
 def test_lunar_contributors_depart_after_gauge_consumption():
     b, out = run([hit('hydro', units=.1), Swap(actor='furina', frames=0), hit('hydro', units=4),
-                  Swap(actor='vodyanitsa', frames=0), hit('electro', units=4), Wait(frames=130)],
+                  Swap(actor='vodyanitsa', frames=0), hit('electro', units=4), Wait(frames=136)],
         party=[dict(character='escoffier'), dict(character='furina'), dict(character='vodyanitsa')],
         variants={R.LUNAR_CHARGED})
     ticks = reaction_damage(out)
@@ -443,7 +443,7 @@ def test_cloud_refresh_invalidates_old_expiry_without_resetting_damage_timer():
     b, out = run([hit('hydro', units=4), hit('electro', units=4), Wait(frames=300),
                   hit('hydro', units=4), Wait(frames=100)], variants={R.LUNAR_CHARGED})
     assert b.elements.effects.cloud['expires'] == 630
-    assert [e.frame for e in reaction_damage(out)] == [9, 129, 249, 369]
+    assert [e.frame for e in reaction_damage(out)] == [9, 135, 261, 387]
     b.advance(630)
     assert b.elements.effects.cloud is None
 
@@ -509,3 +509,16 @@ def test_complete_battle_result_json_roundtrip_including_ranked_logs():
     _, result = run([hit('cryo'), hit('anemo'), Wait(frames=181)], variants={R.STELLAR_SWIRL})
     restored = BattleResult.model_validate_json(result.model_dump_json())
     assert restored.model_dump() == result.model_dump()
+
+
+def test_moonridge_dew_counts_separately_and_is_consumed_last():
+    from gi_simulator.models.reactions import ReactionContext
+    context = ReactionContext(verdant_dew=1, moonridge_dew=2)
+    assert context.dew == 3
+    request = BattleRequest(party=[dict(character='lauma'), dict(character='xingqiu')],
+                            reaction_context=context, rotations=[Rotation(steps=[ActionCommand(action='skill_hold')])])
+    from gi_simulator.battle.runtime import Battle
+    b = Battle(request)
+    b.run()
+    final = b.elements.effects.context
+    assert (final.verdant_dew, final.moonridge_dew) == (0, 0)

@@ -111,7 +111,7 @@ def test_skill_shield_birgitta_and_c1(cons):
                if isinstance(e, ShieldEvent)]
     assert shield.absorption == pytest.approx(absorption) and shield.duration == 20
     period, = result.periodic_effects
-    assert period.effect_id == 'ineffa.birgitta' and period.duration == pytest.approx(20 + 68 / 60)
+    assert period.effect_id.startswith('ineffa.birgitta_') and period.duration == pytest.approx(20 + 68 / 60)
     assert period.action.key == 'birgitta_tick' and period.action.level_mode == 'final'
     assert s.birgitta_active and s.c1_active == (cons >= 1)
     assert ('ineffa.c1', 20) in {(e.key, e.duration) for e in result.state_events} or cons < 1
@@ -166,7 +166,7 @@ def test_burst_resummons_birgitta():
     r, _ = step(request(), a.cast_skill())
     _, burst = step(r, a.cast_burst())
     period, = burst.periodic_effects
-    assert period.effect_id == 'ineffa.birgitta' and period.duration == pytest.approx(20 + 111 / 60)
+    assert period.effect_id.startswith('ineffa.birgitta_') and period.duration == pytest.approx(20 + 111 / 60)
     assert burst.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat3', 'param1'))
 
 
@@ -306,3 +306,22 @@ def test_battle_is_deterministic_per_seed():
     steps = [act('skill'), Swap(actor='xingqiu'), act('skill'), Wait(frames=600)]
     one, two = battle(0, steps, seed=7), battle(0, steps, seed=7)
     assert one.total_damage == pytest.approx(two.total_damage)
+
+
+def test_battle_pending_skill_birgitta_survives_immediate_burst():
+    # gcsim：爆发移除已召唤的薇尔琪塔；战技的薇尔琪塔若尚未召唤，仍会出现并放电，直到爆发召唤的替换它。
+    out = battle(0, [act('skill'), act('burst'), Wait(frames=400)])
+    assert out.completed, out.error
+    burst = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    ticks = frames(out, '薇尔琪塔放电伤害')
+    assert ticks[0] == 110 and ticks[1] == burst + 111 + 42
+
+
+def test_battle_skill_recast_keeps_old_birgitta_until_new_summon():
+    out = battle(0, [act('skill'), Wait(frames=968), act('skill'), Wait(frames=200)])
+    assert out.completed, out.error
+    second = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill'][1]
+    ticks = frames(out, '薇尔琪塔放电伤害')
+    old = [t for t in ticks if second <= t < second + 68]
+    # 旧薇尔琪塔在新的召唤（第 68 帧）之前仍按原节奏放电。
+    assert second == 1000 and old == [110 + 119 * 8] and second + 110 in ticks

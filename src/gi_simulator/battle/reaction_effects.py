@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from gi_simulator.data.reaction_rules import (
     REACTIONS, RULES_VERSION, CORE_LIFETIME, CORE_LIMIT, LUNAR_CLOUD_LIFETIME,
-    LUNAR_CLOUD_FIRST_TICK, MOONDRIFT_LIFETIME, MOONDRIFT_HIT_FRAMES,
+    LUNAR_CLOUD_FIRST_TICK, LUNAR_CLOUD_STRIKE_GATE, LUNAR_CLOUD_EXTRA_DELAY, MOONDRIFT_LIFETIME, MOONDRIFT_HIT_FRAMES,
     VORTEX_LIFETIME, POLESTAR_LIFETIME, POLESTAR_INTERVAL, VERDANT_DEW_INTERVAL,
 )
 from gi_simulator.models.enums import Reaction as R
@@ -314,7 +314,10 @@ class ReactionEffects:
             self.damage(R.LUNAR_CHARGED, 'electro', state['owner'], state['cast'], owners=owners)
             self.gauge.consume('hydro', .4)
             self.gauge.consume('electro', .4)
-            b.gate(0, 'lunar_cloud_damage', 120)
+            b.gate(0, 'lunar_cloud_damage', LUNAR_CLOUD_STRIKE_GATE)
+            # 额外雷击：同一批贡献者，36 帧后，不消耗元素量（gcsim）。
+            self.maybe_extra_hit(R.LUNAR_CHARGED, lambda: self.damage(
+                R.LUNAR_CHARGED, 'electro', state['owner'], state['cast'], owners=owners), LUNAR_CLOUD_EXTRA_DELAY)
         b.schedule(b.frame + 6, lambda: self.cloud_tick(state))
 
     def expiry(self, name, state):
@@ -340,11 +343,36 @@ class ReactionEffects:
         b.schedule(self.dew_end, fill)
 
     def consume_resource(self, amount, *, owner=None):
-        if type(amount) is not int or amount < 0 or amount > self.context.verdant_dew:
+        if type(amount) is not int or amount < 0 or amount > self.context.dew:
             raise ValueError('Invalid Verdant Dew consumption')
-        self.context.verdant_dew -= amount
+        verdant = min(amount, self.context.verdant_dew)
+        self.context.verdant_dew -= verdant
+        self.context.moonridge_dew -= amount - verdant
         self.output('verdant_dew', owner or self.battle.ids[self.battle.world.caster_index],
-                    operation='consume', consumed=amount, amount=self.context.verdant_dew)
+                    operation='consume', consumed=amount, amount=self.context.verdant_dew,
+                    moonridge=self.context.moonridge_dew)
+
+    def add_moonridge_dew(self, owner):
+        """获得一枚山月草露（至多 3 枚）；返回是否获得。"""
+        if self.context.moonridge_dew >= 3:
+            return False
+        self.context.moonridge_dew += 1
+        self.output('moonridge_dew', owner, operation='generate', amount=self.context.moonridge_dew)
+        return True
+
+    def extra_hit_chance(self, reaction):
+        from gi_simulator.skills.runtime import party_handlers
+        world = self.battle.world
+        return max([h.reaction_extra_hit(world, reaction) for h in party_handlers(world, 'reaction_extra_hit')
+                    if h.reaction_extra_hit is not None] or [0])
+
+    def maybe_extra_hit(self, reaction, strike, delay):
+        """按全队声明的概率追加一次攻击（不消耗元素量）；``strike`` 为结算一次伤害的回调。"""
+        chance = self.extra_hit_chance(reaction)
+        if chance > 0 and self.battle.rng.random() < chance:
+            self.battle.log('reaction_construct', self.battle.ids[0], construct=reaction.value, operation='extra_hit',
+                            delay=delay)
+            self.battle.schedule(self.battle.frame + delay, strike)
 
     def crystallize_lunar(self, occurrence, owner, cast_frame):
         b = self.battle
@@ -367,6 +395,8 @@ class ReactionEffects:
                     if self.moondrift is state:
                         self.damage(R.LUNAR_CRYSTALLIZE, 'geo', owner, cast_frame, owners=contributors)
                 b.schedule(b.frame + delay, strike)
+                # 每次谐奏攻击可能额外进行一次（同帧，gcsim）。
+                self.maybe_extra_hit(R.LUNAR_CRYSTALLIZE, strike, delay)
             b.log('reaction_construct', owner, construct='moondrift', operation='harmony', contributors=sorted(contributors))
 
     def start_field(self, owner):
@@ -500,6 +530,6 @@ class ReactionEffects:
             return value.value if isinstance(value, R) else value
         return dict(rules_version=RULES_VERSION, context=self.context.model_dump(mode='json'),
                     gauges=self.gauge.snapshot(), cores=[c.__dict__.copy() for c in self.cores.values()],
-                    verdant_dew_pending=self.dew_pending,
+                    verdant_dew_pending=self.dew_pending, moonridge_dew=self.context.moonridge_dew,
                     **{name: encode(getattr(self, name)) for name in
                        ('ec', 'burning', 'cloud', 'field', 'vortex', 'moondrift', 'radiance')})

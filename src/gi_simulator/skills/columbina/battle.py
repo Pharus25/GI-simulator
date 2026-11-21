@@ -1,7 +1,9 @@
 """哥伦比娅的时间相关特例：引力值积攒与引力干涉、涟漪节奏与产球、月露涤荡、状态到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.constellations import constellation_level
-from .definition import (DEFINITION, C2_GRAVITY_RATE, GRAVITY_WINDOW_FRAMES, GRAVITY_STEP_FRAMES, GRAVITY_PER_STEP,
+from gi_simulator.models.enums import Reaction
+from gi_simulator.models.events import ReactionEvent
+from .definition import (A4_MOONRIDGE_DEW, A4_MOONRIDGE_WINDOW, DEFINITION, C2_GRAVITY_RATE, GRAVITY_WINDOW_FRAMES, GRAVITY_STEP_FRAMES, GRAVITY_PER_STEP,
                          PARTICLE_GATE_FRAMES, PARTICLE_SINGLE_CHANCE, SKILL_FRAME)
 from .mechanics import EXPIRY_KEYS, clear_gravity, dominant_type, expire_in_place
 
@@ -18,7 +20,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
     """拥有草露时，重击转为月露涤荡（三段直接月绽放）。"""
     if key != 'charged_attack' or ctx.state is None or origins.get('hit_frames') != 'builtin':
         return
-    if ctx.reaction_context.verdant_dew >= 1:
+    if ctx.reaction_context.dew >= 1:
         ctx.state.moondew_pending = True
         timing.hit_frames, timing.duration_frames = list(MOONDEW_HITS), 124
         timing.transition_frames = dict(MOONDEW_TRANSITIONS)
@@ -88,6 +90,19 @@ def resolved(ctx, execution, skill):
     ctx.particles(1 if ctx.random() < PARTICLE_SINGLE_CHANCE else 2, 'hydro')
 
 
+def on_event(ctx, event):
+    """突破四：月之领域中触发月绽放时提供山月草露，每 18 秒至多 3 枚（窗口自首枚起计时）。"""
+    state = ctx.state
+    if (not isinstance(event, ReactionEvent) or event.reaction != Reaction.LUNAR_BLOOM or state is None
+            or not state.domain or ctx.member.character.ascension < 4):
+        return
+    window = ctx.stacks('moonridge')  # 本窗口内获得山月草露的帧
+    if window and ctx.frame - window[0] >= A4_MOONRIDGE_WINDOW * 60:
+        window.clear()
+    if len(window) < A4_MOONRIDGE_DEW and ctx.add_moonridge_dew():
+        window.append(ctx.frame)
+
+
 def expire_period(ctx, key):
     if key == 'columbina.ripple':
         expire_in_place(ctx.world, 'ripple')
@@ -105,4 +120,4 @@ def expire_state(ctx, key, target):
 def battle_adapter():
     return BattleAdapter(normal_count=3, adjust_timing=adjust_timing, sample_cast=sample_cast, after_hit=after_hit,
                          refresh_period=refresh_period, resolved=resolved, expire_period=expire_period,
-                         expire_state=expire_state, talent_categories={'charged_moondew': 'normal'})
+                         expire_state=expire_state, on_event=on_event, talent_categories={'charged_moondew': 'normal'})

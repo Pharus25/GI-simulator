@@ -76,6 +76,9 @@ C2_DEFENSE_HP = 1
 C4_ENERGY = 4
 C4_INTERVAL = 15
 C4_FLAT_HP = {'lc': 12.5, 'lb': 2.5, 'lcr': 12.5}
+A4_EXTRA_HIT_CHANCE = .33
+A4_MOONRIDGE_DEW = 3
+A4_MOONRIDGE_WINDOW = 18
 C6_CRIT_DAMAGE = 80
 C6_DURATION = 8
 # 命座擢升（累计）：一命 1.5%、二命 7%、三命 1.5%、四命 1.5%、五命 1.5%、六命 7%。
@@ -132,6 +135,13 @@ MECHANISMS = (
     {'id': 'character:columbina.a1', 'name': A1_NAME, 'phase': 'action / buffs',
      'condition': '突破一，触发引力干涉', 'effect': '哥伦比娅暴击率提升 5%，持续 10 秒，至多 3 层',
      'implementation': 'gi_simulator.skills.columbina.mechanics:collect_buffs'},
+    {'id': 'character:columbina.a4_extra', 'name': f'{A4_NAME}·额外攻击', 'phase': 'reaction_extra_hit',
+     'condition': '突破四，月之领域存在（单目标：角色始终位于领域中）',
+     'effect': '雷暴云雷击、月笼谐奏的每次攻击有 33% 概率额外进行一次',
+     'implementation': 'gi_simulator.skills.columbina.mechanics:reaction_extra_hit'},
+    {'id': 'character:columbina.a4_dew', 'name': f'{A4_NAME}·山月草露', 'phase': 'battle',
+     'condition': '突破四，月之领域中触发月绽放反应', 'effect': '为队伍提供一枚山月草露，每 18 秒至多 3 枚',
+     'implementation': 'gi_simulator.skills.columbina.battle:on_event'},
     {'id': 'character:columbina.c1', 'name': C1_NAME, 'phase': 'action',
      'condition': '一命：施放战技时立即触发一次引力干涉（15 秒一次）；满辉时按类型提供额外效果',
      'effect': '月感电：当前场上角色恢复 6 点能量；月结晶：雨海护盾（只记录吸收量）；月绽放：抗打断（不模拟）',

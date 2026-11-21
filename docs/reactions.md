@@ -82,7 +82,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 | 草原核 | 最多 5 个，360 帧到期；第六个使最早核心爆炸；转化后旧到期任务失效；各伤害类型每来源 30 帧最多两次 |
 | 超导 | `AppliedEffect` 物理减抗 40%，720 帧；不和星超导物理减抗叠加 |
 | 结晶 | 普通结晶 60 帧全局门控，包括元素量消耗；23 帧后输出晶片和等级/精通护盾值 |
-| 月感电 | 雷云 330 帧，触发刷新寿命；初次检查 9 帧，之后每 6 帧检查水雷，伤害间隔 120 帧；消耗各 0.4U |
+| 月感电 | 雷云 330 帧，触发刷新寿命；初次检查 9 帧，之后每 6 帧检查水雷；雷击后 2 秒（到期当帧仍算在内，与 gcsim 相同）内不再雷击，实际间隔 126 帧；消耗各 0.4U |
 | 月绽放 | 普通核心加草露；每次有效生成排入 150 帧填充队列；库存及待填充合计最多 3 |
 | 月结晶 | 仅替代水结晶，无普通结晶门控；三个有效触发产生一次三段谐奏，23/35/47 帧命中；月笼 540 帧，谐奏刷新寿命与清空本轮贡献者 |
 | 星超导 | 领域 360 帧，可刷新；每 240 帧读取并清空有效冰雷附着计数，最多 12，同角色计数间隔 6 帧；首个创建领域的命中不计数 |
@@ -102,13 +102,14 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `prepare_reaction_damage(request_copy, damage_request, effects)`：在副本上修改贡献者的 `modifiers`，描述消耗与效果。预览和期望枚举不会重复消耗，成功结算只提交一次。
 - `on_reaction_damage(request, event, effects)`：专用伤害结算后通知，独立反应不再经过普通技能 `after_hit/on_party_damage`。
 - `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映通知；允许调整 `duration_frames`。
+- `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。
 - 每段命中的 `HitContext.enemy_auras` 记录本次附着后的敌人状态（元素名及 `frozen`/`quicken`/`burning`）；按帧战斗自动填写，显式接口由调用方提供，`None` 表示未知。装备通过 `EquipmentEffect.hit_buffs()` 读取它提供命中级增益（如冰风迷途的勇士）。
 - 直接月/星伤害（`Skill.reaction_damage`）的基础伤害同样乘以命中阶段的 `HitResolution.talent_multiplier`（如奥黛塔突破四）。
 
 装备复用 `EquipmentEffect.prepare_reaction_damage`（返回来源 ID 到修正列表的映射）和 `on_reaction_damage`。普通反应通知继续使用 `dispatch_events` 与 `ReactionEvent`。新变体是否兼容原反应由监听方明确判断，不默认向所有监听器额外发送原反应。
 
-时间适配器可通过 `BattleContext.reaction_context`、`radiance` 取得独立快照，用 `consume_verdant_dew()` 消耗草露。普通 `Skill` 也可用 `verdant_dew_cost` 声明消耗；资源不足在该次伤害前报错。未实现的角色可先用显式配置与自定义 Skill 验证引擎，再接入完整角色注册。
+时间适配器可通过 `BattleContext.reaction_context`、`radiance`、`thundercloud` 取得独立快照，用 `consume_verdant_dew()` 消耗草露（先消耗草露、再消耗山月草露；`reaction_context.dew` 为两者合计），用 `add_moonridge_dew()` 发放山月草露（至多 3 枚）。普通 `Skill` 也可用 `verdant_dew_cost` 声明消耗；资源不足在该次伤害前报错。未实现的角色可先用显式配置与自定义 Skill 验证引擎，再接入完整角色注册。
 
 沃雅妮莎沿用 `consume/create_vortex/detonate_vortex/extend_radiance`。自动伤害与旧报告共享 `stellar_modifier`，每次多人伤害各适用领唱/重唱池只扣一次。真实风旋的计数与定时器只有引擎一份；角色仅保存形态及余辉。她不自行开启星反应；只延长星扩散辉映。丝柯克增加星超导裂隙条件，仍走原 150 帧门控。烬城勇者绘卷沿用反应元素通知，碎冰不触发元素增伤。
 

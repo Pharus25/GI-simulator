@@ -4991,10 +4991,6 @@
       34,
       60
     ],
-    "ineffa.birgitta": [
-      110,
-      119
-    ],
     "aino.duck": [
       133,
       90
@@ -5006,6 +5002,14 @@
     "columbina.ripple": [
       138,
       117
+    ],
+    "ineffa.birgitta_a": [
+      110,
+      119
+    ],
+    "ineffa.birgitta_b": [
+      110,
+      119
     ]
   },
   "coordinated_delays": {

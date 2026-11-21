@@ -72,6 +72,9 @@ class BattleContext:
 
     def consume_verdant_dew(self, amount):
         self.__battle.elements.effects.consume_resource(amount, owner=self.owner)
+    def add_moonridge_dew(self):
+        """获得一枚山月草露（至多 3 枚，消耗时排在草露之后）；返回是否获得。"""
+        return self.__battle.elements.effects.add_moonridge_dew(self.owner)
 
     def equipment_state(self):
         return self.world.equipment_states[self.owner].effect(self.extension)

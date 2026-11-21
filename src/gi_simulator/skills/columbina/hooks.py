@@ -23,4 +23,5 @@ def combat_hooks():
     return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, on_event=on_event,
                           reaction_capabilities=mechanics.reaction_capabilities,
                           prepare_reaction_damage=mechanics.prepare_reaction_damage,
-                          on_reaction_damage=mechanics.on_reaction_damage)
+                          on_reaction_damage=mechanics.on_reaction_damage,
+                          reaction_extra_hit=mechanics.reaction_extra_hit)

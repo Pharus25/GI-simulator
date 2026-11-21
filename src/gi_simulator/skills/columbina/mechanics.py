@@ -2,8 +2,8 @@
 
 规则来源：genshin-db ChineseSimplified/talents/columbina.json、constellations/columbina.json；帧数、引力值积攒速度与
 平局判定参考 gcsim。单目标：角色始终位于月之领域中。
-未实现：突破四「新月自己的法则」（雷暴云额外雷击、山月草露、月笼额外攻击需要元素系统的额外接口）；
-一命满辉月绽放的抗打断（不影响伤害）。二命满辉加成按触发引力干涉时哥伦比娅的生命值上限计算（gcsim 实时读取）。
+突破四的额外雷击与月笼额外攻击通过 ``reaction_extra_hit`` 声明概率，由元素系统抽取；山月草露由按帧适配器发放。
+未实现：一命满辉月绽放的抗打断（不影响伤害）。二命满辉加成按触发引力干涉时哥伦比娅的生命值上限计算（gcsim 实时读取）。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import register_buff_source
@@ -19,7 +19,7 @@ from .definition import (
     CHARACTER_ID, DEFINITION, MOONDEW_HITS, GRAVITY_LB_HITS, A1_DURATION, A1_MAX_STACKS, A1_CRIT_RATE,
     LUNAR_BASE_PER_1000_HP, LUNAR_BASE_MAX, C1_INTERVAL, C1_ENERGY, C1_SHIELD_HP, C1_SHIELD_DURATION, C2_HP,
     C2_DURATION, C2_ATTACK_HP, C2_MASTERY_HP, C2_DEFENSE_HP, C4_ENERGY, C4_INTERVAL, C4_FLAT_HP, C6_CRIT_DAMAGE,
-    C6_DURATION, LUNAR_TYPES, LUNAR_OF_TYPE, ELEMENTS_OF_TYPE, SKILL_FRAME, RIPPLE_NAME, INTERFERENCE_NAME,
+    C6_DURATION, A4_EXTRA_HIT_CHANCE, LUNAR_TYPES, LUNAR_OF_TYPE, ELEMENTS_OF_TYPE, SKILL_FRAME, RIPPLE_NAME, INTERFERENCE_NAME,
     DOMAIN_NAME, A1_BUFF_NAME, C1_NAME, C2_BUFF_NAME, C4_NAME, C6_NAME, elevation,
 )
 from .models import ColumbinaState
@@ -175,6 +175,16 @@ def on_reaction_damage(request, event, effects):
     state = request.character_states.get(ID)
     if reaction in LUNAR_REACTIONS and state is not None:
         gain_gravity(state, LUNAR_REACTIONS[reaction])
+
+
+def reaction_extra_hit(request, reaction):
+    """突破四：月之领域中，雷暴云雷击与月笼谐奏的每次攻击有 33% 概率额外进行一次。"""
+    state = request.character_states.get(ID)
+    _, member = owner(request)
+    if (state is None or member is None or not state.domain or member.character.ascension < 4
+            or reaction not in (Reaction.LUNAR_CHARGED, Reaction.LUNAR_CRYSTALLIZE)):
+        return 0
+    return A4_EXTRA_HIT_CHANCE
 
 
 def apply_hit_modifiers(request, resolution, context, effects):

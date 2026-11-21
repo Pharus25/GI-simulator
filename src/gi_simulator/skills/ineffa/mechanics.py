@@ -98,10 +98,11 @@ def deploy_shield(request, effects, state, member, level, target_index):
 def summon_birgitta(effects, state, summon_frame):
     """召唤（或重新召唤）薇尔琪塔：召唤后持续二十秒，周期放电由周期效果描述。"""
     state.birgitta_active = True
+    state.birgitta_slot = 'a' if state.birgitta_slot == 'b' else 'b'
     duration = DEFINITION.named_parameter('birgitta_duration', state.skill_level)
     record_rule('birgitta', True, f'召唤{BIRGITTA_NAME}', duration=duration, level=state.skill_level)
     effects.periodic_effects.append(PeriodicEffect(
-        effect_id='ineffa.birgitta', source_id=ID, name=BIRGITTA_NAME, target='enemy',
+        effect_id=f'ineffa.birgitta_{state.birgitta_slot}', source_id=ID, name=BIRGITTA_NAME, target='enemy',
         # 持续时间自施放动作开始计算：召唤帧之后再持续二十秒。首次放电与间隔见 battle_timings.json periods。
         duration=duration + summon_frame / 60,
         action=cast_birgitta_discharge(level=state.skill_level, level_mode='final')))

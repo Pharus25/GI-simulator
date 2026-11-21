@@ -59,6 +59,13 @@ class ReactionContext(StrictModel):
     moonsign_members: set[CharacterId] = Field(default_factory=set)
     radiance: dict[CharacterId, set[Reaction]] = Field(default_factory=dict)
     verdant_dew: int = Field(default=0, ge=0, le=3, strict=True)
+    # 山月草露（哥伦比娅突破四）：与草露分开计数，消耗时先用草露。
+    moonridge_dew: int = Field(default=0, ge=0, le=3, strict=True)
+
+    @property
+    def dew(self) -> int:
+        """可消耗的草露总数（草露 + 山月草露）。"""
+        return self.verdant_dew + self.moonridge_dew
 
     @model_validator(mode='after')
     def capabilities(self):

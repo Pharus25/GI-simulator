@@ -5,12 +5,35 @@ from .definition import (SKILL_SUMMON_FRAME, BURST_SUMMON_FRAME, DISCHARGE_FIRST
 from .mechanics import EXPIRY_KEYS, expire_in_place
 
 
+SLOTS = ('ineffa.birgitta_a', 'ineffa.birgitta_b')
+
+
+def _summon_frame(execution):
+    return BURST_SUMMON_FRAME if getattr(execution.action, 'key', '') == 'burst' else SKILL_SUMMON_FRAME
+
+
 def configure_period(ctx, execution, effect, period):
     """首次放电在召唤后 42 帧：战技第 68 帧召唤，爆发第 111 帧重新召唤（锚点均为施放开始）。"""
-    if effect.effect_id != 'ineffa.birgitta':
+    if effect.effect_id not in SLOTS:
         return
-    summon = BURST_SUMMON_FRAME if getattr(execution.action, 'key', '') == 'burst' else SKILL_SUMMON_FRAME
-    period.first = summon + DISCHARGE_FIRST
+    period.first = _summon_frame(execution) + DISCHARGE_FIRST
+
+
+def sample_cast(ctx, execution):
+    """新的薇尔琪塔在召唤帧才替换旧的（gcsim）：施放爆发时移除已经召唤出的薇尔琪塔，尚未召唤出的仍会出现并放电。"""
+    key = getattr(execution.action, 'key', '')
+    if key not in ('skill', 'burst') or ctx.state is None:
+        return
+    # 在动作规则执行（切换槽位）之前调用：当前槽位即旧的薇尔琪塔。
+    previous = f'ineffa.birgitta_{ctx.state.birgitta_slot}'
+    period = ctx.get_period(previous)
+    if period is None:
+        return
+    summoned = ctx.frame >= period['anchor'] + period['first'] - DISCHARGE_FIRST
+    if key == 'burst' and summoned:
+        ctx.cancel_period(previous)
+    else:
+        ctx.schedule(execution.start + _summon_frame(execution), lambda: ctx.cancel_period(previous))
 
 
 def prepare_inputs(ctx, execution):
@@ -37,7 +60,8 @@ def followup_delay(ctx, followup, ordinal):
 
 
 def expire_period(ctx, key):
-    if key == 'ineffa.birgitta':
+    # 只在最新一次召唤的薇尔琪塔结束时离场（被替换的旧槽位不影响）。
+    if key in SLOTS and ctx.state is not None and key == f'ineffa.birgitta_{ctx.state.birgitta_slot}':
         expire_in_place(ctx.world, 'birgitta')
 
 
@@ -50,6 +74,7 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=4, configure_period=configure_period, prepare_inputs=prepare_inputs,
+    return BattleAdapter(normal_count=4, configure_period=configure_period, sample_cast=sample_cast,
+                         prepare_inputs=prepare_inputs,
                          resolved=resolved, followup_delay=followup_delay, expire_period=expire_period,
                          expire_state=expire_state)

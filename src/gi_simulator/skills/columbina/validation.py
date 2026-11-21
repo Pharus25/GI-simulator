@@ -39,6 +39,7 @@ def validate_data(directory) -> None:
         raise ValueError('columbina hit counts changed upstream; review mechanics')
     _mentions(talents, 'combat1', ('消耗一枚草露', f'{MOONDEW_HITS}次草元素范围伤害'))
     _mentions(talents, 'passive1', (f'{A1_CRIT_RATE}%', f'{A1_DURATION}秒', f'至多叠加{A1_MAX_STACKS}层'))
+    _mentions(talents, 'passive2', ('33%', '每18秒至多通过这种方式为队伍提供3枚山月草露'))
     _mentions(talents, 'passive3', ('月感电/月绽放/月结晶', f'{LUNAR_BASE_PER_1000_HP:g}%', f'{LUNAR_BASE_MAX}%',
                                     '月兆将会上升一级'))
     cons = read_json('ChineseSimplified/constellations/columbina.json', directory)
