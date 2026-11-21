@@ -110,7 +110,8 @@ def main():
         return
     g = json.loads((work / 'out.json').read_text())
     stats = g['statistics']
-    names = [c['name'] for c in g['character_details']]
+    # gcsim 输出短名（如 raiden），按队伍顺序换回本项目的键。
+    names = [m['key'] for m in spec['party']]
     duration = stats['duration']['mean']
     print(f'== {spec["name"]}: ours {frames} frames, gcsim {duration * 60:.0f} frames ({iterations} it) work={work.name}')
     if stats.get('failed_actions'):

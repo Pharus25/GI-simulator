@@ -394,3 +394,13 @@ def test_escoffier_skill_summons_arkhe_once_per_interval():
     out=simulate_battle(r);assert out.completed,out.error
     arkhe=[e for e in out.logs if e.kind=='damage' and e.details.get('action')=='arkhe']
     assert [e.frame for e in arkhe]==[83]
+
+
+def test_battle_swap_cooldown_waits_sixty_frames():
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('nahida')), PartyMember(character=load_character('xingqiu'))],
+        rotations=[Rotation(steps=[Swap(actor='xingqiu'), Swap(actor='nahida'), Wait(frames=1)])], log_mode='full'))
+    assert out.completed, out.error
+    swaps = [e.frame for e in out.logs if e.kind == 'swap']
+    waits = [e for e in out.logs if e.kind == 'swap_wait']
+    assert len(swaps) == 2 and waits and swaps[1] - swaps[0] == 60 + 12

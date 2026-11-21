@@ -6231,16 +6231,18 @@
       "xingqiu": 13.0
     },
     "nahida": {
-      "xingqiu": 12.0
+      "xingqiu": 11.0,
+      "yelan": 11.0
     },
     "nilou": {
       "xingqiu": 11.0
     },
     "baizhu": {
-      "xingqiu": 12.0
+      "xingqiu": 8.0,
+      "yelan": 5.0
     },
     "kukishinobu": {
-      "xingqiu": 12.0
+      "xingqiu": 15.0
     }
   }
 }

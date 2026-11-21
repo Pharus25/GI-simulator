@@ -16,6 +16,9 @@ from gi_simulator.engine.actions import _resolve_damage_phase, _resolve_healing_
 from gi_simulator.engine.effects import apply_effects_in_place, apply_equipment_changes
 from gi_simulator.engine.health import sync_health
 
+SWAP_COOLDOWN_FRAMES=60  # gcsim SwapCDFrames
+
+
 @dataclass
 class Execution:
     command: ActionCommand
@@ -63,6 +66,7 @@ class Battle:
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
         self.electro_resonance_frame=None  # 强能之雷上次产球的帧
+        self.swap_ready_frame=0  # 切人冷却：换人完成后 SWAP_COOLDOWN_FRAMES 帧内不能再切（gcsim 同）
         resonances=active_resonances(self.world.party,request.elemental_resonance)
         if resonances:
             self.assume('Elemental resonance: '+', '.join(f'{NAMES[e]} ({e})' for e in sorted(resonances))+'.')
@@ -482,8 +486,12 @@ class Battle:
                     self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
                 if isinstance(command,Swap):
                     self.last_action_path=self.path
+                    if self.ids[self.world.active_index]!=command.actor and self.frame<self.swap_ready_frame:
+                        # 切人冷却未结束时等待（gcsim 同：切人动作在冷却结束前不可用）。
+                        self.log('swap_wait',frames=self.swap_ready_frame-self.frame);self.advance(self.swap_ready_frame)
                     # 切人耗时内原角色仍在场，耗时结束时才换人（gcsim 同）。
-                    self.advance(self.frame+command.frames);self.timeline.swap(command.actor);continue
+                    self.advance(self.frame+command.frames);self.timeline.swap(command.actor)
+                    self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES;continue
                 next_category=''
                 for following in instructions[index+1:]:
                     if following.operation=='command':

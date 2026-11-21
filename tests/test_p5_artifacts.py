@@ -172,3 +172,4 @@ def test_vourukasha_bonus_scales_with_stacks():
 
     buff, = mechanics.collect_buffs(Context)
     assert buff.damage_types == ['skill', 'burst'] and buff.damage_bonus == pytest.approx(.1 * 2.6)
+
