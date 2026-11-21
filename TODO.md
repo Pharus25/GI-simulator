@@ -152,7 +152,7 @@
 ### 角色
 
 - [x] 雷电将军 `raidenshogun`（2026-11-21）
-- [ ] 纳西妲 `nahida`
+- [x] 纳西妲 `nahida`（2026-11-21）
 - [ ] 妮露 `nilou`
 - [ ] 白术 `baizhu`
 - [ ] 久岐忍 `kukishinobu`
