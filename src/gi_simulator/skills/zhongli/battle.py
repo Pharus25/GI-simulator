@@ -1,7 +1,7 @@
 """钟离的时间相关特例：岩脊共鸣节奏、长按时的岩脊伤害附着、产球、岩脊消失。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.battle import AttachmentConfig
-from .definition import (PRESS_STELE_FRAME, HOLD_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
+from .definition import (PRESS_STELE_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
                          PARTICLE_CHANCE)
 from .mechanics import STELE_EFFECTS, stele_expired
 
@@ -20,8 +20,9 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 def configure_period(ctx, execution, effect, period):
     if effect.effect_id in STELE_EFFECTS:
+        # 点按的周期锚点是施放起点；长按的锚点是其生效帧（第 48 帧，即创造岩脊的帧）。
         hold = getattr(execution.action, 'key', '') == 'skill_hold'
-        period.first = (HOLD_FRAME if hold else PRESS_STELE_FRAME) + RESONANCE_INTERVAL
+        period.first = RESONANCE_INTERVAL if hold else PRESS_STELE_FRAME + RESONANCE_INTERVAL
         period.interval, period.count = RESONANCE_INTERVAL, RESONANCE_TICKS
 
 

@@ -145,4 +145,7 @@ def test_battle_hold_shred_window():
     assert out.completed, out.error
     hits = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'].startswith('地心')]
     assert hits == [48, 48]
+    out = battle([ActionCommand(action='skill_hold'), Wait(frames=200)])
+    ticks = [e.frame for e in out.logs if e.kind == 'damage' and '共鸣' in e.details['skill']]
+    assert ticks[:2] == [48, 48 + 120]
     assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'zhongli.shield']
