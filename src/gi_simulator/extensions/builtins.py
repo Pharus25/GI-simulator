@@ -841,3 +841,41 @@ def install():
         state_model='gi_simulator.skills.kukishinobu.models:KukishinobuState',
         battle_adapter_loader='gi_simulator.skills.kukishinobu.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='engulfinglightning', identity=13509,
+        metadata=WeaponMetadata("薙草之稻光", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 5),
+        effect_loader='gi_simulator.equipment.weapons.engulfing_lightning.mechanics:EngulfingLightning',
+        passive_validator='gi_simulator.equipment.weapons.engulfing_lightning.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.engulfing_lightning.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.engulfing_lightning.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.engulfing_lightning.models:EngulfingLightningState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.engulfing_lightning.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='athousandfloatingdreams', identity=14511,
+        metadata=WeaponMetadata("千夜浮梦", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 5),
+        effect_loader='gi_simulator.equipment.weapons.thousand_floating_dreams.mechanics:AThousandFloatingDreams',
+        passive_validator='gi_simulator.equipment.weapons.thousand_floating_dreams.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.thousand_floating_dreams.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.thousand_floating_dreams.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='keyofkhajnisut', identity=11511,
+        metadata=WeaponMetadata("圣显之钥", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_HP_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.key_of_khaj_nisut.mechanics:KeyOfKhajNisut',
+        passive_validator='gi_simulator.equipment.weapons.key_of_khaj_nisut.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.key_of_khaj_nisut.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.key_of_khaj_nisut.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.key_of_khaj_nisut.models:KeyOfKhajNisutState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.key_of_khaj_nisut.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ironsting', identity=11407,
+        metadata=WeaponMetadata("铁蜂刺", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.iron_sting.mechanics:IronSting',
+        passive_validator='gi_simulator.equipment.weapons.iron_sting.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.iron_sting.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.iron_sting.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.iron_sting.models:IronStingState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.iron_sting.battle:battle_adapter',
+    ))

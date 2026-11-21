@@ -159,10 +159,10 @@
 
 ### 武器
 
-- [ ] 薙草之稻光 `engulfinglightning`（雷电将军）
-- [ ] 千夜浮梦 `athousandfloatingdreams`（纳西妲）
-- [ ] 圣显之钥 `keyofkhajnisut`（妮露）
-- [ ] 铁蜂刺 `ironsting`（久岐忍）
+- [x] 薙草之稻光 `engulfinglightning`（雷电将军）
+- [x] 千夜浮梦 `athousandfloatingdreams`（纳西妲）
+- [x] 圣显之钥 `keyofkhajnisut`（妮露）
+- [x] 铁蜂刺 `ironsting`（久岐忍）
 
 ### 圣遗物
 

@@ -12,7 +12,7 @@ from .reactions import ReactionModifier
 ConversionSource = Literal['attack', 'hp', 'defense', 'elemental_mastery', 'energy_recharge']
 ConversionTarget = Literal['flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery', 'energy_recharge',
                            'crit_rate', 'crit_damage', 'damage_bonus', 'all_elemental_damage_bonus', 'healing_bonus',
-                           'elemental_damage_bonus']
+                           'elemental_damage_bonus', 'attack_percent', 'hp_percent', 'defense_percent']
 
 
 class StatConversion(StrictModel):
