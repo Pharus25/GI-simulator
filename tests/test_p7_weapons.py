@@ -4,7 +4,7 @@ import pytest
 from gi_simulator import ActionRequest, PartyMember, apply_action_result, calculate_action, load_character, load_weapon
 from gi_simulator.extensions.registry import equipment_registration, resolve
 
-KEYS = ('amosbow',)
+KEYS = ('amosbow', 'staffofhoma')
 
 
 def party(holder, weapon, refinement=1, others=('xingqiu',)):
@@ -37,3 +37,18 @@ def test_amos_travel_stacks(refinement, arrow, bloom):
     assert next(v for k, v in usages[1].items() if k.startswith('阿莫斯之弓')).values['damage_bonus'] == pytest.approx(bloom)
     _, skill = cast(r, ga.cast_skill())
     assert not any(u.name.startswith('阿莫斯之弓') for d in skill.damages for u in d.buff_usages)
+
+
+@pytest.mark.parametrize('ratio,per', [(1, .8), (.5, 1.8), (.6, .8)])
+def test_homa_hp_and_attack_from_hp(ratio, per):
+    from gi_simulator.engine.member_stats import resolve_member_stats
+    from gi_simulator.models.health import HealthState
+    from gi_simulator.skills.hutao import actions as ht
+    r = ActionRequest(action=ht.cast_normal(1), party=party('hutao', 'staffofhoma'))
+    hp = resolve_member_stats(r, 0)['hp']
+    r.health_states[10000046] = HealthState(current=hp * ratio, maximum=hp)
+    r.health_states[10000025] = HealthState(current=1, maximum=1)
+    from gi_simulator.engine.member_stats import resolve_member_snapshot
+    homa = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name == '护摩之杖')
+    assert homa.hp_percent == pytest.approx(.2)
+    assert homa.flat_attack == pytest.approx(hp * per / 100)

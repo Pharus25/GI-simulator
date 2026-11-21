@@ -112,7 +112,8 @@ def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
     pending = [b for b in buffs if b.conversions and (not b.damage_types or damage_type in b.damage_types)]
     if not pending:
         return buffs
-    plain = [b for b in buffs if not b.conversions]
+    # 来源面板含带换算 Buff 自身的固定属性（如护摩之杖的生命值提升），只排除换算结果本身。
+    plain = [b if not b.conversions else b.model_copy(update={'conversions': []}) for b in buffs]
     stats = resolve_stats(character, sum_buffs(plain, damage_type), weapon=weapon)
     result = []
     for buff in buffs:
