@@ -4539,6 +4539,184 @@
       ],
       "persist_hits": true,
       "provisional": false
+    },
+    "lauma.normal_attack_1": {
+      "duration_frames": 29.0,
+      "transition_frames": {
+        "charged": 17.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.normal_attack_2": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "charged": 19.0,
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.normal_attack_3": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "charged": 33.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.charged_attack": {
+      "duration_frames": 73.0,
+      "transition_frames": {
+        "normal": 67.0,
+        "skill": 67.0,
+        "burst": 67.0,
+        "dash": 67.0,
+        "jump": 67.0,
+        "swap": 67.0
+      },
+      "hit_frames": [
+        73.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "lauma.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "lauma.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "lauma.skill": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 38.0,
+        "charged": 38.0,
+        "burst": 38.0,
+        "dash": 37.0,
+        "jump": 38.0,
+        "swap": 36.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 13.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.skill_hold": {
+      "duration_frames": 64.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 57.0,
+        "burst": 58.0,
+        "jump": 57.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        45.0,
+        45.0
+      ],
+      "effect_frame": 29.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 13.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.sanctuary_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.burst": {
+      "duration_frames": 115.0,
+      "transition_frames": {
+        "normal": 111.0,
+        "charged": 110.0,
+        "skill": 110.0,
+        "dash": 111.0,
+        "swap": 109.0
+      },
+      "hit_frames": [],
+      "effect_frame": 96.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 8.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lauma.c1_heal": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -4609,6 +4787,10 @@
     "aino.duck": [
       133,
       90
+    ],
+    "lauma.sanctuary": [
+      62,
+      117
     ]
   },
   "coordinated_delays": {
@@ -4667,6 +4849,10 @@
     "aino": {
       "xingqiu": 24.0,
       "yelan": 16.0
+    },
+    "lauma": {
+      "xingqiu": 10.0,
+      "yelan": 10.0
     }
   }
 }

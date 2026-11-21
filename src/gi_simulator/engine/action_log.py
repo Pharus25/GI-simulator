@@ -274,6 +274,11 @@ def format_attacks(entries, names=None):
     return '\n'.join(lines)
 
 
+def _stat_fields(stat):
+    """缩放属性对应的 Buff 字段；元素精通只有固定值字段。"""
+    return ['elemental_mastery'] if stat == 'elemental_mastery' else [f'{stat}_percent', f'flat_{stat}']
+
+
 def describe(buffs, fields, *, damage_type=None, element=None):
     entries = []
     for buff in buffs:
@@ -307,7 +312,7 @@ def damage_buff_line(skill, result, index, reaction, buff_trace):
         if result.breakdown.effective_talent_level is not None:
             details += f'；天赋等级 {result.breakdown.effective_talent_level}'
         return f'伤害段 {index + 1}「{skill.name}」：{details}；实际倍率 {result.breakdown.skill_multiplier:.4%}'
-    fields = [f'{skill.scaling_stat.value}_percent', f'flat_{skill.scaling_stat.value}',
+    fields = [*_stat_fields(skill.scaling_stat.value),
               'crit_rate', 'crit_damage', 'elemental_crit_damage', 'damage_bonus',
               'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred']
     if skill.element.name != 'NONE':
@@ -339,10 +344,10 @@ def action_buff_log(request, effects, healings, *, damage_logs, healing_traces):
         # Healing effects expand to targets in the same order as calculation.
         target = request.party[item.target_index]
         stat = effect.healing.scaling_stat.value
-        details = describe(caster_buffs, [f'{stat}_percent', f'flat_{stat}', 'healing_bonus'])
+        details = describe(caster_buffs, [*_stat_fields(stat), 'healing_bonus'])
         if effect.scaling_owner == 'target':
             details = describe(caster_buffs, ['healing_bonus'])
-            details += '；目标属性 ' + describe(target_buffs, [f'{stat}_percent', f'flat_{stat}'])
+            details += '；目标属性 ' + describe(target_buffs, _stat_fields(stat))
         incoming = describe(target_buffs, ['incoming_healing_bonus'])
         baseline = (item.healing.scaling_stat_value * item.healing.multiplier + item.healing.flat) * max(0, 1 + item.healing.healing_bonus + item.healing.incoming_healing_bonus)
         if baseline and abs(item.healing.amount / baseline - 1) > 1e-12:
