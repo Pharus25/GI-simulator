@@ -755,3 +755,29 @@ def install():
         state_model='gi_simulator.equipment.weapons.nocturnes_curtain_call.models:NocturnesState',
         battle_adapter_loader='gi_simulator.equipment.weapons.nocturnes_curtain_call.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='nightoftheskysunveiling', identity=15041,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.night_of_the_skys_unveiling.mechanics:NightOfTheSkysUnveiling',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.night_of_the_skys_unveiling.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.night_of_the_skys_unveiling.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.night_of_the_skys_unveiling.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='silkenmoonsserenade', identity=15042,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.silken_moons_serenade.mechanics:SilkenMoonsSerenade',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.silken_moons_serenade.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.silken_moons_serenade.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.silken_moons_serenade.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='aubadeofmorningstarandmoon', identity=15043,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.mechanics:AubadeOfMorningstarAndMoon',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.models:AubadeState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.aubade_of_morningstar_and_moon.battle:battle_adapter',
+    ))

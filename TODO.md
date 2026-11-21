@@ -131,9 +131,9 @@
 
 ### 圣遗物
 
-- [ ] 穹境示现之夜 `nightoftheskysunveiling`
-- [ ] 纺月的夜歌 `silkenmoonsserenade`
-- [ ] 晨星与月的晓歌 `aubadeofmorningstarandmoon`
+- [x] 穹境示现之夜 `nightoftheskysunveiling`（2026-11-21）
+- [x] 纺月的夜歌 `silkenmoonsserenade`（2026-11-21）
+- [x] 晨星与月的晓歌 `aubadeofmorningstarandmoon`（2026-11-21）
 
 ### 引擎能力
 
