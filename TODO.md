@@ -126,7 +126,7 @@
 
 - [x] 支离轮光 `fracturedhalo`（伊涅芙，2026-11-21）
 - [x] 血染荒城 `bloodsoakedruins`（菲林斯，2026-11-21）
-- [ ] 纺夜天镜 `nightweaverslookingglass`（菈乌玛）
+- [x] 纺夜天镜 `nightweaverslookingglass`（菈乌玛，2026-11-21）
 - [ ] 帷间夜曲 `nocturnescurtaincall`（哥伦比娅）
 
 ### 圣遗物

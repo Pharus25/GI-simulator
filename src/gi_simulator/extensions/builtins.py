@@ -735,3 +735,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.bloodsoaked_ruins.models:BloodsoakedRuinsState',
         battle_adapter_loader='gi_simulator.equipment.weapons.bloodsoaked_ruins.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='nightweaverslookingglass', identity=14520,
+        metadata=WeaponMetadata("纺夜天镜", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 5),
+        effect_loader='gi_simulator.equipment.weapons.nightweavers_looking_glass.mechanics:NightweaversLookingGlass',
+        passive_validator='gi_simulator.equipment.weapons.nightweavers_looking_glass.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.nightweavers_looking_glass.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.nightweavers_looking_glass.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.nightweavers_looking_glass.models:NightweaversState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.nightweavers_looking_glass.battle:battle_adapter',
+    ))
