@@ -6,7 +6,8 @@ gcsim 可执行文件取环境变量 GCSIM，默认 ../gcsim/bin/gcsim（在 gcs
 gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 级、全抗 10%，位于角色前方。
 运行目录保存在 .cache/gcsim/ 下，可用 gcsim -c config.txt -sample sample.json 查看逐帧日志。
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
-        "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "..."}],
+        "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
+                 "gcsim_actions": {ours-action: gcsim-action}}],
        "rotation": [[actor, action, ...], ["wait", frames]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
@@ -57,7 +58,9 @@ def gcsim_config(spec, duration, iterations):
             lines.append(f'wait({step[1]});')
         else:
             actor, *actions = step
-            lines.append(f'{actor} {", ".join(GCSIM_ACTIONS.get(a, a) for a in actions)};')
+            # 角色可在 spec 中用 gcsim_actions 覆盖动作名（例如弓角色的重击在 gcsim 中为 aim）。
+            override = next((m.get('gcsim_actions', {}) for m in spec['party'] if m['key'] == actor), {})
+            lines.append(f'{actor} {", ".join(override.get(a, GCSIM_ACTIONS.get(a, a)) for a in actions)};')
     return '\n'.join(lines) + '\n'
 
 

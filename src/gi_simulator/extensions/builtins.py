@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -916,4 +916,24 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.vourukashas_glow.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.vourukashas_glow.models:VourukashasGlowState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.vourukashas_glow.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        GANYU,
+        action_loader='gi_simulator.skills.ganyu.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.ganyu.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.ganyu.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.ganyu.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.ganyu.definition:MECHANISMS',
+        constellation_id=3701,
+        energy_max=60,
+        state_model='gi_simulator.skills.ganyu.models:GanyuState',
+        battle_adapter_loader='gi_simulator.skills.ganyu.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='amosbow', identity=15502,
+        metadata=WeaponMetadata("阿莫斯之弓", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.amos_bow.mechanics:AmosBow',
+        passive_validator='gi_simulator.equipment.weapons.amos_bow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.amos_bow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.amos_bow.definition:MECHANISMS',
     ))

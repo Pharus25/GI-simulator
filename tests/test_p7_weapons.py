@@ -1,0 +1,39 @@
+"""P7 武器：精炼参数、常驻与触发效果、到期与按帧战斗。"""
+import pytest
+
+from gi_simulator import ActionRequest, PartyMember, apply_action_result, calculate_action, load_character, load_weapon
+from gi_simulator.extensions.registry import equipment_registration, resolve
+
+KEYS = ('amosbow',)
+
+
+def party(holder, weapon, refinement=1, others=('xingqiu',)):
+    return [PartyMember(character=load_character(holder), weapon=load_weapon(weapon, refinement=refinement)),
+            *(PartyMember(character=load_character(k)) for k in others)]
+
+
+def cast(r, action, caster=0):
+    r = r.model_copy(deep=True, update={'action': action, 'caster_index': caster, 'active_index': caster})
+    result = calculate_action(r)
+    return apply_action_result(r, result), result
+
+
+@pytest.mark.parametrize('key', KEYS)
+def test_registration_refinements_and_mechanisms(key):
+    registration = equipment_registration(f'weapon:{key}')
+    for refinement in range(1, 6):
+        load_weapon(key, refinement=refinement)
+    for mechanism in resolve(registration.mechanisms_loader):
+        assert resolve(mechanism['implementation'])
+
+
+@pytest.mark.parametrize('refinement,arrow,bloom', [(1, .12 + .08, .12 + .32), (5, .24 + .16, .24 + .64)])
+def test_amos_travel_stacks(refinement, arrow, bloom):
+    from gi_simulator.skills.ganyu import actions as ga
+    r = ActionRequest(action=ga.cast_frostflake(), party=party('ganyu', 'amosbow', refinement))
+    _, with_bow = cast(r, ga.cast_frostflake())
+    usages = [{u.name: u for u in d.buff_usages} for d in with_bow.damages]
+    assert next(v for k, v in usages[0].items() if k.startswith('阿莫斯之弓')).values['damage_bonus'] == pytest.approx(arrow)
+    assert next(v for k, v in usages[1].items() if k.startswith('阿莫斯之弓')).values['damage_bonus'] == pytest.approx(bloom)
+    _, skill = cast(r, ga.cast_skill())
+    assert not any(u.name.startswith('阿莫斯之弓') for d in skill.damages for u in d.buff_usages)

@@ -6066,6 +6066,228 @@
       "icd_group": "kukishinobu.burst",
       "persist_hits": true,
       "provisional": false
+    },
+    "ganyu.normal_attack_1": {
+      "duration_frames": 19.0,
+      "transition_frames": {
+        "charged": 13.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.normal_attack_2": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "charged": 14.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.normal_attack_3": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "charged": 20.0,
+        "skill": 20.0,
+        "burst": 20.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.normal_attack_4": {
+      "duration_frames": 37.0,
+      "transition_frames": {
+        "charged": 26.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.normal_attack_5": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "charged": 21.0,
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0
+      },
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.normal_attack_6": {
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "charged": 22.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.aimed_shot": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.charged_attack_1": {
+      "duration_frames": 85.0,
+      "transition_frames": {
+        "dash": 74.0,
+        "jump": 74.0
+      },
+      "hit_frames": [
+        84.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.charged_attack": {
+      "duration_frames": 113.0,
+      "transition_frames": {
+        "dash": 103.0,
+        "jump": 103.0
+      },
+      "hit_frames": [
+        113.0,
+        131.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "ganyu.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "ganyu.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "ganyu.skill": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "swap": 27.0
+      },
+      "hit_frames": [
+        13.0,
+        373.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 10.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.burst": {
+      "duration_frames": 125.0,
+      "transition_frames": {
+        "normal": 124.0,
+        "charged": 124.0,
+        "skill": 124.0,
+        "swap": 122.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 3.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ganyu.burst_shard": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        8.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "ganyu.burst",
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -6160,6 +6382,10 @@
     "kukishinobu.ring": [
       113,
       90
+    ],
+    "ganyu.burst": [
+      122,
+      18
     ]
   },
   "coordinated_delays": {
@@ -6243,6 +6469,9 @@
     },
     "kukishinobu": {
       "xingqiu": 15.0
+    },
+    "ganyu": {
+      "xingqiu": 10.0
     }
   }
 }
