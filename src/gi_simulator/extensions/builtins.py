@@ -745,3 +745,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.nightweavers_looking_glass.models:NightweaversState',
         battle_adapter_loader='gi_simulator.equipment.weapons.nightweavers_looking_glass.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='nocturnescurtaincall', identity=14522,
+        metadata=WeaponMetadata("帷间夜曲", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.nocturnes_curtain_call.mechanics:NocturnesCurtainCall',
+        passive_validator='gi_simulator.equipment.weapons.nocturnes_curtain_call.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.nocturnes_curtain_call.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.nocturnes_curtain_call.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.nocturnes_curtain_call.models:NocturnesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.nocturnes_curtain_call.battle:battle_adapter',
+    ))
