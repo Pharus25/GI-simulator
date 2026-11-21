@@ -1,6 +1,6 @@
 """Scaffold a character, weapon or artifact-set package from local genshin-db data.
 
-    python scripts/new_extension.py character columbina [--stateful] [--battle] [--register]
+    python scripts/new_extension.py character mona [--stateful] [--battle] [--register]
     python scripts/new_extension.py weapon favoniussword --package favonius [--stateful] [--battle] [--register]
     python scripts/new_extension.py artifact gladiatorsfinale --package gladiators_finale --min-pieces 4 [--register]
 

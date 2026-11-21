@@ -61,7 +61,7 @@
 `scripts/new_extension.py` 从本地 genshin-db 数据生成上述最小结构，并预填能从数据确定的内容：
 
 ```powershell
-python scripts/new_extension.py character columbina --stateful --battle --register
+python scripts/new_extension.py character mona --stateful --battle --register
 python scripts/new_extension.py weapon wolfsgravestone --package wolfs_gravestone --register
 python scripts/new_extension.py artifact gladiatorsfinale --package gladiators_finale --min-pieces 4 --register
 python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   # 只预览，不写文件
