@@ -67,6 +67,7 @@ DEFINITION = CharacterDefinition.for_character(VODYANITSA, {
     'low_plunge': DamageComponent('combat1', 'param8', 'hydro', 'attack', 'plunge'),
     'high_plunge': DamageComponent('combat1', 'param9', 'hydro', 'attack', 'plunge'),
     'skill_initial': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'skill'),
+    # 唤春角笛的附着量与 ICD 未查到（gcsim 未实现该角色），使用默认值：1U、标准 ICD（2.5 秒/3 次）、独立计数。
     'horn_tick': DamageComponent('combat2', 'param4', 'hydro', 'hp', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
 }, extra_parameters={

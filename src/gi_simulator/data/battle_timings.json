@@ -424,8 +424,17 @@
       "particle_frame": 23.0,
       "particle_count": 4.0,
       "persist_hits": true,
-      "icd_frames": 0.0,
-      "provisional": false
+      "icd_frames": 90.0,
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     "escoffier.burst": {
       "duration_frames": 110.0,
@@ -823,7 +832,17 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_frames": 90.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     "escoffier.c6_followup": {
       "duration_frames": 0.0,
@@ -833,7 +852,17 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_frames": 90.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     "escoffier.arkhe": {
       "duration_frames": 0.0,
@@ -862,7 +891,34 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_frames": 1800.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ]
     },
     "furina.chevalmarin": {
       "duration_frames": 0.0,
@@ -872,7 +928,34 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_frames": 1800.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ]
     },
     "furina.crabaletta": {
       "duration_frames": 0.0,
@@ -882,7 +965,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_frames": 0.0
     },
     "furina.arkhe": {
       "duration_frames": 0.0,
