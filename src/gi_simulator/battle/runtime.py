@@ -62,6 +62,7 @@ class Battle:
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
             enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
+            auto_moonsign=request.auto_moonsign,
             character_states=self.config.character_states,equipment_states=self.config.equipment_states)
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)

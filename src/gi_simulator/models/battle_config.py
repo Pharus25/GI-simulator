@@ -41,6 +41,7 @@ class TeamConfig(StrictModel):
     enemy: Enemy = Field(default_factory=Enemy)
     freeze_immune: bool = False
     elemental_resonance: bool = True
+    auto_moonsign: bool = True
     normal_attack_energy: bool = True
     reaction_context: ReactionContext = Field(default_factory=ReactionContext)
     attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)

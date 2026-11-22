@@ -54,13 +54,18 @@ class ReactionEffects:
         self.context = b.config.reaction_context.model_copy(deep=True)
         if self.context != ReactionContext():
             b.assume('Explicit reaction_context supplies capabilities/resources for roles not fully implemented.')
-        for provider in collect_party_values(b.world, 'reaction_capabilities'):
+        from gi_simulator.skills.lunar import party_capabilities
+        for provider in party_capabilities(b.world):
             self.context.enabled_variants.update(provider.enabled_variants)
             self.context.moonsign_members.update(provider.moonsign_members)
             self.context.moonsign_level = max(self.context.moonsign_level, provider.moonsign_level)
             for owner, types in provider.radiance.items():
                 self.context.radiance.setdefault(owner, set()).update(types)
         self.context.moonsign_level = max(self.context.moonsign_level, min(2, len(self.context.moonsign_members)))
+        if self.context.moonsign_members and b.world.auto_moonsign:
+            b.assume(f'Moonsign level {self.context.moonsign_level} from 月兆祝赐 passives of '
+                     f'{len(self.context.moonsign_members)} member(s); enabled: '
+                     f'{", ".join(sorted(v.value for v in self.context.enabled_variants)) or "none"}.')
         if (self.context.moonsign_members | self.context.radiance.keys()) - set(b.ids):
             raise ValueError('Reaction provider refers to a character outside the party')
         b.assume(f'Elemental rules: {RULES_VERSION}; single-target reaction products are in effective range.')

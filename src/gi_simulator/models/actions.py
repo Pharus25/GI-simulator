@@ -145,6 +145,8 @@ class ActionRequest(StrictModel):
     reaction: HitReaction | None = None
     # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
     elemental_resonance: bool = True
+    # Moonsign from upstream 「月兆祝赐」 passives of party members (see skills/lunar.py); False disables it.
+    auto_moonsign: bool = True
     # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
     # cleared by apply_action_result.
     stat_snapshot: StatSnapshot | None = None

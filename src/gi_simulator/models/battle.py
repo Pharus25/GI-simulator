@@ -154,6 +154,10 @@ class BattleRequest(StrictModel):
     # Emit NightsoulBurstEvent when party members deal elemental damage, if the party has Natlan
     # members (cooldown 18/12/9 s for 1/2/3+). False keeps only user-scheduled events.
     auto_nightsoul_burst: bool = True
+    # Derive Moonsign members and enabled Lunar reactions from upstream 「月兆祝赐」 passives of party
+    # members (see skills/lunar.py), even when their mechanics are not implemented. False uses only
+    # implemented characters' declarations and an explicit reaction_context.
+    auto_moonsign: bool = True
     # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
     elemental_resonance: bool = True
     # Normal/charged attack hits restore 1 energy by weapon-type chance (battle/attack_energy.py).
