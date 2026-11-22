@@ -227,7 +227,7 @@
 
 ### gcsim 对照
 
-- [ ] 纳塔火队与 gcsim 对照
+- [x] 纳塔火队与 gcsim 对照
 - [x] 胡桃双水与 gcsim 对照
 - [x] 那维莱特队与 gcsim 对照
 - [x] 甘雨永冻与 gcsim 对照

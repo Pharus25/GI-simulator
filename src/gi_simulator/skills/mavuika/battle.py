@@ -1,7 +1,7 @@
 """玛薇卡的时间相关特例：驰轮车动作映射、夜魂值持续消耗、焚曜之环节奏、「基扬戈兹」衰减、产球与退场。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
-from .definition import (DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES,
+from .definition import (SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES,
                          A4_STEPS)
 from .mechanics import EXPIRY_KEYS, consume_nightsoul, expire_in_place
 
@@ -56,7 +56,8 @@ def start_a4(ctx):
         if ctx.state.a4_steps:
             ctx.schedule(ctx.frame + 60, decay)
     ctx.state.a4_steps = A4_STEPS
-    ctx.schedule(ctx.frame + 60, decay)
+    # 「基扬戈兹」在坠日斩命中（施放后第 106 帧）时开始，之后每秒降低一次（gcsim）。
+    ctx.schedule(ctx.frame + SUNFELL_FRAME + 60, decay)
 
 
 def state_event(ctx, event):
