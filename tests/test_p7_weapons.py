@@ -4,7 +4,7 @@ import pytest
 from gi_simulator import ActionRequest, PartyMember, apply_action_result, calculate_action, load_character, load_weapon
 from gi_simulator.extensions.registry import equipment_registration, resolve
 
-KEYS = ('amosbow', 'staffofhoma')
+KEYS = ('amosbow', 'staffofhoma', 'peakpatrolsong')
 
 
 def party(holder, weapon, refinement=1, others=('xingqiu',)):
@@ -52,3 +52,22 @@ def test_homa_hp_and_attack_from_hp(ratio, per):
     homa = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name == '护摩之杖')
     assert homa.hp_percent == pytest.approx(.2)
     assert homa.flat_attack == pytest.approx(hp * per / 100)
+
+
+def test_peak_patrol_song_stacks_and_team_bonus():
+    from gi_simulator.engine.member_stats import resolve_member_stats, resolve_member_snapshot
+    from gi_simulator.skills.xilonen import actions as xl
+    r = ActionRequest(action=xl.cast_normal(1), party=party('xilonen', 'peakpatrolsong'))
+    r, first = cast(r, xl.cast_normal(1))
+    assert not first.applied_effects
+    weapon = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name.endswith('荣花之歌'))
+    assert weapon.defense_percent == pytest.approx(.08) and weapon.all_elemental_damage_bonus == pytest.approx(.1)
+    r.equipment_states[10000103].effect('weapon:peakpatrolsong').ready = True
+    defense = resolve_member_stats(r, 0)['defense']
+    from enka.enums.gi import FightPropType
+    from gi_simulator.engine.stats import fight_value
+    base = fight_value(r.party[0].character, FightPropType.FIGHT_PROP_BASE_DEFENSE)
+    r, second = cast(r, xl.cast_normal(1))
+    team = [e for e in second.applied_effects if e.effect_id == 'peakpatrolsong.team']
+    assert [e.target_index for e in team] == [0, 1]
+    assert team[0].buff.all_elemental_damage_bonus == pytest.approx(min(.256, .08 * (defense + .08 * base) / 1000))

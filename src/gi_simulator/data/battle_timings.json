@@ -6785,6 +6785,240 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "xilonen.normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0,
+        "normal": 20.0,
+        "charged": 26.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.normal_attack_2": {
+      "duration_frames": 57.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 32.0,
+        "jump": 32.0,
+        "swap": 32.0,
+        "normal": 46.0,
+        "charged": 39.0
+      },
+      "hit_frames": [
+        16.0,
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.normal_attack_3": {
+      "duration_frames": 70.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0,
+        "normal": 57.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.roller_attack_1": {
+      "duration_frames": 44.0,
+      "transition_frames": {
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "normal": 20.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.roller",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.roller_attack_2": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "normal": 28.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.roller",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.roller_attack_3": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0,
+        "normal": 30.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.roller",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.roller_attack_4": {
+      "duration_frames": 69.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 32.0,
+        "jump": 32.0,
+        "swap": 32.0,
+        "normal": 68.0
+      },
+      "hit_frames": [
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.roller",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.charged_attack": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "burst": 40.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "xilonen.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "xilonen.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "xilonen.skill": {
+      "duration_frames": 20.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "dash": 15.0,
+        "jump": 15.0,
+        "swap": 19.0
+      },
+      "hit_frames": [
+        6.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 60.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.skill_exit": {
+      "duration_frames": 1.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.burst": {
+      "duration_frames": 101.0,
+      "transition_frames": {
+        "normal": 95.0,
+        "skill": 93.0,
+        "dash": 95.0,
+        "jump": 94.0,
+        "swap": 92.0
+      },
+      "hit_frames": [
+        96.0,
+        128.0,
+        164.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 16.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_group": "xilonen.burst",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.rhythm_heal": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -6891,6 +7125,10 @@
     "zhongli.stele_2": [
       144,
       120
+    ],
+    "xilonen.rhythm": [
+      185,
+      88.57
     ]
   },
   "coordinated_delays": {
@@ -6983,6 +7221,10 @@
     },
     "hutao": {
       "xingqiu": 10.0
+    },
+    "xilonen": {
+      "xingqiu": 12.0,
+      "yelan": 4.0
     }
   }
 }

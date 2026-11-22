@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -978,4 +978,26 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.marechaussee_hunter.models:MarechausseeHunterState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.marechaussee_hunter.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        XILONEN,
+        action_loader='gi_simulator.skills.xilonen.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.xilonen.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.xilonen.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.xilonen.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.xilonen.definition:MECHANISMS',
+        constellation_id=10301,
+        energy_max=60,
+        state_model='gi_simulator.skills.xilonen.models:XilonenState',
+        battle_adapter_loader='gi_simulator.skills.xilonen.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='peakpatrolsong', identity=11516,
+        metadata=WeaponMetadata("岩峰巡歌", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_DEFENSE_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.peak_patrol_song.mechanics:PeakPatrolSong',
+        passive_validator='gi_simulator.equipment.weapons.peak_patrol_song.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.peak_patrol_song.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.peak_patrol_song.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.peak_patrol_song.models:PeakPatrolSongState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.peak_patrol_song.battle:battle_adapter',
     ))
