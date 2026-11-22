@@ -86,7 +86,7 @@ def test_skill_two_hits_and_c6_window():
     assert not state(r).c6
 
 
-def test_burst_shards_a4_and_c4():
+def test_shard_ticks_a4_and_c4():
     r, burst = step(request(4), ga.cast_burst())
     period, = burst.periodic_effects
     assert period.effect_id == 'ganyu.burst' and not burst.damages

@@ -15,7 +15,7 @@ from gi_simulator.skills.hutao import actions as ht
 FIXTURES = Path(__file__).with_name('fixtures') / 'artifacts'
 HUTAO = 10000046
 MAIN = dict(sands='hp_percent', goblet='pyro_damage_bonus', circlet='crit_damage')
-SETS = {'marechausseehunter': 'marechaussee_hunter'}
+SETS = {'marechausseehunter': 'marechaussee_hunter', 'obsidiancodex': 'obsidian_codex'}
 
 
 def build(key, pieces):
@@ -69,3 +69,23 @@ def test_battle_marechaussee_expires_after_five_seconds():
     assert out.completed, out.error
     expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'marechausseehunter.stacks']
     assert expiry == [300]
+
+
+def test_obsidian_codex_blessing_bonus_and_consumption_crit():
+    from gi_simulator.models.events import NightsoulConsumeEvent
+    from gi_simulator import record_combat_events
+    from gi_simulator.skills.mavuika.models import MavuikaState
+    from gi_simulator.skills.mavuika import actions as mv
+    r = ActionRequest(action=mv.cast_skill(), party=[
+        PartyMember(character=load_character('mavuika'), artifacts=build('obsidiancodex', 4)),
+        PartyMember(character=load_character('xingqiu'))])
+    r.character_states[10000106] = MavuikaState(blessing=True, nightsoul=80)
+    names = {b.name: b for b in resolve_member_snapshot(r, 0).buffs}
+    assert names['黑曜秘典·2件套'].damage_bonus == pytest.approx(.15) and '黑曜秘典·4件套' not in names
+    event = NightsoulConsumeEvent(source_id=10000106, amount=.5)
+    r = apply_action_result(r, record_combat_events(r, [event]))
+    assert '黑曜秘典·4件套' not in {b.name for b in resolve_member_snapshot(r, 0).buffs}
+    r = apply_action_result(r, record_combat_events(r, [event]))
+    assert {b.name: b for b in resolve_member_snapshot(r, 0).buffs}['黑曜秘典·4件套'].crit_rate == pytest.approx(.4)
+    off = r.model_copy(update={'active_index': 1})
+    assert '黑曜秘典·2件套' not in {b.name for b in resolve_member_snapshot(off, 0).buffs}

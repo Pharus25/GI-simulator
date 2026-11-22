@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1023,4 +1023,36 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.models:TomeOfTheEternalFlowState',
         battle_adapter_loader='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        MAVUIKA,
+        action_loader='gi_simulator.skills.mavuika.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.mavuika.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.mavuika.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.mavuika.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.mavuika.definition:MECHANISMS',
+        constellation_id=10601,
+        energy_max=0,  # 元素爆发消耗战意而非元素能量
+        state_model='gi_simulator.skills.mavuika.models:MavuikaState',
+        battle_adapter_loader='gi_simulator.skills.mavuika.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='athousandblazingsuns', identity=12514,
+        metadata=WeaponMetadata("焚曜千阳", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.thousand_blazing_suns.mechanics:AThousandBlazingSuns',
+        passive_validator='gi_simulator.equipment.weapons.thousand_blazing_suns.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.thousand_blazing_suns.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.thousand_blazing_suns.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.thousand_blazing_suns.models:AThousandBlazingSunsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.thousand_blazing_suns.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='obsidiancodex', identity=15038,
+        min_pieces=2,
+        effect_loader='gi_simulator.equipment.artifacts.obsidian_codex.mechanics:ObsidianCodex',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.obsidian_codex.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.obsidian_codex.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.obsidian_codex.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.obsidian_codex.models:ObsidianCodexState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.obsidian_codex.battle:battle_adapter',
     ))

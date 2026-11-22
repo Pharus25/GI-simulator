@@ -26,4 +26,4 @@ def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillActio
 
 
 def cast_shard() -> SkillAction:
-    return DEFINITION.action('burst_shard', 10, 'final')
+    return DEFINITION.action('shard_tick', 10, 'final')

@@ -176,9 +176,9 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='ganyu.burst', source_id=ID, name=BURST_NAME, target='enemy',
             duration=(BURST_START + SHARD_INTERVAL * SHARD_COUNT) / 60, snapshot=True,
-            action=DEFINITION.action('burst_shard', level, 'final')))
+            action=DEFINITION.action('shard_tick', level, 'final')))
         record_rule('burst', True, '召唤冰灵珠', duration=DEFINITION.named_parameter('burst_duration', level))
-    elif key == 'burst_shard':
+    elif key == 'shard_tick':
         shard_tick(request, effects, state, member)
     else:
         raise ValueError(f'Unsupported Ganyu action: {key}')

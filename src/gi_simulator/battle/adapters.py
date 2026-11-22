@@ -51,10 +51,17 @@ class Timeline:
         if b.bindings.handle(owner, 'state_event', event): return
         if event.operation == 'clear':
             b.version(identity)
+            b.deadlines.pop(identity, None)
             return
         if event.duration is None or event.operation == 'consume': return
-        version = b.version(identity)
-        b.deadlines[identity] = b.frame + math.ceil(event.duration * 60)
+        if event.operation == 'extend':
+            deadline = b.deadlines.get(identity)
+            if deadline is None or deadline < b.frame or b.versions.get(identity) is None: return
+            version = b.version(identity)
+            b.deadlines[identity] = deadline + math.ceil(event.duration * 60)
+        else:
+            version = b.version(identity)
+            b.deadlines[identity] = b.frame + math.ceil(event.duration * 60)
         def expire():
             if b.versions.get(identity) != version: return
             if not b.bindings.handle(owner, 'expire_state', key, event.target_id):

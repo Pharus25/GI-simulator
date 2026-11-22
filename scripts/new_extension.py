@@ -360,7 +360,7 @@ MECHANISMS = ()
     validation = f'''"""Checks against the upstream equipment record (generated from r1～r5)."""
 from ..validation import check_description
 
-# r1 描述：{ranks[0]['description']}
+# r1 描述：{ranks[0]['description'].replace(chr(10), chr(10) + '# ')}
 
 
 def _number(value):

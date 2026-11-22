@@ -10,7 +10,7 @@ from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEff
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.enums import ScalingStat
-from gi_simulator.models.events import CombatStatus, NightsoulBurstEvent, StateEvent
+from gi_simulator.models.events import CombatStatus, NightsoulBurstEvent, NightsoulConsumeEvent, StateEvent
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.trace import BuffOrigin
 from .definition import (CHARACTER_ID, DEFINITION, BURST_NAME, SAMPLER_NAME, A1_NAME, A4_NAME, C2_NAME,
@@ -164,6 +164,7 @@ def after_hit(request, resolution, context, effects, health_events):
 
 def max_points(request, effects, state, member):
     """夜魂值达到上限：消耗全部夜魂值，激活全部采样 15 秒；突破四触发一次夜魂迸发（14 秒一次）。"""
+    effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=state.nightsoul))
     state.nightsoul = 0
     state.samplers = True
     state_event(effects, 'samplers', DEFINITION.named_parameter('sampler_duration', state.skill_level))

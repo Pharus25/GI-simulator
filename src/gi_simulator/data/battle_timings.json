@@ -6277,7 +6277,7 @@
       "persist_hits": true,
       "provisional": false
     },
-    "ganyu.burst_shard": {
+    "ganyu.shard_tick": {
       "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
@@ -7205,6 +7205,292 @@
       "transition_frames": {},
       "hit_frames": [],
       "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.normal_attack_1": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0,
+        "normal": 31.0,
+        "charged": 31.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.normal_attack_2": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0,
+        "normal": 42.0,
+        "charged": 42.0
+      },
+      "hit_frames": [
+        14.0,
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.normal_attack_3": {
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0,
+        "normal": 46.0,
+        "charged": 47.0
+      },
+      "hit_frames": [
+        28.0,
+        33.0,
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.normal_attack_4": {
+      "duration_frames": 61.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0,
+        "dash": 30.0,
+        "jump": 30.0,
+        "swap": 30.0,
+        "normal": 60.0,
+        "charged": 61.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_attack_1": {
+      "duration_frames": 39.0,
+      "transition_frames": {
+        "skill": 19.0,
+        "burst": 19.0,
+        "dash": 19.0,
+        "jump": 19.0,
+        "swap": 19.0,
+        "normal": 23.0,
+        "charged": 33.0
+      },
+      "hit_frames": [
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_attack_2": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0,
+        "normal": 32.0,
+        "charged": 35.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_attack_3": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "skill": 31.0,
+        "burst": 31.0,
+        "dash": 31.0,
+        "jump": 31.0,
+        "swap": 31.0,
+        "normal": 35.0,
+        "charged": 40.0
+      },
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_attack_4": {
+      "duration_frames": 44.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0,
+        "normal": 27.0,
+        "charged": 29.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_attack_5": {
+      "duration_frames": 70.0,
+      "transition_frames": {
+        "skill": 37.0,
+        "burst": 37.0,
+        "dash": 37.0,
+        "jump": 37.0,
+        "swap": 37.0,
+        "normal": 68.0,
+        "charged": 64.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "mavuika.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "mavuika.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "mavuika.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "mavuika.skill": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "charged": 19.0,
+        "skill": 19.0,
+        "burst": 18.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 18.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.skill_hold": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "dash": 42.0,
+        "jump": 42.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 18.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.ring": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.burst": {
+      "duration_frames": 141.0,
+      "transition_frames": {
+        "normal": 116.0,
+        "charged": 116.0,
+        "skill": 116.0,
+        "dash": 116.0,
+        "jump": 116.0,
+        "swap": 116.0
+      },
+      "hit_frames": [
+        106.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
       "persist_hits": true,
       "provisional": false
     }

@@ -30,7 +30,7 @@ def configure_period(ctx, execution, effect, period):
 
 def prepare_hit(ctx, execution, hit):
     """单目标：每 5 枚中第 1 枚命中并标记敌人，其余按随机落点的面积比例命中。"""
-    if execution.actor != ctx.owner or getattr(execution.action, 'key', '') != 'burst_shard':
+    if execution.actor != ctx.owner or getattr(execution.action, 'key', '') != 'shard_tick':
         return
     marked = (ctx.state.shards - 1) % SHARD_MARK_CYCLE == 0
     hit.hit = marked or ctx.random() < SHARD_RANDOM_HIT

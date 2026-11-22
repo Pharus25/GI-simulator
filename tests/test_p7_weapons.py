@@ -4,7 +4,7 @@ import pytest
 from gi_simulator import ActionRequest, PartyMember, apply_action_result, calculate_action, load_character, load_weapon
 from gi_simulator.extensions.registry import equipment_registration, resolve
 
-KEYS = ('amosbow', 'staffofhoma', 'peakpatrolsong', 'tomeoftheeternalflow')
+KEYS = ('amosbow', 'staffofhoma', 'peakpatrolsong', 'tomeoftheeternalflow', 'athousandblazingsuns')
 
 
 def party(holder, weapon, refinement=1, others=('xingqiu',)):
@@ -90,3 +90,31 @@ def test_tome_stacks_on_hp_change_and_energy():
         r.equipment_states[10000087].effect('weapon:tomeoftheeternalflow').ready = True
     stacks = next(b for b in resolve_member_snapshot(r, 0, damage_type='charged').buffs if b.name.endswith('3层'))
     assert stacks.damage_bonus == pytest.approx(.42) and energy == [8]
+
+
+def test_blazing_suns_brilliance_nightsoul_and_extension():
+    from gi_simulator.engine.member_stats import resolve_member_snapshot
+    from gi_simulator.skills.mavuika import actions as mv
+    from gi_simulator.skills.mavuika.models import MavuikaState
+    r = ActionRequest(action=mv.cast_skill(), party=party('mavuika', 'athousandblazingsuns'))
+    r.character_states[10000106] = MavuikaState()
+    r, _ = cast(r, mv.cast_skill())  # 施放即进入夜魂加持：效果 ×1.75
+    suns = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name.endswith('焚光'))
+    assert suns.crit_damage == pytest.approx(.2 * 1.75) and suns.attack_percent == pytest.approx(.28 * 1.75)
+    r.character_states[10000106].blessing = False
+    suns = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name.endswith('焚光'))
+    assert suns.crit_damage == pytest.approx(.2)
+    _, again = cast(r, mv.cast_skill())
+    assert not [e for e in again.state_events if e.key == 'athousandblazingsuns.brilliance']  # 10 秒限频
+    r.character_states[10000106].blessing, r.character_states[10000106].form = True, 'bike'
+    _, hit = cast(r, mv.cast_bike(1))
+    assert [e.operation for e in hit.state_events if e.key == 'athousandblazingsuns.brilliance'] == ['extend']
+
+
+def test_battle_blazing_suns_extension_adds_to_expiry():
+    from gi_simulator import ActionCommand, BattleRequest, Rotation, Wait, simulate_battle
+    out = simulate_battle(BattleRequest(party=party('mavuika', 'athousandblazingsuns'), log_mode='full', rotations=[
+        Rotation(steps=[ActionCommand(action='skill_hold'), ActionCommand(action='normal'), Wait(frames=700)])]))
+    assert out.completed, out.error
+    expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'athousandblazingsuns.brilliance']
+    assert expiry == [360 + 120]

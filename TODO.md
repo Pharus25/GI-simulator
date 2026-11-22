@@ -201,7 +201,7 @@
 
 ### 角色
 
-- [ ] 玛薇卡 `mavuika`（火，战意与夜魂；可检验自动夜魂迸发）
+- [x] 玛薇卡 `mavuika`（火，战意与夜魂；可检验自动夜魂迸发）
 - [x] 希诺宁 `xilonen`（岩，减抗通用辅助，纳塔）
 - [x] 胡桃 `hutao`（火，需要角色自身扣血）
 - [x] 钟离 `zhongli`（岩，只做减抗与伤害；护盾吸收不模拟）
@@ -210,7 +210,7 @@
 
 ### 武器
 
-- [ ] 焚曜千阳 `athousandblazingsuns`（玛薇卡）
+- [x] 焚曜千阳 `athousandblazingsuns`（玛薇卡）
 - [x] 岩峰巡歌 `peakpatrolsong`（希诺宁）
 - [x] 护摩之杖 `staffofhoma`（胡桃）
 - [x] 万世流涌大典 `tomeoftheeternalflow`（那维莱特）
@@ -218,7 +218,7 @@
 
 ### 圣遗物
 
-- [ ] 黑曜秘典 `obsidiancodex`
+- [x] 黑曜秘典 `obsidiancodex`
 - [x] 逐影猎人 `marechausseehunter`
 
 ### 引擎能力

@@ -46,7 +46,14 @@ class ShieldEvent(StrictModel):
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
 
 
-CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent)
+class NightsoulConsumeEvent(StrictModel):
+    """A character consumed Nightsoul points (e.g. Blessing upkeep); listeners such as Mavuika convert it."""
+    kind: Literal['nightsoul_consume'] = 'nightsoul_consume'
+    source_id: CharacterId
+    amount: float = Field(gt=0, allow_inf_nan=False)
+
+
+CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, NightsoulConsumeEvent)
 
 
 def _event_kinds(model):
@@ -112,10 +119,13 @@ class HealingResolvedEvent(StrictModel):
 
 
 class StateEvent(StrictModel):
-    """Describes an activation, refresh, consumption or expiry; never advances time."""
+    """Describes an activation, refresh, consumption or expiry; never advances time.
+
+    ``extend`` adds ``duration`` to a pending expiry (timed battles only); it is ignored when none is pending.
+    """
     source_id: CharacterId
     key: str
-    operation: Literal['activate', 'refresh', 'consume', 'clear']
+    operation: Literal['activate', 'refresh', 'consume', 'clear', 'extend']
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     amount: float | None = None
     target_id: CharacterId | None = None

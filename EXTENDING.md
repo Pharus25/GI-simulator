@@ -115,6 +115,7 @@ python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   
 - `DEFINITION.parameter()` / `named_parameter()` / `load_skill_parameters()` 保留上游单位：比例值通常为 `1.5` 表示 150%，固定值和秒数则仍为原值。只在比例进入百分点接口时乘 100。`DEFINITION.damage()` 已完成伤害倍率转换，不要重复转换。
 - 一些模型内部把百分点转换为小数比例。复用模型实例，复制时注意内部单位；不要假设所有 `model_dump()` 都能直接重新构造成输入模型。对外序列化按该模型的约定验证往返。
 - `AppliedEffect.duration`、`StateEvent.duration`、`PeriodicEffect.duration/interval` 使用秒；`ActionTiming` 的 `*_frames` 以及 `ctx.gate()` 使用帧。当前战斗固定 60 FPS。
+- `StateEvent` 的 `extend` 操作在按帧战斗中把 `duration` 追加到该键现有的到期时间上（如焚曜千阳延长焚光）；没有待到期的同键状态时忽略，显式接口不处理。
 - 附着量使用 U；`None` 表示继承配置，显式 `0` 表示关闭对应附着，二者不可混用。
 
 ## 4. 新增角色
@@ -284,6 +285,7 @@ register_equipment(EquipmentRegistration(
 | 实际生命变化 | `on_health_events`，接收结算后的批量事件 |
 | 外部战斗事件 | `on_event`，按事件类型和来源判断 |
 | 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
+| 消耗夜魂值 | 角色每次消耗夜魂值都发出 `NightsoulConsumeEvent(source_id, amount)`：动作规则放进 `emitted_events`，按帧适配器的持续消耗用 `ctx.run_effects(ActionEffects(emitted_events=[...]), name)`；玛薇卡的战意、黑曜秘典四件套据此触发 |
 | 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
 | 独立反应伤害 | `prepare_reaction_damage` / `on_reaction_damage`，参见反应文档 |
 
@@ -315,6 +317,7 @@ register_equipment(EquipmentRegistration(
 - `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
 - 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`；角色另有以其他键施放的战技（如薇斯纳的 `windborne`、法尔伽的 `four_winds`）时，在注册中写 `skill_casts=(...)`，装备通过 `equipment.common.cast_kind` 统一识别。
 - 动作的冷却键默认为：`burst*` → `'burst'`，`skill`/`skill_hold` → `'skill'`，其余为动作键本身。不受普通爆发冷却限制的爆发变体（如菲林斯的雷霆交响 `burst_symphony`）在 `BattleAdapter.cooldown_keys` 中映射到自己的键；冷却不受其他效果影响时，在 `sample_cast` 用 `ctx.cooldown(key, frame)` 直接记录就绪帧（如北国枪阵）。
+- 以 `burst` 开头的动作键一律视为施放元素爆发（`cast_kind`，宗室、焚曜千阳等据此触发）；爆发的持续伤害、追加动作不要以 `burst` 开头（如甘雨的冰棱为 `shard_tick`）。
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
 
