@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 from gi_simulator import (
-    ActionCommand, ActionRequest, ActionTiming, BattleRequest, Buff, Element, Reaction as R,
+    ActionCommand, ActionRequest, ActionTiming, AttachmentConfig, BattleRequest, Buff, Element, Reaction as R,
     ReactionContext, ReactionModifier, Rotation, ScheduledEvent, Skill, Swap, Wait,
     ReactionEvent, StellarDamageEvent, VodyanitsaState, simulate_battle, calculate_action, load_character,
 )
@@ -344,6 +344,16 @@ def test_explicit_direct_damage_consumes_dew_and_requires_capability():
     failed = simulate_battle(request)
     assert not failed.completed and failed.total_damage == 0
     assert failed.final_state['reactions']['context']['verdant_dew'] == 1
+
+
+def test_direct_reaction_ignores_action_aura_units_unless_per_hit():
+    inherited = hit('cryo', reaction_damage=R.STELLAR_CONDUCT)
+    explicit = hit('cryo', reaction_damage=R.STELLAR_CONDUCT,
+                   timing={'hit_applications': {0: AttachmentConfig(aura_units=1)}})
+    _, out = run([inherited], variants={R.STELLAR_CONDUCT})
+    assert not [e for e in out.logs if e.kind == 'aura']
+    _, out = run([explicit], variants={R.STELLAR_CONDUCT})
+    assert [e.details['aura_units'] for e in out.logs if e.kind == 'aura'] == [1]
 
 
 def test_direct_reaction_skips_ordinary_damage_observers(monkeypatch):

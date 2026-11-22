@@ -5,9 +5,8 @@ from gi_simulator.skills.stellar import current_radiance
 from .definition import PINIONS, PINION_DELAY_FRAMES, BLADE_3_HITS
 from .mechanics import BASIC_ATTACKS, expires, expire_in_place, leave_field, resolve_key
 
-# 风翎与灵剑各自独立的元素附着计数（未查到，使用默认的标准附着序列）。
-PINION_ICD = AttachmentConfig(icd_group='vesna.pinion')
-BLADE_ICD = AttachmentConfig(icd_group='vesna.blade')
+# 风翎与各阶翔风剑（本体与灵剑）共用一个附着冷却：2 秒内只附着一次。
+FEATHER_ICD = AttachmentConfig(icd_group='vesna.feather', icd_frames=120, icd_sequence=[1.0])
 PINION_SPACING = 4  # 未查到，使用默认值：同一段的两枚风翎间隔 4 帧
 WINDBORNE_HITS = {1: 1, 2: 2, 3: BLADE_3_HITS + 1}
 
@@ -27,7 +26,7 @@ def _append_pinions(timing, count):
     start = len(timing.hit_frames)
     timing.hit_frames = [*timing.hit_frames,
                          *(float(last + PINION_DELAY_FRAMES + i * PINION_SPACING) for i in range(count))]
-    timing.hit_applications = {**timing.hit_applications, **{start + i: PINION_ICD for i in range(count)}}
+    timing.hit_applications = {**timing.hit_applications, **{start + i: FEATHER_ICD for i in range(count)}}
     timing.persist_hits = True  # 风翎为协同攻击，取消后续动作不影响其命中
 
 
@@ -40,14 +39,11 @@ def adjust_timing(ctx, key, previous, timing, origins):
     if key == 'windborne':
         # 内置时间轴为三阶（四段灵剑与最终段）；一阶、二阶取其前段。
         timing.hit_frames = timing.hit_frames[:WINDBORNE_HITS[state.level]]
-        if state.level > 1:
-            timing.hit_applications = {i: BLADE_ICD for i in range(1 if state.level == 2 else 0, len(timing.hit_frames))}
+        timing.hit_applications = {i: FEATHER_ICD for i in range(len(timing.hit_frames))}
     elif key == 'transpose':
-        timing.hit_applications = {1: BLADE_ICD}
+        timing.hit_applications = {1: FEATHER_ICD}
         if active:
             _append_pinions(timing, 1)
-    elif key == 'burst':
-        timing.hit_applications = {0: BLADE_ICD}
     elif key in BASIC_ATTACKS and active and PINIONS[key]:
         _append_pinions(timing, PINIONS[key])
 

@@ -452,7 +452,8 @@
       "energy_cost": 60.0,
       "persist_hits": true,
       "icd_frames": 0.0,
-      "provisional": false
+      "provisional": false,
+      "aura_units": 2.0
     },
     "furina.skill": {
       "duration_frames": 54.0,
@@ -808,8 +809,8 @@
       "energy_cost": 0.0,
       "particle_count": 0.0,
       "persist_hits": true,
-      "icd_frames": 0.0,
-      "provisional": true
+      "provisional": true,
+      "icd_group": "vodyanitsa.skill"
     },
     "vodyanitsa.burst": {
       "duration_frames": 60.0,
@@ -822,7 +823,8 @@
       "energy_cost": 60.0,
       "persist_hits": true,
       "icd_frames": 0.0,
-      "provisional": true
+      "provisional": true,
+      "aura_units": 2.0
     },
     "escoffier.skill_tick": {
       "duration_frames": 0.0,
@@ -1043,7 +1045,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "vodyanitsa.skill"
     },
     "vodyanitsa.healing_tick": {
       "duration_frames": 0.0,
@@ -2345,7 +2348,15 @@
       "cooldown_frames": 900.0,
       "persist_hits": true,
       "aura_units": 1.0,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "odette.dance_duo",
+      "icd_frames": 180.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     "odette.double_tick": {
       "duration_frames": 0.0,
@@ -2753,7 +2764,8 @@
       "energy_frame": 5.0,
       "energy_cost": 60.0,
       "aura_units": 1.0,
-      "provisional": true
+      "provisional": true,
+      "icd_frames": 0.0
     },
     "varka.normal_attack_1": {
       "duration_frames": 46.0,
@@ -5221,7 +5233,7 @@
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
-      "icd_group": "raidenshogun.isshin_charged",
+      "icd_group": "raidenshogun.isshin_normal",
       "persist_hits": true,
       "provisional": false
     },
@@ -5643,7 +5655,8 @@
       "cooldown_start_frame": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "nilou.skill"
     },
     "nilou.dance_1": {
       "duration_frames": 20.0,
@@ -5890,7 +5903,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_frames": 0.0
     },
     "baizhu.plunge_collision": {
       "duration_frames": 60.0,
@@ -7476,7 +7490,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": true,
+      "icd_group": "normal"
     },
     "mavuika.plunge_collision": {
       "duration_frames": 60.0,

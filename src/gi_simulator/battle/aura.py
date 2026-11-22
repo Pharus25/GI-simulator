@@ -86,7 +86,11 @@ class ElementalSystem:
         if override is not None:
             config, _ = merge_timings(('action', config), ('hit', override))
         element = skill.element.name.lower()
-        units = (0 if skill.reaction_damage else 1) if config.aura_units is None else config.aura_units
+        if skill.reaction_damage:
+            # 直接月/星伤害默认不附着（gcsim 元素量为 0），不继承动作级 aura_units；个别例外用逐段配置声明。
+            units = override.aura_units if override is not None and override.aura_units is not None else 0
+        else:
+            units = 1 if config.aura_units is None else config.aura_units
         result = ReactionResolution(index, element, units, resource_cost=skill.verdant_dew_cost)
         if skill.reaction_damage and skill.reaction_damage not in self.effects.context.enabled_variants:
             raise ValueError(f'{skill.reaction_damage.value} requires a registered or explicit reaction capability')
