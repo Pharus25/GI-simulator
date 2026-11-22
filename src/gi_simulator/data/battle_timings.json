@@ -6027,7 +6027,8 @@
       "cooldown_start_frame": 7.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "icd_group": "kukishinobu.skill"
     },
     "kukishinobu.ring_tick": {
       "duration_frames": 0.0,
@@ -6037,7 +6038,7 @@
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
-      "icd_group": "kukishinobu.ring",
+      "icd_group": "kukishinobu.skill",
       "persist_hits": true,
       "provisional": false
     },

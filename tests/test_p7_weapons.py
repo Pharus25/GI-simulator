@@ -118,3 +118,15 @@ def test_battle_blazing_suns_extension_adds_to_expiry():
     assert out.completed, out.error
     expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'athousandblazingsuns.brilliance']
     assert expiry == [360 + 120]
+
+
+def test_battle_blazing_suns_pauses_off_field_in_blessing():
+    from gi_simulator import ActionCommand, BattleRequest, Rotation, Swap, Wait, simulate_battle
+    out = simulate_battle(BattleRequest(party=party('mavuika', 'athousandblazingsuns'), log_mode='full', rotations=[
+        Rotation(steps=[ActionCommand(action='skill'), Swap(actor='xingqiu'), Wait(frames=500), Swap(actor='mavuika'),
+                        Wait(frames=400)])]))
+    assert out.completed, out.error
+    swaps = [e.frame for e in out.logs if e.kind == 'swap']
+    expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'athousandblazingsuns.brilliance']
+    # 后台且处于夜魂加持期间不计时：回到场上后才走完剩余时间。
+    assert expiry and expiry[0] > swaps[1]

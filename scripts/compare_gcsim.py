@@ -7,7 +7,7 @@ gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 
 运行目录保存在 .cache/gcsim/ 下，可用 gcsim -c config.txt -sample sample.json 查看逐帧日志。
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
-                 "gcsim_actions": {ours-action: gcsim-action}}],
+                 "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45}],
        "rotation": [[actor, action, ...], ["wait", frames]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
@@ -36,7 +36,9 @@ def gcsim_config(spec, duration, iterations):
     for m in spec['party']:
         k = m['key']
         n, s, b = m.get('talents', [10, 10, 10])
-        lines.append(f'{k} char lvl=90/90 cons={m.get("cons", 0)} talent={n},{s},{b} {m.get("gcsim_char", "")};')
+        # 开场生命值：本项目先算出生命值上限再按比例写成 gcsim 的绝对值参数（见 ours()）。
+        start = f' +params=[start_hp={round(m["start_hp"])}]' if 'start_hp' in m else ''
+        lines.append(f'{k} char lvl=90/90 cons={m.get("cons", 0)} talent={n},{s},{b}{start} {m.get("gcsim_char", "")};')
         w, r = m['weapon']
         lines.append(f'{k} add weapon="{w}" refine={r} lvl=90/90 {m.get("gcsim_weapon", "")};')
         for key, count in m.get('sets', {}).items():
@@ -87,6 +89,21 @@ def ours(spec, work):
     (work / 'run.json').write_text(json.dumps({'team': 'team.json', 'sequence': 'seq.json', 'damage_mode': 'expected',
                                                'log_mode': 'full', 'seed': 0}))
     request = load_battle_config(work / 'run.json')
+    ratios = {m['key']: m['start_hp_ratio'] for m in spec['party'] if 'start_hp_ratio' in m}
+    if ratios:
+        # 开场血量比例（gcsim 的 start_hp%）：其余队员满血。
+        from gi_simulator import ActionRequest, Skill
+        from gi_simulator.catalog.references import resolve_character_id
+        from gi_simulator.engine.member_stats import resolve_member_stats
+        from gi_simulator.models.health import HealthState
+        probe = ActionRequest(party=request.party, action=Skill(name='probe', multiplier=0, element='none'))
+        for i, member in enumerate(request.party):
+            hp = resolve_member_stats(probe, i)['hp']
+            ratio = next((r for key, r in ratios.items() if resolve_character_id(key) == member.character.id), 1)
+            request.health_states[member.character.id] = HealthState(current=hp * ratio, maximum=hp)
+            for m in spec['party']:
+                if resolve_character_id(m['key']) == member.character.id and 'start_hp_ratio' in m:
+                    m['start_hp'] = hp * ratio
     return simulate_battle(request)
 
 

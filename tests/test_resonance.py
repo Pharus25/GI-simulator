@@ -137,3 +137,25 @@ def test_electro_resonance_particles_every_five_seconds():
                          and e.details['element'] == 'electro' and e.details['pickup_frame'] == e.frame]
     frames = count(on)
     assert frames and not count(off) and all(b - a >= 300 for a, b in zip(frames, frames[1:]))
+
+
+GEO_TEAM = ('zhongli', 'xilonen', 'kaedeharakazuha', 'furina')
+
+
+def test_geo_resonance_shielded_bonus_for_active_member():
+    r = request(GEO_TEAM, shielded=True)
+    assert any(b.shield_strength == pytest.approx(.15) for b in collect_member_buffs(r, 0) if b.name == '坚定之岩')
+    assert any(b.damage_bonus == pytest.approx(.15) for b in collect_member_buffs(r, 0) if b.name == '坚定之岩')
+    assert not any(b.damage_bonus for b in collect_member_buffs(r, 1) if b.name == '坚定之岩')  # 非场上角色
+    assert not any(b.damage_bonus for b in collect_member_buffs(request(GEO_TEAM), 0) if b.name == '坚定之岩')
+    shred = resonance.geo_shred(r, r.party[0].character.id)
+    assert shred.buff.elemental_resistance_shred and shred.duration == 15
+    assert resonance.geo_shred(r, r.party[1].character.id) is None
+
+
+def test_battle_geo_resonance_from_zhongli_shield():
+    out = simulate_battle(BattleRequest(party=party(GEO_TEAM), log_mode='full', rotations=[Rotation(steps=[
+        ActionCommand(action='skill_hold'), ActionCommand(action='normal'), Wait(frames=1300)])]))
+    assert out.completed, out.error
+    assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'resonance.geo_shred']
+    assert not out.final_state.get('shielded', False)

@@ -5,7 +5,8 @@
 - 热诚之火（火）：攻击力 +25%。
 - 愈疗之水（水）：生命值上限 +25%。
 - 蔓生之草（草）：元素精通 +50。
-- 坚定之岩（岩）：护盾强效 +15%。
+- 坚定之岩（岩）：护盾强效 +15%；受护盾保护时（``ActionRequest.shielded``，按帧战斗由护盾事件的持续时间推导）
+  当前场上角色伤害 +15%，其命中使敌人岩元素抗性降低 20%（15 秒，按帧战斗）。护盾视为保护当前场上角色。
 - 粉碎之冰（冰）：攻击处于冰元素影响或冻结状态的敌人时，暴击率 +15%；按命中时的敌人元素状态判断，
   也作用于可暴击的月/星反应伤害。
 - 迅捷之风（风）：按帧战斗中战技、爆发等动作冷却缩短 5%。
@@ -14,8 +15,8 @@
 - 强能之雷（雷）：按帧战斗中超载、超导、感电、月感电、原激化、超激化、超绽放反应后掉落 1 个雷元素微粒，
   每 5 秒至多一次（gcsim 同：立即拾取，不计飞行时间）。
 
-未实现（模拟器没有对应系统，不伪装成已生效）：坚定之岩的护盾下增伤与减抗、迅捷之风的体力与移速、
-愈疗之水的火元素持续时间缩短、交织之护的抗性。
+未实现（模拟器没有对应系统，不伪装成已生效）：迅捷之风的体力与移速、愈疗之水的火元素持续时间缩短、
+交织之护的抗性。护盾不模拟承伤与击破，按事件给出的持续时间存在。
 """
 from collections import Counter
 
@@ -38,6 +39,9 @@ STATIC_BUFFS = {
     'geo': {'shield_strength': 15},
 }
 CRYO_CRIT_RATE = 15
+GEO_SHIELD_BONUS = 15
+GEO_SHRED = 20
+GEO_SHRED_DURATION = 15
 CRYO_AURAS = frozenset(('cryo', 'frozen'))
 ANEMO_COOLDOWN_REDUCTION = .05
 
@@ -62,11 +66,26 @@ def _collected(element, rule, **values):
     return buff
 
 
-def party_buffs(request):
-    """常驻共鸣属性，每名队员相同。"""
+def party_buffs(request, index=None):
+    """常驻共鸣属性（每名队员相同），以及坚定之岩受护盾保护时当前场上角色的增伤。"""
     active = active_resonances(request.party, _enabled(request))
-    return [_collected(element, 'static', **STATIC_BUFFS[element]) for element in sorted(active)
-            if element in STATIC_BUFFS]
+    result = [_collected(element, 'static', **STATIC_BUFFS[element]) for element in sorted(active)
+              if element in STATIC_BUFFS]
+    if 'geo' in active and getattr(request, 'shielded', False) and index == request.active_index:
+        result.append(_collected('geo', 'shielded', damage_bonus=GEO_SHIELD_BONUS))
+    return result
+
+
+def geo_shred(request, actor_id):
+    """坚定之岩：受护盾保护时当前场上角色造成伤害，敌人岩元素抗性降低 20%（15 秒）。"""
+    from enka.enums.gi import Element
+    from gi_simulator.models.actions import AppliedEffect
+    if ('geo' not in active_resonances(request.party, _enabled(request)) or not getattr(request, 'shielded', False)
+            or request.party[request.active_index].character.id != actor_id):
+        return None
+    return AppliedEffect(effect_id=f'{SOURCE}.geo_shred', exclusive_group=f'{SOURCE}.geo_shred', strength=GEO_SHRED,
+                         source_id=actor_id, target='enemy', duration=GEO_SHRED_DURATION,
+                         buff=_collected('geo', 'shred', elemental_resistance_shred={Element.GEO: GEO_SHRED}))
 
 
 def cryo_buffs(request, enemy_auras):

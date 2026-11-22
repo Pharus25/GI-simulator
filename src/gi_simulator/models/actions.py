@@ -147,6 +147,9 @@ class ActionRequest(StrictModel):
     elemental_resonance: bool = True
     # Moonsign from upstream 「月兆祝赐」 passives of party members (see skills/lunar.py); False disables it.
     auto_moonsign: bool = True
+    # The active character is protected by a shield (Geo resonance). Timed battles derive it from ShieldEvent
+    # durations; explicit callers set it themselves.
+    shielded: bool = False
     # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
     # cleared by apply_action_result.
     stat_snapshot: StatSnapshot | None = None

@@ -67,6 +67,7 @@ class Battle:
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
         self.electro_resonance_frame=None  # 强能之雷上次产球的帧
+        self.shield_until=0  # 当前护盾（按护盾事件持续时间）的结束帧
         self.swap_ready_frame=0  # 切人冷却：换人完成后 SWAP_COOLDOWN_FRAMES 帧内不能再切（gcsim 同）
         resonances=active_resonances(self.world.party,request.elemental_resonance)
         if resonances:
@@ -302,6 +303,10 @@ class Battle:
         def resolved(i,skill,damage,context):
             # Only landed hits reach here (_resolve_damage_phase skips misses).
             self.timeline.resolved(execution,i,skill,damage,context)
+            if self.world.shielded:
+                from gi_simulator.engine.resonance import geo_shred
+                shred=geo_shred(self.world,execution.actor)
+                if shred is not None: self.apply_effect(shred)
             self.attack_energy.observe(execution.actor,skill)
         damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
             on_prepared=prepare,on_resolved=resolved)
@@ -442,6 +447,13 @@ class Battle:
         self.log('external_event' if assumed else 'reaction_event',event.source_id,event=event.model_dump(mode='json'))
         for owner,report in effects.character_reports.items():self.log('mechanism_report',owner,report=report.model_dump(mode='json'))
         self.bindings.party('on_event',event)
+        if getattr(event,'kind','')=='shield' and event.duration:
+            # 护盾按事件给出的持续时间存在（不模拟承伤与击破），供坚定之岩判定。
+            self.shield_until=max(self.shield_until,self.frame+math.ceil(event.duration*60))
+            object.__setattr__(self.world,'shielded',True)
+            def unshield():
+                if self.frame>=self.shield_until: object.__setattr__(self.world,'shielded',False)
+            self.schedule(self.shield_until,unshield)
         if not assumed and getattr(event,'kind','')=='reaction':
             from gi_simulator.engine.resonance import electro_particle,ELECTRO_PARTICLE_INTERVAL
             last=self.electro_resonance_frame

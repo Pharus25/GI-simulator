@@ -74,4 +74,4 @@ def collect_character_buffs(request, index):
     from gi_simulator.equipment.runtime import collect_party_equipment_buffs
     from gi_simulator.engine.resonance import party_buffs
     return [*collect_party_values(request, 'buffs', index), *collect_party_equipment_buffs(request, index),
-            *party_buffs(request)]
+            *party_buffs(request, index)]

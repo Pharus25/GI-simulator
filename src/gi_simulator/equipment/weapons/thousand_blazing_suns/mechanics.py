@@ -1,6 +1,6 @@
 """焚曜千阳：在场施放战技或爆发获得焚光，元素普攻 / 重击延长持续时间；返回描述，不修改调用方状态。
 
-延长在按帧战斗中追加到现有到期时间（StateEvent ``extend``）。夜魂加持期间装备者在后台时焚光暂停计时不模拟。
+延长在按帧战斗中追加到现有到期时间（StateEvent ``extend``）。夜魂加持期间装备者在后台时焚光暂停计时，由按帧适配器每 18 帧延长 18 帧实现（gcsim 同）。
 """
 from enka.enums.gi import Element
 from gi_simulator.models import Buff
