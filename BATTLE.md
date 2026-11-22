@@ -205,7 +205,7 @@ request.rotations[0].steps[2] = Combo(
 | `energy_frame`, `energy_cost` | 普通能量扣除时刻与消耗 |
 | `particle_frame`, `particle_count`, `particle_delay_frames` | 产球时刻、数量和拾取延迟；未填拾取延迟时默认 100 帧（gcsim 同），西风等装备产球同样使用 100 帧 |
 | `periodic_first_frame`, `periodic_interval_frames` | 本次创建后台效果的首次延迟和间隔 |
-| `periodic_duration_frames`, `periodic_count` | 后台效果的持续时间和次数上限 |
+| `periodic_duration_frames`, `periodic_count` | 后台效果的持续时间和次数上限；恰好落在到期帧的跳仍结算（与 gcsim 的状态判定一致） |
 | `persist_hits` | 切人或衔接新动作后，尚未命中的攻击是否继续存在 |
 | `aura_units`, `icd_frames`, `icd_hits`, `icd_group`, `blunt` | 附着量、附着冷却、命中计数、共用组和钝击标记 |
 | `icd_sequence`, `hits_cores` | 单计时窗口内的有限附着量乘数序列；是否命中草原核 |

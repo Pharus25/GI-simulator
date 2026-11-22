@@ -116,3 +116,12 @@ def test_battle_ring_cadence_and_low_hp_burst():
     assert ticks[:2] == [115, 205]
     bursts = [e for e in out.logs if e.kind == 'damage' and '御咏鸣神刈山祭' in e.details['skill']]
     assert len(bursts) == 7  # 草轮治疗使久岐忍回到半血以上
+
+
+def test_ring_ticks_on_expiry_frame():
+    # 与 gcsim 一致：草轮持续 720 帧，到期当帧的第 8 跳仍结算。
+    out = simulate_battle(BattleRequest(party=[dict(character='kukishinobu')],
+                                        rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=1000)])]))
+    assert out.completed, out.error
+    ticks = [e.frame for e in out.logs if e.kind == 'damage' and e.details['action'] == 'ring_tick']
+    assert ticks == [113 + 90 * n + 2 for n in range(8)]

@@ -118,14 +118,15 @@ class Timeline:
         b.periods[identity] = period
         b.log('summon', owner, effect=key, first_frame=math.ceil(anchor + first), interval=interval, end_frame=end)
         def tick(n):
-            if b.versions.get(identity) != version or b.frame >= period['end']: return
+            # 与 gcsim 的状态判定一致：到期当帧仍生效，该帧的跳照常结算。
+            if b.versions.get(identity) != version or b.frame > period['end']: return
             if not b.bindings.allow_tick(owner, effect): return
             b.start_action(ActionCommand(actor=owner, action=effect.action), background=True, snapshot=period['snapshot'],
                            period_effect=effect)
             next_frame = math.ceil(Fraction(str(anchor)) + Fraction(str(first)) + (n + 1) * Fraction(str(interval)))
             if count is None or n + 1 < count: b.schedule(next_frame, lambda: tick(n + 1))
         b.schedule(anchor + first, lambda: tick(0))
-        b.schedule(end, lambda: self.expire_period(identity, period), priority=0)
+        b.schedule(end, lambda: self.expire_period(identity, period), priority=2)  # 晚于同帧的跳
 
     def expire_period(self, identity, period):
         b = self.battle
