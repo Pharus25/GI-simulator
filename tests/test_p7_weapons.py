@@ -4,7 +4,7 @@ import pytest
 from gi_simulator import ActionRequest, PartyMember, apply_action_result, calculate_action, load_character, load_weapon
 from gi_simulator.extensions.registry import equipment_registration, resolve
 
-KEYS = ('amosbow', 'staffofhoma', 'peakpatrolsong')
+KEYS = ('amosbow', 'staffofhoma', 'peakpatrolsong', 'tomeoftheeternalflow')
 
 
 def party(holder, weapon, refinement=1, others=('xingqiu',)):
@@ -71,3 +71,22 @@ def test_peak_patrol_song_stacks_and_team_bonus():
     team = [e for e in second.applied_effects if e.effect_id == 'peakpatrolsong.team']
     assert [e.target_index for e in team] == [0, 1]
     assert team[0].buff.all_elemental_damage_bonus == pytest.approx(min(.256, .08 * (defense + .08 * base) / 1000))
+
+
+def test_tome_stacks_on_hp_change_and_energy():
+    from gi_simulator.engine.member_stats import resolve_member_stats, resolve_member_snapshot
+    from gi_simulator.models.health import HealthState
+    from gi_simulator.skills.neuvillette import actions as nv
+    r = ActionRequest(action=nv.cast_drain(), party=party('neuvillette', 'tomeoftheeternalflow'))
+    for i, m in enumerate(r.party):
+        hp = resolve_member_stats(r, i)['hp']
+        r.health_states[m.character.id] = HealthState(current=hp, maximum=hp)
+    tome = next(b for b in resolve_member_snapshot(r, 0).buffs if b.name == '万世流涌大典')
+    assert tome.hp_percent == pytest.approx(.16)
+    energy = []
+    for _ in range(3):
+        r, result = cast(r, nv.cast_drain())
+        energy += [e.amount for e in result.energy_events if e.reason == '万世流涌大典']
+        r.equipment_states[10000087].effect('weapon:tomeoftheeternalflow').ready = True
+    stacks = next(b for b in resolve_member_snapshot(r, 0, damage_type='charged').buffs if b.name.endswith('3层'))
+    assert stacks.damage_bonus == pytest.approx(.42) and energy == [8]

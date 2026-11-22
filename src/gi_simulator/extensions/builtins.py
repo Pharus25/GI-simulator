@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1000,4 +1000,27 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.peak_patrol_song.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.peak_patrol_song.models:PeakPatrolSongState',
         battle_adapter_loader='gi_simulator.equipment.weapons.peak_patrol_song.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        NEUVILLETTE,
+        action_loader='gi_simulator.skills.neuvillette.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.neuvillette.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.neuvillette.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.neuvillette.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.neuvillette.definition:MECHANISMS',
+        constellation_id=8701,
+        energy_max=70,
+        state_model='gi_simulator.skills.neuvillette.models:NeuvilletteState',
+        input_model='gi_simulator.skills.neuvillette.models:NeuvilletteInputs',
+        battle_adapter_loader='gi_simulator.skills.neuvillette.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='tomeoftheeternalflow', identity=14514,
+        metadata=WeaponMetadata("万世流涌大典", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.mechanics:TomeOfTheEternalFlow',
+        passive_validator='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.models:TomeOfTheEternalFlowState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.tome_of_the_eternal_flow.battle:battle_adapter',
     ))
