@@ -371,19 +371,20 @@ def test_double_equipping_rejected_but_direct_enka_still_works():
         HealingRequest(caster=make_character(), target=donor, target_artifacts=build(), healing=Healing(name='heal', multiplier=100))
 
 
-def test_nested_mutations_are_revalidated():
+def test_builds_changed_in_place_are_rejected_when_rebuilt():
+    # Builds are validated once on construction; rebuild after changing nested values in place.
     config = build()
     config.substats['crit_rate'] = float('nan')
     with pytest.raises(ValueError):
-        hit(config)
+        build_artifacts(config)
     config = build()
     config.pieces.append(config.pieces[0])
     with pytest.raises(ValueError):
-        hit(config)
+        build_artifacts(config)
     imported = artifacts_from_enka(donor_for(build()))
     imported.pieces[0].substats['flat_attack'] = 100
     with pytest.raises(ValueError, match='must match'):
-        hit(imported)
+        build_artifacts(imported)
 
 
 def test_enka_build_supports_partial_non_max_equipment_and_copy_inputs():
@@ -439,7 +440,7 @@ def test_total_stats_cannot_mix_with_other_modes_or_exceed_five_set_pieces():
                               sets={'goldentroupe': 4, 'finaleofthedeepgalleries': 2})
     total.total_stats['crit_rate'] = float('nan')
     with pytest.raises(ValueError):
-        hit(total)
+        build_artifacts(total)
 
 
 def test_actions_healing_and_effect_copies_keep_artifacts():

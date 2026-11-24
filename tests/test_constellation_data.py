@@ -1,4 +1,5 @@
 """Constellation records expose descriptions and reject malformed data."""
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def test_missing_data_explains_update(tmp_path):
 
 @pytest.mark.parametrize('mutation', ['id', 'name', 'description', 'raw', 'missing', 'type'])
 def test_invalid_constellation_records(tmp_path, mutation):
-    data = load_constellations('escoffier', directory=FIXTURES / 'constellations')
+    data = deepcopy(load_constellations('escoffier', directory=FIXTURES / 'constellations'))
     if mutation == 'id': data['id'] = '11201'
     if mutation == 'name': data['c1']['name'] = ''
     if mutation == 'description': data['c2']['description'] = None

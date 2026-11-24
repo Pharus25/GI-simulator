@@ -36,7 +36,6 @@ def validate_weapon_target(character, weapon):
     from enka.enums.gi import FightPropType
     from gi_simulator.data.upstream import read_character_weapon_type
 
-    WeaponBuild.model_validate(weapon.model_dump())
     if getattr(character, 'weapon', None) is not None or FightPropType.FIGHT_PROP_CUR_ATTACK in character.stats:
         raise ValueError('Character already has a weapon or final attack panel; use load_character() to configure a weapon')
     weapon_type = read_character_weapon_type(character.id, name=character.name)

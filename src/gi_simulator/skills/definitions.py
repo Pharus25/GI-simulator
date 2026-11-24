@@ -115,7 +115,6 @@ class CharacterDefinition:
         source = skill.source
         if source is None or source.character_id != character.id or source.character_key != self.key:
             return None
-        SkillSource.model_validate(source.model_dump())
         component = self.components[source.key]
         if component.fixed_multiplier is not None:
             return None

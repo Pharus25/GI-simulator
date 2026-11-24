@@ -53,7 +53,7 @@ python scripts/update_game_data.py --skip-enka
 
 数据会写入该目录下的 `genshindb/`。
 
-技能参数查询按资源文件的完整路径和版本复用 JSON 解析结果，只复制所需角色或系数的数据。每次查询都会检查文件时间、大小和文件标识；修改或替换文件后自动重新加载，切换 `GI_SIMULATOR_ASSETS` 也会读取对应目录的数据。返回的字典和列表相互独立，修改查询结果不会影响后续计算。需要主动释放缓存，或手工编辑时保留了文件元数据，可调用 `from gi_simulator import clear_data_cache; clear_data_cache()`。更新脚本成功完成后也会清空缓存。
+游戏数据文件在一个进程内只解析一次，技能参数、武器、套装和命座查询都共享同一份结果；切换 `GI_SIMULATOR_ASSETS` 会读取对应目录的数据。查询返回的字典和列表是只读的，修改会抛出 `TypeError`，需要改动时先用 `copy.deepcopy()` 复制（得到普通的 `dict` / `list`）。进程运行期间手工修改了资源文件，调用 `from gi_simulator import clear_data_cache; clear_data_cache()` 后才会重新读取；更新脚本成功完成后会自动清空缓存。
 
 ## 2. 选择角色、武器和圣遗物
 
@@ -105,7 +105,7 @@ artifacts = build_artifacts({
 })
 ```
 
-`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。`build_artifacts(existing_build)` 会重新校验并返回独立副本。
+`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。配装在构造时校验一次，之后计算直接使用；构造后再原地修改嵌套的字典或列表不会被重新检查，需要时用 `build_artifacts(existing_build)` 重新校验并得到独立副本。
 
 ### 按有效词条数量生成
 

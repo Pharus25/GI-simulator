@@ -5,7 +5,7 @@ from pathlib import Path
 from importlib.resources import files
 from enka.enums.gi import FightPropType
 from gi_simulator.data.paths import genshindb_directory
-from .json_cache import cached_by_files, read_cached_json
+from .json_cache import cached_data, read_cached_json
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
@@ -13,10 +13,10 @@ ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
 
 
 def read_json(path, directory=None, *, keys=None):
-    """Read JSON, optionally sharing snapshots for repeated subtree queries.
+    """Read JSON; with ``keys`` return a shared, read-only cached subtree.
 
-    Keys select a cached subtree before copying it. Full-file consumers retain fresh
-    reads, avoiding the overhead of copying large character/stat snapshots.
+    Without keys the file is parsed again into a fresh mutable object; that path is meant
+    for validation and update scripts, while repeated lookups should pass ``keys``.
     """
     root = directory or genshindb_directory()
     try:
@@ -41,9 +41,13 @@ def read_skill_parameters(character_key, directory=None):
     return definition.export_parameters(values)
 
 
-def _find_character_record(character_id, name=None):
+@cached_data(maxsize=512)
+def character_record_path(character_id, *, name=None):
     """Path of the character record with this ID, preferring the display-name index."""
     root = genshindb_directory()
+    if not root.is_dir():
+        raise FileNotFoundError(
+            f'Missing asset {root}; run python scripts/update_game_data.py --skip-enka')
     index = root / 'index/ChineseSimplified/characters.json'
     if name is not None and index.is_file():
         key = read_cached_json(index, keys=('names',)).get(name)
@@ -55,26 +59,6 @@ def _find_character_record(character_id, name=None):
         if read_cached_json(path, keys=('id',)) == character_id:
             return str(path)
     return None
-
-
-def _character_index_files(character_id, name=None):
-    root = genshindb_directory()
-    return root / 'index/ChineseSimplified/characters.json', root / 'ChineseSimplified/characters'
-
-
-_cached_character_record = cached_by_files(_character_index_files, maxsize=512)(_find_character_record)
-
-
-def character_record_path(character_id, *, name=None):
-    """Record path, cached per index/directory version and re-checked against the record ID."""
-    root = genshindb_directory()
-    if not root.is_dir():
-        raise FileNotFoundError(
-            f'Missing asset {root}; run python scripts/update_game_data.py --skip-enka')
-    path = _cached_character_record(character_id, name)
-    if path is not None and read_cached_json(Path(path), keys=('id',)) != character_id:
-        path = _find_character_record(character_id, name)  # Record edited in place; search again.
-    return path
 
 
 def read_character_metadata(character_id, *, name=None):

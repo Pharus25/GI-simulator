@@ -103,14 +103,7 @@ def _allocate_rolls(effective_stats, total_rolls, weights):
     return substats, counts
 
 
-def validated_artifact_build(build: ArtifactBuild) -> ArtifactBuild:
-    """Return a validated copy with canonical set keys and piece counts."""
-    # Lists and dictionaries can be mutated without triggering assignment validation.
-    return build_artifacts(build)
-
-
 def artifact_summary(build: ArtifactBuild) -> dict:
-    build = validated_artifact_build(build)
     return {**build.model_dump(), 'units': '百分比以百分数表示，其余为固定值',
             'main_stat_totals': build.main_stat_totals,
             'stat_totals': build.stat_totals,

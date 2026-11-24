@@ -1,8 +1,7 @@
 """Local artifact constants and supported genshin-db set records."""
 from copy import deepcopy
 
-from .json_cache import cached_by_files
-from .paths import genshindb_directory
+from .json_cache import cached_data
 from .upstream import read_json
 
 # 固定属性按数值，百分比按百分数保存。
@@ -38,9 +37,7 @@ def read_artifact_set(key: str, directory=None) -> dict:
     return _read_artifact_set(key, directory)
 
 
-@cached_by_files(lambda key, directory=None: ((directory or genshindb_directory()) / 'ChineseSimplified'
-                                               / 'artifacts' / f'{key}.json',),
-                 context=lambda key, directory=None: equipment_registration(f'artifact:{key}'))
+@cached_data(context=lambda key, directory=None: equipment_registration(f'artifact:{key}'))
 def _read_artifact_set(key: str, directory=None) -> dict:
     data = read_json(f'ChineseSimplified/artifacts/{key}.json', directory)
     try:
@@ -69,15 +66,9 @@ def validate_artifact_data(directory=None):
         read_artifact_set(key, directory)
 
 
-def _set_record_paths():
-    root = genshindb_directory() / 'ChineseSimplified' / 'artifacts'
-    return tuple(root / f'{key}.json' for key in ARTIFACT_SETS)
-
-
-@cached_by_files(lambda: _set_record_paths(),
-                 context=lambda: tuple(equipment_registration(f'artifact:{key}') for key in ARTIFACT_SETS))
+@cached_data(context=lambda: tuple(equipment_registration(f'artifact:{key}') for key in ARTIFACT_SETS))
 def _set_aliases() -> dict[str, str]:
-    # Every build validation needs this table; rebuild it only when a record or registration changes.
+    # Every build validation needs this table; rebuild it only when the registrations change.
     aliases = {}
     for key in ARTIFACT_SETS:
         data = read_artifact_set(key)

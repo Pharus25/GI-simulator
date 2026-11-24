@@ -210,8 +210,9 @@ def test_damage_weapon_validation_reads_only_current_character_metadata(monkeypa
     assert not any(path.endswith(('/stats/characters.json', '/curve/characters.json')) for path in reads)
 
 
-def test_weapon_metadata_fallback_tracks_edits_without_name_index(monkeypatch, tmp_path):
+def test_weapon_metadata_fallback_reloads_after_clear_without_name_index(monkeypatch, tmp_path):
     import json
+    from gi_simulator.data.json_cache import clear_data_cache
     from gi_simulator.data.upstream import read_character_metadata
     folder = tmp_path / 'genshindb/ChineseSimplified/characters'
     folder.mkdir(parents=True)
@@ -222,5 +223,7 @@ def test_weapon_metadata_fallback_tracks_edits_without_name_index(monkeypatch, t
     assert read_character_metadata(12345, name='renamed') == record
     record['weaponType'] = 'WEAPON_POLE'
     path.write_text(json.dumps(record), encoding='utf-8')
+    assert read_character_metadata(12345)['weaponType'] == 'WEAPON_SWORD_ONE_HAND'
+    clear_data_cache()
     assert read_character_metadata(12345)['weaponType'] == 'WEAPON_POLE'
     assert read_character_metadata(67890) is None
