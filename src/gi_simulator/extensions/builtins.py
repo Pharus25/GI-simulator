@@ -1105,3 +1105,20 @@ def install():
         state_model='gi_simulator.skills.fischl.models:FischlState',
         battle_adapter_loader='gi_simulator.skills.fischl.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thestringless', identity=15402,
+        metadata=WeaponMetadata("绝弦", 'WEAPON_BOW', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_stringless.mechanics:TheStringless',
+        passive_validator='gi_simulator.equipment.weapons.the_stringless.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_stringless.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_stringless.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='thunderingfury', identity=15005,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.thundering_fury.mechanics:ThunderingFury',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.thundering_fury.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.thundering_fury.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.thundering_fury.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.thundering_fury.battle:battle_adapter',
+    ))

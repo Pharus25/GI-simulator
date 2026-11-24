@@ -246,13 +246,13 @@
 ### 武器
 
 - [x] 冲浪时光 `surfsup`（玛拉妮，2026-11-24）
-- [ ] 绝弦 `thestringless`（菲谢尔）
+- [x] 绝弦 `thestringless`（菲谢尔，2026-11-24）
 - [ ] 裁叶萃光 `lightoffoliarincision`（艾尔海森）
 - [ ] 赤月之形 `crimsonmoonssemblance`（阿蕾奇诺）
 
 ### 圣遗物
 
-- [ ] 如雷的盛怒 `thunderingfury`
+- [x] 如雷的盛怒 `thunderingfury`（2026-11-24）
 - [ ] 谐律异想断章 `fragmentofharmonicwhimsy`
 
 ### 引擎能力
