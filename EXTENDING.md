@@ -353,7 +353,7 @@ register_equipment(EquipmentRegistration(
 
 ### 简化 JSON 手法
 
-支持 `ActionCommand` 不一定就支持 `examples/battle.json` 风格的简化手法。[battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 只识别通用动作名：`normal`、`normal_attack_N`、`charged_attack`、`plunge_collision`、`low_plunge`、`high_plunge`、`dash`、`jump`（普攻天赋），`skill`、`skill_hold`（战技），`burst`（爆发）。
+支持 `ActionCommand` 不一定就支持 `examples/battle.json` 风格的简化手法。[battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 只识别通用动作名：`normal`、`normal_attack_N`、`charged_attack`、`plunge_collision`、`low_plunge`、`high_plunge`、`dash`、`jump`、`walk_<帧数>`（普攻天赋），`skill`、`skill_hold`（战技），`burst`（爆发）。
 
 角色专属的用户动作名（形态动作、强化动作等）在 `BattleAdapter.talent_categories` 中声明，值为 `'normal'`、`'skill'` 或 `'burst'`，例如丝柯克的 `flash_normal_attack_1`、`burst_extinction`（见 `skills/skirk/battle.py::TALENT_CATEGORIES`）。不要修改配置编译器的通用集合，也不要把伤害公式写进编译器。确需用户直接填写新动作名时，补对应的配置测试；内部周期/追击动作不必全部暴露为用户指令。
 

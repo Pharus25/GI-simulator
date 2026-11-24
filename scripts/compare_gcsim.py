@@ -31,6 +31,13 @@ GCSIM_ACTIONS = {'normal': 'attack', 'charged_attack': 'charge', 'skill': 'skill
                  'burst': 'burst', 'dash': 'dash', 'jump': 'jump', 'high_plunge': 'high_plunge'}
 
 
+def gcsim_action(action):
+    """本项目动作名 → gcsim 动作；``walk_<帧数>`` 对应 ``walk[f=帧数]``。"""
+    if action.startswith('walk_') and action[5:].isdigit():
+        return f'walk[f={action[5:]}]'
+    return GCSIM_ACTIONS.get(action, action)
+
+
 def gcsim_config(spec, duration, iterations):
     lines = []
     for m in spec['party']:
@@ -62,7 +69,7 @@ def gcsim_config(spec, duration, iterations):
             actor, *actions = step
             # 角色可在 spec 中用 gcsim_actions 覆盖动作名（例如弓角色的重击在 gcsim 中为 aim）。
             override = next((m.get('gcsim_actions', {}) for m in spec['party'] if m['key'] == actor), {})
-            lines.append(f'{actor} {", ".join(override.get(a, GCSIM_ACTIONS.get(a, a)) for a in actions)};')
+            lines.append(f'{actor} {", ".join(override.get(a, gcsim_action(a)) for a in actions)};')
     return '\n'.join(lines) + '\n'
 
 

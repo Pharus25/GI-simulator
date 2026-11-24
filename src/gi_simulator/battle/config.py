@@ -11,7 +11,7 @@ from gi_simulator.models.battle_config import (
 )
 from .hooks import load_adapter
 from .runtime import simulate_battle
-from .timing import load_battle_timings
+from .timing import load_battle_timings, PLAIN_WALK
 
 
 def _read_config(path, model):
@@ -47,7 +47,7 @@ def _talent_category(action, adapter=None):
         return 'skill'
     if action == 'burst':
         return 'burst'
-    if action in _NORMAL_ACTIONS or _NORMAL_ATTACK.fullmatch(action):
+    if action in _NORMAL_ACTIONS or _NORMAL_ATTACK.fullmatch(action) or PLAIN_WALK.fullmatch(action):
         return 'normal'
     raise ValueError(f'Unsupported action: {action}')
 

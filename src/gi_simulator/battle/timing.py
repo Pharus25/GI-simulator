@@ -1,4 +1,5 @@
 """Lazily load built-in timings, select actions and merge field-wise overrides."""
+import re
 from functools import cache
 from importlib.resources import files
 
@@ -34,7 +35,19 @@ def merge_timings(*layers):
                 values[field]=value; origins[field]=name
     return ActionTiming(**values),origins
 
+# 行走 ``walk_<帧数>``（gcsim ``walk[f=N]``）：不造成伤害的移动动作，持续指定帧数；角色可在适配器中把它改写为
+# 带前缀的形态动作（如玛拉妮的 ``surf_walk_<帧数>``），时长仍取后缀帧数。
+WALK = re.compile(r'(?:[a-z0-9]+_)*walk_([1-9]\d*)')
+PLAIN_WALK = re.compile(r'walk_[1-9]\d*')
+
+
+def walk_frames(action):
+    match = WALK.fullmatch(action)
+    return int(match.group(1)) if match else None
+
+
 def category(action):
+    if walk_frames(action) is not None: return 'walk'
     if 'normal' in action: return 'normal'
     if 'charged' in action: return 'charged'
     if action.startswith('burst'): return 'burst'
@@ -52,6 +65,8 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
     builtin=builtins.get(f'{char}.{timing_key}')
     if key in ('dash','jump'):
         builtin=builtins.get(f'{char}.{key}', builtins.get(f'default.{key}'))
+    elif walk_frames(key) is not None:
+        builtin=ActionTiming(duration_frames=walk_frames(key),hit_frames=[],effect_frame=0,persist_hits=True)
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:

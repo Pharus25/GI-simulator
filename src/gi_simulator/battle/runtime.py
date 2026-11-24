@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
-from .timing import resolve_timing, category
+from .timing import resolve_timing, category, PLAIN_WALK
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
 from gi_simulator.equipment.models import EquipmentState
@@ -263,7 +263,7 @@ class Battle:
             return
         self.activate(execution)
         key=getattr(execution.action,'key','')
-        if key in ('dash','jump'):
+        if key in ('dash','jump') or PLAIN_WALK.fullmatch(key):
             execution.effects=ActionEffects(); execution.finished=True; return
         from gi_simulator.skills import resolve_action,apply_party_talent_bonus
         from gi_simulator.equipment import on_cast

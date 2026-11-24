@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1056,4 +1056,28 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.obsidian_codex.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.obsidian_codex.models:ObsidianCodexState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.obsidian_codex.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        MUALANI,
+        action_loader='gi_simulator.skills.mualani.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.mualani.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.mualani.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.mualani.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.mualani.definition:MECHANISMS',
+        constellation_id=10201,
+        energy_max=60,
+        state_model='gi_simulator.skills.mualani.models:MualaniState',
+        battle_adapter_loader='gi_simulator.skills.mualani.battle:battle_adapter',
+        # 夜魂加持中再次施放战技结束加持，仍算作施放元素战技（gcsim 同）。
+        skill_casts=('skill_exit',),
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='surfsup', identity=14516,
+        metadata=WeaponMetadata("冲浪时光", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.surfs_up.mechanics:SurfsUp',
+        passive_validator='gi_simulator.equipment.weapons.surfs_up.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.surfs_up.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.surfs_up.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.surfs_up.models:SurfsUpState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.surfs_up.battle:battle_adapter',
     ))
