@@ -55,8 +55,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, YelanState())
-    if not isinstance(state, YelanState):
-        raise ValueError('Invalid Yelan state')
     cons = cons_of(member)
     if state.c4_marks and cons < 4:
         raise ValueError('Yelan C4 marks require constellation 4')
@@ -175,9 +173,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Yelan actions require Yelan as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

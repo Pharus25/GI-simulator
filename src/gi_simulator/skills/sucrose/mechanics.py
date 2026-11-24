@@ -56,9 +56,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, SucroseState())
-    if not isinstance(state, SucroseState):
-        raise ValueError('Invalid Sucrose state')
+    request.character_states.setdefault(ID, SucroseState())
 
 
 # ---- 元素转化 -------------------------------------------------------------------------
@@ -179,9 +177,6 @@ def with_element(skill, element):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Sucrose actions require Sucrose as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

@@ -218,15 +218,11 @@ def apply_hit_modifiers(request, resolution, context, effects):
 
 def build_effects(request: ActionRequest) -> ActionEffects:
     caster = request.party[request.caster_index].character
-    if caster.id != CHARACTER_ID or request.action.character_id != CHARACTER_ID:
-        raise ValueError('Escoffier actions require Escoffier as caster')
     key, level = request.action.key, request.action.level
     base_level = level
     cons = constellation_level(caster, request.party[request.caster_index].constellation)
     combat = 'combat2' if key in ('skill', 'skill_tick', 'arkhe') else 'combat3' if key == 'burst' else 'combat1'
     level = DEFINITION.action_level(request, combat)
-    if not 1 <= level <= 15:
-        raise ValueError('Skill level must be between 1 and 15')
     basic_attacks = {
         'normal_attack_1': (normal_attack_1,),
         'normal_attack_2': (normal_attack_2,),

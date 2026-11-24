@@ -75,8 +75,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, ColumbinaState())
-    if not isinstance(state, ColumbinaState):
-        raise ValueError('Invalid Columbina state')
     if state.c2_type is not None and cons_of(member) < 2:
         raise ValueError('Columbina Lunar Brilliance requires constellation 2')
     if state.c6_types and cons_of(member) < 6:
@@ -304,9 +302,6 @@ def cast_skill(request, effects, state, member, level):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Columbina actions require Columbina as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

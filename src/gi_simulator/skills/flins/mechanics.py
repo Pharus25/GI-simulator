@@ -88,8 +88,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, FlinsState())
-    if not isinstance(state, FlinsState):
-        raise ValueError('Invalid Flins state')
     if state.c2_pending and cons_of(member) < 2:
         raise ValueError("Flins's Devil's Wall strike requires constellation 2")
 
@@ -257,9 +255,6 @@ def symphony_hits(request, state):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Flins actions require Flins as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

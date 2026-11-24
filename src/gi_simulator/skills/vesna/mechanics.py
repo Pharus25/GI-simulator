@@ -58,9 +58,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, VesnaState())
-    if not isinstance(state, VesnaState):
-        raise ValueError('Invalid Vesna state')
+    request.character_states.setdefault(ID, VesnaState())
 
 
 def reaction_capabilities(request):
@@ -289,9 +287,6 @@ def resolve_key(state, key):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Vesna actions require Vesna as caster')
     member = request.party[request.caster_index]
     state = request.character_states[ID]
     key = resolve_key(state, request.action.key)

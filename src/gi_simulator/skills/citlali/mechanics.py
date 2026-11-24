@@ -59,8 +59,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, CitlaliState())
-    if not isinstance(state, CitlaliState):
-        raise ValueError('Invalid Citlali state')
     cons = cons_of(member)
     if state.stellar_blades and cons < 1:
         raise ValueError('Stellar Blades require constellation 1')
@@ -339,9 +337,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Citlali actions require Citlali as caster')
     key = request.action.key
     if key in BASIC_ATTACKS:
         level = DEFINITION.action_level(request, 'combat1')

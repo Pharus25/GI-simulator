@@ -56,7 +56,7 @@ def initialize_state(request):
 
 def collect_buffs(request, index):
     state = request.character_states.get(ID)
-    if not isinstance(state, FurinaState):
+    if state is None:
         return []
     result = []
     if state.burst_active:
@@ -301,7 +301,7 @@ def restore_energy_after_singer(request, effects):
 def accumulate_fanfare_from_health(request, events, effects):
     state = request.character_states.get(ID)
     m = member(request)
-    if not isinstance(state, FurinaState):
+    if state is None:
         return
     cons = constellation_level(m.character, m.constellation)
     if not state.burst_active:
@@ -327,7 +327,7 @@ def start_overflow_healing(request, events, effects):
     """其他角色对前台溢出治疗时，开启停不了的圆舞全队治疗。"""
     state = request.character_states.get(ID)
     m = member(request)
-    if not isinstance(state, FurinaState):
+    if state is None:
         return
     active = request.party[request.active_index].character.id
     if m.character.ascension < 1:

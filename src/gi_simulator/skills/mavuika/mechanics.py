@@ -62,9 +62,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, MavuikaState())
-    if not isinstance(state, MavuikaState):
-        raise ValueError('Invalid Mavuika state')
+    request.character_states.setdefault(ID, MavuikaState())
 
 
 def statuses(request):
@@ -178,9 +176,6 @@ def on_event(request, event, effects):
 # ---- 动作 ------------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Mavuika actions require Mavuika as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

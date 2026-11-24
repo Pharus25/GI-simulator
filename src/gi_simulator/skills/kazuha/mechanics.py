@@ -67,8 +67,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, KazuhaState())
-    if not isinstance(state, KazuhaState):
-        raise ValueError('Invalid Kazuha state')
     if state.c6_active and cons_of(member) < 6:
         raise ValueError('Kazuha C6 infusion requires constellation 6')
 
@@ -185,9 +183,6 @@ def start_c6(state, effects, cons):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Kazuha actions require Kazuha as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

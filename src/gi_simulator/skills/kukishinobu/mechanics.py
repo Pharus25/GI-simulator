@@ -72,9 +72,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, KukishinobuState())
-    if not isinstance(state, KukishinobuState):
-        raise ValueError('Invalid Kuki Shinobu state')
+    request.character_states.setdefault(ID, KukishinobuState())
 
 
 # ---- 战技 ---------------------------------------------------------------------------------
@@ -207,9 +205,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Kuki Shinobu actions require Kuki Shinobu as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

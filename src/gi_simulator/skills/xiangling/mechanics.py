@@ -63,9 +63,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, XianglingState())
-    if not isinstance(state, XianglingState):
-        raise ValueError('Invalid Xiangling state')
+    request.character_states.setdefault(ID, XianglingState())
 
 
 # ---- 锅巴出击 ---------------------------------------------------------------------------
@@ -187,9 +185,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Xiangling actions require Xiangling as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

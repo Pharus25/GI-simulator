@@ -71,8 +71,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, ArlecchinoState())
-    if not isinstance(state, ArlecchinoState):
-        raise ValueError('Invalid Arlecchino state')
     if state.c6 and cons_of(member) < 6:
         raise ValueError('Arlecchino C6 crit bonus requires constellation 6')
 
@@ -250,9 +248,6 @@ def cast_burst(request, effects):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Arlecchino actions require Arlecchino as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

@@ -18,10 +18,10 @@ def read_cached_json(path: Path, *, keys=()):
     """Read a file version once, then copy only the requested JSON subtree.
 
     Stat on every lookup so ordinary edits and atomic replacements are visible.
-    Resolve the full path so different resource directories never share a snapshot.
+    Use the absolute path so different resource directories never share a snapshot.
     Cached mutable objects stay private, including nested lists and dictionaries.
     """
-    path = path.resolve()
+    path = Path(os.path.abspath(path))
     stat = path.stat()
     version = (stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino, stat.st_dev)
     value = _snapshot(path, version)

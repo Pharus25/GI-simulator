@@ -61,9 +61,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, NahidaState())
-    if not isinstance(state, NahidaState):
-        raise ValueError('Invalid Nahida state')
+    request.character_states.setdefault(ID, NahidaState())
 
 
 def element_counts(request, member):
@@ -254,9 +252,6 @@ def open_shrine(request, effects, state, member, level):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Nahida actions require Nahida as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

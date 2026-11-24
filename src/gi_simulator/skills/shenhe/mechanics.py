@@ -62,8 +62,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, ShenheState())
-    if not isinstance(state, ShenheState):
-        raise ValueError('Invalid Shenhe state')
     cons = constellation_level(member.character, member.constellation)
     if (state.c4_stacks or state.c4_pending) and cons < 4:
         raise ValueError('Skyfrost Mantra stacks require constellation 4')
@@ -228,9 +226,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -----------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Shenhe actions require Shenhe as caster')
     key = request.action.key
     if key in BASIC_ATTACKS:
         level = DEFINITION.action_level(request, 'combat1')
@@ -238,7 +233,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key not in ('skill', 'skill_hold', 'burst', 'field_tick'):
         raise ValueError(f'Unsupported Shenhe action: {key}')
     member = request.party[request.caster_index]
-    cons = constellation_level(caster, member.constellation)
+    cons = constellation_level(member.character, member.constellation)
     state = request.character_states[ID]
     effects = ActionEffects()
     if key in SKILL_DAMAGE:
@@ -255,6 +250,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.damages.append(burst_tick(level=level, level_mode='final'))
         return effects
     effects.damages.append(burst(level=level, level_mode='final'))
-    open_burst_field(request, effects, caster, cons, level, request.action.level)
+    open_burst_field(request, effects, member.character, cons, level, request.action.level)
     return effects
 

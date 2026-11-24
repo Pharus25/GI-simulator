@@ -198,7 +198,7 @@ MECHANISMS = ()
                     if special else '')
     mechanics = f'''"""{name}：动作效果与规则。"""
 from gi_simulator.models.actions import ActionEffects, ActionRequest
-from .definition import CHARACTER_ID, DEFINITION
+from .definition import DEFINITION
 {import_line}
 # 草拟：普攻、重击、下落只结算伤害。若普攻有特殊规则（附魔、资源、形态），在这里改写。
 BASIC_ATTACKS = {{
@@ -208,9 +208,6 @@ BASIC_ATTACKS = {{
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != CHARACTER_ID or request.action.character_id != CHARACTER_ID:
-        raise ValueError('{key} actions require {key} as caster')
     key = request.action.key
     if key in BASIC_ATTACKS:
         level = DEFINITION.action_level(request, 'combat1')

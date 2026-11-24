@@ -72,9 +72,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, HutaoState())
-    if not isinstance(state, HutaoState):
-        raise ValueError('Invalid Hu Tao state')
+    request.character_states.setdefault(ID, HutaoState())
 
 
 # ---- Buff 与命中修正 -------------------------------------------------------------------------
@@ -150,9 +148,6 @@ def apply_blossom(effects, state):
 # ---- 动作 ------------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Hu Tao actions require Hu Tao as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

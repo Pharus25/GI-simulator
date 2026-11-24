@@ -46,8 +46,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, VodyanitsaState())
-    if not isinstance(state, VodyanitsaState):
-        raise ValueError('Invalid Vodyanitsa state')
     cons = constellation_level(member.character, member.constellation)
     if (state.c2_active and cons < 2) or (state.c4_layers and cons < 4):
         raise ValueError('Vodyanitsa state requires its constellation')

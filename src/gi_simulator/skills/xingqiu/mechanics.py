@@ -69,8 +69,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, XingqiuState())
-    if not isinstance(state, XingqiuState):
-        raise ValueError('Invalid Xingqiu state')
     if state.rain_swords > max_swords(cons_of(member)):
         raise ValueError('Rain Sword count exceeds the maximum for this constellation')
 
@@ -205,9 +203,6 @@ def expire_in_place(request, key, effects=None):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Xingqiu actions require Xingqiu as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

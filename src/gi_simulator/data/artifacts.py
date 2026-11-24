@@ -69,15 +69,28 @@ def validate_artifact_data(directory=None):
         read_artifact_set(key, directory)
 
 
+def _set_record_paths():
+    root = genshindb_directory() / 'ChineseSimplified' / 'artifacts'
+    return tuple(root / f'{key}.json' for key in ARTIFACT_SETS)
+
+
+@cached_by_files(lambda: _set_record_paths(),
+                 context=lambda: tuple(equipment_registration(f'artifact:{key}') for key in ARTIFACT_SETS))
+def _set_aliases() -> dict[str, str]:
+    # Every build validation needs this table; rebuild it only when a record or registration changes.
+    aliases = {}
+    for key in ARTIFACT_SETS:
+        data = read_artifact_set(key)
+        aliases.update({key.casefold(): key, str(data['id']): key, data['name'].casefold(): key})
+    return aliases
+
+
 def normalize_sets(sets, *, max_pieces=5) -> dict[str, int]:
     if not isinstance(sets, dict):
         raise ValueError('sets must map set names/IDs to counts')
     if not sets:
         return {}
-    aliases = {}
-    for key in ARTIFACT_SETS:
-        data = read_artifact_set(key)
-        aliases.update({key.casefold(): key, str(data['id']): key, data['name'].casefold(): key})
+    aliases = _set_aliases()
     result = {}
     for name, count in sets.items():
         if type(name) not in (str, int) or type(count) is not int or not 1 <= count <= 5:

@@ -97,8 +97,6 @@ def clear_stance_in_place(state):
 
 def build_effects(request):
     source = member(request)
-    if source is None or request.party[request.caster_index].character.id != ID:
-        raise ValueError('Skirk actions require Skirk as caster')
     action = request.action
     state = request.character_states[ID]
     key = action.key

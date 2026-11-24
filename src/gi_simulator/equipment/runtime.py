@@ -8,7 +8,7 @@ from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 
 
 def _context(character, *, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
-    validate_weapon_target(character, weapon)
+    # Party members were validated with their request; only the public entry points check loose inputs.
     return EquipmentContext(character, weapon, artifacts, state.model_copy(deep=True) if state is not None else EquipmentState(), off_field, damage_type)
 
 
@@ -24,6 +24,7 @@ def _handlers(context):
 
 
 def collect_weapon_buffs(character, weapon, *, off_field=False, equipment_state=None):
+    validate_weapon_target(character, weapon)
     context = _context(character, weapon=weapon, state=equipment_state, off_field=off_field)
     return [buff for handler in _handlers(context) for buff in handler.collect_buffs(context)]
 
@@ -31,6 +32,7 @@ def collect_weapon_buffs(character, weapon, *, off_field=False, equipment_state=
 def collect_buffs(character, *, weapon=None, artifacts=None, equipment_state=None,
                   off_field=False, damage_type=None):
     """Read modifiers once for damage, healing (damage_type=None), or logs; never trigger effects."""
+    validate_weapon_target(character, weapon)
     context = _context(character, weapon=weapon, artifacts=artifacts, state=equipment_state,
                        off_field=off_field, damage_type=damage_type)
     return [*artifact_buffs(artifacts, character),

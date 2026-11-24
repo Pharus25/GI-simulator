@@ -64,8 +64,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, GanyuState())
-    if not isinstance(state, GanyuState):
-        raise ValueError('Invalid Ganyu state')
     if state.c4_stacks and cons_of(member) < 4:
         raise ValueError('Ganyu C4 stacks require constellation 4')
     if state.c6 and cons_of(member) < 6:
@@ -151,9 +149,6 @@ def shard_tick(request, effects, state, member):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Ganyu actions require Ganyu as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

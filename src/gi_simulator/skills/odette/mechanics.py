@@ -73,8 +73,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, OdetteState())
-    if not isinstance(state, OdetteState):
-        raise ValueError('Invalid Odette state')
     limit = A1_STACKS + (C1_EXTRA_STACKS if cons_of(member) >= 1 else 0)
     if max(state.splendor_self, state.splendor_others) > limit:
         raise ValueError(f'Marvelous Splendor stacks exceed {limit} for this constellation')
@@ -266,9 +264,6 @@ def after_own_hit(request, resolution, context, effects, health_events):
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Odette actions require Odette as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

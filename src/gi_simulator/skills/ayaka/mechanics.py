@@ -67,8 +67,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, AyakaState())
-    if not isinstance(state, AyakaState):
-        raise ValueError('Invalid Ayaka state')
     cons = cons_of(member)
     if state.c6_ready is None:
         # 六命：战斗开始时已持有薄冰舞踏（gcsim 同）。
@@ -228,9 +226,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Ayaka actions require Ayaka as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)

@@ -68,9 +68,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, ChevreuseState())
-    if not isinstance(state, ChevreuseState):
-        raise ValueError('Invalid Chevreuse state')
+    request.character_states.setdefault(ID, ChevreuseState())
 
 
 def tactics(request):
@@ -200,9 +198,6 @@ def skill_effects(request, effects, state, member, key):
 # ---- 动作 ------------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Chevreuse actions require Chevreuse as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     state = request.character_states[ID]

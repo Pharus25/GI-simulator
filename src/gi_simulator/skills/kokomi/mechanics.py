@@ -70,9 +70,7 @@ def initialize_state(request):
     _, member = owner(request)
     if member is None:
         return
-    state = request.character_states.setdefault(ID, KokomiState())
-    if not isinstance(state, KokomiState):
-        raise ValueError('Invalid Kokomi state')
+    request.character_states.setdefault(ID, KokomiState())
 
 
 def collect_buffs(request, index):
@@ -248,9 +246,6 @@ def expire_in_place(request, key):
 # ---- 动作入口 -------------------------------------------------------------------------------
 
 def build_effects(request: ActionRequest) -> ActionEffects:
-    caster = request.party[request.caster_index].character
-    if caster.id != ID or request.action.character_id != ID:
-        raise ValueError('Kokomi actions require Kokomi as caster')
     key = request.action.key
     member = request.party[request.caster_index]
     cons = cons_of(member)
