@@ -7905,6 +7905,355 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "chevreuse.normal_attack_1": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0,
+        "normal": 23.0,
+        "charged": 27.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.normal_attack_2": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0,
+        "normal": 26.0,
+        "charged": 28.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.normal_attack_3": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0,
+        "normal": 33.0,
+        "charged": 36.0
+      },
+      "hit_frames": [
+        15.0,
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.normal_attack_4": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "skill": 33.0,
+        "burst": 33.0,
+        "dash": 33.0,
+        "jump": 33.0,
+        "swap": 33.0,
+        "normal": 64.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.charged_attack": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 57.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "chevreuse.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "chevreuse.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "chevreuse.skill": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "dash": 23.0,
+        "jump": 25.0,
+        "walk": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 18.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.skill_hold": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "normal": 25.0,
+        "dash": 21.0,
+        "jump": 23.0,
+        "walk": 24.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 13.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.arkhe": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.c2_explosion": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chevreuse.c2",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.heal_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.c6_heal": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "chevreuse.burst": {
+      "duration_frames": 61.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "skill": 59.0,
+        "dash": 57.0,
+        "jump": 57.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        59.0,
+        83.0,
+        92.0,
+        92.0,
+        101.0,
+        101.0,
+        110.0,
+        110.0,
+        119.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 4.0,
+      "energy_cost": 60.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "hit_applications": {
+        "1": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "2": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "3": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "4": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "5": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "6": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "7": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "8": {
+          "aura_units": 1.0,
+          "icd_group": "chevreuse.mines",
+          "icd_frames": 180.0,
+          "icd_sequence": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -8019,6 +8368,10 @@
     "mualani.missile": [
       178,
       60
+    ],
+    "chevreuse.heal": [
+      138,
+      120
     ]
   },
   "coordinated_delays": {
@@ -8119,6 +8472,9 @@
     "mualani": {
       "xingqiu": 11.0,
       "yelan": 11.0
+    },
+    "chevreuse": {
+      "xingqiu": 12.0
     }
   }
 }
