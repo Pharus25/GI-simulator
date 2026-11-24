@@ -589,6 +589,7 @@ def install():
     register_character(CharacterRegistration.for_character(
         BENNETT,
         action_loader='gi_simulator.skills.bennett.mechanics:build_effects',
+        skill_casts=('skill_hold_2', 'skill_hold_c4'),
         definition_loader='gi_simulator.skills.bennett.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.bennett.hooks:combat_hooks',
         validate_data='gi_simulator.skills.bennett.validation:validate_data',

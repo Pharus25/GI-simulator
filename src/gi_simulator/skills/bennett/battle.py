@@ -1,9 +1,10 @@
-"""班尼特的时间相关特例：战技冷却（突破一、突破四）、产球、领域判定次数与到期。"""
+"""班尼特的时间相关特例：战技冷却（突破一、突破四）、二段蓄力不击飞、产球、领域判定次数与到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.timing import load_battle_timings
 from .definition import A1_COOLDOWN_REDUCTION, A4_COOLDOWN_REDUCTION, FIELD_TICKS
 from .mechanics import expire_in_place, in_field_buff, record_rule
 
-# gcsim：点按命中产生 2 或 3 个（25%）火元素微粒（0.3 秒判定一次）；蓄力命中产生 3 个（1.5 秒一次）。
+# gcsim：点按命中产生 2 或 3 个（25%）火元素微粒（0.3 秒判定一次）；各段蓄力（含二段与四命追击）命中产生 3 个（1.5 秒一次）。
 PRESS_PARTICLE_THIRD = 0.25
 PRESS_PARTICLE_GATE_FRAMES = 18
 HOLD_PARTICLES = 3
@@ -12,8 +13,23 @@ HOLD_PARTICLE_GATE_FRAMES = 90
 PARTICLE_DELAY_FRAMES = 80
 
 
+SKILL_ACTIONS = ('skill', 'skill_hold', 'skill_hold_2', 'skill_hold_c4')
+CUSTOM_SKILL_ACTIONS = SKILL_ACTIONS[2:]
+# 突破四：二段蓄力不击飞班尼特时的动作时长与衔接帧（gcsim hold=2,a4），命中帧不变。
+NO_LAUNCH_TIMING = 'bennett.skill_hold_2_a4'
+
+
+def no_launch(ctx, timing, origins):
+    """二段蓄力在领域加成中不击飞：改用不击飞的时长与衔接帧；用户覆盖的字段保留。"""
+    variant = load_battle_timings().actions[NO_LAUNCH_TIMING]
+    if origins.get('duration_frames') == 'builtin':
+        timing.duration_frames = variant.duration_frames
+    custom = {k: v for k, v in timing.transition_frames.items() if origins.get(f'transition_frames.{k}') != 'builtin'}
+    timing.transition_frames = {**variant.transition_frames, **custom}
+
+
 def adjust_timing(ctx, key, previous, timing, origins):
-    if key not in ('skill', 'skill_hold') or not timing.cooldown_frames:
+    if key not in SKILL_ACTIONS or not timing.cooldown_frames:
         return
     ascension = ctx.member.character.ascension
     cooldown = timing.cooldown_frames
@@ -22,6 +38,9 @@ def adjust_timing(ctx, key, previous, timing, origins):
     if ascension >= 4 and in_field_buff(ctx.world):
         cooldown = int(cooldown * (100 - A4_COOLDOWN_REDUCTION) / 100)
         record_rule('a4', True, '受鼓舞领域加成时热情过载冷却减半', cooldown=cooldown)
+        if key == 'skill_hold_2':
+            no_launch(ctx, timing, origins)
+            record_rule('a4', True, '受鼓舞领域加成时二段蓄力不会击飞班尼特')
     timing.cooldown_frames = float(cooldown)
 
 
@@ -49,4 +68,6 @@ def resolved(ctx, execution, skill):
 
 def battle_adapter():
     return BattleAdapter(normal_count=5, adjust_timing=adjust_timing, configure_period=configure_period,
-                         expire_period=expire_period, resolved=resolved)
+                         expire_period=expire_period, resolved=resolved,
+                         cooldown_keys={key: 'skill' for key in CUSTOM_SKILL_ACTIONS},
+                         talent_categories={key: 'skill' for key in CUSTOM_SKILL_ACTIONS})

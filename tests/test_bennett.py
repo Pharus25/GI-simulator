@@ -59,9 +59,10 @@ def test_fixture_validation_and_registration():
 @pytest.mark.parametrize('key', [n for n, c in DEFINITION.components.items() if c.fixed_multiplier is None])
 @pytest.mark.parametrize('level', [1, 10, 15])
 def test_components_from_pinned_fixture(key, level):
-    combat, name, element, _ = DEFINITION.components[key].rule
+    component = DEFINITION.components[key]
+    combat, name, element, _ = component.rule
     skill = b.damage(key, level)
-    assert skill.multiplier == pytest.approx(param(combat, name, level))
+    assert skill.multiplier == pytest.approx(param(combat, name, level) * component.ratio)
     assert skill.element == (Element.NONE if element == 'none' else Element.PYRO)
 
 
@@ -182,3 +183,49 @@ def test_battle_field_heals_low_health_active():
     assert out.completed, out.error
     heals = [e.frame for e in out.logs if e.kind == 'healing']
     assert heals and heals[0] == 94
+
+
+# ---- 二段蓄力与四命追击 ---------------------------------------------------------------------------
+
+def test_skill_hold_level_two_and_c4_followup_damage():
+    _, hold2 = step(request(), b.cast_skill_hold_2())
+    assert [d.breakdown.skill_multiplier for d in hold2.damages] == [
+        pytest.approx(param('combat2', n)) for n in ('param4', 'param5', 'param6')]
+    with pytest.raises(ValueError, match='constellation 4'):
+        step(request(3), b.cast_skill_hold_c4())
+    _, c4 = step(request(4), b.cast_skill_hold_c4())
+    hits = [d.breakdown.skill_multiplier for d in c4.damages]  # 四命已过三命：战技 13 级
+    assert hits == [pytest.approx(param('combat2', 'param2', 13)), pytest.approx(param('combat2', 'param3', 13)),
+                    pytest.approx(param('combat2', 'param3', 13) * 1.35)]
+    assert b.damage('skill_hold_c4_followup').name == '热情过载 · 四命追击'
+
+
+def damage_frames(out, prefix):
+    return [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'].startswith(prefix)]
+
+
+def test_battle_skill_hold_level_two_frames_cooldown_and_a4_no_launch():
+    out = battle(0, [act('skill_hold_2'), act('normal')])
+    assert out.completed, out.error
+    assert damage_frames(out, '热情过载') == [112, 121, 166]
+    normal = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1']
+    assert normal == [343]
+    ready = [e.details['ready_frame'] for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill']
+    assert ready == [110 + 480]  # 突破一：600 × 0.8
+    # 领域加成中：冷却再减半，且不击飞班尼特，动作缩短为 175 帧。
+    out = battle(0, [act('burst'), act('skill_hold_2'), act('normal')])
+    assert out.completed, out.error
+    start = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill_hold_2'][0]
+    normal = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1']
+    assert normal == [start + 175]
+    ready = [e.details['ready_frame'] for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill']
+    assert ready == [start + 110 + 240]
+
+
+def test_battle_skill_hold_c4_followup_and_particles():
+    out = battle(4, [act('skill_hold_c4'), Wait(frames=200)])
+    assert out.completed, out.error
+    assert damage_frames(out, '热情过载') == [45, 57, 94]
+    spawns = [e for e in out.logs if e.kind == 'particles_spawn']
+    assert [e.details['count'] for e in spawns] == [3]  # 蓄力产球 1.5 秒一次
+    assert not battle(3, [act('skill_hold_c4')]).completed

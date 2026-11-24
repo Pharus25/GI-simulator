@@ -16,7 +16,8 @@ class DamageComponent:
     scaling_stat: str = 'attack'
     damage_type: str | None = None
     fixed_multiplier: float | None = None  # Percentage points, like Skill input.
-    name: str | None = None
+    name: str | None = None  # Display name; required with fixed_multiplier, optional override otherwise.
+    ratio: float = 1.0  # Scales the talent multiplier, e.g. 1.35 for a hit dealing 135% of another hit.
 
     @property
     def rule(self):
@@ -102,6 +103,11 @@ class CharacterDefinition:
                           element=component.element, scaling_stat=component.scaling_stat)
         else:
             skill = read_damage_skill(self.key, component.rule, level=level)
+            if component.name is not None:
+                skill.name = component.name
+        if component.ratio != 1:
+            # Skill stores the multiplier as a ratio; bypass the percent-point input validator.
+            skill = skill.model_copy(update={'multiplier': skill.multiplier * component.ratio})
         skill.source, skill.damage_type = source, component.damage_type
         return skill
 

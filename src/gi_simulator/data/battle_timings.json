@@ -3950,6 +3950,68 @@
       "persist_hits": true,
       "provisional": false
     },
+    "bennett.skill_hold_2": {
+      "duration_frames": 343.0,
+      "transition_frames": {
+        "skill": 339.0,
+        "burst": 339.0,
+        "dash": 231.0,
+        "jump": 340.0,
+        "swap": 337.0
+      },
+      "hit_frames": [
+        112.0,
+        121.0,
+        166.0
+      ],
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 110.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "bennett.skill_hold_2_a4": {
+      "duration_frames": 175.0,
+      "transition_frames": {
+        "dash": 171.0,
+        "jump": 174.0,
+        "swap": 175.0
+      },
+      "hit_frames": [
+        112.0,
+        121.0,
+        166.0
+      ],
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 110.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "bennett.skill_hold_c4": {
+      "duration_frames": 107.0,
+      "transition_frames": {
+        "dash": 95.0,
+        "jump": 95.0,
+        "swap": 106.0
+      },
+      "hit_frames": [
+        45.0,
+        57.0,
+        94.0
+      ],
+      "cooldown_frames": 450.0,
+      "cooldown_start_frame": 43.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
     "bennett.burst": {
       "duration_frames": 53.0,
       "transition_frames": {

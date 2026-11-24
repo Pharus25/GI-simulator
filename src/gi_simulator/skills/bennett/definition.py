@@ -20,10 +20,17 @@ DEFINITION = CharacterDefinition.for_character(BENNETT, {
     'skill_press': DamageComponent('combat2', 'param1', 'pyro', 'attack', 'skill'),
     'skill_hold_hit_1': DamageComponent('combat2', 'param2', 'pyro', 'attack', 'skill'),
     'skill_hold_hit_2': DamageComponent('combat2', 'param3', 'pyro', 'attack', 'skill'),
+    'skill_hold_2_hit_1': DamageComponent('combat2', 'param4', 'pyro', 'attack', 'skill'),
+    'skill_hold_2_hit_2': DamageComponent('combat2', 'param5', 'pyro', 'attack', 'skill'),
+    'skill_hold_2_explosion': DamageComponent('combat2', 'param6', 'pyro', 'attack', 'skill'),
+    # 四命追击：伤害等同于一段蓄力第二段攻击的 135%（C4_FOLLOWUP_RATIO）。
+    'skill_hold_c4_followup': DamageComponent('combat2', 'param3', 'pyro', 'attack', 'skill',
+                                              name='热情过载 · 四命追击', ratio=1.35),
     'burst': DamageComponent('combat3', 'param1', 'pyro', 'attack', 'burst'),
 }, talent_upgrades={'combat2': 3, 'combat3': 5}, extra_parameters={
     'skill_press_cooldown': ('combat2', 'param7'),
     'skill_hold_cooldown': ('combat2', 'param8'),
+    'skill_hold_2_cooldown': ('combat2', 'param9'),
     'field_heal_percent': ('combat3', 'param2'),
     'field_heal_flat': ('combat3', 'param3'),
     'field_attack_ratio': ('combat3', 'param4'),
@@ -41,9 +48,10 @@ A1_NAME = '热情复燃'  # passive1
 A4_NAME = '无畏的热血'  # passive2
 C1_NAME = '冒险憧憬'
 C2_NAME = '踏破绝境'
+C4_NAME = '热情不灭'
 C6_NAME = '烈火与勇气'
 TALENT_NAMES = {'combat2': SKILL_NAME, 'combat3': BURST_NAME, 'passive1': A1_NAME, 'passive2': A4_NAME}
-CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME, 'c6': C6_NAME}
+CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME, 'c4': C4_NAME, 'c6': C6_NAME}
 FIELD_NAME = '鼓舞领域'
 TERMS = {FIELD_NAME: ('talents', 'combat3')}
 
@@ -54,6 +62,7 @@ A4_COOLDOWN_REDUCTION = 50
 C1_EXTRA_RATIO = 20
 C2_THRESHOLD = 70
 C2_ENERGY_RECHARGE = 30
+C4_FOLLOWUP_RATIO = 135
 C6_PYRO_BONUS = 15
 C6_WEAPONS = ('WEAPON_SWORD_ONE_HAND', 'WEAPON_CLAYMORE', 'WEAPON_POLE')
 
@@ -67,8 +76,8 @@ MECHANISMS = (
         'id': 'character:bennett.skill',
         'name': SKILL_NAME,
         'phase': 'action',
-        'condition': '点按或一段蓄力施放热情过载',
-        'effect': '点按一次、一段蓄力两次火元素伤害；突破一冷却缩短百分之二十（按帧战斗）',
+        'condition': '点按、一段蓄力或二段蓄力施放热情过载',
+        'effect': '点按一次、一段蓄力两次、二段蓄力三次（含最后的爆炸）火元素伤害；突破一冷却缩短百分之二十（按帧战斗）',
         'implementation': 'gi_simulator.skills.bennett.battle:adjust_timing',
     },
     {
@@ -76,7 +85,7 @@ MECHANISMS = (
         'name': A4_NAME,
         'phase': 'battle',
         'condition': '突破四，按帧战斗中班尼特自己受鼓舞领域攻击力加成时施放热情过载',
-        'effect': '冷却时间再减少百分之五十',
+        'effect': '冷却时间再减少百分之五十；二段蓄力不会击飞班尼特，动作改用不击飞的帧数据（gcsim）',
         'implementation': 'gi_simulator.skills.bennett.battle:adjust_timing',
     },
     {
@@ -110,6 +119,14 @@ MECHANISMS = (
         'condition': '二命，班尼特的生命值低于百分之七十',
         'effect': '元素充能效率提高百分之三十',
         'implementation': 'gi_simulator.skills.bennett.mechanics:collect_buffs',
+    },
+    {
+        'id': 'character:bennett.c4',
+        'name': C4_NAME,
+        'phase': 'action',
+        'condition': '四命，以 skill_hold_c4 施放一段蓄力（在第二段攻击中进行普通攻击）',
+        'effect': '额外一次追击，伤害等同于第二段攻击的百分之一百三十五',
+        'implementation': 'gi_simulator.skills.bennett.mechanics:build_effects',
     },
     {
         'id': 'character:bennett.c6',

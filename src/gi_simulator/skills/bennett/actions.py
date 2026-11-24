@@ -48,6 +48,16 @@ def cast_skill_hold(*, level: int = 10, level_mode: LevelMode = 'base') -> Skill
     return _action('skill_hold', level, level_mode)
 
 
+def cast_skill_hold_2(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """二段蓄力的热情过载（两次伤害与最后的爆炸）。"""
+    return _action('skill_hold_2', level, level_mode)
+
+
+def cast_skill_hold_c4(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """四命：一段蓄力的第二段攻击中进行普通攻击，额外施放追击（需要四命）。"""
+    return _action('skill_hold_c4', level, level_mode)
+
+
 def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
     """美妙旅程：火元素伤害并生成鼓舞领域（判定作为持续效果描述）。"""
     return _action('burst', level, level_mode)

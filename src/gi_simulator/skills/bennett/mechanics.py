@@ -2,7 +2,8 @@
 
 规则来源：genshin-db ChineseSimplified/talents/bennett.json、constellations/bennett.json；
 领域判定间隔、加成持续时间与首次不治疗参考 gcsim。攻击力加成按施放时班尼特的基础攻击力计算。
-不支持二段蓄力与四命追击；不模拟领域为角色施加的火元素附着。六命附魔不覆盖角色自身的元素伤害。
+二段蓄力与四命追击按 gcsim（四命追击由用户以 skill_hold_c4 动作指定）。不模拟领域为角色施加的火元素附着。
+六命附魔不覆盖角色自身的元素伤害。
 """
 from enka.enums.gi import Element, FightPropType
 from gi_simulator.data.upstream import read_character_weapon_type
@@ -33,7 +34,13 @@ BASIC_ATTACKS = {
     'low_plunge': ('low_plunge',),
     'high_plunge': ('high_plunge',),
 }
-SKILL_KEYS = {'skill': ('skill_press',), 'skill_hold': ('skill_hold_hit_1', 'skill_hold_hit_2')}
+SKILL_KEYS = {
+    'skill': ('skill_press',),
+    'skill_hold': ('skill_hold_hit_1', 'skill_hold_hit_2'),
+    'skill_hold_2': ('skill_hold_2_hit_1', 'skill_hold_2_hit_2', 'skill_hold_2_explosion'),
+    'skill_hold_c4': ('skill_hold_hit_1', 'skill_hold_hit_2', 'skill_hold_c4_followup'),
+}
+C4_MIN = 4
 
 
 def owner(request):
@@ -189,6 +196,10 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
     elif key in SKILL_KEYS:
+        if key == 'skill_hold_c4':
+            if cons < C4_MIN:
+                raise ValueError('Bennett skill_hold_c4 requires constellation 4')
+            record_rule('c4', True, '一段蓄力第二段攻击中进行普通攻击，施放追击')
         level = DEFINITION.action_level(request, 'combat2')
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in SKILL_KEYS[key]]
     elif key == 'burst':
