@@ -42,19 +42,22 @@ class CharacterDefinition:
         return SkillAction(character_key=self.key, character_id=self.character_id,
                            key=key, level=level, level_mode=level_mode)
 
-    def talent_level(self, combat, level, constellation, mode, *, team_bonus=0):
+    def talent_level(self, combat, level, constellation, mode, *, team_bonus=0, normal_bonus=0):
+        """``team_bonus`` raises the Elemental Skill (combat2), ``normal_bonus`` the Normal Attack (combat1)."""
         if mode == 'final':
             return level
         threshold = self.talent_upgrades.get(combat)
-        return min(15, level + (team_bonus if combat == 'combat2' else 0)
-                   + (3 if threshold is not None and constellation >= threshold else 0))
+        party = team_bonus if combat == 'combat2' else normal_bonus if combat == 'combat1' else 0
+        return min(15, level + party + (3 if threshold is not None and constellation >= threshold else 0))
 
     def action_level(self, request, combat):
-        from . import team_skill_bonus
+        from . import team_normal_bonus, team_skill_bonus
         caster = request.party[request.caster_index]
+        mode = request.action.level_mode
         return self.talent_level(combat, request.action.level,
-            constellation_level(caster.character, caster.constellation), request.action.level_mode,
-            team_bonus=team_skill_bonus(request))
+            constellation_level(caster.character, caster.constellation), mode,
+            team_bonus=team_skill_bonus(request),
+            normal_bonus=team_normal_bonus(request) if combat == 'combat1' and mode == 'base' else 0)
 
     def parameter(self, combat, parameter, level, *, directory=None):
         if type(level) is not int or not 1 <= level <= 15:

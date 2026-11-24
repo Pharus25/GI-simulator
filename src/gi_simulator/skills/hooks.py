@@ -38,6 +38,8 @@ class CharacterHooks:
     buffs: Callable[[ActionRequest, int], list[Buff]] | None = None
     statuses: Callable[[ActionRequest], list[CombatStatus]] | None = None
     skill_level_bonuses: Callable[[ActionRequest], list[int]] | None = None
+    # Party-wide Normal Attack level bonuses (combat1), e.g. 达达利亚「诸武精通」.
+    normal_level_bonuses: Callable[[ActionRequest], list[int]] | None = None
     on_event: Callable[[ActionRequest, CombatEvent, ActionEffects], None] | None = None
     on_health_events: Callable[[ActionRequest, list[HealthEvent], ActionEffects], None] | None = None
     on_party_damage: Callable[[ActionRequest, DamageResolvedEvent, ActionEffects], None] | None = None

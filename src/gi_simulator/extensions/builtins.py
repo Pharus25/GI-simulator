@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1176,4 +1176,16 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.harmonic_whimsy.models:HarmonicWhimsyState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        TARTAGLIA,
+        action_loader='gi_simulator.skills.tartaglia.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.tartaglia.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.tartaglia.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.tartaglia.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.tartaglia.definition:MECHANISMS',
+        constellation_id=3301,
+        energy_max=60,
+        state_model='gi_simulator.skills.tartaglia.models:TartagliaState',
+        battle_adapter_loader='gi_simulator.skills.tartaglia.battle:battle_adapter',
     ))

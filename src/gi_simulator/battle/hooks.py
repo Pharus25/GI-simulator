@@ -43,6 +43,9 @@ class BattleAdapter:
     # skill/skill_hold, else the key itself), e.g. a burst variant that ignores the normal burst cooldown.
     cooldown_keys: Mapping[str, str] = field(default_factory=dict)
     resolve_action: Callable[[BaseModel | None, str], str] | None = None
+    # Form-dependent coordinated start delays: returns a variant name so ``coordinated_delays`` is read
+    # from ``<character>.<variant>`` when present (e.g. 达达利亚近战状态 ``tartaglia.melee``).
+    coordinated_variant: Callable[[BaseModel | None], str | None] | None = None
     timing_key: Callable[[BaseModel | None, str], str] | None = None
     adjust_timing: Callable[[BattleContext, str, str, ActionTiming, dict[str, str]], None] | None = None
     prepare_inputs: Callable[[BattleContext, Execution], None] | None = None

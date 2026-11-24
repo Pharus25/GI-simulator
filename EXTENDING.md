@@ -288,6 +288,7 @@ register_equipment(EquipmentRegistration(
 | 需求 | 常用接入位置 |
 | --- | --- |
 | 查询当前增益 | 角色 `buffs`；装备 `collect_buffs` |
+| 队伍天赋等级加成 | 角色 `skill_level_bonuses`（元素战技，如丝柯克）/ `normal_level_bonuses`（普通攻击，如达达利亚「诸武精通」），返回加级列表；`DEFINITION.action_level()` 自动计入 |
 | 施放触发 | 角色 `prepare_action`；施法者装备 `on_cast` |
 | 修改本次命中 | 角色 `before_hit`，通过 `HitResolution` 修改倍率、附加基础、Buff 等 |
 | 命中后触发 | 角色 `after_hit`；施法者装备 `on_hit` / `after_damage` |
@@ -343,7 +344,7 @@ register_equipment(EquipmentRegistration(
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
 5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
-6. 锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值。
+6. 锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `<角色键>.<形态>` 下，并由适配器的 `coordinated_variant(state)` 返回形态名。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错。锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
 

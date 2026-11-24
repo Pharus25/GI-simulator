@@ -52,7 +52,12 @@ class BattleContext:
         from gi_simulator.extensions.registry import character_registration
         from .timing import load_battle_timings
         active = character_registration(self.active_id).key
-        return load_battle_timings().coordinated_delays.get(active, {}).get(trigger, 0)
+        delays = load_battle_timings().coordinated_delays
+        variant_of = self.__battle.bindings.adapter(self.active_id).coordinated_variant
+        variant = variant_of(self.world.character_states.get(self.active_id)) if variant_of else None
+        if variant is not None and f'{active}.{variant}' in delays:
+            return delays[f'{active}.{variant}'].get(trigger, 0)
+        return delays.get(active, {}).get(trigger, 0)
     @property
     def absorbable_elements(self):
         """Elements an Elemental-absorption check can pick up from the enemy; Frozen counts as Cryo (gcsim)."""
