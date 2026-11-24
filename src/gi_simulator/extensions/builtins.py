@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1143,4 +1143,36 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.foliar_incision.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.foliar_incision.models:FoliarIncisionState',
         battle_adapter_loader='gi_simulator.equipment.weapons.foliar_incision.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ARLECCHINO,
+        action_loader='gi_simulator.skills.arlecchino.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.arlecchino.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.arlecchino.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.arlecchino.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.arlecchino.definition:MECHANISMS',
+        constellation_id=9601,
+        energy_max=60,
+        state_model='gi_simulator.skills.arlecchino.models:ArlecchinoState',
+        battle_adapter_loader='gi_simulator.skills.arlecchino.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='crimsonmoonssemblance', identity=13512,
+        metadata=WeaponMetadata("赤月之形", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.crimson_moons_semblance.mechanics:CrimsonMoonsSemblance',
+        passive_validator='gi_simulator.equipment.weapons.crimson_moons_semblance.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.crimson_moons_semblance.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.crimson_moons_semblance.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.crimson_moons_semblance.models:CrimsonMoonsSemblanceState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.crimson_moons_semblance.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='fragmentofharmonicwhimsy', identity=15035,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.mechanics:HarmonicWhimsy',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.harmonic_whimsy.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.harmonic_whimsy.models:HarmonicWhimsyState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.harmonic_whimsy.battle:battle_adapter',
     ))

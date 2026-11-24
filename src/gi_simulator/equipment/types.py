@@ -6,6 +6,7 @@ from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.base import StrictModel
 from gi_simulator.models.events import EnergyEvent
 from gi_simulator.models.events import StateEvent
+from gi_simulator.models.health import HealthChange
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,8 @@ class EquipmentEffects:
     state_events: list[StateEvent] = field(default_factory=list)
     applied_effects: list[AppliedEffect] = field(default_factory=list)
     energy_events: list[EnergyEvent] = field(default_factory=list)
+    # 生命值或生命之契变化（如赤月之形赋予生命之契）；须先初始化生命值，否则跳过。
+    health_changes: list[HealthChange] = field(default_factory=list)
 
     def extend(self, other):
         self.state_changes.extend(other.state_changes)
@@ -47,6 +50,7 @@ class EquipmentEffects:
         self.state_events.extend(other.state_events)
         self.applied_effects.extend(other.applied_effects)
         self.energy_events.extend(other.energy_events)
+        self.health_changes.extend(other.health_changes)
 
 
 @dataclass

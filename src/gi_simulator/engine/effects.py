@@ -166,6 +166,13 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     action_effects.state_events.extend(equipment_effects.state_events)
     action_effects.applied_effects.extend(equipment_effects.applied_effects)
     action_effects.energy_events.extend(equipment_effects.energy_events)
+    if equipment_effects.health_changes:
+        if request.health_states:
+            from .health import settle_health
+            settle_health(request, equipment_effects.health_changes, action_effects)
+        else:
+            from .action_log import emit_trace
+            emit_trace('health_skipped', 'equipment', status='skipped', reason='health not initialized')
 
 
 def switch_active_member_in_place(request: ActionRequest, active_index: int):

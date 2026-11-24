@@ -7,7 +7,7 @@
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
 | `character:kaedeharakazuha.chihayaburu`<br>千早振 | action | 点按或长按施放元素战技 | 造成风元素伤害并腾空，十秒内的下落攻击转为乱岚拨止；清除上次吸收的元素 | [build_effects](../../src/gi_simulator/skills/kazuha/mechanics.py) |
-| `character:kaedeharakazuha.absorb`<br>元素转化 | battle / explicit | 千早振或流风秋野接触火、水、雷、冰元素（每次施放一次） | 记录吸收的元素；按帧战斗按敌人当前附着检查，显式接口由调用方确认 | [absorb_element](../../src/gi_simulator/skills/kazuha/mechanics.py) |
+| `character:kaedeharakazuha.absorb`<br>元素转化 | battle / explicit | 千早振或流风秋野接触火、水、雷、冰元素（每次施放一次） | 记录吸收的元素；按帧战斗按敌人当前附着与当前场上角色自身的元素（如鼓舞领域的火元素）检查，显式接口由调用方确认 | [absorb_element](../../src/gi_simulator/skills/kazuha/mechanics.py) |
 | `character:kaedeharakazuha.midare_ranzan`<br>乱岚拨止 | action | 千早振后十秒内进行高空下落攻击 | 下落攻击转为风元素伤害；突破一吸收元素时附加百分之二百攻击力的对应元素下落攻击伤害 | [build_effects](../../src/gi_simulator/skills/kazuha/mechanics.py) |
 | `character:kaedeharakazuha.field`<br>流风秋野 | action | 施放元素爆发 | 安排五次风元素持续伤害；吸收元素后每次额外造成对应元素伤害 | [build_effects](../../src/gi_simulator/skills/kazuha/mechanics.py) |
 | `character:kaedeharakazuha.a4_bonus`<br>风物之诗咏 | on_event | 突破四，万叶触发扩散或星扩散 | 按万叶元素精通每点百分之零点零四，使全队对应元素伤害加成提高，持续八秒；不同元素可共存 | [on_swirl](../../src/gi_simulator/skills/kazuha/mechanics.py) |

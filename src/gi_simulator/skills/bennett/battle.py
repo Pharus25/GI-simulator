@@ -11,6 +11,8 @@ HOLD_PARTICLES = 3
 HOLD_PARTICLE_GATE_FRAMES = 90
 # gcsim：班尼特的微粒拾取延迟为 80 帧（其他角色默认 100 帧）。
 PARTICLE_DELAY_FRAMES = 80
+# gcsim：鼓舞领域每次判定使当前场上角色附着火元素（自身附着 126 帧），万叶、砂糖等的元素转化可以吸收。
+FIELD_SELF_AURA_FRAMES = 126
 
 
 SKILL_ACTIONS = ('skill', 'skill_hold', 'skill_hold_2', 'skill_hold_c4')
@@ -54,6 +56,11 @@ def expire_period(ctx, key):
         expire_in_place(ctx.world, 'field')
 
 
+def sample_cast(ctx, execution):
+    if getattr(execution.action, 'key', '') == 'field_tick':
+        ctx.apply_self_aura('pyro', FIELD_SELF_AURA_FRAMES)
+
+
 def resolved(ctx, execution, skill):
     source = skill.source
     if source is None or source.character_id != ctx.owner:
@@ -68,6 +75,6 @@ def resolved(ctx, execution, skill):
 
 def battle_adapter():
     return BattleAdapter(normal_count=5, adjust_timing=adjust_timing, configure_period=configure_period,
-                         expire_period=expire_period, resolved=resolved,
+                         expire_period=expire_period, resolved=resolved, sample_cast=sample_cast,
                          cooldown_keys={key: 'skill' for key in CUSTOM_SKILL_ACTIONS},
                          talent_categories={key: 'skill' for key in CUSTOM_SKILL_ACTIONS})

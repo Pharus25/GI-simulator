@@ -293,7 +293,7 @@ register_equipment(EquipmentRegistration(
 | 命中后触发 | 角色 `after_hit`；施法者装备 `on_hit` / `after_damage` |
 | 监听队伍伤害/治疗 | `on_party_damage` / `on_party_healing`，包含符合条件的后台观察者 |
 | 施法者装备的治疗触发 | `after_healing`，不要误当成每个受治疗者的武器都触发 |
-| 实际生命变化 | `on_health_events`，接收结算后的批量事件 |
+| 实际生命变化 | `on_health_events`，接收结算后的批量事件；生命之契变化同样产生事件（`reason='bond'`，`bond_before` / `bond_after`） |
 | 外部战斗事件 | `on_event`，按事件类型和来源判断 |
 | 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
 | 消耗夜魂值 | 角色每次消耗夜魂值都发出 `NightsoulConsumeEvent(source_id, amount)`：动作规则放进 `emitted_events`，按帧适配器的持续消耗用 `ctx.run_effects(ActionEffects(emitted_events=[...]), name)`；玛薇卡的战意、黑曜秘典四件套据此触发 |
@@ -346,6 +346,11 @@ register_equipment(EquipmentRegistration(
 6. 锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错。锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
+
+### 生命之契与角色自身附着
+
+- 生命之契记在 `HealthState.bond`（绝对数值，至多生命值上限的 200%）。赋予或消耗用 `HealthChange(reason='bond', amount=±数值)` 交给 `settle_health()`；受到治疗时先抵消生命之契（按完整治疗量减少），剩余部分才恢复生命值（gcsim 同）。装备通过 `EquipmentEffects.health_changes` 描述生命值或生命之契变化（如赤月之形），未初始化生命值时跳过。只接受特定治疗的角色在 `modify_healing` 中把其他治疗量改为 0（参考 `skills/arlecchino/`）。
+- 当前场上角色身上的元素（如鼓舞领域每次判定附着的火元素）用 `ctx.apply_self_aura(element, frames)` 记录；它不参与敌人身上的反应，只供判定范围覆盖角色的元素转化读取（`ctx.absorbable_elements_around_player`，如万叶）。判定范围在敌人处的转化（如砂糖的大型风灵）仍用 `ctx.absorbable_elements`。
 
 ### 反应与特殊资源
 

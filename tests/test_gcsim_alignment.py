@@ -203,3 +203,20 @@ def test_snapshotted_aggravate_reads_live_mastery():
         hit = r.model_copy(update={'stat_snapshot': snapshot, 'reaction': Reaction.AGGRAVATE})
         additive = calculate_action(hit).damages[0].breakdown.additive_reaction_damage
         assert additive == pytest.approx(additive_base_damage(Reaction.AGGRAVATE, level, mastery, 0))
+
+
+def test_kazuha_absorbs_inspiration_field_pyro_but_sucrose_does_not():
+    # 鼓舞领域每次判定使当前场上角色附着火元素 126 帧；以角色为中心的千早振转化判定会吸收它（gcsim 同），
+    # 敌人身上没有任何元素时也一样（美妙旅程未命中）；砂糖的大型风灵判定在敌人处，不吸收。
+    miss = ActionCommand(action='burst', hit=False)
+    out = battle(['bennett', 'kaedeharakazuha', 'sucrose'],
+                 [miss, Swap(actor='kaedeharakazuha'), act('skill'), Wait(frames=60)],
+                 equipment_states={'bennett': {'energy': 60}})
+    assert out.completed, out.error
+    assert any(e.kind == 'self_aura' and e.details['element'] == 'pyro' for e in out.logs)
+    assert out.final_state['characters']['10000047']['skill_absorb'] == 'pyro'
+    out = battle(['bennett', 'sucrose', 'kaedeharakazuha'],
+                 [miss, Swap(actor='sucrose'), act('burst'), Wait(frames=120)],
+                 equipment_states={'bennett': {'energy': 60}, 'sucrose': {'energy': 80}})
+    assert out.completed, out.error
+    assert out.final_state['characters']['10000043']['field_absorb'] is None

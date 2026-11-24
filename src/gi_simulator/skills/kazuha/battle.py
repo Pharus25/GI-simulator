@@ -45,7 +45,8 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 def check_absorb(ctx, which):
-    present = ctx.absorbable_elements
+    # 千早振与万叶之一刀的转化判定范围以角色为中心，也会吸收角色自身的元素（如鼓舞领域的火元素，gcsim 同）。
+    present = ctx.absorbable_elements_around_player
     element = next((e for e in ABSORB_ELEMENTS if e in present), None)
     return element is not None and absorb_in_place(ctx.state, which, element)
 

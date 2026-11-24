@@ -93,7 +93,7 @@ MECHANISMS = (
         'name': FIELD_NAME,
         'phase': 'action',
         'condition': '施放美妙旅程',
-        'effect': '造成火元素伤害并生成鼓舞领域，领域按固定间隔作用于当前场上角色（锁定施放时的面板）',
+        'effect': '造成火元素伤害并生成鼓舞领域，领域按固定间隔作用于当前场上角色（锁定施放时的面板）；按帧战斗中每次判定使当前场上角色附着火元素 126 帧，可被以角色为中心的元素转化吸收（gcsim）',
         'implementation': 'gi_simulator.skills.bennett.mechanics:open_field',
     },
     {

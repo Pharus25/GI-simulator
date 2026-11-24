@@ -94,7 +94,7 @@ MECHANISMS = (
         'name': '元素转化',
         'phase': 'battle / explicit',
         'condition': '千早振或流风秋野接触火、水、雷、冰元素（每次施放一次）',
-        'effect': '记录吸收的元素；按帧战斗按敌人当前附着检查，显式接口由调用方确认',
+        'effect': '记录吸收的元素；按帧战斗按敌人当前附着与当前场上角色自身的元素（如鼓舞领域的火元素）检查，显式接口由调用方确认',
         'implementation': 'gi_simulator.skills.kazuha.mechanics:absorb_element',
     },
     {

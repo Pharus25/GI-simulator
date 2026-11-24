@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `character:bennett.skill`<br>热情过载 | action | 点按、一段蓄力或二段蓄力施放热情过载 | 点按一次、一段蓄力两次、二段蓄力三次（含最后的爆炸）火元素伤害；突破一冷却缩短百分之二十（按帧战斗） | [adjust_timing](../../src/gi_simulator/skills/bennett/battle.py) |
 | `character:bennett.a4`<br>无畏的热血 | battle | 突破四，按帧战斗中班尼特自己受鼓舞领域攻击力加成时施放热情过载 | 冷却时间再减少百分之五十；二段蓄力不会击飞班尼特，动作改用不击飞的帧数据（gcsim） | [adjust_timing](../../src/gi_simulator/skills/bennett/battle.py) |
-| `character:bennett.field`<br>鼓舞领域 | action | 施放美妙旅程 | 造成火元素伤害并生成鼓舞领域，领域按固定间隔作用于当前场上角色（锁定施放时的面板） | [open_field](../../src/gi_simulator/skills/bennett/mechanics.py) |
+| `character:bennett.field`<br>鼓舞领域 | action | 施放美妙旅程 | 造成火元素伤害并生成鼓舞领域，领域按固定间隔作用于当前场上角色（锁定施放时的面板）；按帧战斗中每次判定使当前场上角色附着火元素 126 帧，可被以角色为中心的元素转化吸收（gcsim） | [open_field](../../src/gi_simulator/skills/bennett/mechanics.py) |
 | `character:bennett.field_attack`<br>鼓舞领域·攻击力加成 | action | 领域判定时当前场上角色生命值高于百分之七十（一命无限制） | 获得基于班尼特基础攻击力的攻击力加成，持续二点一秒（一命追加百分之二十） | [field_tick](../../src/gi_simulator/skills/bennett/mechanics.py) |
 | `character:bennett.field_heal`<br>鼓舞领域·治疗 | action | 领域判定（首次除外）时当前场上角色生命值低于百分之七十 | 按班尼特生命值上限恢复生命值 | [field_tick](../../src/gi_simulator/skills/bennett/mechanics.py) |
 | `character:bennett.c2`<br>踏破绝境 | buffs | 二命，班尼特的生命值低于百分之七十 | 元素充能效率提高百分之三十 | [collect_buffs](../../src/gi_simulator/skills/bennett/mechanics.py) |

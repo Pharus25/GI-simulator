@@ -57,6 +57,7 @@ class Battle:
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
         self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.recharges={}; self.gates={}; self.periods={}
         self.elements=ElementalSystem(self)
+        self.self_auras={}  # 当前场上角色身上的元素（自身附着，如鼓舞领域的火元素）：元素 -> 消失帧
         self.normal={}
         self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]

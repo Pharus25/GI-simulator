@@ -61,6 +61,19 @@ class BattleContext:
             present.add('cryo')
         return present
     @property
+    def absorbable_elements_around_player(self):
+        """Like ``absorbable_elements`` for a check area that also covers the active character, so its
+        self-applied aura (e.g. Inspiration Field's Pyro) counts too (gcsim AbsorbCheck; Kazuha's checks)."""
+        b = self.__battle
+        return self.absorbable_elements | {element for element, end in b.self_auras.items() if end > b.frame}
+    def apply_self_aura(self, element, frames):
+        """Apply ``element`` to the active character for ``frames`` (gcsim ApplySelfInfusion: refilling keeps the
+        decay rate, so the aura lasts ``frames`` from the latest application). Only absorption checks centred on the
+        player read it (``absorbable_elements_around_player``)."""
+        b = self.__battle
+        b.self_auras[element] = b.frame + frames
+        b.log('self_aura', self.owner, element=element, end_frame=b.frame + frames)
+    @property
     def thundercloud(self):
         """True while a Lunar-Charged Thundercloud exists (single target: always in range)."""
         cloud = self.__battle.elements.effects.cloud
