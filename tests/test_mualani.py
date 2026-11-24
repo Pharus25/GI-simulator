@@ -100,6 +100,19 @@ def test_blessing_bite_and_momentum():
         step(request(), ml.cast_bite())
 
 
+def test_bite_locks_momentum_at_cast():
+    # gcsim：出手时锁定浪势充能层数，出手后到命中前获得的层数不计入倍率，并在命中时一并清除。
+    r, _ = step(request(), ml.cast_skill())
+    state(r).momentum = 2
+    cast = r.model_copy(deep=True, update={'action': ml.cast_bite(), 'caster_index': 0, 'active_index': 0})
+    mechanics.build_effects(cast)
+    s = state(cast)
+    assert s.bite_momentum == 2
+    mechanics.gain_momentum(s)
+    assert mechanics.bite_multiplier(s, cast.party[0], 10, False) == pytest.approx(
+        param('combat2', 'param1') + 2 * param('combat2', 'param2'))
+
+
 def test_surf_costs_and_exit():
     r, _ = step(request(), ml.cast_skill())
     r, _ = step(r, ml.cast_surf('dash'))
@@ -158,7 +171,7 @@ def test_burst_missile_a4_and_c4():
 
 def test_state_roundtrip():
     s = MualaniState(blessing=True, nightsoul=33.5, momentum=2, puffers=1, puffer_pending=1, c1_ready=False,
-                     a4_stacks=2, burst_stacks=1, after_dash=True, skill_level=13)
+                     a4_stacks=2, burst_stacks=1, bite_momentum=3, after_dash=True, skill_level=13)
     assert MualaniState.model_validate_json(s.model_dump_json()) == s
 
 

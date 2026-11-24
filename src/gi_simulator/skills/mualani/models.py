@@ -9,7 +9,9 @@ from gi_simulator.models.character_state import OwnedCharacterState
 class MualaniState(OwnedCharacterState):
     """``blessing`` / ``nightsoul``：夜魂加持与夜魂值；``momentum``：浪势充能；``puffers``：本次加持已产生的豚豚球；
     ``puffer_pending``：已产生、尚未拾取的豚豚球；``c1_ready``：本次加持一命增伤尚未使用；``a4_stacks``：逐浪心得；
-    ``burst_stacks``：最近一次爆瀑飞弹施放时清除的层数；    ``after_dash``：上一动作是冲浪冲刺（跳跃消耗改为 14 点）；``skill_level``：进入加持时的战技最终等级。"""
+    ``burst_stacks``：最近一次爆瀑飞弹施放时清除的层数；``bite_momentum``：最近一次鲨鲨撕咬出手时锁定的浪势充能
+    层数（命中时按它结算倍率，gcsim 同）；``after_dash``：上一动作是冲浪冲刺（跳跃消耗改为 14 点）；
+    ``skill_level``：进入加持时的战技最终等级。"""
     owner: ClassVar[CharacterIdentity] = MUALANI
     source_id: CharacterId = MUALANI.character_id
     blessing: bool = Field(default=False, strict=True)
@@ -20,5 +22,6 @@ class MualaniState(OwnedCharacterState):
     c1_ready: bool = Field(default=True, strict=True)
     a4_stacks: int = Field(default=0, strict=True, ge=0, le=3)
     burst_stacks: int = Field(default=0, strict=True, ge=0, le=3)
+    bite_momentum: int = Field(default=0, strict=True, ge=0, le=3)
     after_dash: bool = Field(default=False, strict=True)
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)

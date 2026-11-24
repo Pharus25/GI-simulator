@@ -146,9 +146,10 @@ def pick_puffer(request, effects, *, c2_immediate=True):
 # ---- 伤害 ------------------------------------------------------------------------------------
 
 def bite_multiplier(state, member, level, surging):
-    """鲨鲨撕咬倍率（生命值上限比例）：基础 + 每层浪势充能；巨浪额外提升；一命（六命不限次数）再加 66%。只读。"""
+    """鲨鲨撕咬倍率（生命值上限比例）：基础 + 出手时锁定的每层浪势充能；巨浪额外提升；一命（六命不限次数）
+    再加 66%。只读。"""
     total = DEFINITION.damage('shark_bite', level, 'final').multiplier
-    total += DEFINITION.named_parameter('momentum_bonus', level) * state.momentum
+    total += DEFINITION.named_parameter('momentum_bonus', level) * state.bite_momentum
     if surging:
         total += DEFINITION.named_parameter('surging_bonus', level)
         if c1_applies(state, member):
@@ -203,14 +204,14 @@ def collect_buffs(request, index):
 
 
 def after_hit(request, resolution, context, effects, health_events):
-    """鲨鲨撕咬命中后清除浪势充能（巨浪时消耗一命）；突破一：巨浪鲨鲨撕咬命中产生豚豚球（一次夜魂加持至多 2 个），
-    20 帧后拾取。"""
+    """鲨鲨撕咬命中后清除浪势充能（出手后才获得的层数一并清除，gcsim 同；巨浪时消耗一命）；突破一：巨浪鲨鲨撕咬
+    命中产生豚豚球（一次夜魂加持至多 2 个），20 帧后拾取。"""
     key = own_hit(request, resolution)
     if key not in BITES:
         return
     _, member = owner(request)
     state = request.character_states[ID]
-    record_rule('bite', True, f'{resolution.skill.name}命中', momentum=state.momentum)
+    record_rule('bite', True, f'{resolution.skill.name}命中', momentum=state.bite_momentum)
     state.momentum = 0
     if key != 'surging_bite':
         return
@@ -258,6 +259,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if surging != (state.momentum >= MOMENTUM_MAX):
             raise ValueError(f'{key} requires {"3" if surging else "fewer than 3"} Wave Momentum stacks')
         level = DEFINITION.action_level(request, 'combat2')
+        # 出手时锁定层数：之后到命中前（巨浪 42 帧）获得的浪势充能不计入本次倍率。
+        state.bite_momentum = state.momentum
         name = SURGING_NAME if surging else f'{BITE_NAME}（{state.momentum}层{MOMENTUM_NAME}）'
         effects.damages = [DEFINITION.damage('shark_bite', level, 'final').model_copy(update={'name': name})]
     elif key == 'skill':

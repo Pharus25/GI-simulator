@@ -6,7 +6,7 @@
 
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
-| `character:arlecchino.masque`<br>红死之宴 | before_hit / after_hit | 生命之契 ≥ 生命值上限的 30% | 普攻、重击与下落攻击转为无法被附魔覆盖的火元素伤害；普攻命中时追加攻击力 × 生命之契百分比 × 红死之宴提升的伤害，并消耗当前 7.5% 的生命之契 | [apply_hit_modifiers](../../src/gi_simulator/skills/arlecchino/mechanics.py) |
+| `character:arlecchino.masque`<br>红死之宴 | before_hit / after_hit | 生命之契 ≥ 生命值上限的 30% | 普攻、重击与下落攻击转为无法被附魔覆盖的火元素伤害；普攻命中时追加攻击力 × 生命之契百分比 × 红死之宴提升的伤害，并消耗当前 7.5% 的生命之契（按帧战斗中每 0.03 秒至多一次，显式接口用 HitContext 确认） | [apply_hit_modifiers](../../src/gi_simulator/skills/arlecchino/mechanics.py) |
 | `character:arlecchino.masque_cooldown`<br>红死之宴·冷却缩短 | battle | 按帧战斗中红死之宴普攻命中消耗生命之契（0.03 秒一次） | 万相化灰冷却缩短 0.8 秒 | [battle_adapter](../../src/gi_simulator/skills/arlecchino/battle.py) |
 | `character:arlecchino.directive`<br>血偿勒令 | after_hit / periodic | 万相化灰的切斩命中敌人 | 施加血偿勒令 30 秒，每 5 秒造成一次火元素战技伤害（至多 2 次）；开始 35 秒内经由勒令至多赋予 145% 生命值上限的生命之契 | [apply_directive](../../src/gi_simulator/skills/arlecchino/mechanics.py) |
 | `character:arlecchino.absorb`<br>血偿勒令·回收 | action | 重击或施放厄月将升时，敌人带有血偿勒令 | 清除勒令并赋予 65%（结：130%）生命值上限的生命之契（受上限限制） | [absorb_directive](../../src/gi_simulator/skills/arlecchino/mechanics.py) |

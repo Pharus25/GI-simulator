@@ -8,6 +8,7 @@
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
 from gi_simulator.engine.health import settle_health
+from gi_simulator.extensions.registry import character_input
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects, ActionRequest, HealingEffect, PeriodicEffect
 from gi_simulator.models.buffs import Buff
@@ -136,14 +137,22 @@ def add(request, resolution, index, ratio, rule, name):
     record_rule(rule, True, f'{name}：按生命之契追加伤害', addition=addition)
 
 
+def consume_ready(context):
+    """本段命中是否通过 0.03 秒的消耗间隔：按帧战斗逐段填写 ``HitContext.character_inputs``；未提供时视为通过。"""
+    return character_input(context, ID, hit=True).consume_ready is not False
+
+
 def after_hit(request, resolution, context, effects, health_events):
-    """红死之宴普攻命中消耗 7.5% 当前生命之契；万相化灰的切斩命中施加血偿勒令。"""
+    """红死之宴普攻命中消耗 7.5% 当前生命之契（每 0.03 秒至多一次）；万相化灰的切斩命中施加血偿勒令。"""
     if not context.hit:
         return
     key = own_key(resolution.skill)
     if key is None:
         return
     if resolution.skill.damage_type == 'normal' and masque_active(request):
+        if not consume_ready(context):
+            record_rule('masque', False, '消耗间隔中：本段不消耗生命之契')
+            return
         consume = DEFINITION.named_parameter('masque_consume', 10)
         change_bond(request, effects, -consume * request.health_states[ID].bond, 'masque')
     elif key == 'skill_cleave':

@@ -7,6 +7,7 @@ from .definition import (DEFINITION, DIRECTIVE_TICKS, MASQUE_CD_REDUCTION, C2_IN
                          C4_INTERVAL, C4_NAME, CHARGED_WINDUP, BURST_SKILL_RESET, C2_DELAY, PARTICLE_COUNT,
                          PARTICLE_GATE_FRAMES, MASQUE_GATE_FRAMES)
 from .mechanics import EXPIRY_KEYS, expire_in_place, masque_active, record_rule
+from .models import ArlecchinoHitInputs
 
 TALENT_CATEGORIES = {'directive_tick': 'skill', 'c2_bloodfire': 'skill'}
 
@@ -29,6 +30,11 @@ def adjust_timing(ctx, key, previous, timing, origins):
             timing.transition_frames[transition] = value - CHARGED_WINDUP
 
 
+def prepare_hit(ctx, execution, hit):
+    """红死之宴消耗生命之契与缩短战技冷却共用 0.03 秒间隔（gcsim 取 2 帧），由命中前的间隔状态决定。"""
+    hit.character_inputs[ctx.owner] = ArlecchinoHitInputs(consume_ready=ctx.ready('masque'))
+
+
 def resolved(ctx, execution, skill):
     source = skill.source
     if source is None or source.character_id != ctx.owner:
@@ -37,7 +43,7 @@ def resolved(ctx, execution, skill):
         ctx.gate('particles', PARTICLE_GATE_FRAMES)
         ctx.particles(PARTICLE_COUNT, 'pyro')
     elif skill.damage_type == 'normal' and masque_active(ctx.world) and ctx.ready('masque'):
-        # 红死之宴普攻命中消耗生命之契（在命中后结算）时缩短战技冷却，0.03 秒一次。
+        # 红死之宴普攻命中消耗生命之契（在命中后结算，见 prepare_hit）时缩短战技冷却，0.03 秒一次。
         ctx.gate('masque', MASQUE_GATE_FRAMES)
         ctx.reduce_cooldown('skill', round(MASQUE_CD_REDUCTION * 60))
 
@@ -85,6 +91,7 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=6, adjust_timing=adjust_timing, resolved=resolved, sample_cast=sample_cast,
+    return BattleAdapter(normal_count=6, adjust_timing=adjust_timing, prepare_hit=prepare_hit, resolved=resolved,
+                         sample_cast=sample_cast,
                          configure_period=configure_period, allow_tick=allow_tick, state_event=state_event,
                          expire_state=expire_state, talent_categories=TALENT_CATEGORIES)

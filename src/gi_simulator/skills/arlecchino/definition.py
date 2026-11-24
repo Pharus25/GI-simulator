@@ -98,7 +98,7 @@ MECHANISMS = (
     {'id': 'character:arlecchino.masque', 'name': MASQUE_NAME, 'phase': 'before_hit / after_hit',
      'condition': '生命之契 ≥ 生命值上限的 30%',
      'effect': '普攻、重击与下落攻击转为无法被附魔覆盖的火元素伤害；普攻命中时追加攻击力 × 生命之契百分比 × 红死之宴提升的伤害，'
-               '并消耗当前 7.5% 的生命之契',
+               '并消耗当前 7.5% 的生命之契（按帧战斗中每 0.03 秒至多一次，显式接口用 HitContext 确认）',
      'implementation': 'gi_simulator.skills.arlecchino.mechanics:apply_hit_modifiers'},
     {'id': 'character:arlecchino.masque_cooldown', 'name': f'{MASQUE_NAME}·冷却缩短', 'phase': 'battle',
      'condition': '按帧战斗中红死之宴普攻命中消耗生命之契（0.03 秒一次）', 'effect': '万相化灰冷却缩短 0.8 秒',

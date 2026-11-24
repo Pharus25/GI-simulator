@@ -4,6 +4,7 @@ from pydantic import Field
 from gi_simulator.catalog.characters import CharacterIdentity, ARLECCHINO
 from gi_simulator.catalog.references import CharacterId
 from gi_simulator.models.character_state import OwnedCharacterState
+from gi_simulator.models.base import StrictModel
 
 
 class ArlecchinoState(OwnedCharacterState):
@@ -22,3 +23,9 @@ class ArlecchinoState(OwnedCharacterState):
     limit_max: float = Field(default=0, ge=0, allow_inf_nan=False)
     c6: bool = Field(default=False, strict=True)
     c6_ready: bool = Field(default=True, strict=True)
+
+
+class ArlecchinoHitInputs(StrictModel):
+    """``consume_ready``：本段命中是否通过红死之宴消耗生命之契的 0.03 秒间隔；``None`` 表示未提供（显式接口，
+    视为通过），按帧战斗逐段填写。"""
+    consume_ready: bool | None = None

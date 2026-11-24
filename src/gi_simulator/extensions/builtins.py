@@ -1154,6 +1154,7 @@ def install():
         constellation_id=9601,
         energy_max=60,
         state_model='gi_simulator.skills.arlecchino.models:ArlecchinoState',
+        hit_input_model='gi_simulator.skills.arlecchino.models:ArlecchinoHitInputs',
         battle_adapter_loader='gi_simulator.skills.arlecchino.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(

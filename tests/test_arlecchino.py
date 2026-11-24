@@ -13,7 +13,8 @@ from gi_simulator.extensions.registry import character_registration, resolve
 from gi_simulator.skills.arlecchino import actions as ar
 from gi_simulator.skills.arlecchino import mechanics
 from gi_simulator.skills.arlecchino.definition import DEFINITION, MECHANISMS
-from gi_simulator.skills.arlecchino.models import ArlecchinoState
+from gi_simulator.models.actions import HitContext
+from gi_simulator.skills.arlecchino.models import ArlecchinoHitInputs, ArlecchinoState
 from gi_simulator.skills.arlecchino.validation import validate_data
 
 ID = 10000096
@@ -144,6 +145,11 @@ def test_masque_normal_attack_bonus_and_consumption():
     assert bond(after) == pytest.approx(.8 * .925 ** 2)
     _, c1 = step(request(cons=1, bond_ratio=.8), ar.cast_normal_attack(1))
     assert c1.damages[0].breakdown.additive_base_damage == pytest.approx((param('combat1', 'param12') + 1) * .8 * atk)
+    # 0.03 秒消耗间隔：按帧战斗逐段确认；未通过的一段照常追加伤害但不消耗。
+    gated = request(bond_ratio=.8).model_copy(update={'hit_contexts': [
+        HitContext(), HitContext(character_inputs={ID: ArlecchinoHitInputs(consume_ready=False)})]})
+    after, normal = step(gated, ar.cast_normal_attack(4))
+    assert bond(after) == pytest.approx(.8 * .925)
     # 重击不追加伤害也不消耗。
     after, charged = step(request(bond_ratio=.8), ar.cast_charged_attack())
     assert charged.damages[0].breakdown.additive_base_damage == 0 and bond(after) == pytest.approx(.8)
