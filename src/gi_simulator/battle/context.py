@@ -139,9 +139,11 @@ class BattleContext:
     def stacks(self, key):
         return self.__battle.stack_windows.setdefault((self.owner, self.extension, key), [])
 
-    def start_action(self, action, *, inputs=None):
+    def start_action(self, action, *, inputs=None, snapshot=None):
+        """Start a background action; ``snapshot`` (a StatSnapshot, e.g. a period's) freezes the caster's stats."""
         from gi_simulator.models.battle import ActionCommand
-        return self.__battle.start_action(ActionCommand(actor=self.owner, action=action), background=True, inputs=inputs)
+        return self.__battle.start_action(ActionCommand(actor=self.owner, action=action), background=True, inputs=inputs,
+                                          snapshot=snapshot)
 
     def state_event(self, event): self.__battle.timeline.state_event(event)
     def run_effects(self, effects, name):

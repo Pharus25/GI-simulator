@@ -4,6 +4,7 @@ from gi_simulator.engine.action_log import (
 )
 from gi_simulator.models.actions import ActionRequest, ActionResult, HitContext
 from gi_simulator.models.damage import SimulationRequest
+from gi_simulator.models.enums import Reaction
 from gi_simulator.models.healing import HealingRequest, TargetHealingResult
 from .damage import calculate_damage
 from .effects import active_buffs, apply_effects_in_place, apply_equipment_changes
@@ -138,6 +139,15 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             from .snapshots import member_inputs
             caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)
             damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
+            reaction_mastery, live_state, live_off_field = None, None, None
+            if snapshotted:
+                live_state = request.equipment_states.get(caster.character.id)
+                live_off_field = request.caster_index != request.active_index
+            if snapshotted and resolution.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
+                # 锁面板的命中：激化加算按施法者实时的元素精通结算（gcsim 同）。
+                from .member_stats import resolve_member_stats
+                live = request.model_copy(update={'stat_snapshot': None})
+                reaction_mastery = resolve_member_stats(live, request.caster_index)['elemental_mastery']
             damage = calculate_damage(SimulationRequest(
                 modifier_usages=[*effects.damage_modifier_usages, *resolution.modifier_usages],
                 character=caster.character, skill=skill, buffs=[*damage_buffs, *resolution.buffs],
@@ -146,7 +156,8 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 resource_multiplier=effects.resource_multiplier, talent_multiplier=resolution.talent_multiplier,
                 artifacts=caster.artifacts, equipment_state=caster_state,
                 weapon=caster.weapon, off_field=caster_off_field, equipment_snapshot=snapshotted,
-                enemy=request.enemy, reaction=resolution.reaction,
+                enemy=request.enemy, reaction=resolution.reaction, reaction_mastery=reaction_mastery,
+                live_equipment_state=live_state, live_off_field=live_off_field,
             ), buff_trace=buff_trace)
             if on_resolved is not None:
                 on_resolved(index, skill, damage, context)

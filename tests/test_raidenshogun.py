@@ -86,7 +86,7 @@ def test_eye_burst_bonus_by_energy_and_coordinated_attack():
     r, result = step(request(), ra.cast_skill())
     assert state(r).eye_active
     eye, = [e for e in result.state_events if e.key == 'raidenshogun.eye']
-    assert eye.duration == pytest.approx(param('combat2', 'param3') + 1)
+    assert eye.duration == pytest.approx(param('combat2', 'param3') + 66 / 60)  # 第 66 帧起持续 25 秒
     names = {i: {b.name: b for b in collect_character_buffs(r, i)} for i in (0, 1)}
     assert names[0]['雷罚恶曜之眼'].damage_bonus == pytest.approx(param('combat2', 'param4') * 90)
     assert names[1]['雷罚恶曜之眼'].damage_bonus == pytest.approx(param('combat2', 'param4') * 80)
@@ -189,3 +189,14 @@ def test_battle_a1_resolve_from_particles():
     out = battle(0, [act('skill'), Swap(actor='xingqiu'), act('skill'), Wait(frames=300)])
     assert out.completed, out.error
     assert out.final_state['characters'][str(ID)]['resolve'] >= 2
+
+
+def test_battle_eye_starts_at_frame_66():
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('raidenshogun')), PartyMember(character=load_character('xingqiu'))],
+        rotations=[Rotation(steps=[ActionCommand(action='skill'), Swap(actor='xingqiu'), ActionCommand(action='skill'),
+                                   Wait(frames=60)])], log_mode='full'))
+    assert out.completed, out.error
+    # 恶曜之眼自施放后第 66 帧起生效，此前队友的命中不触发协同攻击。
+    strikes = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'eye_strike']
+    assert strikes and min(strikes) >= 66

@@ -162,3 +162,44 @@ def test_furina_burst_hit_benefits_from_c1_initial_fanfare():
 def test_yelan_a4_and_sucrose_rite_are_live():
     from gi_simulator.catalog.mechanisms import live_mechanism_ids
     assert {'character:yelan.a4_bonus', 'character:sucrose.rite'} <= live_mechanism_ids()
+
+
+def _fischl_battle(steps, artifacts=None):
+    from gi_simulator import artifacts_from_stats
+    member = PartyMember(character=load_character('fischl'), artifacts=artifacts)
+    return simulate_battle(BattleRequest(
+        party=[member, *(PartyMember(character=load_character(k)) for k in ('raidenshogun', 'nahida'))],
+        rotations=[Rotation(steps=steps)], log_mode='full', damage_mode='expected', seed=1))
+
+
+def test_golden_troupe_reserve_bonus_is_live_under_snapshot():
+    """奥兹锁面板，但黄金剧团的后台 / 登场两秒加成按命中时判断（gcsim 为命中时的攻击修正）。"""
+    from gi_simulator import artifacts_from_stats
+    troupe = artifacts_from_stats(main_stats=dict(sands='attack_percent', goblet='electro_damage_bonus',
+                                                  circlet='crit_damage'), substats={}, sets={'goldentroupe': 4})
+    out = _fischl_battle([act('skill'), Swap(actor='raidenshogun'), Wait(frames=200), Swap(actor='fischl'),
+                          Wait(frames=400)], troupe)
+    assert out.completed, out.error
+    ticks = [e for e in out.logs if e.kind == 'damage' and e.details.get('action') == 'oz_tick']
+    names = [{u['name'] for u in e.details['buff_usages']} for e in ticks]
+    assert '黄金剧团后台/登场2秒内' in names[0] and '黄金剧团后台/登场2秒内' not in names[-1]
+
+
+def test_snapshotted_aggravate_reads_live_mastery():
+    """锁面板命中的超激化加算按实时元素精通（gcsim 同）：锁定后获得的精通也计入加算。"""
+    import pytest
+    from gi_simulator import ActionRequest, Buff, calculate_action
+    from gi_simulator.engine.reactions import additive_base_damage
+    from gi_simulator.engine.snapshots import capture_stat_snapshot
+    from gi_simulator.models.enums import Reaction
+    from gi_simulator.skills.fischl import actions as fs
+    from gi_simulator.skills.fischl.mechanics import initialize_state
+    r = ActionRequest(action=fs.cast_oz_tick(), party=[PartyMember(character=load_character('fischl'))])
+    initialize_state(r)
+    frozen = capture_stat_snapshot(r, 0)
+    r.party[0].buffs = [Buff(name='实时精通', elemental_mastery=200)]
+    level = load_character('fischl').level
+    for snapshot, mastery in ((frozen, 200), (None, 200)):
+        hit = r.model_copy(update={'stat_snapshot': snapshot, 'reaction': Reaction.AGGRAVATE})
+        additive = calculate_action(hit).damages[0].breakdown.additive_reaction_damage
+        assert additive == pytest.approx(additive_base_damage(Reaction.AGGRAVATE, level, mastery, 0))

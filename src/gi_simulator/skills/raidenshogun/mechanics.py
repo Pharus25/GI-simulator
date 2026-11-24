@@ -16,7 +16,7 @@ from .definition import (
     CHARACTER_ID, DEFINITION, MAX_RESOLVE, EYE_INTERVAL, A1_RESOLVE, A4_ENERGY_PER_ER, A4_ELECTRO_PER_ER,
     ISSHIN_RESTORE_MAX, ISSHIN_RESTORE_INTERVAL, C1_ELECTRO_MULTIPLIER, C1_OTHER_MULTIPLIER, C2_DEFENSE_IGNORE,
     C4_ATTACK, C4_DURATION, C6_MAX, C6_INTERVAL, ISSHIN_START_FRAME, EYE_NAME, ISSHIN_NAME, RESOLVE_NAME, A4_NAME,
-    C2_NAME, C4_NAME, C6_NAME,
+    C2_NAME, C4_NAME, C6_NAME, EYE_START_FRAMES,
 )
 from .models import RaidenShogunState
 
@@ -262,8 +262,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     elif key == 'skill':
         level = DEFINITION.action_level(request, 'combat2')
         state.skill_level, state.eye_active = level, True
-        # gcsim：恶曜之眼自施放后第 66 帧起持续 25 秒；这里在施放时生效，结束时间相同。
-        duration = DEFINITION.named_parameter('eye_duration', level) + 1
+        # 显式接口在施放时即生效；按帧战斗中自施放后第 66 帧起生效，持续 25 秒（gcsim，见 battle.state_event）。
+        duration = (EYE_START_FRAMES + DEFINITION.named_parameter('eye_duration', level) * 60) / 60
         record_rule('eye', True, f'授予{EYE_NAME}', duration=duration)
         state_event(effects, 'eye', 'refresh', duration)
         effects.damages.append(DEFINITION.damage('skill', level, 'final'))

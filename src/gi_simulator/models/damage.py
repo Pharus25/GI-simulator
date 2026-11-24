@@ -34,6 +34,11 @@ class SimulationRequest(StrictModel):
     buffs: List[Buff] = Field(default_factory=list)  # 本次伤害生效的所有增益和减益
     enemy: Enemy = Field(default_factory=Enemy)  # 受击敌人属性
     reaction: Optional[HitReaction] = None
+    # 超激化 / 蔓激化加算使用的元素精通；None 时取本次面板。锁面板命中按实时精通结算（gcsim 同）。
+    reaction_mastery: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    # 锁面板命中时的实时装备状态与前后台：声明为 live 的装备增益按它们判断（如黄金剧团的后台加成）。
+    live_equipment_state: EquipmentState | None = None
+    live_off_field: bool | None = None
 
     @model_validator(mode='after')
     def check_equipment(self):

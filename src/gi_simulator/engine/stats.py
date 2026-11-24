@@ -62,19 +62,31 @@ def used_buff_values(buff, fields, *, element=None):
 
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                          off_field=False, equipment_state=None, damage_type=None,
-                         usage_fields=None, element=None, equipment_snapshot=False) -> ResolvedStats:
+                         usage_fields=None, element=None, equipment_snapshot=False,
+                         live_equipment=None) -> ResolvedStats:
     """Collect equipment once and share the same filtered modifiers with logs.
 
     ``equipment_snapshot`` marks equipment modifiers as read from a stat snapshot (锁面板) in usages.
+    ``live_equipment`` = ``(equipment_state, off_field)`` at hit time: with a snapshot, equipment modifiers whose
+    mechanism is declared ``'snapshot': 'live'`` are collected from it instead of the frozen state.
     """
     from gi_simulator.equipment import collect_buffs
     from .effects import active_buffs
-    from .action_log import is_snapshot_buff
+    from .action_log import is_snapshot_buff, buff_source
     given = list(active_buffs(buffs))
     equipment = collect_buffs(
         character, weapon=weapon, artifacts=artifacts, off_field=off_field,
         equipment_state=equipment_state, damage_type=damage_type)
-    collected = [*given, *equipment]
+    live = []
+    if equipment_snapshot and live_equipment is not None:
+        from gi_simulator.catalog.mechanisms import live_mechanism_ids
+        dynamic = set(live_mechanism_ids())
+        equipment = [buff for buff in equipment if buff_source(buff)[1] not in dynamic]
+        live_state, live_off_field = live_equipment
+        live = [buff for buff in collect_buffs(character, weapon=weapon, artifacts=artifacts, off_field=live_off_field,
+                                               equipment_state=live_state, damage_type=damage_type)
+                if buff_source(buff)[1] in dynamic]
+    collected = [*given, *equipment, *live]
     locked = {id(buff) for buff in given if is_snapshot_buff(buff)}
     if equipment_snapshot:
         locked.update(id(buff) for buff in equipment)

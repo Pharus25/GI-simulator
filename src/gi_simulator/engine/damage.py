@@ -117,6 +117,8 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         character, request.buffs, weapon=request.weapon, artifacts=request.artifacts,
         equipment_state=request.equipment_state, off_field=request.off_field, damage_type=skill.damage_type, element=skill.element,
         equipment_snapshot=request.equipment_snapshot,
+        live_equipment=(None if request.live_off_field is None
+                        else (request.live_equipment_state, request.live_off_field)),
         usage_fields=None if skill.reaction_damage else [*sorted(scaling_fields(skill.scaling_stat.value)),
             'crit_rate', 'crit_damage', 'damage_bonus', 'resistance_shred', 'defense_shred', 'defense_ignore',
             'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage',
@@ -147,7 +149,8 @@ def calculate_damage(request: SimulationRequest, *, buff_trace: list | None = No
         required = Element.ELECTRO if request.reaction == Reaction.AGGRAVATE else Element.DENDRO
         if skill.element != required:
             raise ValueError(f'{request.reaction.value} requires a {required.name.lower()} hit')
-        additive = additive_base_damage(request.reaction, character.level, stats['elemental_mastery'], reaction_mods['damage_bonus'])
+        mastery = stats['elemental_mastery'] if request.reaction_mastery is None else request.reaction_mastery
+        additive = additive_base_damage(request.reaction, character.level, mastery, reaction_mods['damage_bonus'])
     raw_damage = (scaling_value * (skill.multiplier + request.resource_multiplier) * request.talent_multiplier
                   + request.additive_base_damage + additive)
 

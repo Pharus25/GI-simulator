@@ -84,6 +84,9 @@ C6_INTERVAL = 1
 # 50% 概率 1 个雷元素微粒。爆发第 98 帧命中，梦想一心自施放起持续 7 秒 + 98 帧。
 ISSHIN_START_FRAME = 98
 EYE_DELAY_FRAMES = 5
+# gcsim：恶曜之眼在施放后第 66 帧（冷却开始后 1 秒）生效，持续 1500 帧。
+EYE_START_FRAMES = 66
+EYE_FRAMES = 1500
 PARTICLE_GATE_FRAMES = 48
 PARTICLE_CHANCE = .5
 
