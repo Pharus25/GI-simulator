@@ -7,7 +7,13 @@ from dataclasses import dataclass
 from gi_simulator.models.enums import Reaction as R
 
 RULES_VERSION = '2026-11-15'
-CORE_LIFETIME = 360
+# 草原核（gcsim dendrocore）：绽放后 30 帧生成；生成后 300 帧到期（gcsim 亦标为未确认），
+# 到期或因数量上限被挤掉后 1 帧爆炸；烈绽放在命中后 1 帧、超绽放在命中后 60 帧造成伤害。
+CORE_SPAWN_DELAY = 30
+CORE_LIFETIME = 300
+CORE_BURST_DELAY = 1
+BURGEON_DELAY = 1
+HYPERBLOOM_DELAY = 60
 CORE_LIMIT = 5
 LUNAR_CLOUD_LIFETIME = 330
 LUNAR_CLOUD_FIRST_TICK = 9

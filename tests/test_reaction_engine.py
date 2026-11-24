@@ -103,7 +103,7 @@ def test_overvape_and_ec_quicken_two_core_chain():
         results = gauge.resolve('pyro', 1, owner=ESCO)
         assert [e.reaction for e in results] == [R.OVERLOADED, R.VAPORIZE]
         assert gauge.amount('hydro') == pytest.approx(.7)
-    _, out = run([hit('hydro', units=4), hit('electro'), hit('dendro')])
+    _, out = run([hit('hydro', units=4), hit('electro'), hit('dendro'), Wait(frames=30)])  # 核心 30 帧后生成
     assert reactions(out) == ['electro_charged', 'quicken', 'bloom', 'bloom']
     assert len(out.final_state['reactions']['cores']) == 2
 
@@ -204,7 +204,8 @@ def test_burning_ticks_refresh_owner_and_stop_with_fuel():
 
 @pytest.mark.parametrize('trigger,reaction', [('electro', 'hyperbloom'), ('pyro', 'burgeon')])
 def test_core_transformation_removes_old_expiry_and_limits_damage(trigger, reaction):
-    steps = [hit('dendro', units=4), *[hit('hydro') for _ in range(5)], hit(trigger), Wait(frames=400)]
+    steps = [hit('dendro', units=4), *[hit('hydro') for _ in range(5)], Wait(frames=30), hit(trigger),
+             Wait(frames=400)]
     b, out = run(steps)
     assert len(reaction_damage(out, reaction)) == 2
     assert not reaction_damage(out, 'bloom')
@@ -217,16 +218,17 @@ def test_core_capacity_overflow_natural_expiry_and_current_stats():
     _, out = run(steps)
     assert len([e for e in out.logs if e.kind == 'reaction_construct' and e.details['operation'] == 'overflow']) == 1
     ticks = reaction_damage(out, 'bloom')
-    assert [e.frame for e in ticks] == [0, 360, 360]
+    # 第六个核心在第 30 帧生成时挤掉最早的一个（1 帧后爆炸）；其余生成后 300 帧消失、再 1 帧爆炸，每 30 帧至多两次。
+    assert [e.frame for e in ticks] == [31, 331, 331]
     assert not out.final_state['reactions']['cores']
 
 
 def test_new_core_has_independent_icd_when_enemy_is_blocked():
-    steps = [hit('electro', timing={'icd_frames': 150}), hit('dendro'), hit('hydro'),
-             hit('electro', timing={'icd_frames': 150})]
+    steps = [hit('electro', timing={'icd_frames': 150}), hit('dendro'), hit('hydro'), Wait(frames=30),
+             hit('electro', timing={'icd_frames': 150}), Wait(frames=60)]
     _, out = run(steps)
     assert reactions(out) == ['quicken', 'bloom', 'hyperbloom']
-    assert len(reaction_damage(out, 'hyperbloom')) == 1
+    assert [e.frame for e in reaction_damage(out, 'hyperbloom')] == [30 + 60]  # 超绽放伤害在命中后 60 帧
 
 
 @pytest.mark.parametrize('variant,pair,base', [

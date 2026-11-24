@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 
 from gi_simulator.data.reaction_rules import (
-    REACTIONS, RULES_VERSION, CORE_LIFETIME, CORE_LIMIT, LUNAR_CLOUD_LIFETIME,
+    REACTIONS, RULES_VERSION, CORE_SPAWN_DELAY, CORE_LIFETIME, CORE_BURST_DELAY, BURGEON_DELAY, HYPERBLOOM_DELAY,
+    CORE_LIMIT, LUNAR_CLOUD_LIFETIME,
     LUNAR_CLOUD_FIRST_TICK, LUNAR_CLOUD_STRIKE_GATE, LUNAR_CLOUD_EXTRA_DELAY, MOONDRIFT_LIFETIME, MOONDRIFT_HIT_FRAMES,
     VORTEX_LIFETIME, POLESTAR_LIFETIME, POLESTAR_INTERVAL, VERDANT_DEW_INTERVAL,
 )
@@ -167,9 +168,15 @@ class ReactionEffects:
             self.battle.gate(0, 'crystallize', 60)
             self.battle.schedule(self.battle.frame + 23, lambda: self.crystal(owner, occurrence.aura_element))
         elif reaction in (R.BLOOM, R.LUNAR_BLOOM):
-            self.create_core(owner)
+            b = self.battle
+            b.schedule(b.frame + CORE_SPAWN_DELAY, lambda: self.create_core(owner))
             if reaction == R.LUNAR_BLOOM:
                 self.generate_dew(owner)
+        elif reaction in (R.HYPERBLOOM, R.BURGEON):
+            # 核心在命中时已转化；伤害延后结算并按结算时的面板（gcsim）。
+            b = self.battle
+            delay = HYPERBLOOM_DELAY if reaction == R.HYPERBLOOM else BURGEON_DELAY
+            b.schedule(b.frame + delay, lambda: self.damage(reaction, 'dendro', owner, cast_frame))
         elif reaction == R.ELECTRO_CHARGED:
             snapshot = build_reaction_request(self.battle.world, reaction, 'electro', {owner})
             if self.ec is None:
@@ -215,16 +222,18 @@ class ReactionEffects:
                     expires=b.frame + 1020, picked_up=False)
 
     def create_core(self, owner):
+        """生成草原核（绽放后 CORE_SPAWN_DELAY 帧）；丰穰之核按生成时的全队声明决定。"""
         b = self.battle
         if len(self.cores) == CORE_LIMIT:
             self.explode_core(min(self.cores), 'overflow')
         self.next_core += 1
         lifetime = self.bountiful_lifetime(owner)
-        core = DendroCore(self.next_core, owner, b.frame, b.frame + (lifetime or CORE_LIFETIME),
+        # expires 为爆炸伤害帧；核心在此之前 CORE_BURST_DELAY 帧消失（丰穰之核的寿命同样计到迸发）。
+        core = DendroCore(self.next_core, owner, b.frame, b.frame + (lifetime or CORE_LIFETIME + CORE_BURST_DELAY),
                           bountiful=lifetime is not None)
         self.cores[core.identity] = core
         b.log('reaction_construct', owner, construct='dendro_core', operation='create', **core.__dict__)
-        b.schedule(core.expires, lambda: self.explode_core(core.identity, 'expiry'))
+        b.schedule(core.expires - CORE_BURST_DELAY, lambda: self.explode_core(core.identity, 'expiry'))
 
     def remove_core(self, identity):
         core = self.cores.pop(identity, None)
@@ -236,11 +245,14 @@ class ReactionEffects:
         return core
 
     def explode_core(self, identity, reason):
+        """核心消失（到期或被挤掉），CORE_BURST_DELAY 帧后造成绽放伤害（gcsim）。"""
         core = self.remove_core(identity)
         if core is None:
             return
-        self.battle.log('reaction_construct', core.owner, construct='dendro_core', operation=reason, identity=identity)
-        self.damage(R.BLOOM, 'dendro', core.owner, core.created, variant='bountiful' if core.bountiful else None)
+        b = self.battle
+        b.log('reaction_construct', core.owner, construct='dendro_core', operation=reason, identity=identity)
+        b.schedule(b.frame + CORE_BURST_DELAY, lambda: self.damage(
+            R.BLOOM, 'dendro', core.owner, core.created, variant='bountiful' if core.bountiful else None))
 
     def bountiful_lifetime(self, owner):
         """全队声明的丰穰之核寿命（帧）；None 表示生成普通草原核。"""
