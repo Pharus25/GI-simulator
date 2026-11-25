@@ -5,9 +5,9 @@ from pathlib import Path
 
 from gi_simulator.extensions.registry import character_registration
 from gi_simulator.models.actions import PartyMember
-from gi_simulator.models.battle import ActionCommand, BattleRequest, BattleResult, Rotation, Swap, Wait
+from gi_simulator.models.battle import ActionCommand, BattleRequest, BattleResult, PickUpCrystallize, Rotation, Swap, Wait
 from gi_simulator.models.battle_config import (
-    RunConfig, TeamConfig, SequenceConfig, SequenceRepeat, SequenceWait,
+    RunConfig, TeamConfig, SequenceConfig, SequencePickUp, SequenceRepeat, SequenceWait,
 )
 from .hooks import load_adapter
 from .runtime import simulate_battle
@@ -90,6 +90,8 @@ def _compile(settings):
                 if not math.isfinite(frames) or frames > settings.max_frames:
                     raise ValueError(f'{location}: wait exceeds max_frames')
                 append(Wait(frames=math.ceil(frames)), location, commands)
+            elif isinstance(step, SequencePickUp):
+                append(PickUpCrystallize(element=step.pick_up_crystallize), location, commands)
             else:
                 if step.actor not in talents:
                     raise ValueError(f'{location}: actor {step.actor} does not belong to party')

@@ -94,6 +94,14 @@ class Wait(StrictModel):
     frames: Frame
     start_frame: Frame | None = None
 
+class PickUpCrystallize(StrictModel):
+    """The active character picks up the oldest available Crystallize shard (gcsim ``pick_up_crystallize``).
+
+    Takes no time; nothing happens when no shard of ``element`` can be picked up yet."""
+    kind: Literal['pick_up_crystallize'] = 'pick_up_crystallize'
+    element: Literal['any', 'pyro', 'hydro', 'electro', 'cryo'] = 'any'
+    start_frame: Frame | None = None
+
 class Combo(StrictModel):
     kind: Literal['combo'] = 'combo'
     name: str
@@ -109,7 +117,7 @@ class Repeat(StrictModel):
     steps: list[Command]
     start_frame: Frame | None = None
 
-Command = Annotated[ActionCommand | Swap | Wait | Combo | Repeat, Field(discriminator='kind')]
+Command = Annotated[ActionCommand | Swap | Wait | PickUpCrystallize | Combo | Repeat, Field(discriminator='kind')]
 Combo.model_rebuild()
 Repeat.model_rebuild()
 
@@ -154,6 +162,10 @@ class BattleRequest(StrictModel):
     # Emit NightsoulBurstEvent when party members deal elemental damage, if the party has Natlan
     # members (cooldown 18/12/9 s for 1/2/3+). False keeps only user-scheduled events.
     auto_nightsoul_burst: bool = True
+    # The active character picks up each Crystallize shard as soon as it can be picked up (31 frames after it
+    # spawns). gcsim never picks shards up on its own; False (default) leaves pickup to PickUpCrystallize commands
+    # and character pulls (Navia's hold skill).
+    auto_crystallize_pickup: bool = False
     # Derive Moonsign members and enabled Lunar reactions from upstream 「月兆祝赐」 passives of party
     # members (see skills/lunar.py), even when their mechanics are not implemented. False uses only
     # implemented characters' declarations and an explicit reaction_context.

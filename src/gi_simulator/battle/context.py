@@ -88,6 +88,16 @@ class BattleContext:
         from copy import deepcopy
         return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))
 
+    def crystallize_shards(self):
+        """Existing Crystallize shards in spawn order, as copies (identity, owner, element, shield, created,
+        pickup = earliest pickup frame, expires); single target: all are within pull range."""
+        from dataclasses import replace
+        return [replace(s) for s in sorted(self.__battle.elements.effects.shards.values(), key=lambda s: s.identity)]
+    def pick_up_crystallize(self, identity=None):
+        """The active character picks up shard ``identity`` (default: the oldest available one) now, gaining its
+        Crystallize shield (a ``ShieldEvent`` with ``shield_type='crystallize'``); returns whether it succeeded."""
+        return self.__battle.elements.effects.pick_up_shard(identity)
+
     def consume_verdant_dew(self, amount):
         self.__battle.elements.effects.consume_resource(amount, owner=self.owner)
     def add_moonridge_dew(self):

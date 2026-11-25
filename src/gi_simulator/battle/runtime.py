@@ -4,7 +4,8 @@ import heapq
 import math
 import random
 from dataclasses import dataclass, field
-from gi_simulator.models.battle import BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming
+from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming,
+                                       PickUpCrystallize)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
 from .timing import resolve_timing, category, PLAIN_WALK
@@ -502,6 +503,9 @@ class Battle:
                 if isinstance(command,Wait):
                     self.last_action_path=self.path
                     self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
+                if isinstance(command,PickUpCrystallize):
+                    self.last_action_path=self.path
+                    self.elements.effects.pick_up_shard(element=command.element);continue
                 if isinstance(command,Swap):
                     self.last_action_path=self.path
                     if self.ids[self.world.active_index]!=command.actor and self.frame<self.swap_ready_frame:

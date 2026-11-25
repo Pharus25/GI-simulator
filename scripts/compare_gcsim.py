@@ -8,7 +8,7 @@ gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
                  "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45}],
-       "rotation": [[actor, action, ...], ["wait", frames]], "gcsim_options": "...", "states": {...}}
+       "rotation": [[actor, action, ...], ["wait", frames], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
 from pathlib import Path
@@ -65,6 +65,8 @@ def gcsim_config(spec, duration, iterations):
     for step in spec['rotation']:
         if step[0] == 'wait':
             lines.append(f'wait({step[1]});')
+        elif step[0] == 'pick_up_crystallize':
+            lines.append(f'pick_up_crystallize("{step[1]}");')
         else:
             actor, *actions = step
             # 角色可在 spec 中用 gcsim_actions 覆盖动作名（例如弓角色的重击在 gcsim 中为 aim）。
@@ -89,6 +91,8 @@ def ours(spec, work):
     for step in spec['rotation']:
         if step[0] == 'wait':
             steps.append({'wait_seconds': step[1] / 60})
+        elif step[0] == 'pick_up_crystallize':
+            steps.append({'pick_up_crystallize': step[1]})
         else:
             steps.append({'actor': step[0], 'actions': [a.split('[')[0] for a in step[1:]]})
     (work / 'team.json').write_text(json.dumps(team))

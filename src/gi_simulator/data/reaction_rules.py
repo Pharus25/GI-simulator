@@ -26,6 +26,13 @@ VORTEX_LIFETIME = 181
 POLESTAR_LIFETIME = 360
 POLESTAR_INTERVAL = 240
 VERDANT_DEW_INTERVAL = 150
+# 结晶晶片（gcsim crystallize.Shard）：反应后 23 帧生成，生成 31 帧后才能拾取，存在 15 秒，同时至多 3 枚
+# （超出时最早的消失）；拾取后护盾持续 15.1 秒。
+SHARD_SPAWN_DELAY = 23
+SHARD_PICKUP_DELAY = 31
+SHARD_LIFETIME = 900
+SHARD_LIMIT = 3
+SHARD_SHIELD_FRAMES = 906
 
 
 @dataclass(frozen=True)

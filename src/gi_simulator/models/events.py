@@ -44,6 +44,10 @@ class ShieldEvent(StrictModel):
     target_id: CharacterId | None = None
     absorption: float = Field(default=0, ge=0, allow_inf_nan=False)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    # 'crystallize'：拾取结晶晶片获得的护盾，source_id 为触发结晶反应的角色（gcsim ShieldOwner），
+    # target_id 为拾取时的场上角色，element 为晶片元素。
+    shield_type: Literal['character', 'crystallize'] = 'character'
+    element: Literal['pyro', 'hydro', 'electro', 'cryo'] | None = None
 
 
 class NightsoulConsumeEvent(StrictModel):

@@ -43,12 +43,12 @@ from gi_simulator.models.registered import CharacterState
 __all__ += ["CharacterState"]
 
 from .battle import (
-    ActionTiming, ActionCommand, Swap, Wait, Combo, Repeat, Rotation,
+    ActionTiming, ActionCommand, Swap, Wait, PickUpCrystallize, Combo, Repeat, Rotation,
     ScheduledEvent, BattleRequest, BattleResult, BattleLog,
 )
 from .trace import BuffUsage
 __all__ += ['BuffUsage']
 __all__ += [
-    'ActionTiming', 'ActionCommand', 'Swap', 'Wait', 'Combo', 'Repeat', 'Rotation',
+    'ActionTiming', 'ActionCommand', 'Swap', 'Wait', 'PickUpCrystallize', 'Combo', 'Repeat', 'Rotation',
     'ScheduledEvent', 'BattleRequest', 'BattleResult', 'BattleLog',
 ]

@@ -107,6 +107,16 @@ def test_talent_mapping_and_wait_rounding(tmp_path):
     assert steps[-1].frames == 2
 
 
+def test_pick_up_crystallize_step_and_team_option(tmp_path):
+    from gi_simulator import PickUpCrystallize
+    run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['normal']}, {'pick_up_crystallize': 'hydro'}],
+                       team_options={'auto_crystallize_pickup': True})
+    request = load_battle_config(run)
+    assert request.auto_crystallize_pickup
+    assert request.rotations[0].steps[1] == PickUpCrystallize(element='hydro')
+    assert simulate_battle(request).completed
+
+
 def test_simple_schema_serializes_only_authoring_fields():
     raw = {'rotations': [{'steps': [{'actor': 'furina', 'actions': ['skill']}]}]}
     data = SequenceConfig.model_validate(raw).model_dump_json()

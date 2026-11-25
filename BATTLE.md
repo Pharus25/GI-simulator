@@ -41,7 +41,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 ### 队伍与动作配置
 
-队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。每段伤害按其倍率所属的天赋取等级，与发出它的动作无关：七相一闪普攻、鲨鲨撕咬、驰轮车普攻等普攻键位打出的战技倍率用 `skill`，艾尔海森的光幕、奥兹等后台追加动作也按各自天赋取等级。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`elemental_resonance`、`normal_attack_energy`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
+队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。每段伤害按其倍率所属的天赋取等级，与发出它的动作无关：七相一闪普攻、鲨鲨撕咬、驰轮车普攻等普攻键位打出的战技倍率用 `skill`，艾尔海森的光幕、奥兹等后台追加动作也按各自天赋取等级。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`auto_crystallize_pickup`、`elemental_resonance`、`normal_attack_energy`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
 
 敌人抗性以百分数填写。`"resistance": 10` 表示所有元素和物理都是 10%；需要按元素区分时写成字典，例如 `"enemy": {"level": 90, "resistance": {"default": 10, "cryo": 50, "physical": 30}}`。未列出的元素使用 `default`，省略 `default` 时为 10%；物理写 `physical` 或 `none`，元素名也可用 `Ice`、`Water` 等 Enka 取值。直伤、剧变/月/星反应伤害都按本次伤害的元素读取对应抗性，减抗仍在其上扣除。也可以分开写 `"resistance": 10, "element_resistance": {"cryo": 50}`，但不能与字典写法同时使用。
 
@@ -65,6 +65,8 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 ```
 
 `actor` 使用角色英文键或 ID，并须属于队伍。`skill`、`burst`、`normal`、`charged_attack`、`dash`、`jump` 分别表示战技、爆发、自动普攻段、重击、冲刺、跳跃；`walk_<帧数>`（如 `walk_60`）表示行走指定帧数，不造成伤害，对应 gcsim 的 `walk[f=60]`（玛拉妮在夜魂加持中行走会接触敌人获得浪势充能）；已实现的动作也支持显式普攻段、长按战技及下落。角色切换由模拟器插入，采用内置切人耗时和前一个动作的切人衔接帧；切人耗时内原角色仍在场，耗时结束时才换人；换人完成后 60 帧内不能再次切人，未到时自动等待并记录 `swap_wait` 日志（均与 gcsim 同）。同角色连续动作直接衔接，跨重复和跨轮次连续追踪前台。
+
+`{"pick_up_crystallize": "any"}`（或 `pyro`/`hydro`/`electro`/`cryo`）让当前场上角色拾取最早一枚可拾取的结晶晶片，不耗时，对应 gcsim 的 `pick_up_crystallize("any");`；没有可拾取的晶片时什么也不做，只记录日志。晶片在结晶反应后 23 帧生成、再过 31 帧才能拾取，存在 15 秒，同时至多 3 枚（超出时最早的消失）；拾取后当前场上角色获得持续 15.1 秒的结晶护盾，产生 `ShieldEvent(shield_type='crystallize')`，来源为触发结晶的角色（gcsim 同；护盾不模拟承伤）。gcsim 不会自动拾取晶片，本项目默认同样不拾取；队伍顶层 `auto_crystallize_pickup: true`（`BattleRequest.auto_crystallize_pickup`）改为每枚晶片在可拾取的第一帧由当前场上角色拾取。娜维娅长按战技等吸取晶片的机制由角色适配器通过 `ctx.crystallize_shards()` / `ctx.pick_up_crystallize()` 实现。
 
 `wait_seconds` 按60帧/秒向上取整。冷却、能量或特殊资源不足会停止，结果保留已执行内容，错误和日志路径指向原手法文件中的轮次、重复次数及动作索引（从0开始）。最后一条指令完成时结束模拟，需要继续观察后台效果时在末尾添加等待。
 

@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 from gi_simulator import (
     ActionCommand, ActionRequest, ActionTiming, AttachmentConfig, BattleRequest, Buff, Element, Reaction as R,
-    ReactionContext, ReactionModifier, Rotation, ScheduledEvent, Skill, Swap, Wait,
+    ReactionContext, ReactionModifier, Rotation, ScheduledEvent, Skill, Swap, Wait, PickUpCrystallize,
     ReactionEvent, StellarDamageEvent, VodyanitsaState, simulate_battle, calculate_action, load_character,
 )
 from gi_simulator.battle.runtime import Battle
@@ -164,7 +164,43 @@ def test_crystallize_global_gate_also_prevents_gauge_consumption():
     assert b.elements.gauge.amount('hydro') == pytest.approx(2.7 - 23 * 3.2 / 1020)
     shard = next(x for x in out.reaction_outputs if x['kind'] == 'crystallize_shard')
     assert shard['frame'] == 23 and shard['shield'] == 1851.0603
-    assert not shard['picked_up']
+    assert (shard['pickup_frame'], shard['expires']) == (54, 923)
+    assert len(b.elements.effects.shards) == 1
+
+
+def _shields(result):
+    return [e.details['event'] for e in result.logs if e.kind == 'reaction_event' and e.details['event']['kind'] == 'shield']
+
+
+def test_crystallize_shard_pickup_waits_until_31_frames_after_spawn():
+    steps = [hit('hydro', units=4), hit('geo'), Wait(frames=53), PickUpCrystallize(),
+             Wait(frames=1), PickUpCrystallize(element='pyro'), PickUpCrystallize(element='hydro'), PickUpCrystallize()]
+    b, out = run(steps)
+    picks = [x for x in out.reaction_outputs if x['kind'] == 'crystallize_pickup']
+    assert [x['frame'] for x in picks] == [54]
+    assert picks[0]['target_id'] == ESCO and picks[0]['element'] == 'hydro'
+    (shield,) = _shields(out)
+    assert shield['shield_type'] == 'crystallize' and shield['element'] == 'hydro'
+    assert shield['source_id'] == ESCO and shield['duration'] == pytest.approx(906 / 60)
+    assert b.world.shielded and not b.elements.effects.shards
+    b.advance(54 + 906)
+    assert not b.world.shielded
+
+
+def test_crystallize_shards_limit_three_and_expire_after_15_seconds():
+    steps = []
+    for _ in range(4):
+        steps += [hit('pyro'), hit('geo'), Wait(frames=60)]
+    b, out = run(steps)
+    assert sorted(b.elements.effects.shards) == [2, 3, 4]
+    b.advance(23 + 60 + 900)
+    assert sorted(b.elements.effects.shards) == [3, 4]
+
+
+def test_auto_crystallize_pickup_at_earliest_frame():
+    _, out = run([hit('cryo'), hit('geo'), Wait(frames=60)], auto_crystallize_pickup=True)
+    picks = [x for x in out.reaction_outputs if x['kind'] == 'crystallize_pickup']
+    assert [(x['frame'], x['element']) for x in picks] == [(54, 'cryo')]
 
 
 def test_superconduct_physical_shred_expires_independently():

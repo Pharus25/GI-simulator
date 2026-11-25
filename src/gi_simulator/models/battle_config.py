@@ -31,6 +31,7 @@ class TeamConfig(StrictModel):
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
     freeze_immune: bool = False
+    auto_crystallize_pickup: bool = False
     elemental_resonance: bool = True
     auto_moonsign: bool = True
     normal_attack_energy: bool = True
@@ -50,12 +51,17 @@ class SequenceWait(StrictModel):
     wait_seconds: float = Field(ge=0, allow_inf_nan=False)
 
 
+class SequencePickUp(StrictModel):
+    """当前场上角色拾取最早一枚可拾取的结晶晶片（gcsim ``pick_up_crystallize``），不耗时。"""
+    pick_up_crystallize: Literal['any', 'pyro', 'hydro', 'electro', 'cryo']
+
+
 class SequenceRepeat(StrictModel):
     repeat: int = Field(ge=1, le=10000, strict=True)
     steps: list[SequenceStep] = Field(min_length=1)
 
 
-SequenceStep = ActionGroup | SequenceWait | SequenceRepeat
+SequenceStep = ActionGroup | SequenceWait | SequencePickUp | SequenceRepeat
 SequenceRepeat.model_rebuild()
 
 

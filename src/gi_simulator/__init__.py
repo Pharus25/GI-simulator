@@ -190,9 +190,9 @@ __all__ = [
     'list_mechanisms',
 ]
 
-from .battle import (BattleRequest, BattleResult, BattleLog, Rotation, Combo, Repeat, Wait, Swap,
+from .battle import (BattleRequest, BattleResult, BattleLog, Rotation, Combo, Repeat, Wait, Swap, PickUpCrystallize,
                      ActionCommand, ActionTiming, AttachmentConfig, ScheduledEvent, simulate_battle, validate_battle)
-__all__ += ["BattleRequest", "BattleResult", "BattleLog", "Rotation", "Combo", "Repeat", "Wait", "Swap",
+__all__ += ["BattleRequest", "BattleResult", "BattleLog", "Rotation", "Combo", "Repeat", "Wait", "Swap", "PickUpCrystallize",
             "ActionCommand", "ActionTiming", "AttachmentConfig", "ScheduledEvent", "simulate_battle", "validate_battle"]
 
 from .battle import load_battle_config, run_battle_config

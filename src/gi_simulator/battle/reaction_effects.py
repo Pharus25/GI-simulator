@@ -6,6 +6,7 @@ from gi_simulator.data.reaction_rules import (
     CORE_LIMIT, LUNAR_CLOUD_LIFETIME,
     LUNAR_CLOUD_FIRST_TICK, LUNAR_CLOUD_STRIKE_GATE, LUNAR_CLOUD_EXTRA_DELAY, MOONDRIFT_LIFETIME, MOONDRIFT_HIT_FRAMES,
     VORTEX_LIFETIME, POLESTAR_LIFETIME, POLESTAR_INTERVAL, VERDANT_DEW_INTERVAL,
+    SHARD_SPAWN_DELAY, SHARD_PICKUP_DELAY, SHARD_LIFETIME, SHARD_LIMIT, SHARD_SHIELD_FRAMES,
 )
 from gi_simulator.models.enums import Reaction as R
 from gi_simulator.models.reactions import ReactionContext, ReactionModifier, ReactionStateEvent
@@ -30,6 +31,17 @@ class DendroCore:
     bountiful: bool = False
 
 
+@dataclass
+class CrystallizeShard:
+    identity: int
+    owner: int
+    element: str
+    shield: float
+    created: int
+    pickup: int
+    expires: int
+
+
 class ReactionEffects:
     def __init__(self, system):
         self.system = system
@@ -37,6 +49,8 @@ class ReactionEffects:
         self.context = ReactionContext()
         self.cores = {}
         self.next_core = 0
+        self.shards = {}
+        self.next_shard = 0
         self.damage_windows = {}
         self.ec = self.burning = self.cloud = self.vortex = self.field = self.moondrift = None
         self.radiance = {}
@@ -166,7 +180,8 @@ class ReactionEffects:
             return
         if reaction == R.CRYSTALLIZE:
             self.battle.gate(0, 'crystallize', 60)
-            self.battle.schedule(self.battle.frame + 23, lambda: self.crystal(owner, occurrence.aura_element))
+            element = 'cryo' if occurrence.aura_element == 'frozen' else occurrence.aura_element
+            self.battle.schedule(self.battle.frame + SHARD_SPAWN_DELAY, lambda: self.crystal(owner, element))
         elif reaction in (R.BLOOM, R.LUNAR_BLOOM):
             b = self.battle
             b.schedule(b.frame + CORE_SPAWN_DELAY, lambda: self.create_core(owner))
@@ -213,13 +228,56 @@ class ReactionEffects:
             buff=Buff(name='Superconduct', elemental_resistance_shred={'none': 40})))
 
     def crystal(self, owner, element):
+        """生成结晶晶片：护盾量按生成时的等级与元素精通锁定（gcsim）；超过上限时最早的晶片消失。"""
         b = self.battle
         i = b.ids.index(owner)
         snap = resolve_member_snapshot(b.world, i)
         shield = crystallize_shield(b.world.party[i].character.level, snap.stats['elemental_mastery'])
+        if len(self.shards) == SHARD_LIMIT:
+            self.remove_shard(min(self.shards), 'overflow')
+        self.next_shard += 1
+        shard = CrystallizeShard(self.next_shard, owner, element, shield, b.frame, b.frame + SHARD_PICKUP_DELAY,
+                                 b.frame + SHARD_LIFETIME)
+        self.shards[shard.identity] = shard
         self.output('crystallize_shard', owner, element=element, shield=shield,
-                    matching_element_absorption=shield * 2.5, shield_duration_frames=900,
-                    expires=b.frame + 1020, picked_up=False)
+                    matching_element_absorption=shield * 2.5, shield_duration_frames=SHARD_SHIELD_FRAMES,
+                    expires=shard.expires, pickup_frame=shard.pickup, identity=shard.identity)
+        b.schedule(shard.expires, lambda: self.remove_shard(shard.identity, 'expiry'))
+        if b.config.auto_crystallize_pickup:
+            b.schedule(shard.pickup, lambda: self.pick_up_shard(shard.identity))
+
+    def remove_shard(self, identity, reason):
+        shard = self.shards.pop(identity, None)
+        if shard is not None:
+            self.battle.log('reaction_construct', shard.owner, construct='crystallize_shard', operation=reason,
+                            identity=identity, element=shard.element)
+
+    def available_shards(self, element=None):
+        """可拾取的晶片（按生成先后）；``element`` 为 None 或 'any' 时不限元素。"""
+        frame = self.battle.frame
+        return [s for s in sorted(self.shards.values(), key=lambda s: s.identity)
+                if s.pickup <= frame < s.expires and element in (None, 'any', s.element)]
+
+    def pick_up_shard(self, identity=None, element=None):
+        """由当前场上角色拾取晶片（指定 ``identity``，否则取最早可拾取的一枚）：发出结晶护盾事件。
+
+        护盾不模拟承伤，按 15.1 秒持续（gcsim AddShieldKillShard）。返回是否拾取成功。
+        """
+        from gi_simulator.models.events import ShieldEvent
+        b = self.battle
+        candidates = self.available_shards(element)
+        shard = next((s for s in candidates if identity is None or s.identity == identity), None)
+        if shard is None:
+            b.log('crystallize_pickup', None, picked_up=False, identity=identity, element=element)
+            return False
+        del self.shards[shard.identity]
+        active = b.ids[b.world.active_index]
+        self.output('crystallize_pickup', shard.owner, identity=shard.identity, element=shard.element,
+                    shield=shard.shield, target_id=active, shield_duration_frames=SHARD_SHIELD_FRAMES)
+        b.external(ShieldEvent(source_id=shard.owner, target_id=active, absorption=shard.shield,
+                               duration=SHARD_SHIELD_FRAMES / 60, shield_type='crystallize', element=shard.element),
+                   assumed=False)
+        return True
 
     def create_core(self, owner):
         """生成草原核（绽放后 CORE_SPAWN_DELAY 帧）；丰穰之核按生成时的全队声明决定。"""
@@ -563,6 +621,7 @@ class ReactionEffects:
             return value.value if isinstance(value, R) else value
         return dict(rules_version=RULES_VERSION, context=self.context.model_dump(mode='json'),
                     gauges=self.gauge.snapshot(), cores=[c.__dict__.copy() for c in self.cores.values()],
+                    shards=[s.__dict__.copy() for s in self.shards.values()],
                     verdant_dew_pending=self.dew_pending, moonridge_dew=self.context.moonridge_dew,
                     **{name: encode(getattr(self, name)) for name in
                        ('ec', 'burning', 'cloud', 'field', 'vortex', 'moondrift', 'radiance')})
