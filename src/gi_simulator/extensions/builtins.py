@@ -1230,3 +1230,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.kaguras_verity.models:KagurasVerityState',
         battle_adapter_loader='gi_simulator.equipment.weapons.kaguras_verity.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='nymphsdream', identity=15029,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.nymphs_dream.mechanics:NymphsDream',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.nymphs_dream.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.nymphs_dream.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.nymphs_dream.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.nymphs_dream.models:NymphsDreamState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.nymphs_dream.battle:battle_adapter',
+    ))

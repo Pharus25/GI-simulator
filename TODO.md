@@ -288,7 +288,7 @@
 
 ### 圣遗物
 
-- [ ] 水仙之梦 `nymphsdream`
+- [x] 水仙之梦 `nymphsdream`（2026-11-25）
 
 ### gcsim 对照
 
