@@ -69,6 +69,9 @@ class BattleAdapter:
     before_switch: Callable[[BattleContext], None] | None = None
     after_switch: Callable[[BattleContext], None] | None = None
     on_event: Callable[[BattleContext, CombatEvent], None] | None = None
+    # Extra attack speed (0.08 = 8%) for the owner's normal attack about to start; added to the configured
+    # attack_speed and applied to recovery / cancel frames only (e.g. 金流监督 three stacks).
+    attack_speed: Callable[[BattleContext], float] | None = None
     # Called for every adapter after the party picks up particles or orbs: (ctx, count, element).
     on_particles: Callable[[BattleContext, float, str], None] | None = None
     report: Callable[[BattleContext, Execution, BaseModel], None] | None = None

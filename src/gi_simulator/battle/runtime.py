@@ -194,7 +194,8 @@ class Battle:
             state=self.world.character_states.get(actor),background=background,adapter=self.bindings.adapter(actor))
         # Attack speed changes recovery/cancel frames, not hitmarks.
         if category(key)=='normal':
-            speed=self.config.attack_speed.get(actor,0)
+            # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim.
+            speed=min(.6,self.config.attack_speed.get(actor,0)+(0 if background else self.bindings.attack_speed(actor)))
             factor=min(speed,.1+(speed-.1)/2)
             if origins.get('duration_frames')=='builtin':
                 timing.duration_frames-=int(timing.duration_frames*factor)

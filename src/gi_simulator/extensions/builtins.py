@@ -1200,3 +1200,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.thundering_pulse.models:ThunderingPulseState',
         battle_adapter_loader='gi_simulator.equipment.weapons.thundering_pulse.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='cashflowsupervision', identity=14513,
+        metadata=WeaponMetadata("金流监督", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.cashflow_supervision.mechanics:CashflowSupervision',
+        passive_validator='gi_simulator.equipment.weapons.cashflow_supervision.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.cashflow_supervision.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.cashflow_supervision.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.cashflow_supervision.models:CashflowSupervisionState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.cashflow_supervision.battle:battle_adapter',
+    ))
