@@ -1210,3 +1210,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.cashflow_supervision.models:CashflowSupervisionState',
         battle_adapter_loader='gi_simulator.equipment.weapons.cashflow_supervision.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='absolution', identity=11515,
+        metadata=WeaponMetadata("赦罪", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.absolution.mechanics:Absolution',
+        passive_validator='gi_simulator.equipment.weapons.absolution.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.absolution.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.absolution.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.absolution.models:AbsolutionState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.absolution.battle:battle_adapter',
+    ))
