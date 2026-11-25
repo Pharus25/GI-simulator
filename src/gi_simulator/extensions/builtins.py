@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1251,4 +1251,17 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.wriothesley.models:WriothesleyState',
         battle_adapter_loader='gi_simulator.skills.wriothesley.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        CLORINDE,
+        action_loader='gi_simulator.skills.clorinde.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.clorinde.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.clorinde.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.clorinde.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.clorinde.definition:MECHANISMS',
+        constellation_id=9801,
+        energy_max=60,
+        state_model='gi_simulator.skills.clorinde.models:ClorindeState',
+        skill_casts=('impale',),
+        battle_adapter_loader='gi_simulator.skills.clorinde.battle:battle_adapter',
     ))

@@ -1,6 +1,9 @@
 """白术的时间相关特例：护盾刷新节奏、产球、二命延迟与治疗、到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from .definition import REFRESH_FIRST, REFRESH_INTERVAL, C2_HIT_DELAY, C2_HEAL_DELAY
+
+# 灵气脉在护盾刷新后 21 帧释放、8 帧飞行后命中（gcsim）；刷新时的治疗不等待它。
+SPIRITVEIN_DELAY = 29
 from .mechanics import EXPIRY_KEYS, REFRESHES, expire_in_place
 
 
@@ -19,6 +22,8 @@ def resolved(ctx, execution, skill):
 
 def followup_delay(ctx, followup, ordinal):
     key = followup.skill.source.key if followup.skill.source else ''
+    if key == 'spiritvein':
+        return SPIRITVEIN_DELAY
     if key != 'c2_splice':
         return None
     ctx.schedule(ctx.frame + C2_HEAL_DELAY, lambda: ctx.start_action('c2_heal'))

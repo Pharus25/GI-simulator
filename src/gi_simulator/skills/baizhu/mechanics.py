@@ -104,12 +104,15 @@ def wood_effect(request, member):
 
 
 def shield_refresh(request, effects, state, member):
-    """一次刷新（或最后一面护盾结束）：治疗当前场上角色、释放灵气脉；突破四给予木运之岁。"""
+    """一次刷新（或最后一面护盾结束）：治疗当前场上角色、释放灵气脉；突破四给予木运之岁。
+
+    治疗在刷新时立即结算；灵气脉是追加攻击，按帧战斗中 29 帧后命中（gcsim 释放 21 帧 + 飞行 8 帧）。"""
     level = state.burst_level
     effects.healings.append(HealingEffect(target='active', healing=healing(
         f'{SHIELD_NAME}·治疗', DEFINITION.named_parameter('shield_heal_hp', level),
         DEFINITION.named_parameter('shield_heal_flat', level))))
-    effects.damages.append(DEFINITION.damage('spiritvein', level, 'final'))
+    effects.followups.append(FollowupAction(source_id=ID, reason='灵气脉', phase='after_cast',
+                                            skill=DEFINITION.damage('spiritvein', level, 'final')))
     if member.character.ascension >= 4:
         effects.applied_effects.append(wood_effect(request, member))
     record_rule('shield', True, f'{SHIELD_NAME}刷新：治疗并释放灵气脉')

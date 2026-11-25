@@ -75,12 +75,18 @@ def test_skill_three_hits_and_party_heal():
     assert result.healings[0].healing.amount == pytest.approx(expected)
 
 
+def spiritvein(r, tick):
+    return calculate_action(r.model_copy(deep=True, update={'action': tick.followups[0].skill})).damages[0]
+
+
 def test_burst_shield_refresh_heals_and_spiritvein():
     r, burst = step(request(4, hp=40000), bz.cast_burst())
     assert r.character_states[ID].pulse and burst.periodic_effects[0].effect_id == 'baizhu.shield'
     assert {e.effect_id for e in burst.applied_effects} == {'baizhu.c4'}
     r, tick = step(r, bz.cast_shield_tick())
-    assert tick.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat3', 'param7', 13))  # 三命
+    # 灵气脉是刷新后的追加攻击（按帧战斗 29 帧后命中），刷新本身只治疗。
+    assert not tick.damages and [f.skill.source.key for f in tick.followups] == ['spiritvein']
+    assert spiritvein(r, tick).breakdown.skill_multiplier == pytest.approx(param('combat3', 'param7', 13))  # 三命
     assert tick.healings and [e.effect_id for e in tick.applied_effects] == ['baizhu.a4']
     wood = tick.applied_effects[0].buff.reaction_modifiers
     assert wood[0].damage_bonus == pytest.approx(40 * .02) and wood[1].damage_bonus == pytest.approx(40 * .008)
@@ -102,8 +108,8 @@ def test_c2_splice_and_c6_flat():
     assert [f.skill.source.key for f in hit.followups] == ['c2_splice']
     assert not r.character_states[ID].c2_ready
     r6, _ = step(request(6, hp=40000), bz.cast_burst())
-    _, tick = step(r6, bz.cast_shield_tick())
-    assert tick.damages[0].breakdown.additive_base_damage == pytest.approx(40000 * .08)
+    r6, tick = step(r6, bz.cast_shield_tick())
+    assert spiritvein(r6, tick).breakdown.additive_base_damage == pytest.approx(40000 * .08)
 
 
 def test_state_roundtrip():
