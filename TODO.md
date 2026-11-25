@@ -4,6 +4,8 @@
 
 **“完成”的标准**（按 [EXTENDING.md](EXTENDING.md) 的验收清单）：已在 `extensions/builtins.py` 注册，`validation.py` 不再有 TODO，测试通过，机制文档已重新生成（`scripts/generate_mechanism_docs.py`）；角色还要补齐 `battle_timings.json` 里的帧数据，能用于按帧战斗。
 
+P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余角色、武器和圣遗物（P10、P11 与远期里已列出的不再重复）。
+
 骨架生成：`python scripts/new_extension.py <character|weapon|artifact> <上游键> --register`
 
 ## 已有内容（参考）
@@ -356,6 +358,407 @@
 - [ ] 月感电队（雅珂达）与 gcsim 对照
 - [ ] 星反应队与 gcsim 对照
 
+## P12：其余五星角色（gcsim 均已实现）
+
+每完成一名角色，挑一支队友都已实现的常见队伍与 gcsim 对照，并在本节末尾补一条对照记录。专武列在 P14。
+
+### 蒙德 / 璃月
+
+- [ ] 琴 `jean`（风）
+- [ ] 迪卢克 `diluc`（火）
+- [ ] 刻晴 `keqing`（雷）
+- [ ] 可莉 `klee`（火）
+- [ ] 莫娜 `mona`（水）
+- [ ] 七七 `qiqi`（冰）
+- [ ] 温迪 `venti`（风；单目标下聚怪不模拟）
+- [ ] 阿贝多 `albedo`（岩）
+- [ ] 魈 `xiao`（风）
+- [ ] 优菈 `eula`（冰，物理）
+
+### 稻妻
+
+- [ ] 宵宫 `yoimiya`（火）
+- [ ] 埃洛伊 `aloy`（冰）
+- [ ] 荒泷一斗 `aratakiitto`（岩）
+- [ ] 神里绫人 `kamisatoayato`（水）
+- [ ] 梦见月瑞希 `yumemizukimizuki`（风）
+
+### 须弥
+
+- [ ] 提纳里 `tighnari`（草）
+- [ ] 赛诺 `cyno`（雷）
+- [ ] 流浪者 `wanderer`（风）
+- [ ] 迪希雅 `dehya`（火）
+
+### 枫丹
+
+- [ ] 林尼 `lyney`（火）
+- [ ] 闲云 `xianyun`（风）
+- [ ] 千织 `chiori`（岩）
+- [ ] 希格雯 `sigewinne`（水）
+
+### 纳塔 / 挪德卡莱
+
+- [ ] 瓦雷莎 `varesa`（雷，纳塔，夜魂）
+- [ ] 杜林 `durin`（火）
+
+## P13：其余四星角色（gcsim 均已实现）
+
+标“护盾吸收不模拟”的角色只做伤害、治疗与增益部分，护盾等远期护盾系统再接入。
+
+### 蒙德
+
+- [ ] 安柏 `amber`（火）
+- [ ] 芭芭拉 `barbara`（水）
+- [ ] 凯亚 `kaeya`（冰）
+- [ ] 丽莎 `lisa`（雷）
+- [ ] 诺艾尔 `noelle`（岩，护盾吸收不模拟）
+- [ ] 雷泽 `razor`（雷）
+- [ ] 迪奥娜 `diona`（冰，护盾吸收不模拟）
+- [ ] 罗莎莉亚 `rosaria`（冰）
+- [ ] 米卡 `mika`（冰）
+
+### 璃月
+
+- [ ] 北斗 `beidou`（雷，护盾吸收不模拟）
+- [ ] 重云 `chongyun`（冰）
+- [ ] 凝光 `ningguang`（岩）
+- [ ] 辛焱 `xinyan`（火，护盾吸收不模拟）
+- [ ] 烟绯 `yanfei`（火）
+- [ ] 云堇 `yunjin`（岩）
+- [ ] 瑶瑶 `yaoyao`（草）
+- [ ] 嘉明 `gaming`（火）
+
+### 稻妻
+
+- [ ] 早柚 `sayu`（风）
+- [ ] 九条裟罗 `kujousara`（雷）
+- [ ] 托马 `thoma`（火，护盾吸收不模拟）
+- [ ] 五郎 `gorou`（岩）
+- [ ] 鹿野院平藏 `shikanoinheizou`（风）
+- [ ] 绮良良 `kirara`（草，护盾吸收不模拟）
+
+### 须弥
+
+- [ ] 柯莱 `collei`（草）
+- [ ] 多莉 `dori`（雷）
+- [ ] 坎蒂丝 `candace`（水）
+- [ ] 莱依拉 `layla`（冰，护盾吸收不模拟）
+- [ ] 珐露珊 `faruzan`（风）
+- [ ] 卡维 `kaveh`（草）
+- [ ] 赛索斯 `sethos`（雷）
+
+### 枫丹
+
+- [ ] 菲米尼 `freminet`（冰）
+- [ ] 琳妮特 `lynette`（风）
+- [ ] 夏洛蒂 `charlotte`（冰）
+
+### 纳塔
+
+- [ ] 卡齐娜 `kachina`（岩，夜魂）
+- [ ] 伊安珊 `iansan`（雷，夜魂）
+- [ ] 伊法 `ifa`（风，夜魂）
+
+## P14：其余五星武器（gcsim 均已实现）
+
+括号内是对应角色（专武）。
+
+**单手剑**
+
+- [ ] 风鹰剑 `aquilafavonia`
+- [ ] 斫峰之刃 `summitshaper`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 磐岩结绿 `primordialjadecutter`
+- [ ] 波乱月白经津 `harangeppakufutsu`（神里绫人）
+- [ ] 有乐御簾切 `urakumisugiri`（千织）
+- [ ] 黑蚀 `athameartis`（杜林）
+- [ ] 星锋剑 `exaiphanesblade`
+- [ ] 白湖冬羽 `whitelakefrostfeather`
+
+**双手剑**
+
+- [ ] 天空之傲 `skywardpride`
+- [ ] 狼的末路 `wolfsgravestone`
+- [ ] 无工之剑 `theunforged`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 松籁响起之时 `songofbrokenpines`（优菈）
+- [ ] 赤角石溃杵 `redhornstonethresher`（荒泷一斗）
+- [ ] 苇海信标 `beaconofthereedsea`（迪希雅）
+- [ ] 狼的武功歌 `gestofthemightywolf`
+
+**长柄武器**
+
+- [ ] 和璞鸢 `primordialjadewingedspear`（魈）
+- [ ] 天空之脊 `skywardspine`
+- [ ] 贯虹之槊 `vortexvanquisher`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 赤沙之杖 `staffofthescarletsands`（赛诺）
+- [ ] 灾悔 `disasterandremorse`
+
+**弓**
+
+- [ ] 天空之翼 `skywardharp`
+- [ ] 终末嗟叹之诗 `elegyfortheend`（温迪）
+- [ ] 冬极白星 `polarstar`（达达利亚）
+- [ ] 猎人之径 `hunterspath`（提纳里）
+- [ ] 最初的大魔术 `thefirstgreatmagic`（林尼）
+- [ ] 白雨心弦 `silvershowerheartstrings`（希格雯）
+- [ ] 黎明破晓之史 `thedaybreakchronicles`
+- [ ] 霜结的誓金枝 `goldenfrostboundoath`
+
+**法器**
+
+- [ ] 四风原典 `lostprayertothesacredwinds`
+- [ ] 天空之卷 `skywardatlas`
+- [ ] 尘世之锁 `memoryofdust`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 图莱杜拉的回忆 `tulaytullahsremembrance`（流浪者）
+- [ ] 碧落之珑 `jadefallssplendor`（白术）
+- [ ] 鹤鸣余音 `cranesechoingcall`（闲云）
+- [ ] 溢彩心念 `vividnotions`（梦见月瑞希）
+- [ ] 真语秘匣 `reliquaryoftruth`（奈芙尔）
+- [ ] 尘光七谕 `angelosheptades`
+
+## P15：其余四星武器（除特别注明外 gcsim 均已实现）
+
+**单手剑**
+
+- [ ] 黑岩长剑 `blackclifflongsword`
+- [ ] 匣里龙吟 `lionsroar`
+- [ ] 试作斩岩 `prototyperancour`
+- [ ] 宗室长剑 `royallongsword`
+- [ ] 降临之剑 `swordofdescension`
+- [ ] 黑剑 `theblacksword`
+- [ ] 笛剑 `theflute`
+- [ ] 腐殖之剑 `festeringdesire`
+- [ ] 暗巷闪光 `thealleyflash`
+- [ ] 天目影打刀 `amenomakageuchi`
+- [ ] 辰砂之纺锤 `cinnabarspindle`
+- [ ] 笼钓瓶一心 `kagotsurubeisshin`
+- [ ] 「一心传」名刀 `prizedisshinblade`（三种形态 `prizedisshinblade-01/-02`；gcsim 未实现）
+- [ ] 原木刀 `sapwoodblade`
+- [ ] 西福斯的月光 `xiphosmoonlight`
+- [ ] 东花坊时雨 `toukaboushigure`
+- [ ] 海渊终曲 `finaleofthedeep`
+- [ ] 船坞长剑 `thedockhandsassistant`
+- [ ] 水仙十字之剑 `swordofnarzissenkreuz`
+- [ ] 息燧之笛 `fluteofezpitzal`
+- [ ] 弥坚骨 `sturdybone`
+- [ ] 厄水之祸 `calamityofeshu`
+- [ ] 织月者的曙色 `moonweaversdawn`
+- [ ] 谧音吹哨 `serenityscall`
+- [ ] 引火之源 `emberwell`
+- [ ] 熔猎异端之刃 `hereticsmoltenblade`
+- [ ] 新枝 `newbough`
+- [ ] 银釭 `silverlight`
+
+**双手剑**
+
+- [ ] 黑岩斩刀 `blackcliffslasher`
+- [ ] 西风大剑 `favoniusgreatsword`
+- [ ] 试作古华 `prototypearchaic`
+- [ ] 雨裁 `rainslasher`
+- [ ] 宗室大剑 `royalgreatsword`
+- [ ] 祭礼大剑 `sacrificialgreatsword`
+- [ ] 螭骨剑 `serpentspine`
+- [ ] 钟剑 `thebell`
+- [ ] 白影剑 `whiteblind`
+- [ ] 雪葬的星银 `snowtombedstarsilver`
+- [ ] 千岩古剑 `lithicblade`
+- [ ] 桂木斩长正 `katsuragikirinagamasa`
+- [ ] 衔珠海皇 `luxurioussealord`
+- [ ] 恶王丸 `akuoumaru`
+- [ ] 森林王器 `forestregalia`
+- [ ] 玛海菈的水色 `makhairaaquamarine`
+- [ ] 饰铁之花 `mailedflower`
+- [ ] 聊聊棒 `talkingstick`
+- [ ] 浪影阔剑 `tidalshadow`
+- [ ] 便携动力锯 `portablepowersaw`
+- [ ] 「究极霸王超级魔剑」 `ultimateoverlordsmegamagicsword`
+- [ ] 撼地者 `earthshaker`
+- [ ] 硕果钩 `fruitfulhook`
+- [ ] 拾慧铸熔 `flameforgedinsight`
+- [ ] 万能钥匙 `masterkey`
+- [ ] 救赎之斩 `bladeofatonement`
+- [ ] 金律铸影 `forgedbythegoldenmelody`
+
+**长柄武器**
+
+- [ ] 黑岩刺枪 `blackcliffpole`
+- [ ] 流月针 `crescentpike`
+- [ ] 决斗之枪 `deathmatch`
+- [ ] 匣里灭辰 `dragonsbane`
+- [ ] 试作星镰 `prototypestarglitter`
+- [ ] 宗室猎枪 `royalspear`
+- [ ] 龙脊长枪 `dragonspinespear`
+- [ ] 千岩长枪 `lithicspear`
+- [ ] 喜多院十文字 `kitaincrossspear`
+- [ ] 断浪长鳍 `wavebreakersfin`
+- [ ] 贯月矢 `moonpiercer`
+- [ ] 风信之锋 `missivewindspear`
+- [ ] 峡湾长歌 `balladofthefjords`
+- [ ] 公义的酬报 `rightfulreward`
+- [ ] 勘探钻机 `prospectorsdrill`
+- [ ] 沙中伟贤的对答 `dialoguesofthedesertsages`
+- [ ] 虹的行迹 `footprintoftherainbow`
+- [ ] 镇山之钉 `mountainbracingbolt`
+- [ ] 且住亭御咄 `tamayurateinoohanashi`
+- [ ] 掘金之锹 `prospectorsshovel`
+- [ ] 圣祭者的辉杖 `sacrificersstaff`
+- [ ] 寒息 `frostbreath`
+- [ ] 戍望谣歌 `songofthevigil`
+
+**弓**
+
+- [ ] 黑岩战弓 `blackcliffwarbow`
+- [ ] 钢轮弓 `compoundbow`
+- [ ] 西风猎弓 `favoniuswarbow`
+- [ ] 试作澹月 `prototypecrescent`
+- [ ] 宗室长弓 `royalbow`
+- [ ] 弓藏 `rust`
+- [ ] 祭礼弓 `sacrificialbow`
+- [ ] 苍翠猎弓 `theviridescenthunt`
+- [ ] 暗巷猎手 `alleyhunter`
+- [ ] 风花之颂 `windblumeode`
+- [ ] 幽夜华尔兹 `mitternachtswaltz`
+- [ ] 破魔之弓 `hamayumi`
+- [ ] 掠食者 `predator`
+- [ ] 曚云之月 `mouunsmoon`
+- [ ] 落霞 `fadingtwilight`
+- [ ] 竭泽 `endoftheline`
+- [ ] 王下近侍 `kingssquire`
+- [ ] 鹮穿之喙 `ibispiercer`
+- [ ] 烈阳之嗣 `scionoftheblazingsun`
+- [ ] 静谧之曲 `songofstillness`
+- [ ] 测距规 `rangegauge`
+- [ ] 筑云 `cloudforged`
+- [ ] 碎链 `chainbreaker`
+- [ ] 缀花之翎 `flowerwreathedfeathers`
+- [ ] 冷寂迸音 `sequenceofsolitude`
+- [ ] 罗网勾针 `snarehook`
+- [ ] 虹蛇的雨弦 `rainbowserpentsrainbow`
+- [ ] 霜雪誓约 `covenantoffrostandsnow`
+- [ ] 悬黎千钧 `jadevista`
+- [ ] 柔风游弦 `breezebornerefrain`
+
+**法器**
+
+- [ ] 黑岩绯玉 `blackcliffagate`
+- [ ] 昭心 `eyeofperception`
+- [ ] 万国诸海图谱 `mappamare`
+- [ ] 宗室秘法录 `royalgrimoire`
+- [ ] 匣里日月 `solarpearl`
+- [ ] 忍冬之果 `frostbearer`
+- [ ] 暗巷的酒与诗 `wineandsong`
+- [ ] 嘟嘟可故事集 `dodocotales`
+- [ ] 白辰之环 `hakushinring`
+- [ ] 证誓之明瞳 `oathsworneye`
+- [ ] 盈满之实 `fruitoffulfillment`
+- [ ] 流浪的晚星 `wanderingevenstar`
+- [ ] 纯水流华 `flowingpurity`
+- [ ] 遗祀玉珑 `sacrificialjade`
+- [ ] 无垠蔚蓝之歌 `balladoftheboundlessblue`
+- [ ] 苍纹角杯 `ashgravendrinkinghorn`
+- [ ] 木棉之环 `ringofyaxche`
+- [ ] 乘浪的回旋 `waveridingwhirl`
+- [ ] 乌髓孑灯 `blackmarrowlantern`
+- [ ] 天光的纺琴 `etherlightspindlelute`
+- [ ] 霜辰 `dawningfrost`
+- [ ] 群王局戏 `clashofkings`
+- [ ] 寸心余响 `echoesoftheheart`
+- [ ] 凝雪沉心 `wintersheavyheart`
+
+## P16：其余圣遗物（四、五星套装，gcsim 均已实现）
+
+- [ ] 悠古的磐岩 `archaicpetra`（依赖 P10 的结晶晶片拾取）
+- [ ] 染血的骑士道 `bloodstainedchivalry`
+- [ ] 渡过烈火的贤人 `lavawalker`
+- [ ] 被怜爱的少女 `maidenbeloved`
+- [ ] 逆飞的流星 `retracingbolide`
+- [ ] 平息鸣雷的尊者 `thundersoother`
+- [ ] 流浪大地的乐团 `wandererstroupe`
+- [ ] 苍白之火 `paleflame`
+- [ ] 追忆之注连 `shimenawasreminiscence`
+- [ ] 华馆梦醒形骸记 `huskofopulentdreams`
+- [ ] 来歆余响 `echoesofanoffering`
+- [ ] 辰砂往生录 `vermillionhereafter`
+- [ ] 沙上楼阁史话 `desertpavilionchronicle`
+- [ ] 长夜之誓 `longnightsoath`
+- [ ] 风起之日 `adaycarvedfromrisingwinds`
+- [ ] 炉火融炼之心 `heartofthefurnace`
+
+## P17：低星武器与圣遗物（低优先级）
+
+### 三星武器
+
+**单手剑**
+
+- [ ] 冷刃 `coolsteel`
+- [ ] 暗铁剑 `darkironsword`
+- [ ] 吃虎鱼刀 `filletblade`
+- [ ] 黎明神剑 `harbingerofdawn`
+- [ ] 飞天御剑 `skyridersword`
+- [ ] 旅行剑 `travelershandysword`
+
+**双手剑**
+
+- [ ] 沐浴龙血的剑 `bloodtaintedgreatsword`
+- [ ] 以理服人 `debateclub`
+- [ ] 铁影阔剑 `ferrousshadow`
+- [ ] 飞天大御剑 `skyridergreatsword`
+- [ ] 白铁大剑 `whiteirongreatsword`
+
+**长柄武器**
+
+- [ ] 黑缨枪 `blacktassel`
+- [ ] 钺矛 `halberd`
+- [ ] 白缨枪 `whitetassel`
+
+**弓**
+
+- [ ] 信使 `messenger`
+- [ ] 鸦羽弓 `ravenbow`
+- [ ] 反曲弓 `recurvebow`
+- [ ] 神射手之誓 `sharpshootersoath`
+- [ ] 弹弓 `slingshot`
+
+**法器**
+
+- [ ] 翡玉法球 `emeraldorb`
+- [ ] 魔导绪论 `magicguide`
+- [ ] 异世界行记 `otherworldlystory`
+- [ ] 甲级宝珏 `twinnephrite`
+
+### 一、二星武器
+
+- [ ] 一、二星武器（没有被动，只需注册）：银剑 `silversword`、佣兵重剑 `oldmercspal`、铁尖枪 `ironpoint`、历练的猎弓 `seasonedhuntersbow`、口袋魔导书 `pocketgrimoire`、无锋剑 `dullblade`、训练大剑 `wastergreatsword`、新手长枪 `beginnersprotector`、猎弓 `huntersbow`、学徒笔记 `apprenticesnotes`
+
+### 三、四星圣遗物
+
+- [ ] 冒险家 `adventurer`（gcsim 未实现）
+- [ ] 战狂 `berserker`
+- [ ] 勇士之心 `braveheart`
+- [ ] 守护之心 `defenderswill`
+- [ ] 赌徒 `gambler`
+- [ ] 教官 `instructor`
+- [ ] 幸运儿 `luckydog`（gcsim 未实现）
+- [ ] 武人 `martialartist`
+- [ ] 祭水之人 `prayersfordestiny`（gcsim 未实现）
+- [ ] 祭火之人 `prayersforillumination`（gcsim 未实现）
+- [ ] 祭雷之人 `prayersforwisdom`（gcsim 未实现）
+- [ ] 祭冰之人 `prayerstospringtime`（gcsim 未实现）
+- [ ] 行者之心 `resolutionofsojourner`
+- [ ] 学士 `scholar`
+- [ ] 流放者 `theexile`
+- [ ] 奇迹 `tinymiracle`（gcsim 未实现）
+- [ ] 游医 `travelingdoctor`（gcsim 未实现）
+
+## P18：7.2 版本新内容（至冬，gcsim 未实现）
+
+本地 genshin-db 目前只到 7.1，上游 2026-11-05 已发布 7.2 数据。
+
+- [ ] 更新本地数据到 7.2（`python scripts/update_game_data.py --skip-enka`，默认取上游最新 main），确认已有内容的测试仍通过
+- [ ] 米提亚 `mitya`（雷，五星法器；需按本地数据自行核对）
+- [ ] 瓦列里 `valeriy`（雷，四星单手剑；需按本地数据自行核对）
+- [ ] 秘星典谕 `starsealededict`（五星法器，米提亚专武待确认）
+
 ## 远期（需要较大的引擎改动）
 
 - [ ] 多目标与范围传播（多个敌人、扩散传播到其他目标）
@@ -363,3 +766,5 @@
   - 之后再做以护盾为核心的角色：尼可 `nicole`、塔利雅 `dahlia`、蓝砚 `lanyan`（gcsim 已实现）
 - [ ] 奈芙尔 `nefer`（月绽放主 C；gcsim 未实现，需按本地数据自行核对）
 - [ ] 莉奈娅 `linnea`、洛恩 `lohen`（gcsim 未实现，需按本地数据自行核对）
+- [ ] 旅行者 `aether` / `lumine`（风、岩、雷、草、水、火、冰七种元素形态；本地数据缺少旅行者天赋文件，gcsim 已实现）
+- [ ] 奇偶·男性 `manekin` / 奇偶·女性 `manekina`（gcsim 未实现）
