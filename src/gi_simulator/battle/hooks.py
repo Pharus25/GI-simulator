@@ -72,6 +72,10 @@ class BattleAdapter:
     # Extra attack speed (0.08 = 8%) for the owner's normal attack about to start; added to the configured
     # attack_speed and applied to recovery / cancel frames only (e.g. 金流监督 three stacks).
     attack_speed: Callable[[BattleContext], float] | None = None
+    # Attack speed this adapter grants to any party member's normal attack: (ctx, actor id) -> bonus (e.g. 莱欧斯利四命后台).
+    party_attack_speed: Callable[[BattleContext, int], float] | None = None
+    # The owner's own actions that keep the normal attack combo instead of resetting it (e.g. 莱欧斯利的战技与冲刺).
+    combo_keys: frozenset[str] = frozenset()
     # Called for every adapter after the party picks up particles or orbs: (ctx, count, element).
     on_particles: Callable[[BattleContext, float, str], None] | None = None
     report: Callable[[BattleContext, Execution, BaseModel], None] | None = None

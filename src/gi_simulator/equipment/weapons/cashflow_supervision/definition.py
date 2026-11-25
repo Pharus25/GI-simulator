@@ -11,8 +11,8 @@ TIDE_NAME = '黄金的血潮'
 STACK_DURATION = 4
 MAX_STACKS = 3
 STACK_INTERVAL = 0.3
-# gcsim：各层共用持续时间，再次触发时刷新，到期后层数清零；只在装备者为场上角色时触发；生命值降低只计装备者
-# 自己造成的扣血（OnPlayerHPDrain 的来源为装备者），生命值提升为任意来源的有效治疗（不含全部溢出）。
+# gcsim：各层共用持续时间，再次触发时刷新，到期后层数清零；只在装备者为场上角色时触发；装备者的生命值因任意
+# 来源降低（gcsim 的 OnPlayerHPDrain 以被扣血者为 ActorIndex），或因有效治疗提升（不含全部溢出）。
 # 攻击速度在三层时只作用于普通攻击动作（gcsim 的 NormalAttackState）。
 
 STACKS_KEY = 'cashflow.stacks'
@@ -28,7 +28,7 @@ MECHANISMS = (
      'condition': '装备即生效', 'effect': '攻击力按精炼提升',
      'implementation': 'gi_simulator.equipment.weapons.cashflow_supervision.mechanics:collect_passive_buffs'},
     {'id': 'weapon:cashflowsupervision.stack', 'name': TIDE_NAME, 'phase': 'health',
-     'condition': '装备者为场上角色时当前生命值提升（有效治疗）或因自身扣血降低，每 0.3 秒至多一次',
+     'condition': '装备者为场上角色时当前生命值提升（有效治疗）或降低（任意来源），每 0.3 秒至多一次',
      'effect': '获得一层，持续 4 秒（各层共用并刷新），至多三层',
      'implementation': 'gi_simulator.equipment.weapons.cashflow_supervision.mechanics:gain_stack'},
     {'id': 'weapon:cashflowsupervision.bonus', 'name': f'{TIDE_NAME}·增伤', 'phase': 'collect',

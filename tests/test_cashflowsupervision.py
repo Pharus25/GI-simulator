@@ -1,4 +1,4 @@
-"""金流监督：精炼参数、生命值变化叠层（自身扣血 / 治疗、在场、0.3 秒间隔）、普攻 / 重击 / 星超导增伤、到期与攻击速度。"""
+"""金流监督：精炼参数、生命值变化叠层（任意扣血 / 有效治疗、在场、0.3 秒间隔）、普攻 / 重击 / 星超导增伤、到期与攻击速度。"""
 import pytest
 
 from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Wait,
@@ -105,7 +105,7 @@ def test_trigger_conditions():
     ctx = Context(r)
     assert gain_stack(ctx, r, [event(NEUVILLETTE, 1000, 900)]).state_changes  # 自身扣血
     assert gain_stack(ctx, r, [event(XINGQIU, 800, 900)]).state_changes       # 任意来源的有效治疗
-    assert not gain_stack(ctx, r, [event(XINGQIU, 1000, 900)]).state_changes  # 他人造成的扣血（gcsim）
+    assert gain_stack(ctx, r, [event(XINGQIU, 1000, 900)]).state_changes      # 他人造成的扣血（如芙宁娜，gcsim）
     assert not gain_stack(ctx, r, [event(XINGQIU, 1000, 1000)]).state_changes  # 溢出治疗
     assert not gain_stack(ctx, r, [event(NEUVILLETTE, 1000, 900, target=XINGQIU)]).state_changes
     off = request(active=1)

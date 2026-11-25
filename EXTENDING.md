@@ -325,7 +325,8 @@ register_equipment(EquipmentRegistration(
 - `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
 - `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
-- `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。
+- `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速）。
+- `combo_keys`：持有者的这些动作不重置普攻段数，下一次 `normal` 接着上一段（如莱欧斯利的 `skill`、`dash`）。
 - `on_particles(ctx, count, element)`：队伍拾取元素微粒或晶球后对全队适配器调用（如雷电将军突破一）。`ctx.reduce_cooldown(key, frames, member=...)` 可缩短其他队员的冷却（如雷电将军六命）。
 - `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
 - 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`；角色另有以其他键施放的战技（如薇斯纳的 `windborne`、法尔伽的 `four_winds`）时，在注册中写 `skill_casts=(...)`，装备通过 `equipment.common.cast_kind` 统一识别。

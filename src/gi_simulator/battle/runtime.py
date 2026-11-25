@@ -171,11 +171,14 @@ class Battle:
             n=(previous%count)+1 if self.frame-last<90 else 1
             self.normal[actor]=(n,self.frame)
             key=f'normal_attack_{n}'
-        elif not background:
+        adapter=self.bindings.adapter(actor)
+        if key!='normal' and not background:
             if 'normal_attack_' in key and key[-1:].isdigit():
                 self.normal[actor]=(int(key[-1]),self.frame)
+            elif key in adapter.combo_keys and actor in self.normal:
+                # The combo continues after this action (e.g. 莱欧斯利的战技与冲刺): keep the count, restart the window.
+                self.normal[actor]=(self.normal[actor][0],self.frame)
             else:self.normal.pop(actor,None)
-        adapter=self.bindings.adapter(actor)
         if adapter.resolve_action is not None: key=adapter.resolve_action(state,key)
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
 

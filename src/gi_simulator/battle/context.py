@@ -221,8 +221,10 @@ class BattleBindings:
 
     def attack_speed(self, owner):
         """Extra attack speed for ``owner``'s next normal attack, summed over its adapters."""
-        return sum(adapter.attack_speed(context) for adapter, context in self.members[owner]
-                   if adapter.attack_speed is not None)
+        own = sum(adapter.attack_speed(context) for adapter, context in self.members[owner]
+                  if adapter.attack_speed is not None)
+        return own + sum(adapter.party_attack_speed(context, owner) for members in self.members.values()
+                         for adapter, context in members if adapter.party_attack_speed is not None)
 
     def charges(self, owner, key):
         adapter, context = self.characters[owner]

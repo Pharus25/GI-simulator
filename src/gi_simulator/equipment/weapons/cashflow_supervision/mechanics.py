@@ -36,10 +36,8 @@ def stellar_modifiers(context, request, damage):
 
 
 def _changes_hp(event, identity):
-    """装备者的当前生命值提升（任意来源的有效治疗），或因装备者自己造成的扣血降低（gcsim）。"""
-    if event.target_id != identity:
-        return False
-    return event.after > event.before or (event.after < event.before and event.source_id == identity)
+    """装备者的当前生命值提升（有效治疗）或降低（任意来源，如芙宁娜的沙龙成员扣血；gcsim）。"""
+    return event.target_id == identity and event.after != event.before
 
 
 def gain_stack(context, request, events):
