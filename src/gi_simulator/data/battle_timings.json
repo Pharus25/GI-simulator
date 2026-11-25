@@ -11000,6 +11000,279 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "navia.normal_attack_1": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.normal_attack_2": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.normal_attack_3": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        31.0,
+        39.0,
+        48.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.normal_attack_4": {
+      "duration_frames": 93.0,
+      "transition_frames": {
+        "skill": 41.0,
+        "burst": 41.0,
+        "dash": 41.0,
+        "jump": 41.0,
+        "swap": 41.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.low_plunge": {
+      "duration_frames": 82.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "skill": 50.0,
+        "burst": 50.0,
+        "dash": 37.0,
+        "walk": 80.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.high_plunge": {
+      "duration_frames": 83.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "skill": 53.0,
+        "burst": 53.0,
+        "dash": 40.0,
+        "walk": 82.0,
+        "swap": 64.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.skill": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "normal": 38.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "walk": 35.0,
+        "swap": 38.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 11.0,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 11.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.skill_hold": {
+      "duration_frames": 71.0,
+      "transition_frames": {
+        "normal": 70.0,
+        "dash": 54.0,
+        "jump": 54.0,
+        "walk": 65.0,
+        "swap": 69.0
+      },
+      "hit_frames": [
+        50.0
+      ],
+      "effect_frame": 41.0,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 41.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.arkhe": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.burst": {
+      "duration_frames": 127.0,
+      "transition_frames": {
+        "normal": 102.0,
+        "skill": 102.0,
+        "dash": 103.0,
+        "jump": 103.0,
+        "swap": 93.0
+      },
+      "hit_frames": [
+        104.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 12.0,
+      "energy_cost": 60.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.cannon": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "navia.cannon",
+      "icd_frames": 720.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "navia.c2_cannon": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "navia.cannon",
+      "icd_frames": 720.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -11268,6 +11541,10 @@
     },
     "ororon": {
       "xingqiu": 14.0
+    },
+    "navia": {
+      "xingqiu": 19.0,
+      "yelan": 19.0
     }
   }
 }

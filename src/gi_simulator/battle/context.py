@@ -173,6 +173,15 @@ class BattleContext:
         return self.__battle.start_action(ActionCommand(actor=self.owner, action=action), background=True, inputs=inputs,
                                           snapshot=snapshot)
 
+    def freeze_stats(self, execution):
+        """Freeze the caster's stats now for ``execution``'s remaining hits (gcsim attacks whose snapshot precedes
+        the hit, e.g. a projectile snapshotted when fired). Enemy-side shred and hit-level buffs stay live."""
+        from gi_simulator.engine.snapshots import capture_stat_snapshot
+        b = self.__battle
+        execution.snapshot = capture_stat_snapshot(b.world, b.ids.index(execution.actor))
+        b.log('stat_snapshot', execution.actor, action=getattr(execution.action, 'key', ''),
+              buffs=[entry.buff.name for entry in execution.snapshot.buffs])
+
     def state_event(self, event): self.__battle.timeline.state_event(event)
     def run_effects(self, effects, name):
         """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster."""

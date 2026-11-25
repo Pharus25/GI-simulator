@@ -516,7 +516,8 @@ class Battle:
                     self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES;continue
                 next_category=''
                 for following in instructions[index+1:]:
-                    if following.operation=='command':
+                    # 拾取晶片不耗时，衔接按其后的动作计算。
+                    if following.operation=='command' and not isinstance(following.command,PickUpCrystallize):
                         c=following.command
                         next_category='swap' if isinstance(c,Swap) else category(c.action if isinstance(c.action,str) else getattr(c.action,'key','')) if isinstance(c,ActionCommand) else ''
                         break

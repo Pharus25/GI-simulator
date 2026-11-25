@@ -297,6 +297,7 @@ register_equipment(EquipmentRegistration(
 | 实际生命变化 | `on_health_events`，接收结算后的批量事件；生命之契变化同样产生事件（`reason='bond'`，`bond_before` / `bond_after`） |
 | 外部战斗事件 | `on_event`，按事件类型和来源判断 |
 | 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
+| 结晶晶片与结晶护盾 | 拾取晶片时引擎发出 `ShieldEvent(shield_type='crystallize', element=...)`，来源为触发结晶的角色；监听方在 `on_event` 判断（如娜维娅的裂晶弹片）。吸取晶片的机制在适配器中用 `ctx.crystallize_shards()` 查看晶片（`pickup` 为最早可拾取帧）、`ctx.pick_up_crystallize(identity)` 由当前场上角色拾取 |
 | 消耗夜魂值 | 角色每次消耗夜魂值都发出 `NightsoulConsumeEvent(source_id, amount)`：动作规则放进 `emitted_events`，按帧适配器的持续消耗用 `ctx.run_effects(ActionEffects(emitted_events=[...]), name)`；玛薇卡的战意、黑曜秘典四件套据此触发 |
 | 具有夜魂性质的伤害 | 分量声明 `DamageComponent(..., nightsoul=True)`，`DEFINITION.damage()` 写入 `Skill.nightsoul`；监听方从 `on_party_damage` 的 `event.skill.nightsoul` 判断（如欧洛伦突破一），不按角色 ID 判断 |
 | 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
@@ -335,6 +336,8 @@ register_equipment(EquipmentRegistration(
 - 以 `burst` 开头的动作键一律视为施放元素爆发（`cast_kind`，宗室、焚曜千阳等据此触发）；爆发的持续伤害、追加动作不要以 `burst` 开头（如甘雨的冰棱为 `shard_tick`）。
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
+
+命中晚于 gcsim 快照的攻击（如射击时锁定面板、飞行后命中的投射物，gcsim `QueueAttackWithSnap` 或快照延迟早于命中延迟）在适配器中调用 `ctx.freeze_stats(execution)`，锁定此后各段命中的施法者面板（参考娜维娅）。
 
 使用 [BattleContext](src/gi_simulator/battle/context.py) 的 `ready/gate`、`schedule`、`version/current`、状态和周期接口。门控已按所有者与扩展隔离；不要另建全局计时器，也不要在适配器重新计算同一伤害或重复执行战斗 Hook。
 

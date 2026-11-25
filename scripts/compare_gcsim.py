@@ -62,16 +62,28 @@ def gcsim_config(spec, duration, iterations):
                  f'{spec.get("gcsim_options", "")};')
     lines.append(spec.get('gcsim_target', 'target lvl=90 resist=0.1 radius=2 pos=0,2.4;'))
     lines.append(f'active {spec["party"][0]["key"]};')
+    # gcsim 脚本在动作开始后立即执行下一句，pick_up_crystallize 因而发生在下一动作开始时；本项目在前一动作可衔接
+    # 时（即下一动作开始的同一帧）拾取。为对齐，把拾取写在下一动作之后。
+    pickups = []
     for step in spec['rotation']:
         if step[0] == 'wait':
+            lines.extend(pickups)
+            pickups = []
             lines.append(f'wait({step[1]});')
         elif step[0] == 'pick_up_crystallize':
-            lines.append(f'pick_up_crystallize("{step[1]}");')
+            pickups.append(f'pick_up_crystallize("{step[1]}");')
         else:
             actor, *actions = step
             # 角色可在 spec 中用 gcsim_actions 覆盖动作名（例如弓角色的重击在 gcsim 中为 aim）。
             override = next((m.get('gcsim_actions', {}) for m in spec['party'] if m['key'] == actor), {})
-            lines.append(f'{actor} {", ".join(override.get(a, gcsim_action(a)) for a in actions)};')
+            names = [override.get(a, gcsim_action(a)) for a in actions]
+            if pickups:
+                lines.append(f'{actor} {names[0]};')
+                lines.extend(pickups)
+                pickups, names = [], names[1:]
+            if names:
+                lines.append(f'{actor} {", ".join(names)};')
+    lines.extend(pickups)
     return '\n'.join(lines) + '\n'
 
 
