@@ -1187,5 +1187,16 @@ def install():
         constellation_id=3301,
         energy_max=60,
         state_model='gi_simulator.skills.tartaglia.models:TartagliaState',
+        skill_casts=('skill_exit',),
         battle_adapter_loader='gi_simulator.skills.tartaglia.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thunderingpulse', identity=15509,
+        metadata=WeaponMetadata("飞雷之弦振", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.thundering_pulse.mechanics:ThunderingPulse',
+        passive_validator='gi_simulator.equipment.weapons.thundering_pulse.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.thundering_pulse.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.thundering_pulse.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.thundering_pulse.models:ThunderingPulseState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.thundering_pulse.battle:battle_adapter',
     ))

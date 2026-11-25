@@ -281,7 +281,7 @@
 
 ### 武器
 
-- [ ] 飞雷之弦振 `thunderingpulse`（达达利亚）
+- [x] 飞雷之弦振 `thunderingpulse`（达达利亚，2026-11-25）
 - [ ] 金流监督 `cashflowsupervision`（莱欧斯利）
 - [ ] 赦罪 `absolution`（克洛琳德）
 - [ ] 神乐之真意 `kagurasverity`（八重神子）

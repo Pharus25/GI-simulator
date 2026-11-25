@@ -17,6 +17,30 @@ def current_energy(character, state):
     return state.energy
 
 
+def energy_not_full(context, source, rule='emblem'):
+    """Holder's energy is below its maximum (雾切之回光、飞雷之弦振的能量巴印).
+
+    Characters without elemental energy (``energy_resource='none'``, e.g. 丝柯克) count as not full, as gcsim.
+    Unknown maximum or unsupplied current energy count as full, and are recorded as observations.
+    """
+    from gi_simulator.extensions.registry import character_registration
+    from .explanation import observe
+    try:
+        registration = character_registration(context.character.id)
+    except ValueError:
+        registration = None
+    if registration is not None and registration.energy_resource == 'none':
+        return True
+    maximum = registration.energy_max if registration is not None else None
+    if not maximum:
+        observe(source, rule, owner_id=context.character.id, reason='energy_max_unknown')
+        return False
+    if context.state.energy is None:
+        observe(source, rule, owner_id=context.character.id, reason='energy_not_provided')
+        return False
+    return current_energy(context.character, context.state) < maximum
+
+
 SKILL_CASTS = ('skill', 'skill_hold')
 
 
