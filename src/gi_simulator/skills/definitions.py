@@ -51,10 +51,15 @@ class CharacterDefinition:
         return min(15, level + party + (3 if threshold is not None and constellation >= threshold else 0))
 
     def action_level(self, request, combat):
+        """Final level of ``combat`` for the current action; a member's declared talents beat the action's own level."""
+        from gi_simulator.models.actions import TALENT_OF_COMBAT
         from . import team_normal_bonus, team_skill_bonus
         caster = request.party[request.caster_index]
         mode = request.action.level_mode
-        return self.talent_level(combat, request.action.level,
+        level = request.action.level
+        if mode == 'base' and caster.talents is not None and combat in TALENT_OF_COMBAT:
+            level = getattr(caster.talents, TALENT_OF_COMBAT[combat])
+        return self.talent_level(combat, level,
             constellation_level(caster.character, caster.constellation), mode,
             team_bonus=team_skill_bonus(request),
             normal_bonus=team_normal_bonus(request) if combat == 'combat1' and mode == 'base' else 0)

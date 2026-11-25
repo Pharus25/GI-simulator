@@ -324,3 +324,31 @@ def test_script_main_without_arguments_and_failed_validation(tmp_path, monkeypat
     assert 'actions/1' in capsys.readouterr().out
     run.unlink()
     assert run_battle.main() == 2
+
+
+SKILL_SCALED_HITS = [
+    ('skirk', ['skill', 'normal', 'normal', 'normal', 'charged_attack'], None, '极恶技·闪'),
+    ('mualani', ['skill', 'normal'], None, '鲨鲨撕咬'),
+    ('mavuika', ['skill_hold', 'normal', 'normal'], None, '驰轮车普通攻击'),
+    ('mavuika', ['burst', 'normal', 'normal'], {'mavuika': {'spirit': 100}}, '驰轮车普通攻击'),  # 未施放战技进入驰轮车
+    ('varka', ['skill', 'normal', 'normal', 'charged_attack'], None, '狂飙突进'),
+    ('alhaitham', ['skill', 'normal', 'normal', 'normal'], None, '光幕攻击'),  # 后台追加的光幕攻击
+]
+
+
+@pytest.mark.parametrize('character, actions, states, label', SKILL_SCALED_HITS)
+def test_skill_scaled_hits_use_skill_talent_whatever_issues_them(tmp_path, character, actions, states, label):
+    """普攻键位打出、或后台追加的战技倍率伤害按 ``talents.skill`` 取等级，与普攻等级无关。"""
+    def hits(name, **talents):
+        run = config_files(tmp_path / name, [{'actor': character, 'actions': actions}],
+                           party=[{'character': character, 'talents': talents}],
+                           team_options={'character_states': states} if states else None, damage_mode='expected')
+        result = simulate_battle(load_battle_config(run))
+        assert result.completed, result.error
+        found = {key: value for key, value in result.damage_by_skill.items() if label in key}
+        assert found
+        return found
+
+    reference = hits('reference', normal=10, skill=7)
+    assert hits('low_normal', normal=1, skill=7) == reference
+    assert all(hits('low_skill', normal=10, skill=6)[key] < value for key, value in reference.items())

@@ -1,5 +1,5 @@
 """Stateless action requests, effect descriptions and calculation results."""
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -79,12 +79,26 @@ class AppliedEffect(StrictModel):
         return self.source_id, self.effect_id, self.target, self.target_index
 
 
+TalentLevel = Annotated[int, Field(ge=1, le=15, strict=True)]
+TALENT_OF_COMBAT = {'combat1': 'normal', 'combat2': 'skill', 'combat3': 'burst'}
+
+
+class Talents(StrictModel):
+    """普通攻击 / 元素战技 / 元素爆发的基础天赋等级（不含命座与队伍加成）。"""
+    normal: TalentLevel = 10
+    skill: TalentLevel = 10
+    burst: TalentLevel = 10
+
+
 class PartyMember(StrictModel):
+    """``talents`` 给出时，按基础等级（``level_mode='base'``）结算的招式一律按伤害所属天赋取等级，
+    不再看动作自带的 ``level``：普攻键位打出的战技倍率（如七相一闪、鲨鲨撕咬）与后台追加动作都依此取等级。"""
     constellation: ConstellationLevel | None = None
     character: Character
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
+    talents: Talents | None = None
 
     @model_validator(mode='after')
     def check_equipment(self):

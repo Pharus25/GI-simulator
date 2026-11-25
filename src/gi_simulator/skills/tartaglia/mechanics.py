@@ -123,11 +123,13 @@ def _followup(effects, key, level, reason):
 
 
 def attack_level(request, state):
-    """普攻天赋最终等级：取最近一次普攻天赋动作的等级；尚未出手时按 10 级加诸武精通（四命断流·闪）。"""
+    """普攻天赋最终等级：取最近一次普攻天赋动作的等级；尚未出手时按队员声明的普攻等级（未声明为 10 级）
+    加诸武精通（四命断流·闪）。"""
     if state.attack_level is not None:
         return state.attack_level
     _, member = owner(request)
-    return DEFINITION.talent_level('combat1', 10, cons_of(member), 'base', normal_bonus=PASSIVE_NORMAL_LEVEL)
+    base = member.talents.normal if member.talents is not None else 10
+    return DEFINITION.talent_level('combat1', base, cons_of(member), 'base', normal_bonus=PASSIVE_NORMAL_LEVEL)
 
 
 def trigger_flash(effects, level, reason=FLASH_NAME):

@@ -8,22 +8,13 @@ from pydantic import Field, model_validator
 
 from gi_simulator.catalog.references import CharacterId
 from gi_simulator.equipment.models import EquipmentState
-from .actions import PartyMember
+from .actions import PartyMember, Talents
 from .base import StrictModel
 from .battle import BattleRequest
 from .enemy import Enemy
 from .health import HealthState
 from .registered import CharacterStates
 from .reactions import ReactionContext
-
-
-TalentLevel = Annotated[int, Field(ge=1, le=15, strict=True)]
-
-
-class Talents(StrictModel):
-    normal: TalentLevel = 10
-    skill: TalentLevel = 10
-    burst: TalentLevel = 10
 
 
 class TeamMember(PartyMember):
