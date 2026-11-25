@@ -752,9 +752,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ## P18：7.2 版本新内容（至冬，gcsim 未实现）
 
-本地 genshin-db 目前只到 7.1，上游 2026-11-05 已发布 7.2 数据。
-
-- [ ] 更新本地数据到 7.2（`python scripts/update_game_data.py --skip-enka`，默认取上游最新 main），确认已有内容的测试仍通过
+- [x] 更新本地数据到 7.2（`python scripts/update_game_data.py --skip-enka`；2026-11-25：genshin-db `8e5badd`，已有角色、武器数值无变化，测试全部通过）
 - [ ] 米提亚 `mitya`（雷，五星法器；需按本地数据自行核对）
 - [ ] 瓦列里 `valeriy`（雷，四星单手剑；需按本地数据自行核对）
 - [ ] 秘星典谕 `starsealededict`（五星法器，米提亚专武待确认）
