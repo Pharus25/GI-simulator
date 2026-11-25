@@ -11273,6 +11273,263 @@
       "blunt": true,
       "persist_hits": true,
       "provisional": false
+    },
+    "kinich.normal_attack_1": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0,
+        "normal": 30.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.normal_attack_2": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0,
+        "normal": 41.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.normal_attack_3": {
+      "duration_frames": 79.0,
+      "transition_frames": {
+        "skill": 44.0,
+        "burst": 44.0,
+        "dash": 44.0,
+        "jump": 44.0,
+        "swap": 44.0,
+        "normal": 75.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.charged_attack": {
+      "duration_frames": 87.0,
+      "transition_frames": {
+        "dash": 71.0,
+        "jump": 71.0,
+        "swap": 71.0
+      },
+      "hit_frames": [
+        71.0,
+        95.0,
+        119.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kinich.skill": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "burst": 27.0,
+        "walk": 41.0
+      },
+      "hit_frames": [],
+      "effect_frame": 9.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 9.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.skill_hold": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "burst": 27.0,
+        "walk": 41.0
+      },
+      "hit_frames": [],
+      "effect_frame": 9.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 9.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.loop_shot_1": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "skill": 33.0,
+        "burst": 35.0,
+        "dash": 26.0,
+        "jump": 32.0,
+        "walk": 50.0,
+        "swap": 38.0
+      },
+      "hit_frames": [
+        30.0,
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.loop_shot",
+      "icd_frames": 120.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.loop_shot_2": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "skill": 33.0,
+        "burst": 32.0,
+        "dash": 21.0,
+        "jump": 34.0,
+        "walk": 51.0,
+        "swap": 38.0
+      },
+      "hit_frames": [
+        31.0,
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.loop_shot",
+      "icd_frames": 120.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.cannon": {
+      "duration_frames": 100.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "burst": 59.0,
+        "dash": 67.0,
+        "jump": 67.0,
+        "walk": 71.0,
+        "swap": 100.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "effect_frame": 36.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.cannon",
+      "icd_frames": 72.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.cannon_hold": {
+      "duration_frames": 82.0,
+      "transition_frames": {
+        "normal": 41.0,
+        "burst": 41.0,
+        "dash": 49.0,
+        "jump": 49.0,
+        "walk": 53.0,
+        "swap": 82.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 18.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.cannon",
+      "icd_frames": 72.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.c6_bounce": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.cannon",
+      "icd_frames": 72.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kinich.burst": {
+      "duration_frames": 126.0,
+      "transition_frames": {
+        "normal": 125.0,
+        "dash": 124.0
+      },
+      "hit_frames": [
+        161.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 1.0,
+      "energy_frame": 5.0,
+      "energy_cost": 70.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.burst",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "kinich.dragon_breath": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "kinich.burst",
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -11545,6 +11802,14 @@
     "navia": {
       "xingqiu": 19.0,
       "yelan": 19.0
+    },
+    "kinich": {
+      "xingqiu": 17.0,
+      "yelan": 18.0
+    },
+    "kinich.blessing": {
+      "xingqiu": 26.0,
+      "yelan": 26.0
     }
   }
 }
