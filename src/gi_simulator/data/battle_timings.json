@@ -10295,6 +10295,166 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "yaemiko.normal_attack_1": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0,
+        "normal": 16.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.normal_attack_2": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0,
+        "normal": 36.0
+      },
+      "hit_frames": [
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.normal_attack_3": {
+      "duration_frames": 79.0,
+      "transition_frames": {
+        "skill": 33.0,
+        "burst": 33.0,
+        "dash": 33.0,
+        "jump": 33.0,
+        "swap": 33.0,
+        "charged": 74.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.charged_attack": {
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "charged": 95.0,
+        "dash": 46.0,
+        "jump": 47.0,
+        "swap": 94.0
+      },
+      "hit_frames": [
+        90.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.charged",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "provisional": true,
+      "persist_hits": true
+    },
+    "yaemiko.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "provisional": true,
+      "persist_hits": true
+    },
+    "yaemiko.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.normal",
+      "provisional": true,
+      "persist_hits": true
+    },
+    "yaemiko.skill": {
+      "duration_frames": 37.0,
+      "transition_frames": {
+        "charged": 36.0,
+        "burst": 36.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 240.0,
+      "cooldown_start_frame": 16.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.sakura_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yaemiko.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "yaemiko.burst": {
+      "duration_frames": 114.0,
+      "transition_frames": {
+        "normal": 112.0,
+        "skill": 113.0,
+        "dash": 103.0,
+        "jump": 104.0,
+        "swap": 101.0
+      },
+      "hit_frames": [
+        100.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1320.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 2.0,
+      "energy_cost": 90.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -10545,6 +10705,9 @@
     "clorinde.vigil": {
       "xingqiu": 10.0,
       "yelan": 5.0
+    },
+    "yaemiko": {
+      "xingqiu": 7.0
     }
   }
 }
