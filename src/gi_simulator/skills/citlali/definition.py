@@ -13,13 +13,13 @@ DEFINITION = CharacterDefinition.for_character(CITLALI, {
     'plunge_collision': DamageComponent('combat1', 'param6', 'cryo', 'attack', 'plunge'),
     'low_plunge': DamageComponent('combat1', 'param7', 'cryo', 'attack', 'plunge'),
     'high_plunge': DamageComponent('combat1', 'param8', 'cryo', 'attack', 'plunge'),
-    'skill': DamageComponent('combat2', 'param1', 'cryo', 'attack', 'skill'),
-    'frostfall': DamageComponent('combat2', 'param5', 'cryo', 'attack', 'skill'),
-    'ice_storm': DamageComponent('combat3', 'param1', 'cryo', 'attack', 'burst'),
-    'burst_skull': DamageComponent('combat3', 'param2', 'cryo', 'attack', 'burst'),
+    'skill': DamageComponent('combat2', 'param1', 'cryo', 'attack', 'skill', nightsoul=True),
+    'frostfall': DamageComponent('combat2', 'param5', 'cryo', 'attack', 'skill', nightsoul=True),
+    'ice_storm': DamageComponent('combat3', 'param1', 'cryo', 'attack', 'burst', nightsoul=True),
+    'burst_skull': DamageComponent('combat3', 'param2', 'cryo', 'attack', 'burst', nightsoul=True),
     # 四命宿灵之髑·黑星：元素精通的 1800%，不视为元素爆发伤害。
     'c4_skull': DamageComponent(None, None, 'cryo', 'elemental_mastery', None,
-                                fixed_multiplier=1800, name='宿灵之髑·黑星'),
+                                fixed_multiplier=1800, name='宿灵之髑·黑星', nightsoul=True),
 }, talent_upgrades={'combat2': 3, 'combat3': 5}, extra_parameters={
     'shield_em_ratio': ('combat2', 'param2'),
     'shield_flat': ('combat2', 'param3'),

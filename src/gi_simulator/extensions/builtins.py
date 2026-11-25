@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1290,4 +1290,16 @@ def install():
         input_model='gi_simulator.skills.chasca.models:ChascaInputs',
         battle_adapter_loader='gi_simulator.skills.chasca.battle:battle_adapter',
         skill_casts=('skill_exit',),
+    ))
+    register_character(CharacterRegistration.for_character(
+        ORORON,
+        action_loader='gi_simulator.skills.ororon.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.ororon.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.ororon.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.ororon.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.ororon.definition:MECHANISMS',
+        constellation_id=10501,
+        energy_max=60,
+        state_model='gi_simulator.skills.ororon.models:OroronState',
+        battle_adapter_loader='gi_simulator.skills.ororon.battle:battle_adapter',
     ))

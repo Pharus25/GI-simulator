@@ -14,8 +14,8 @@ DEFINITION = CharacterDefinition.for_character(MUALANI, {
     'low_plunge': DamageComponent('combat1', 'param7', 'hydro', 'attack', 'plunge'),
     'high_plunge': DamageComponent('combat1', 'param8', 'hydro', 'attack', 'plunge'),
     # 鲨鲨撕咬：倍率来自战技，伤害视为普通攻击伤害。
-    'shark_bite': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'normal'),
-    'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst'),
+    'shark_bite': DamageComponent('combat2', 'param1', 'hydro', 'hp', 'normal', nightsoul=True),
+    'burst': DamageComponent('combat3', 'param1', 'hydro', 'hp', 'burst', nightsoul=True),
 }, talent_upgrades={'combat2': 3, 'combat3': 5}, extra_parameters={
     'momentum_bonus': ('combat2', 'param2'),
     'surging_bonus': ('combat2', 'param3'),

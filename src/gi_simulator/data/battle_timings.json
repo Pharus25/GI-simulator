@@ -10800,6 +10800,206 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "ororon.normal_attack_1": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "normal": 24.0,
+        "charged": 19.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.normal_attack_2": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "charged": 19.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.normal_attack_3": {
+      "duration_frames": 70.0,
+      "transition_frames": {
+        "walk": 61.0,
+        "charged": 20.0,
+        "skill": 20.0,
+        "burst": 20.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.aimed_shot": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.charged_attack": {
+      "duration_frames": 85.0,
+      "transition_frames": {
+        "dash": 84.0,
+        "jump": 84.0
+      },
+      "hit_frames": [
+        94.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "ororon.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "ororon.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "ororon.skill": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "charged": 30.0,
+        "burst": 30.0,
+        "jump": 30.0,
+        "walk": 30.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 14.0,
+      "particle_count": 3.0,
+      "particle_frame": 41.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.burst": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "dash": 59.0,
+        "jump": 60.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 22.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.soundwave": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "ororon.soundwave",
+      "icd_frames": 180.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.hypersense": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "ororon.c6_hypersense": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -10918,6 +11118,10 @@
     "chevreuse.heal": [
       138,
       120
+    ],
+    "ororon.oculus": [
+      60,
+      60
     ]
   },
   "coordinated_delays": {
@@ -11061,6 +11265,9 @@
     "chasca.blessing": {
       "xingqiu": 5.0,
       "yelan": 0.0
+    },
+    "ororon": {
+      "xingqiu": 14.0
     }
   }
 }

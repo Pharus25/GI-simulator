@@ -298,6 +298,7 @@ register_equipment(EquipmentRegistration(
 | 外部战斗事件 | `on_event`，按事件类型和来源判断 |
 | 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
 | 消耗夜魂值 | 角色每次消耗夜魂值都发出 `NightsoulConsumeEvent(source_id, amount)`：动作规则放进 `emitted_events`，按帧适配器的持续消耗用 `ctx.run_effects(ActionEffects(emitted_events=[...]), name)`；玛薇卡的战意、黑曜秘典四件套据此触发 |
+| 具有夜魂性质的伤害 | 分量声明 `DamageComponent(..., nightsoul=True)`，`DEFINITION.damage()` 写入 `Skill.nightsoul`；监听方从 `on_party_damage` 的 `event.skill.nightsoul` 判断（如欧洛伦突破一），不按角色 ID 判断 |
 | 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
 | 独立反应伤害 | `prepare_reaction_damage` / `on_reaction_damage`，参见反应文档 |
 
