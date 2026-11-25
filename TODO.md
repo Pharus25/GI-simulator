@@ -284,7 +284,7 @@
 - [x] 飞雷之弦振 `thunderingpulse`（达达利亚，2026-11-25）
 - [x] 金流监督 `cashflowsupervision`（莱欧斯利，2026-11-25）
 - [x] 赦罪 `absolution`（克洛琳德，2026-11-25）
-- [ ] 神乐之真意 `kagurasverity`（八重神子）
+- [x] 神乐之真意 `kagurasverity`（八重神子，2026-11-25）
 
 ### 圣遗物
 

@@ -1220,3 +1220,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.absolution.models:AbsolutionState',
         battle_adapter_loader='gi_simulator.equipment.weapons.absolution.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='kagurasverity', identity=14509,
+        metadata=WeaponMetadata("神乐之真意", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.kaguras_verity.mechanics:KagurasVerity',
+        passive_validator='gi_simulator.equipment.weapons.kaguras_verity.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.kaguras_verity.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.kaguras_verity.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.kaguras_verity.models:KagurasVerityState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.kaguras_verity.battle:battle_adapter',
+    ))
