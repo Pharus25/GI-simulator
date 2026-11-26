@@ -372,7 +372,7 @@ def test_wait_only_combo_conflict_reports_without_crashing():
 
 def test_named_profile_and_swap_cancellation():
     r=BattleRequest(party=[dict(character='escoffier'),dict(character='furina')],profile='custom',
-        timing_profiles={'custom':{'escoffier.normal_attack_3':ActionTiming(duration_frames=50,hit_frames=[5,40],transition_frames={'swap':10})}},
+        timing_profiles={'custom':{'escoffier.normal_attack_3':ActionTiming(duration_frames=50,hit_frames=[5,40],transition_frames={'swap':10},persist_hits=False)}},
         rotations=[Rotation(steps=[ActionCommand(action='normal_attack_3'),Swap(actor='furina'),Wait(frames=50)])])
     out=simulate_battle(r);assert out.completed,out.error
     assert len(hits(out))==1
@@ -414,4 +414,15 @@ def test_skirk_cancelled_attacks_keep_queued_hits():
     dash=next(e.frame for e in out.logs if e.kind=='action_start' and e.details['action']=='dash')
     charged=[e.frame for e in out.logs if e.kind=='damage' and e.details['action']=='flash_charged_attack']
     assert len(charged)==3 and min(charged)>dash
+    assert not any(e.kind=='action_cancel' for e in out.logs)
+
+
+def test_attack_speed_cancel_keeps_queued_normal_hits():
+    """gcsim 攻速只缩短取消帧（frames.AtkSpdAdjust），命中已在出手时排入：行秋五段 30% 攻速闪避点 32 帧早于次段 39 帧。"""
+    r=BattleRequest(party=[dict(character='xingqiu')],attack_speed={'xingqiu':.3},
+        rotations=[Rotation(steps=[ActionCommand(action='normal_attack_5'),ActionCommand(action='dash'),Wait(frames=60)])])
+    out=simulate_battle(r);assert out.completed,out.error
+    dash=next(e.frame for e in out.logs if e.kind=='action_start' and e.details['action']=='dash')
+    normal=[e.frame for e in out.logs if e.kind=='damage' and e.details['action']=='normal_attack_5']
+    assert dash==32 and normal==[18,39]
     assert not any(e.kind=='action_cancel' for e in out.logs)

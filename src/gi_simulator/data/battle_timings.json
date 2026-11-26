@@ -16,7 +16,7 @@
         7.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "escoffier.normal_attack_2": {
@@ -33,7 +33,7 @@
         16.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "escoffier.normal_attack_3": {
@@ -51,7 +51,7 @@
         40.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "furina.normal_attack_1": {
@@ -68,7 +68,7 @@
         15.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "furina.normal_attack_2": {
@@ -85,7 +85,7 @@
         12.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "furina.normal_attack_3": {
@@ -103,7 +103,7 @@
         21.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "furina.normal_attack_4": {
@@ -120,7 +120,7 @@
         27.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "skirk.normal_attack_1": {
@@ -509,7 +509,7 @@
         20.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": false
     },
@@ -563,7 +563,7 @@
         33.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": false
     },
@@ -701,7 +701,7 @@
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vodyanitsa.normal_attack_2": {
@@ -716,7 +716,7 @@
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vodyanitsa.normal_attack_3": {
@@ -731,7 +731,7 @@
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vodyanitsa.normal_attack_4": {
@@ -746,7 +746,7 @@
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vodyanitsa.charged_attack": {
@@ -758,7 +758,7 @@
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": true
     },
@@ -1112,7 +1112,7 @@
         14.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.normal_attack_2": {
@@ -1129,7 +1129,7 @@
         17.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.normal_attack_3": {
@@ -1146,7 +1146,7 @@
         19.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.normal_attack_4": {
@@ -1164,7 +1164,7 @@
         18.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.normal_attack_5": {
@@ -1180,7 +1180,7 @@
         26.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.charged_attack": {
@@ -1197,7 +1197,7 @@
         25.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "shenhe.plunge_collision": {
@@ -1759,7 +1759,7 @@
         10.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.normal_attack_2": {
@@ -1776,7 +1776,7 @@
         13.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.normal_attack_3": {
@@ -1794,7 +1794,7 @@
         19.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.normal_attack_4": {
@@ -1811,7 +1811,7 @@
         17.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.normal_attack_5": {
@@ -1828,7 +1828,7 @@
         39.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.charged_attack": {
@@ -1846,7 +1846,7 @@
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "xingqiu.plunge_collision": {
@@ -1951,7 +1951,7 @@
         13.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.normal_attack_2": {
@@ -1967,7 +1967,7 @@
         11.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.normal_attack_3": {
@@ -1985,7 +1985,7 @@
         25.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.normal_attack_4": {
@@ -2002,7 +2002,7 @@
         15.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.normal_attack_5": {
@@ -2020,7 +2020,7 @@
         27.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.charged_attack": {
@@ -2038,7 +2038,7 @@
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "kaedeharakazuha.plunge_collision": {
@@ -2185,7 +2185,7 @@
         9.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.normal_attack_2": {
@@ -2203,7 +2203,7 @@
         9.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.normal_attack_3": {
@@ -2221,7 +2221,7 @@
         31.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.normal_attack_4": {
@@ -2239,7 +2239,7 @@
         15.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.normal_attack_5": {
@@ -2256,7 +2256,7 @@
         15.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.charged_attack": {
@@ -2273,7 +2273,7 @@
         30.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "odette.plunge_collision": {
@@ -2407,7 +2407,7 @@
         24.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sandrone.normal_attack_2": {
@@ -2424,7 +2424,7 @@
         25.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sandrone.normal_attack_3": {
@@ -2441,7 +2441,7 @@
         49.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sandrone.charged_attack": {
@@ -2544,7 +2544,7 @@
         14.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.normal_attack_2": {
@@ -2561,7 +2561,7 @@
         14.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.normal_attack_3": {
@@ -2579,7 +2579,7 @@
         24.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.normal_attack_4": {
@@ -2596,7 +2596,7 @@
         16.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.normal_attack_5": {
@@ -2613,7 +2613,7 @@
         18.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.normal_attack_6": {
@@ -2630,7 +2630,7 @@
         22.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.charged_attack": {
@@ -2647,7 +2647,7 @@
         20.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": true
     },
     "vesna.plunge_collision": {
@@ -2782,7 +2782,7 @@
         19.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.normal_attack_2": {
@@ -2801,7 +2801,7 @@
         28.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.normal_attack_3": {
@@ -2820,7 +2820,7 @@
         43.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.normal_attack_4": {
@@ -2839,7 +2839,7 @@
         24.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.normal_attack_5": {
@@ -2858,7 +2858,7 @@
         45.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.charged_attack": {
@@ -2876,7 +2876,7 @@
         41.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.azure_devour": {
@@ -2897,7 +2897,7 @@
         60.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "varka.plunge_collision": {
@@ -3012,7 +3012,7 @@
         17.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sucrose.normal_attack_2": {
@@ -3030,7 +3030,7 @@
         18.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sucrose.normal_attack_3": {
@@ -3048,7 +3048,7 @@
         28.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sucrose.normal_attack_4": {
@@ -3066,7 +3066,7 @@
         28.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "provisional": false
     },
     "sucrose.charged_attack": {
@@ -3084,7 +3084,7 @@
         54.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": false
     },
@@ -3112,7 +3112,7 @@
         45.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": false
     },
@@ -3130,7 +3130,7 @@
         46.0
       ],
       "effect_frame": 0.0,
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_frames": 0.0,
       "provisional": false
     },
@@ -3203,7 +3203,7 @@
       "hit_frames": [
         8.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3220,7 +3220,7 @@
       "hit_frames": [
         10.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3237,7 +3237,7 @@
       "hit_frames": [
         16.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3256,7 +3256,7 @@
         15.0,
         22.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3272,7 +3272,7 @@
       "hit_frames": [
         27.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_group": "kamisatoayaka.normal_attack_5",
       "icd_frames": 30.0,
       "icd_sequence": [
@@ -3295,7 +3295,7 @@
         33.0,
         39.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_group": "kamisatoayaka.charged_attack",
       "icd_frames": 30.0,
       "icd_sequence": [
@@ -3585,7 +3585,7 @@
       "hit_frames": [
         12.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3601,7 +3601,7 @@
       "hit_frames": [
         8.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3619,7 +3619,7 @@
         11.0,
         18.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3639,7 +3639,7 @@
         24.0,
         29.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3655,7 +3655,7 @@
       "hit_frames": [
         21.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3671,7 +3671,7 @@
       "hit_frames": [
         24.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_group": "xiangling.charged_attack",
       "icd_frames": 30.0,
       "icd_sequence": [
@@ -3793,7 +3793,7 @@
       "hit_frames": [
         13.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3810,7 +3810,7 @@
       "hit_frames": [
         9.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3827,7 +3827,7 @@
       "hit_frames": [
         13.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3844,7 +3844,7 @@
       "hit_frames": [
         25.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3860,7 +3860,7 @@
       "hit_frames": [
         24.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "effect_frame": 0.0,
       "provisional": false
     },
@@ -3877,7 +3877,7 @@
         10.0,
         21.0
       ],
-      "persist_hits": false,
+      "persist_hits": true,
       "icd_group": "normal",
       "effect_frame": 0.0,
       "provisional": false
