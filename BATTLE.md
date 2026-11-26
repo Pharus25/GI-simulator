@@ -16,11 +16,20 @@
 
 `seed` 默认 0。`damage_mode` 可选 `sampled`（默认，按暴击抽样结果记伤害）或 `expected`（每段按期望伤害入账，示例配置使用此模式），说明见[运行和结算顺序](#运行和结算顺序)。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
 
+### 开场面板
+
+结果的 `panels` 以角色 ID 为键，保存首个动作前各角色的面板：`hp`、`attack`、`defense`、`elemental_mastery`、`energy_recharge`、`crit_rate`、`crit_damage`，本元素伤害加成（如 `cryo_damage_bonus`）总是列出，其他元素、`physical_damage_bonus` 与 `healing_bonus` 只在非零时列出。口径与游戏属性界面相同：角色、武器、圣遗物主副词条，加上此时已生效的元素共鸣、套装与武器被动；战斗中获得的 Buff 不计入。百分比以小数保存（`0.5` 即 50%）。运行脚本在汇总前按每人一行打印，Python 中可调用 `result.format_panels()`。
+
+```text
+开场面板（含元素共鸣与开场时生效的被动）：
+  丝柯克：生命 20302  攻击 2235  防御 806  精通 0  充能 100.0%  暴击 60.1%  暴伤 229.9%  冰伤 61.6%
+```
+
 ### 只看攻击与本击 Buff
 
 在运行配置中添加 `"log_mode": "attacks"` 和 `"text": "../.cache/battle/attacks.txt"`。示例配置已启用；旧配置不会自动改成精简模式。JSON 的 `logs` 中每条记录对应一次实际对敌伤害，包含零伤害、后台攻击、感电/燃烧、草原核及月/星反应；未命中、取消、无伤害施放、治疗和附着变化不单独列出。错误仍保存在结果顶层。
 
-Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(request)`，再调用 `print(result.format_attacks())`。格式化只读取已保存的数据，不调用技能或消耗次数。`full` 模式同样可用此方法获得攻击视图；`none` 模式返回空字符串，文本文件仅有换行。控制台运行脚本仍只打印原有汇总。
+Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(request)`，再调用 `print(result.format_attacks())`。格式化只读取已保存的数据，不调用技能或消耗次数。`full` 模式同样可用此方法获得攻击视图；`none` 模式返回空字符串，文本文件仅有换行。控制台运行脚本打印开场面板和原有汇总。
 
 伤害记录的 `details.buff_usages` 保存名称、来源、受益角色、实际参与字段和值；普通伤害结果为 `DamageResult.buff_usages`，反应伤害保存在各 `ReactionContribution.buff_usages`。数值沿用结果单位（例如 `0.2`），文本显示百分数（`+20%`）。来源缺失显示“外部输入”；旧结果没有快照显示“Buff 明细未记录”，新结果没有适用增益显示“无”。角色名随结果的 `character_names` 保存，JSON 往返后仍可直接阅读。
 

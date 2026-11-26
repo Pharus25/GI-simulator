@@ -446,3 +446,25 @@ def format_trace(entries, *, include_details: bool = False) -> str:
         if details:
             lines.append('  ' + json.dumps(names.display(details), ensure_ascii=False, default=str))
     return '\n'.join(lines)
+
+
+_PANEL_FLAT = (('hp', '生命'), ('attack', '攻击'), ('defense', '防御'), ('elemental_mastery', '精通'))
+_PANEL_PERCENT = (('energy_recharge', '充能'), ('crit_rate', '暴击'), ('crit_damage', '暴伤'))
+
+
+def format_panels(panels, names=None):
+    """开场面板：每名角色一行，固定值取整，百分比保留一位小数。"""
+    names = names or {}
+    lines = ['开场面板（含元素共鸣与开场时生效的被动）：']
+    for owner, panel in panels.items():
+        parts = [f'{label} {panel[key]:.0f}' for key, label in _PANEL_FLAT]
+        parts += [f'{label} {panel[key] * 100:.1f}%' for key, label in _PANEL_PERCENT]
+        for key, value in panel.items():
+            if key.endswith('_damage_bonus'):
+                element = key.removesuffix('_damage_bonus')
+                label = '物理伤' if element == 'physical' else f'{ELEMENT_LABELS.get(element, element)}伤'
+                parts.append(f'{label} {value * 100:.1f}%')
+        if 'healing_bonus' in panel:
+            parts.append(f'治疗加成 {panel["healing_bonus"] * 100:.1f}%')
+        lines.append(f'  {names.get(owner, owner)}：' + '  '.join(parts))
+    return '\n'.join(lines)

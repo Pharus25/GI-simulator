@@ -362,3 +362,17 @@ def test_skill_scaled_hits_use_skill_talent_whatever_issues_them(tmp_path, chara
     reference = hits('reference', normal=10, skill=7)
     assert hits('low_normal', normal=1, skill=7) == reference
     assert all(hits('low_skill', normal=10, skill=6)[key] < value for key, value in reference.items())
+
+
+def test_start_panels_saved_printed_and_roundtrip(tmp_path, capsys):
+    run = config_files(tmp_path, output='result.json', party=[
+        {'character': 'escoffier', 'buffs': [{'name': 'test', 'crit_rate': 20}]}])
+    result = run_battle_config(run)
+    panel = result.panels[10000112]
+    # 基础暴击 5% + 突破 19.2% + 外部 20%；本元素伤害加成总是列出。
+    assert panel['crit_rate'] == pytest.approx(.442)
+    assert panel['cryo_damage_bonus'] == 0
+    assert {'hp', 'attack', 'defense', 'elemental_mastery', 'energy_recharge', 'crit_damage'} <= panel.keys()
+    assert '爱可菲：生命' in capsys.readouterr().out
+    saved = BattleResult.model_validate_json((run.parent / 'result.json').read_text(encoding='utf-8'))
+    assert saved.panels == result.panels

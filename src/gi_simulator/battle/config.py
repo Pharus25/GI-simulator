@@ -140,6 +140,7 @@ def run_battle_config(path: str | Path) -> BattleResult:
             if destination is not None:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(content, encoding=encoding)
+        print(result.format_panels())
         mode = ' (expected)' if result.damage_mode == 'expected' else ''
         print(f'completed={result.completed} damage={result.total_damage:.2f}{mode} DPS={result.dps:.2f}')
     if not result.completed:

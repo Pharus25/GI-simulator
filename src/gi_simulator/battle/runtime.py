@@ -99,6 +99,10 @@ class Battle:
         from .attack_energy import AttackEnergy
         self.nightsoul=NightsoulBurst(self)
         self.attack_energy=AttackEnergy(self)
+        from gi_simulator.engine.member_stats import member_panel
+        # 在副本上读取，避免面板查询创建的状态槽影响战斗。
+        world=self.world.model_copy(deep=True)
+        self.result.panels={m.character.id:member_panel(world,i) for i,m in enumerate(world.party)}
 
     def assume(self,message):
         if message not in self.result.assumptions: self.result.assumptions.append(message)

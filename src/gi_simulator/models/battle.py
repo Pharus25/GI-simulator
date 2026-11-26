@@ -257,6 +257,8 @@ class BattleResult(StrictModel):
     rotations: list[dict[str, Any]] = Field(default_factory=list)
     logs: list[BattleLog] = Field(default_factory=list)
     character_names: dict[int, str] = Field(default_factory=dict)
+    # 开场面板：首个动作前的属性（含元素共鸣与此时生效的被动），百分比以小数表示。
+    panels: dict[int, dict[str, float]] = Field(default_factory=dict)
     assumptions: list[str] = Field(default_factory=list)
     reaction_outputs: list[dict[str, Any]] = Field(default_factory=list)
     final_state: dict[str, Any] = Field(default_factory=dict)
@@ -267,3 +269,8 @@ class BattleResult(StrictModel):
         """Render stored hit snapshots only; never re-evaluate combat state."""
         from gi_simulator.engine.action_log import format_attacks
         return format_attacks(self.logs, self.character_names)
+
+    def format_panels(self) -> str:
+        """每名角色一行的开场面板文本。"""
+        from gi_simulator.engine.action_log import format_panels
+        return format_panels(self.panels, self.character_names)
