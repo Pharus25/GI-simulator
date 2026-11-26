@@ -404,3 +404,14 @@ def test_battle_swap_cooldown_waits_sixty_frames():
     swaps = [e.frame for e in out.logs if e.kind == 'swap']
     waits = [e for e in out.logs if e.kind == 'swap_wait']
     assert len(swaps) == 2 and waits and swaps[1] - swaps[0] == 60 + 12
+
+
+def test_skirk_cancelled_attacks_keep_queued_hits():
+    """gcsim 在出手时排入命中，闪避取消后七相一闪重击三段仍结算（取消点 27 帧早于首段 28 帧）。"""
+    r=BattleRequest(party=[dict(character='skirk')],rotations=[Rotation(steps=[ActionCommand(action='skill'),
+        ActionCommand(action='charged_attack'),ActionCommand(action='dash'),Wait(frames=60)])])
+    out=simulate_battle(r);assert out.completed,out.error
+    dash=next(e.frame for e in out.logs if e.kind=='action_start' and e.details['action']=='dash')
+    charged=[e.frame for e in out.logs if e.kind=='damage' and e.details['action']=='flash_charged_attack']
+    assert len(charged)==3 and min(charged)>dash
+    assert not any(e.kind=='action_cancel' for e in out.logs)
