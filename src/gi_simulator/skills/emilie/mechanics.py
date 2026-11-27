@@ -164,7 +164,7 @@ def apply_trace(request, state, member, effects):
 
 
 def on_event(request, event, effects):
-    if isinstance(event, ReactionEvent) and event.reaction == Reaction.BURNING:
+    if isinstance(event, ReactionEvent) and event.reaction == Reaction.BURNING and not event.ongoing:
         c1_scent(request, effects, '触发燃烧')
 
 

@@ -105,6 +105,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `bloom_core_lifetime(request, owner) -> int | None`：绽放（含月绽放的核心）改为生成丰穰之核时返回其寿命帧数（全队取最短）。丰穰之核不能触发超绽放与烈绽放，伤害请求带 `variant='bountiful'`（如妮露突破一）。
 - `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。
+- 燃烧已在进行中（命中前仍有燃烧与燃料）时再次触发的燃烧，以及燃烧自身的火元素附着，产生的 `ReactionEvent` 带 `ongoing=True`。gcsim 只在燃烧开始时发出 OnBurning，需要「触发燃烧」语义的效果（如山王长牙、艾梅莉埃一命）忽略这类事件。
 - 每段命中的 `HitContext.enemy_auras` 记录本次附着后的敌人状态（元素名及 `frozen`/`quicken`/`burning`）；按帧战斗自动填写，显式接口由调用方提供，`None` 表示未知。装备通过 `EquipmentEffect.hit_buffs()` 读取它提供命中级增益（如冰风迷途的勇士）。
 - 直接月/星伤害（`Skill.reaction_damage`）的基础伤害同样乘以命中阶段的 `HitResolution.talent_multiplier`（如奥黛塔突破四）。
 

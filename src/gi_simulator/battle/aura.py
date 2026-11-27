@@ -159,7 +159,7 @@ class ElementalSystem:
                        for s in collect_party_values(b.world, 'statuses'))
         b.external(ReactionEvent(source_id=owner, reaction=occurrence.reaction,
             elements=event_elements(occurrence.reaction, occurrence.aura_element),
-            nightsoul_blessing=blessing), assumed=False)
+            nightsoul_blessing=blessing, ongoing=occurrence.ongoing), assumed=False)
         b.log('reaction', owner, reaction=occurrence.reaction.value, hit=hit, element=element,
               aura_element=occurrence.aura_element, consumed=occurrence.consumed,
               reaction_multiplier=reaction_multiplier, contributors=sorted(occurrence.contributors),

@@ -13,6 +13,8 @@ class Occurrence:
     aura_element: str
     consumed: float = 0.
     contributors: set[int] = field(default_factory=set)
+    # 燃烧已在进行中（命中前仍有燃烧与燃料）：gcsim 不发出 OnBurning。
+    ongoing: bool = False
 
 
 class Aura:
@@ -205,7 +207,9 @@ class Aura:
                 sources.update(self.sources(other))
                 used = max(used, self.consume(other, remaining * factor))
                 self.burning_fuel = max(0, self.burning_fuel - remaining * factor)
-            events.append(Occurrence(reaction, 'dendro' if aura_key == 'quicken' else aura_element, used, sources))
+            ongoing = base == R.BURNING and self.burning > EPSILON and self.burning_fuel > EPSILON
+            events.append(Occurrence(reaction, 'dendro' if aura_key == 'quicken' else aura_element, used, sources,
+                                     ongoing))
             reacted = True
             if aura_key == 'frozen' and element == 'electro':
                 remaining = 0

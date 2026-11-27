@@ -1352,3 +1352,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.verdict.models:VerdictState',
         battle_adapter_loader='gi_simulator.equipment.weapons.verdict.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fangofthemountainking', identity=12513,
+        metadata=WeaponMetadata("山王长牙", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.fangofthemountainking.mechanics:Fangofthemountainking',
+        passive_validator='gi_simulator.equipment.weapons.fangofthemountainking.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fangofthemountainking.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fangofthemountainking.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fangofthemountainking.models:FangOfTheMountainKingState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fangofthemountainking.battle:battle_adapter',
+    ))
