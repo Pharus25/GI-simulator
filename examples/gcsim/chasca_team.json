@@ -1,0 +1,16 @@
+{"name": "chasca nightsoul", "party": [
+ {"key": "chasca", "cons": 0, "weapon": ["astralvulturescrimsonplumage", 1], "sets": {"obsidiancodex": 4},
+  "main": {"sands": "attack_percent", "goblet": "anemo_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 20, "crit_damage": 40}, "gcsim_actions": {"charged_attack": "aim"}},
+ {"key": "ororon", "cons": 0, "weapon": ["thestringless", 5], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "energy_recharge", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"energy_recharge": 30, "crit_damage": 30}, "gcsim_actions": {"charged_attack": "aim"}},
+ {"key": "citlali", "cons": 0, "weapon": ["starcallerswatch", 1], "sets": {"scrolloftheheroofcindercity": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+  "subs": {"elemental_mastery": 80, "energy_recharge": 30}},
+ {"key": "bennett", "cons": 6, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+  "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+  "subs": {"energy_recharge": 30, "hp_percent": 20}}],
+ "rotation": [["citlali", "skill"], ["bennett", "burst", "skill"], ["ororon", "skill", "burst"],
+              ["chasca", "skill", "charged_attack", "charged_attack", "charged_attack", "burst"],
+              ["wait", 120]]}

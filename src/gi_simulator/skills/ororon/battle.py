@@ -13,12 +13,12 @@ def _cons(ctx):
 
 
 def configure_period(ctx, execution, effect, period):
-    """超音灵眼自施放起每 60 帧（四命 45 帧）攻击一次，9 秒到期当帧不再攻击。"""
+    """超音灵眼自施放起每 60 帧（四命 45 帧）攻击一次；gcsim 的灵眼状态在到期帧仍有效，9 秒到期当帧仍攻击（共 9 次，四命 12 次）。"""
     if effect.effect_id != 'ororon.oculus':
         return
     interval = C4_OCULUS_INTERVAL if _cons(ctx) >= 4 else OCULUS_INTERVAL
     period.first = period.interval = interval
-    period.count = -(-OCULUS_FRAMES // interval) - 1
+    period.count = OCULUS_FRAMES // interval
 
 
 def followup_delay(ctx, followup, ordinal):

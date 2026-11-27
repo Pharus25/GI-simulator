@@ -130,6 +130,16 @@ def summon_itzpapa(request, effects, index, member, state, level):
     state_event(effects, 'blessing', 'refresh', duration)
     gain_points(state, effects, DEFINITION.named_parameter('skill_nightsoul', level), cons, 'itzpapa',
                 '施放战技获得夜魂值')
+    if not state.defer_shield:
+        raise_shield(request, effects, index, state, level)
+    if cons >= 1:
+        state.stellar_blades = C1_BLADES
+        record_rule('c1_blades', True, '施放战技刷新星刃', blades=state.stellar_blades)
+
+
+def raise_shield(request, effects, index, state, level):
+    """展开白曜护盾；按帧战斗在战技第 37 帧单独调用（gcsim addShield），其余模式随伊兹帕帕一同展开。"""
+    duration = DEFINITION.named_parameter('itzpapa_duration', level)
     state.shield_active = True
     state.shield_absorption = (DEFINITION.named_parameter('shield_em_ratio', level) * mastery(request, index)
                                + DEFINITION.named_parameter('shield_flat', level))
@@ -137,9 +147,6 @@ def summon_itzpapa(request, effects, index, member, state, level):
     state_event(effects, 'shield', 'refresh', duration)
     effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=request.party[request.active_index].character.id,
                                               absorption=state.shield_absorption, duration=duration))
-    if cons >= 1:
-        state.stellar_blades = C1_BLADES
-        record_rule('c1_blades', True, '施放战技刷新星刃', blades=state.stellar_blades)
 
 
 # ---- 反应与夜魂迸发 ---------------------------------------------------------------------

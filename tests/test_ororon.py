@@ -225,7 +225,7 @@ def starts(result, action, actor=ID):
             and log.details.get('action') == action]
 
 
-@pytest.mark.parametrize('cons, interval, count', [(0, 60, 8), (4, 45, 11)])
+@pytest.mark.parametrize('cons, interval, count', [(0, 60, 9), (4, 45, 12)])
 def test_battle_oculus_ticks(cons, interval, count):
     result = battle([ActionCommand(action='burst'), Wait(frames=600)], cons=cons)
     assert result.completed, result.error

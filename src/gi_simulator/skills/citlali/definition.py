@@ -85,6 +85,7 @@ BLADE_DAMAGE_TYPES = ('normal', 'charged', 'plunge', 'skill', 'burst')
 OPAL_DRAIN_INTERVAL_FRAMES = 6
 FROSTFALL_INTERVAL_FRAMES = 59
 C4_SKULL_DELAY_FRAMES = 57
+SHIELD_FRAME = 37  # gcsim：战技开始后第 37 帧展开白曜护盾（黑曜星魔第 20 帧命中，伊兹帕帕第 18 帧召唤）
 BURST_SKULL_DELAY_FRAMES = (87, 117)
 
 

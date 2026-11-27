@@ -32,6 +32,8 @@ class CitlaliState(OwnedCharacterState):
     c1_ready: bool = Field(default=True, strict=True)
     c4_ready: bool = Field(default=True, strict=True)
     c6_stacks: float = Field(default=0, ge=0, le=C6_MAX_STACKS, allow_inf_nan=False)
+    # 按帧战斗置位：白曜护盾不随伊兹帕帕展开，由适配器在战技第 37 帧单独展开。
+    defer_shield: bool = Field(default=False, strict=True)
 
     @model_validator(mode='after')
     def opal_needs_blessing(self):

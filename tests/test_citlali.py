@@ -371,3 +371,12 @@ def test_battle_nightsoul_burst_starts_opal_fire_earlier():
     storm = frames_of(out, '诸曜饬令 · 冰风暴伤害')[0]
     ticks = frames_of(out, '霜昼黑星 · 霜陨风暴伤害')
     assert ticks[0] == storm + 59 and ticks[0] < skull
+
+
+def test_battle_shield_raised_after_obsidian_hit():
+    # gcsim：黑曜星魔第 20 帧命中，白曜护盾第 37 帧展开，持续 20 秒。
+    out = battle(0, [act('skill'), Wait(frames=1300)])
+    assert out.completed, out.error
+    shields = [e.frame for e in out.logs if e.kind == 'reaction_event' and e.details['event'].get('kind') == 'shield']
+    assert frames_of(out, '霜昼黑星 · 黑曜星魔伤害') == [20] and shields == [37]
+    assert [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'citlali.shield'] == [37 + 1200]

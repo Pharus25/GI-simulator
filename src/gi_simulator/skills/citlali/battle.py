@@ -2,9 +2,10 @@
 import math
 
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.models.actions import ActionEffects
 from .definition import (DEFINITION, OPAL_DRAIN_INTERVAL_FRAMES, FROSTFALL_INTERVAL_FRAMES,
-                         C4_SKULL_DELAY_FRAMES, BURST_SKULL_DELAY_FRAMES)
-from .mechanics import cons_of, drain_points, expire_in_place, EXPIRY_KEYS
+                         C4_SKULL_DELAY_FRAMES, BURST_SKULL_DELAY_FRAMES, SHIELD_FRAME)
+from .mechanics import cons_of, drain_points, expire_in_place, owner, raise_shield, EXPIRY_KEYS
 
 
 def start_opal_fire(ctx):
@@ -23,7 +24,6 @@ def start_opal_fire(ctx):
         drain_points(ctx.state, amount, cons_of(ctx.member))
         used = before - ctx.state.nightsoul
         if used > 0:
-            from gi_simulator.models.actions import ActionEffects
             from gi_simulator.models.events import NightsoulConsumeEvent
             ctx.run_effects(ActionEffects(emitted_events=[NightsoulConsumeEvent(source_id=ctx.owner, amount=used)]),
                             '夜魂值消耗')
@@ -67,6 +67,24 @@ def followup_delay(ctx, followup, ordinal):
     return None
 
 
+def initialize(ctx, supplied):
+    if ctx.state is not None:
+        ctx.state.defer_shield = True
+
+
+def sample_cast(ctx, execution):
+    """gcsim 在战技第 37 帧才展开白曜护盾，晚于黑曜星魔的命中（第 20 帧）；按此时的元素精通计算吸收量。"""
+    if execution.actor != ctx.owner or execution.background or getattr(execution.action, 'key', '') != 'skill':
+        return
+
+    def shield():
+        effects = ActionEffects()
+        index, _ = owner(ctx.world)
+        raise_shield(ctx.world, effects, index, ctx.state, ctx.state.skill_level)
+        ctx.run_effects(effects, '白曜护盾')
+    ctx.schedule(execution.start + SHIELD_FRAME, shield)
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=3, state_event=state_event, expire_state=expire_state,
-                         followup_delay=followup_delay)
+    return BattleAdapter(normal_count=3, initialize=initialize, sample_cast=sample_cast, state_event=state_event,
+                         expire_state=expire_state, followup_delay=followup_delay)
