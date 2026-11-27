@@ -1362,3 +1362,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.fangofthemountainking.models:FangOfTheMountainKingState',
         battle_adapter_loader='gi_simulator.equipment.weapons.fangofthemountainking.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='lumidouceelegy', identity=13513,
+        metadata=WeaponMetadata("柔灯挽歌", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.lumidouceelegy.mechanics:Lumidouceelegy',
+        passive_validator='gi_simulator.equipment.weapons.lumidouceelegy.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lumidouceelegy.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lumidouceelegy.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.lumidouceelegy.models:LumidouceElegyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.lumidouceelegy.battle:battle_adapter',
+    ))
