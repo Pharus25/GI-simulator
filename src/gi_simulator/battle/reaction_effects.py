@@ -201,7 +201,8 @@ class ReactionEffects:
                 self.ec.update(owner=owner, snapshot=snapshot, cast=cast_frame)
         elif reaction == R.BURNING:
             snapshot = build_reaction_request(self.battle.world, reaction, 'pyro', {owner})
-            if self.burning is None:
+            # 燃料耗尽后同帧重新触发的燃烧（未在进行中）重新计时，跳伤节奏与第 9 跳的跳过从新起点算（gcsim burningTickSrc）。
+            if self.burning is None or not occurrence.ongoing:
                 self.burning = dict(owner=owner, cast=cast_frame, snapshot=snapshot, ticks=0, application=-1000)
                 state = self.burning
                 self.battle.schedule(self.battle.frame + 15, lambda: self.burning_tick(state))

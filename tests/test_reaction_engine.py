@@ -238,6 +238,14 @@ def test_burning_ticks_refresh_owner_and_stop_with_fuel():
     assert any(x['kind'] == 'self_damage' for x in out.reaction_outputs)
 
 
+def test_burning_restarted_after_fuel_runs_out_restarts_tick_schedule():
+    # 0.56U 燃料第 84 帧烧完；第 85 帧的草元素重新触发燃烧，跳伤从新起点每 15 帧（gcsim burningTickSrc），不沿用旧节奏。
+    again = hit('dendro')
+    again.start_frame = 85
+    _, out = run([hit('pyro', units=4), hit('dendro', units=0.7), again, Wait(frames=60)])
+    assert [e.frame for e in reaction_damage(out, 'burning')] == [15, 30, 45, 60, 75, 100, 115, 130, 145]
+
+
 @pytest.mark.parametrize('trigger,reaction', [('electro', 'hyperbloom'), ('pyro', 'burgeon')])
 def test_core_transformation_removes_old_expiry_and_limits_damage(trigger, reaction):
     steps = [hit('dendro', units=4), *[hit('hydro') for _ in range(5)], Wait(frames=30), hit(trigger),
