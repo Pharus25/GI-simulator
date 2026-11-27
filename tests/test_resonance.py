@@ -159,3 +159,44 @@ def test_battle_geo_resonance_from_zhongli_shield():
     assert out.completed, out.error
     assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'resonance.geo_shred']
     assert not out.final_state.get('shielded', False)
+
+
+def test_geo_resonance_follows_crystallize_shield_after_swap():
+    """结晶护盾保护当前场上角色（gcsim 的 Target=-1）：娜维娅拾取后切到行秋，行秋的普攻享受坚定之岩并减岩抗。
+    与 gcsim 逐段一致（行秋普攻 1447、第二次玫瑰晶弹 71853，见 scripts/compare_gcsim.py）。"""
+    from gi_simulator import PickUpCrystallize, Swap
+    out = simulate_battle(BattleRequest(party=party(('navia', 'xingqiu', 'zhongli', 'bennett')), log_mode='full',
+                                        rotations=[Rotation(steps=[
+                                            Swap(actor='xingqiu'), ActionCommand(action='skill'),
+                                            Swap(actor='navia'), ActionCommand(action='skill'), Wait(frames=80),
+                                            PickUpCrystallize(element='hydro'),
+                                            Swap(actor='xingqiu'), ActionCommand(action='normal'),
+                                            Wait(frames=20)])]))
+    assert out.completed, out.error
+    xingqiu = load_character('xingqiu').id
+    pickup = next(e.frame for e in out.logs if e.kind == 'reaction_output'
+                  and e.details.get('output_kind') == 'crystallize_pickup')
+    normal = [e for e in out.logs if e.kind == 'damage' and e.actor == xingqiu and e.frame > pickup]
+    assert normal
+    assert all(any(u['origin'].get('mechanism_id') == 'resonance:geo.shielded' for u in e.details['buff_usages'])
+               for e in normal)
+    assert any(e.kind == 'buff' and e.details.get('effect') == 'resonance.geo_shred' and e.frame == normal[0].frame
+               for e in out.logs)
+
+
+def test_compare_gcsim_keeps_pickup_in_script_order():
+    """gcsim 在 wait 结束时才执行下一句，拾取写在原位置即与本项目同帧；挪到下一动作之后会晚于那个动作的命中。"""
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / 'scripts' / 'compare_gcsim.py'
+    spec = importlib.util.spec_from_file_location('compare_gcsim', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    main = {'sands': 'attack_percent', 'goblet': 'geo_damage_bonus', 'circlet': 'crit_damage'}
+    config = module.gcsim_config({'party': [{'key': k, 'weapon': ['favoniussword', 1], 'main': main}
+                                            for k in ('navia', 'xingqiu')],
+                                  'rotation': [['navia', 'skill'], ['wait', 80], ['pick_up_crystallize', 'hydro'],
+                                               ['xingqiu', 'normal'], ['pick_up_crystallize', 'any'],
+                                               ['navia', 'normal', 'normal']]}, 10, 1)
+    assert config.endswith('navia skill;\nwait(80);\npick_up_crystallize("hydro");\nxingqiu attack;\n'
+                           'pick_up_crystallize("any");\nnavia attack, attack;\n')
