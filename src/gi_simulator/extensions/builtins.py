@@ -1382,3 +1382,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.models:NighttimeWhispersState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='unfinishedreverie', identity=15036,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.unfinishedreverie.mechanics:Unfinishedreverie',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.unfinishedreverie.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.unfinishedreverie.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.unfinishedreverie.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.unfinishedreverie.models:UnfinishedReverieState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.unfinishedreverie.battle:battle_adapter',
+    ))
