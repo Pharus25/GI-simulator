@@ -1342,3 +1342,13 @@ def install():
         hit_input_model='gi_simulator.skills.emilie.models:EmilieHitInputs',
         battle_adapter_loader='gi_simulator.skills.emilie.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='verdict', identity=12512,
+        metadata=WeaponMetadata("裁断", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.verdict.mechanics:Verdict',
+        passive_validator='gi_simulator.equipment.weapons.verdict.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.verdict.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.verdict.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.verdict.models:VerdictState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.verdict.battle:battle_adapter',
+    ))
