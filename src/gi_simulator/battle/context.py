@@ -84,6 +84,11 @@ class BattleContext:
         cloud = self.__battle.elements.effects.cloud
         return cloud is not None and self.frame < cloud['expires']
     @property
+    def moondrift(self):
+        """Frame the Lunar-Crystallize Moondrift expires, or None when there is none (single target: always nearby)."""
+        drift = self.__battle.elements.effects.moondrift
+        return drift['expires'] if drift is not None and self.frame < drift['expires'] else None
+    @property
     def radiance(self):
         from copy import deepcopy
         return deepcopy(self.__battle.elements.effects.radiance.get(self.owner))

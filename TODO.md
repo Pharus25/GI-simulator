@@ -321,7 +321,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ### 圣遗物
 
-- [ ] 回声之林夜话 `nighttimewhispersintheechoingwoods`
+- [x] 回声之林夜话 `nighttimewhispersintheechoingwoods`（2026-11-27；与 gcsim 对照（娜维娅 + 行秋 / 钟离 / 班尼特，两次拾取晶片并切人进出）+0.17%，四件套逐段一致：强化按 gcsim lastF 判定（在场拾取到护盾结束、退场或护盾结束后保留 1 秒、带护盾切入），月笼每 2 秒检查（新增 `ctx.moondrift`，未单独对照）；剩余差异是岩共鸣「护盾 +15%」我们随快照锁定、gcsim 在命中时读取，退场后命中的普攻第三段因此多算）
 - [ ] 未竟的遐思 `unfinishedreverie`
 
 ### 引擎能力

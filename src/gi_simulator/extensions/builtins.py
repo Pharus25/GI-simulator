@@ -1372,3 +1372,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.lumidouceelegy.models:LumidouceElegyState',
         battle_adapter_loader='gi_simulator.equipment.weapons.lumidouceelegy.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='nighttimewhispersintheechoingwoods', identity=15034,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.mechanics:Nighttimewhispersintheechoingwoods',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.models:NighttimeWhispersState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.nighttimewhispersintheechoingwoods.battle:battle_adapter',
+    ))
