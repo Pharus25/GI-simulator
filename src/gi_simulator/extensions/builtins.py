@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1327,4 +1327,18 @@ def install():
         state_model='gi_simulator.skills.kinich.models:KinichState',
         battle_adapter_loader='gi_simulator.skills.kinich.battle:battle_adapter',
         skill_casts=('cannon', 'cannon_hold'),
+    ))
+    register_character(CharacterRegistration.for_character(
+        EMILIE,
+        action_loader='gi_simulator.skills.emilie.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.emilie.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.emilie.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.emilie.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.emilie.definition:MECHANISMS',
+        constellation_id=9901,
+        energy_max=50,
+        state_model='gi_simulator.skills.emilie.models:EmilieState',
+        input_model='gi_simulator.skills.emilie.models:EmilieInputs',
+        hit_input_model='gi_simulator.skills.emilie.models:EmilieHitInputs',
+        battle_adapter_loader='gi_simulator.skills.emilie.battle:battle_adapter',
     ))
