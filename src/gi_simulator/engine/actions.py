@@ -107,8 +107,9 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 on_prepared(index, resolution, context)
             from gi_simulator.equipment.runtime import collect_hit_buffs, collect_party_hit_modifiers
             resolution.buffs.extend(collect_hit_buffs(request, resolution.skill, context))
-            from .resonance import cryo_buffs
+            from .resonance import cryo_buffs, shielded_buffs
             resolution.buffs.extend(cryo_buffs(request, context.enemy_auras))
+            resolution.buffs.extend(shielded_buffs(request))
             skill = resolution.skill
             if skill.reaction_damage is None:
                 for modifier in collect_party_hit_modifiers(request, skill, context):

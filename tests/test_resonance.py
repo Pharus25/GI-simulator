@@ -157,9 +157,19 @@ GEO_TEAM = ('zhongli', 'xilonen', 'kaedeharakazuha', 'furina')
 def test_geo_resonance_shielded_bonus_for_active_member():
     r = request(GEO_TEAM, shielded=True)
     assert any(b.shield_strength == pytest.approx(.15) for b in collect_member_buffs(r, 0) if b.name == '坚定之岩')
-    assert any(b.damage_bonus == pytest.approx(.15) for b in collect_member_buffs(r, 0) if b.name == '坚定之岩')
-    assert not any(b.damage_bonus for b in collect_member_buffs(r, 1) if b.name == '坚定之岩')  # 非场上角色
-    assert not any(b.damage_bonus for b in collect_member_buffs(request(GEO_TEAM), 0) if b.name == '坚定之岩')
+    # 护盾增伤是命中级增益，不在队员属性里（不会被锁面板冻结）。
+    assert not any(b.damage_bonus for b in collect_member_buffs(r, 0) if b.name == '坚定之岩')
+    hit = Skill(name='岩击', multiplier=1, element='geo')
+
+    def damage(caster_index=0, **kwargs):
+        return calculate_action(request(GEO_TEAM, action=hit, caster_index=caster_index, **kwargs)).damages[0]
+
+    plain, shielded = damage(), damage(shielded=True)
+    bonus = plain.breakdown.damage_bonus_multiplier
+    assert shielded.breakdown.damage_bonus_multiplier == pytest.approx(bonus + .15)
+    assert shielded.non_critical == pytest.approx(plain.non_critical * (bonus + .15) / bonus)
+    # 施法者不是当前场上角色时不享受。
+    assert damage(caster_index=1, shielded=True).non_critical == pytest.approx(damage(caster_index=1).non_critical)
     shred = resonance.geo_shred(r, r.party[0].character.id)
     assert shred.buff.elemental_resistance_shred and shred.duration == 15
     assert resonance.geo_shred(r, r.party[1].character.id) is None
@@ -194,6 +204,32 @@ def test_geo_resonance_follows_crystallize_shield_after_swap():
                for e in normal)
     assert any(e.kind == 'buff' and e.details.get('effect') == 'resonance.geo_shred' and e.frame == normal[0].frame
                for e in out.logs)
+
+
+def test_geo_resonance_bonus_is_read_when_each_hit_lands():
+    """gcsim 的坚定之岩增伤是攻击修正，命中时须为场上角色：娜维娅普攻三段锁面板后切到行秋，
+    切人前命中的两枚晶弹享受增伤，切人后命中的最后一枚不享受（与 gcsim 逐段一致）。"""
+    from gi_simulator import PickUpCrystallize, Swap
+    out = simulate_battle(BattleRequest(party=party(('navia', 'xingqiu', 'zhongli', 'bennett')), log_mode='full',
+                                        rotations=[Rotation(steps=[
+                                            Swap(actor='xingqiu'), ActionCommand(action='skill'),
+                                            Swap(actor='navia'), ActionCommand(action='skill'), Wait(frames=80),
+                                            PickUpCrystallize(element='hydro'), *[ActionCommand(action='normal')] * 3,
+                                            Swap(actor='xingqiu'), ActionCommand(action='normal'),
+                                            Wait(frames=60)])]))
+    assert out.completed, out.error
+    navia = load_character('navia').id
+    swap = [e.frame for e in out.logs if e.kind == 'swap'][-1]
+    third = [e for e in out.logs if e.kind == 'damage' and e.actor == navia and e.details['skill'].endswith('三段伤害')]
+
+    def shielded(e):
+        return any(u['origin'].get('mechanism_id') == 'resonance:geo.shielded' for u in e.details['buff_usages'])
+
+    before, after = [e for e in third if e.frame < swap], [e for e in third if e.frame > swap]
+    assert len(before) == 2 and len(after) == 1
+    assert all(map(shielded, before)) and not shielded(after[0])
+    assert after[0].details['breakdown']['damage_bonus_multiplier'] == pytest.approx(
+        before[0].details['breakdown']['damage_bonus_multiplier'] - .15)
 
 
 def test_compare_gcsim_keeps_pickup_in_script_order():

@@ -2,7 +2,7 @@
 
 记录的内容是该角色当时的全部施法者侧增益（自身持有的效果与队伍、装备提供的增益）、装备状态和前后台。
 使用时，这些增益中针对敌人的字段（减抗、减防）被去掉，改用实时的同类字段；敌人身上的效果也按实时读取。
-命中级条件增益（``hit_buffs`` 与元素共鸣·粉碎之冰）不在这里，仍在命中时按当时状态判断。
+命中级条件增益（``hit_buffs`` 与元素共鸣·粉碎之冰、坚定之岩的护盾增伤）不在这里，仍在命中时按当时状态判断。
 """
 from gi_simulator.models.actions import SnapshotBuff, StatSnapshot
 from gi_simulator.models.trace import BuffOrigin

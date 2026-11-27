@@ -7,6 +7,7 @@
 - 蔓生之草（草）：元素精通 +50。
 - 坚定之岩（岩）：护盾强效 +15%；受护盾保护时（``ActionRequest.shielded``，按帧战斗由护盾事件的持续时间推导）
   当前场上角色伤害 +15%，其命中使敌人岩元素抗性降低 20%（15 秒，按帧战斗）。护盾视为保护当前场上角色。
+  增伤与减抗都在命中时判定（gcsim 的攻击修正与 OnEnemyDamage），不进入锁面板。
 - 粉碎之冰（冰）：攻击处于冰元素影响或冻结状态的敌人时，暴击率 +15%；按命中时的敌人元素状态判断，
   也作用于可暴击的月/星反应伤害。
 - 迅捷之风（风）：按帧战斗中战技、爆发等动作冷却缩短 5%。
@@ -67,21 +68,34 @@ def _collected(element, rule, **values):
 
 
 def party_buffs(request, index=None):
-    """常驻共鸣属性（每名队员相同），以及坚定之岩受护盾保护时当前场上角色的增伤。"""
+    """常驻共鸣属性（每名队员相同）。"""
     active = active_resonances(request.party, _enabled(request))
-    result = [_collected(element, 'static', **STATIC_BUFFS[element]) for element in sorted(active)
-              if element in STATIC_BUFFS]
-    if 'geo' in active and getattr(request, 'shielded', False) and index == request.active_index:
-        result.append(_collected('geo', 'shielded', damage_bonus=GEO_SHIELD_BONUS))
-    return result
+    return [_collected(element, 'static', **STATIC_BUFFS[element]) for element in sorted(active)
+            if element in STATIC_BUFFS]
+
+
+def _geo_shielded_actor(request, actor_id):
+    """坚定之岩此刻对 ``actor_id`` 生效：受护盾保护，且其为当前场上角色。"""
+    return ('geo' in active_resonances(request.party, _enabled(request)) and getattr(request, 'shielded', False)
+            and request.party[request.active_index].character.id == actor_id)
+
+
+def shielded_buffs(request):
+    """坚定之岩受护盾保护时的增伤，命中时判定：施法者此刻须为当前场上角色。
+
+    gcsim 中这是攻击修正（AttackMod，伤害结算时读取），不进入锁面板：娜维娅普攻三段在第 29 帧锁面板，
+    若最后一枚晶弹命中前已切人则不享受。
+    """
+    if not _geo_shielded_actor(request, request.party[request.caster_index].character.id):
+        return []
+    return [_collected('geo', 'shielded', damage_bonus=GEO_SHIELD_BONUS)]
 
 
 def geo_shred(request, actor_id):
     """坚定之岩：受护盾保护时当前场上角色造成伤害，敌人岩元素抗性降低 20%（15 秒）。"""
     from enka.enums.gi import Element
     from gi_simulator.models.actions import AppliedEffect
-    if ('geo' not in active_resonances(request.party, _enabled(request)) or not getattr(request, 'shielded', False)
-            or request.party[request.active_index].character.id != actor_id):
+    if not _geo_shielded_actor(request, actor_id):
         return None
     return AppliedEffect(effect_id=f'{SOURCE}.geo_shred', exclusive_group=f'{SOURCE}.geo_shred', strength=GEO_SHRED,
                          source_id=actor_id, target='enemy', duration=GEO_SHRED_DURATION,
