@@ -93,6 +93,16 @@ def test_skill_seeds_and_reaction_triggers_karma_with_interval():
     assert state(expire_nahida(r, 'karma_icd')).karma_ready
 
 
+@pytest.mark.parametrize('ongoing', [False, True])
+def test_ongoing_burning_does_not_trigger_karma(ongoing):
+    """gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不触发灭净三业。"""
+    r, _ = step(request(), na.cast_skill())
+    effects = ActionEffects()
+    mechanics.on_event(r, ReactionEvent(source_id=XINGQIU, reaction=Reaction.BURNING, elements=['pyro', 'dendro'],
+                                        ongoing=ongoing), effects)
+    assert bool(effects.followups) is not ongoing
+
+
 def test_bloom_damage_triggers_karma():
     r, _ = step(request(), na.cast_skill())
     damage = ReactionDamageRequest(reaction=Reaction.BLOOM, element='dendro', contributors=[

@@ -38,7 +38,8 @@ def song_effects(context, request):
 
 def gain_sigil(context, request, event):
     identity = context.character.id
-    if not isinstance(event, ReactionEvent) or event.source_id != identity:
+    # gcsim 订阅全部反应事件，燃烧只在开始时发出 OnBurning。
+    if not isinstance(event, ReactionEvent) or event.ongoing or event.source_id != identity:
         return EquipmentEffects()
     state = context.state.effect(SOURCE)
     if state.cooling or not state.sigil_ready:

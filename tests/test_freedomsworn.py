@@ -82,6 +82,15 @@ def test_only_holder_reactions_count():
     assert state(r).sigils == 0 and not result.state_events
 
 
+@pytest.mark.parametrize('ongoing,sigils', [(False, 1), (True, 0)])
+def test_ongoing_burning_gives_no_sigil(ongoing, sigils):
+    """gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不给奋起之符。"""
+    r = request()
+    event = ReactionEvent(source_id='kaedeharakazuha', reaction='burning', elements=['pyro', 'dendro'], ongoing=ongoing)
+    r = apply_action_result(r, record_combat_events(r, [event]))
+    assert state(r).sigils == sigils
+
+
 def test_same_type_millennial_effects_do_not_stack():
     party = ActionRequest(action=kazuha.cast_skill(), party=[
         PartyMember(character=load_character('kaedeharakazuha'), weapon=load_weapon('freedomsworn', refinement=1)),

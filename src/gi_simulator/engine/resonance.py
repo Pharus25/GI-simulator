@@ -119,7 +119,9 @@ def reaction_effects(request, event):
     """蔓生之草：反应后全队获得的限时精通（AppliedEffect，按种类分组、多个来源不叠加）。"""
     from gi_simulator.models.actions import AppliedEffect
     from gi_simulator.models.events import ReactionEvent
-    if not isinstance(event, ReactionEvent) or 'dendro' not in active_resonances(request.party, _enabled(request)):
+    # gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不刷新精通。
+    if (not isinstance(event, ReactionEvent) or event.ongoing
+            or 'dendro' not in active_resonances(request.party, _enabled(request))):
         return []
     effects = []
     for rule, mastery, reactions in DENDRO_REACTION_BUFFS:

@@ -97,7 +97,8 @@ def trigger_karma(request, effects, reason):
 
 
 def on_event(request, event, effects):
-    if not isinstance(event, ReactionEvent):
+    # gcsim 订阅全部反应事件，燃烧只在开始时发出 OnBurning。
+    if not isinstance(event, ReactionEvent) or event.ongoing:
         return
     trigger_karma(request, effects, f'对{SEED_NAME}敌人触发{event.reaction.value}')
     state = request.character_states.get(ID)

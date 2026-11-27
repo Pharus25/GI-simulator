@@ -138,6 +138,14 @@ def test_battle_gilded_dreams_window_is_eight_seconds():
     assert expiry and all(b - a >= 480 for a, b in zip(expiry, expiry[1:]))
 
 
+@pytest.mark.parametrize('ongoing', [False, True])
+def test_gilded_dreams_ignores_ongoing_burning(ongoing):
+    """gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不开启饰金之梦。"""
+    r = dispatch(request('gildeddreams'), ReactionEvent(source_id='nahida', reaction=Reaction.BURNING,
+                                                        elements=['pyro', 'dendro'], ongoing=ongoing))
+    assert any(b.name == '饰金之梦' for b in resolve_member_snapshot(r, 0).buffs) is not ongoing
+
+
 # ---- 花海甘露之光 ----------------------------------------------------------------------------
 
 def vourukasha_bonus(r):

@@ -25,7 +25,8 @@ def collect_buffs(context, request):
 def on_reaction(context, request, event):
     identity = context.character.id
     state = context.state.effect(SOURCE)
-    if not isinstance(event, ReactionEvent) or event.source_id != identity or state.active:
+    # gcsim 订阅全部反应事件，燃烧只在开始时发出 OnBurning。
+    if not isinstance(event, ReactionEvent) or event.ongoing or event.source_id != identity or state.active:
         return EquipmentEffects()
     explain(SOURCE, 'window', owner_id=identity, duration=DURATION)
     return EquipmentEffects(state_changes=[StateChange(identity, SOURCE, state.model_copy(update={'active': True}))],

@@ -122,6 +122,18 @@ def test_dendro_resonance_mastery_after_reactions(reaction, mastery):
                                                                                      2)['elemental_mastery']
 
 
+@pytest.mark.parametrize('ongoing,mastery', [(False, 30), (True, 0)])
+def test_dendro_resonance_ignores_ongoing_burning(ongoing, mastery):
+    """gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不触发蔓生之草。"""
+    from gi_simulator import apply_action_result, record_combat_events
+    from gi_simulator.models.events import ReactionEvent
+    r = request(DENDRO_TEAM)
+    before = resolve_member_stats(r, 2)['elemental_mastery']
+    event = ReactionEvent(source_id='nahida', reaction='burning', elements=['pyro', 'dendro'], ongoing=ongoing)
+    after = apply_action_result(r, record_combat_events(r, [event]))
+    assert resolve_member_stats(after, 2)['elemental_mastery'] - before == pytest.approx(mastery)
+
+
 def test_electro_resonance_particles_every_five_seconds():
     from gi_simulator import Swap
     steps = [ActionCommand(action='skill'), Swap(actor='kukishinobu'), ActionCommand(action='skill'),
