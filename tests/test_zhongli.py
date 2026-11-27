@@ -12,6 +12,7 @@ from gi_simulator.extensions.registry import character_registration, resolve
 from gi_simulator.models.events import ShieldEvent
 from gi_simulator.skills.zhongli import actions as zl
 from gi_simulator.skills.zhongli import mechanics
+from gi_simulator.skills.zhongli.definition import SHIELD_NAME
 from gi_simulator.skills.zhongli.definition import DEFINITION, MECHANISMS
 from gi_simulator.skills.zhongli.models import ZhongliState
 from gi_simulator.skills.zhongli.validation import validate_data
@@ -149,3 +150,17 @@ def test_battle_hold_shred_window():
     ticks = [e.frame for e in out.logs if e.kind == 'damage' and '共鸣' in e.details['skill']]
     assert ticks[:2] == [48, 48 + 120]
     assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'zhongli.shield']
+
+
+def test_battle_hold_shield_after_same_frame_hits():
+    # gcsim：长按伤害与岩脊初始伤害在第 48 帧先结算，随后才形成玉璋护盾，两段都不吃护盾减抗。
+    out = battle([ActionCommand(action='skill_hold'), Wait(frames=200)])
+    assert out.completed, out.error
+    hits = [e for e in out.logs if e.kind == 'damage' and e.details['skill'].startswith('地心')]
+    names = [{u['name'] for u in e.details['buff_usages']} for e in hits]
+    assert [e.frame for e in hits[:3]] == [48, 48, 168]
+    assert SHIELD_NAME not in names[0] | names[1] and SHIELD_NAME in names[2]
+    shields = [e.frame for e in out.logs if e.kind == 'reaction_event' and e.details['event'].get('kind') == 'shield']
+    assert shields == [48]
+    assert out.logs.index(next(e for e in out.logs if e.kind == 'reaction_event'
+                               and e.details['event'].get('kind') == 'shield')) > out.logs.index(hits[1])

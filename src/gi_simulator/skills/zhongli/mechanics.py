@@ -128,7 +128,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.damages.append(DEFINITION.damage('hold', level, 'final'))
         if state.steles < max_steles(member):
             new_stele(request, effects, state, member, level, HOLD_FRAME)
-        jade_shield(request, effects, level, request.caster_index)
+        if not state.defer_shield:
+            jade_shield(request, effects, level, request.caster_index)
     elif key in ('resonance', 'resonance_2'):
         effects.damages.append(DEFINITION.damage('resonance', state.skill_level, 'final'))
     elif key == 'burst':

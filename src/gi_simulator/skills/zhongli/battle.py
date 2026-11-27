@@ -1,9 +1,10 @@
 """钟离的时间相关特例：岩脊共鸣节奏、长按时的岩脊伤害附着、产球、岩脊消失。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
-from .definition import (PRESS_STELE_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
+from .definition import (DEFINITION, HOLD_FRAME, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
                          PARTICLE_CHANCE)
-from .mechanics import STELE_EFFECTS, stele_expired
+from .mechanics import STELE_EFFECTS, jade_shield, owner, stele_expired
 
 
 def adjust_timing(ctx, key, previous, timing, origins):
@@ -42,6 +43,27 @@ def expire_period(ctx, key):
         stele_expired(ctx.world)
 
 
+def initialize(ctx, supplied):
+    if ctx.state is not None:
+        ctx.state.defer_shield = True
+
+
+def sample_cast(ctx, execution):
+    """长按：gcsim 在第 48 帧先结算长按伤害与岩脊初始伤害，再形成玉璋护盾，两段都吃不到护盾减抗与岩共鸣。"""
+    if execution.actor != ctx.owner or execution.background or getattr(execution.action, 'key', '') != 'skill_hold':
+        return
+    level = DEFINITION.action_level(ctx.world, 'combat2')
+
+    def shield():
+        effects = ActionEffects()
+        index, _ = owner(ctx.world)
+        jade_shield(ctx.world, effects, level, index)
+        ctx.run_effects(effects, SHIELD_NAME)
+    # 优先级 2：排在同帧的两段命中与动作收尾之后。
+    ctx.schedule(execution.start + HOLD_FRAME, shield, priority=2)
+
+
 def battle_adapter():
     return BattleAdapter(normal_count=6, adjust_timing=adjust_timing, configure_period=configure_period,
-                         resolved=resolved, expire_period=expire_period)
+                         initialize=initialize, sample_cast=sample_cast, resolved=resolved,
+                         expire_period=expire_period)
