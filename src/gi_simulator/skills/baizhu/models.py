@@ -14,3 +14,5 @@ class BaizhuState(OwnedCharacterState):
     burst_level: int = Field(default=10, ge=1, le=15, strict=True)
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
     c2_ready: bool = Field(default=True, strict=True)
+    # 按帧战斗：无郁稠密的护盾被击破后已治疗并释放灵气脉，下一次刷新只生成新护盾（gcsim：刷新时无护盾可到期）。
+    shield_broken: bool = Field(default=False, strict=True)

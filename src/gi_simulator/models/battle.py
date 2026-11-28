@@ -82,6 +82,8 @@ class ActionCommand(StrictModel):
     start_frame: Frame | None = None
     hit: bool = True
     incoming_damage: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    # 受到伤害的元素（影响护盾吸收倍率）；None 为物理伤害。
+    incoming_element: Literal['physical', 'pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] | None = None
 
 class Swap(StrictModel):
     kind: Literal['swap'] = 'swap'

@@ -85,6 +85,16 @@ def sample_cast(ctx, execution):
     ctx.schedule(execution.start + SHIELD_FRAME, shield)
 
 
+
+def on_event(ctx, event):
+    """护盾被击破：提前结束护盾状态（原定的到期随之作废）。"""
+    from gi_simulator.models.events import ShieldEndEvent
+    if (isinstance(event, ShieldEndEvent) and event.reason == 'broken' and event.source_id == ctx.owner
+            and ctx.state is not None and ctx.state.shield_active):
+        expire_in_place(ctx.world, 'shield')
+        ctx.invalidate_state('citlali.shield')
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=3, initialize=initialize, sample_cast=sample_cast, state_event=state_event,
+    return BattleAdapter(on_event=on_event, normal_count=3, initialize=initialize, sample_cast=sample_cast, state_event=state_event,
                          expire_state=expire_state, followup_delay=followup_delay)

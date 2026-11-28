@@ -131,8 +131,9 @@ def interference(request, effects, state, member, kind):
         elif kind == 'lcr':
             absorption = hp * C1_SHIELD_HP / 100
             record_rule('c1', True, '满辉·月结晶：唤出雨海护盾', absorption=absorption)
-            effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=active, absorption=absorption,
-                                                      duration=C1_SHIELD_DURATION))
+            # gcsim：雨海护盾只保护哥伦比娅自身（Target 为其序号）。
+            effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=ID, protects='target', element='hydro',
+                                                      absorption=absorption, duration=C1_SHIELD_DURATION))
     if cons >= 2:
         state.c2_type, state.c2_hp = kind, hp
         record_rule('c2', True, f'获得{C2_BUFF_NAME}', reaction=kind)

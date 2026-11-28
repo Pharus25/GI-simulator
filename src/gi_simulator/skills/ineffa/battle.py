@@ -73,8 +73,18 @@ def expire_state(ctx, key, target):
     return True
 
 
+
+def on_event(ctx, event):
+    """护盾被击破：提前结束护盾状态（原定的到期随之作废）。"""
+    from gi_simulator.models.events import ShieldEndEvent
+    if (isinstance(event, ShieldEndEvent) and event.reason == 'broken' and event.source_id == ctx.owner
+            and ctx.state is not None and ctx.state.shield_active):
+        expire_in_place(ctx.world, 'shield')
+        ctx.invalidate_state('ineffa.shield')
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=4, configure_period=configure_period, sample_cast=sample_cast,
+    return BattleAdapter(on_event=on_event, normal_count=4, configure_period=configure_period, sample_cast=sample_cast,
                          prepare_inputs=prepare_inputs,
                          resolved=resolved, followup_delay=followup_delay, expire_period=expire_period,
                          expire_state=expire_state)

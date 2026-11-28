@@ -40,17 +40,56 @@ class NightsoulBurstEvent(StrictModel):
     source_id: CharacterId
 
 
+ShieldElement = Literal['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro']
+
+
 class ShieldEvent(StrictModel):
-    """A character created a shield. Absorption is informational: shields are not depleted."""
+    """A character created a shield.
+
+    按帧战斗把它登记为一面护盾（``battle/shields.py``）：带 ``incoming_damage`` 的动作受击时按 gcsim 的公式吸收伤害，
+    被击破或到期时发出 ``ShieldEndEvent``。显式接口不跟踪护盾，只把事件分发给监听者。
+    """
     kind: Literal['shield'] = 'shield'
     source_id: CharacterId
+    # 获得护盾时的角色（信息用；结晶护盾为拾取者）。保护对象由 ``protects`` 决定。
     target_id: CharacterId | None = None
+    # 基础吸收量（未计护盾强效）。
     absorption: float = Field(default=0, ge=0, allow_inf_nan=False)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     # 'crystallize'：拾取结晶晶片获得的护盾，source_id 为触发结晶反应的角色（gcsim ShieldOwner），
     # target_id 为拾取时的场上角色，element 为晶片元素。
     shield_type: Literal['character', 'crystallize'] = 'character'
-    element: Literal['pyro', 'hydro', 'electro', 'cryo'] | None = None
+    # 护盾元素：同元素伤害按 250% 吸收，岩元素护盾对所有伤害按 150% 吸收（gcsim ShieldStrength）。
+    element: ShieldElement | None = None
+    # 'active'：保护当前场上角色（gcsim Target = -1，绝大多数护盾）；'target'：只保护 target_id。
+    protects: Literal['active', 'target'] = 'active'
+    # 同一 key 且保护同一对象的新护盾覆盖旧护盾（gcsim 按护盾类型覆盖）；默认按来源角色，结晶护盾共用一个 key。
+    key: str | None = None
+    # 只作用于这面护盾的护盾强效（百分数，如结晶护盾的元素精通加成），与受保护角色的护盾强效相加。
+    strength_bonus: float = Field(default=0, ge=0, allow_inf_nan=False)
+
+    @model_validator(mode='after')
+    def check_target(self):
+        if self.protects == 'target' and self.target_id is None:
+            raise ValueError("A shield that protects its target needs target_id")
+        return self
+
+    @property
+    def shield_key(self):
+        if self.key is not None:
+            return self.key
+        return 'crystallize' if self.shield_type == 'crystallize' else f'character:{self.source_id}'
+
+
+class ShieldEndEvent(StrictModel):
+    """Engine-produced: a shield registered from a ``ShieldEvent`` was broken or expired (gcsim OnShieldBreak).
+
+    被同 key 的新护盾覆盖时不发出（gcsim OnOverwrite）。"""
+    kind: Literal['shield_end'] = 'shield_end'
+    source_id: CharacterId
+    key: str
+    target_id: CharacterId | None = None
+    reason: Literal['broken', 'expired']
 
 
 class NightsoulConsumeEvent(StrictModel):
@@ -60,7 +99,7 @@ class NightsoulConsumeEvent(StrictModel):
     amount: float = Field(gt=0, allow_inf_nan=False)
 
 
-CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, NightsoulConsumeEvent)
+CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, ShieldEndEvent, NightsoulConsumeEvent)
 
 
 def _event_kinds(model):

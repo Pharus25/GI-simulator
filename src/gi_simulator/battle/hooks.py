@@ -71,6 +71,9 @@ class BattleAdapter:
     # Called for every adapter after any swap: (ctx, previous active id, new active id), e.g. 尼可突破一的观测.
     party_switch: Callable[[BattleContext, int, int], None] | None = None
     on_event: Callable[[BattleContext, CombatEvent], None] | None = None
+    # Called on the shield owner's adapters when one of its shields takes damage: (ctx, shield key, damage before
+    # absorption), before any break is reported (e.g. 钟离突破一的坚璧、六命治疗).
+    shield_damaged: Callable[[BattleContext, str, float], None] | None = None
     # Extra attack speed (0.08 = 8%) for the owner's normal attack about to start; added to the configured
     # attack_speed and applied to recovery / cancel frames only (e.g. 金流监督 three stacks).
     attack_speed: Callable[[BattleContext], float] | None = None

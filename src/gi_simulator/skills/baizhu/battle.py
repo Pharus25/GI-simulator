@@ -49,6 +49,22 @@ def charges(ctx, key):
     return 2 if key == 'skill' and constellation_level(ctx.member.character, ctx.member.constellation) >= 1 else 1
 
 
+def on_event(ctx, event):
+    """无郁稠密的护盾被击破：立即治疗并释放灵气脉（gcsim removeShield），下一次刷新不再重复。"""
+    from gi_simulator.models.actions import ActionEffects
+    from gi_simulator.models.events import ShieldEndEvent
+    from .definition import SHIELD_NAME
+    from .mechanics import shield_refresh
+    state = ctx.state
+    if (not isinstance(event, ShieldEndEvent) or event.reason != 'broken' or event.key != f'character:{ctx.owner}'
+            or state is None or not state.pulse):
+        return
+    effects = ActionEffects()
+    shield_refresh(ctx.world, effects, state, ctx.member)
+    state.shield_broken = True
+    ctx.run_effects(effects, SHIELD_NAME)
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=4, charges=charges, configure_period=configure_period, resolved=resolved,
-                         followup_delay=followup_delay, expire_period=expire_period, expire_state=expire_state)
+    return BattleAdapter(on_event=on_event, normal_count=4, charges=charges, configure_period=configure_period,
+                         resolved=resolved, followup_delay=followup_delay, expire_period=expire_period, expire_state=expire_state)

@@ -17,7 +17,7 @@ from gi_simulator.engine.reaction_runtime import (
     build_reaction_request, prepare_reaction_damage, observe_reaction_damage,
 )
 from gi_simulator.engine.reactions import (roll_reaction_damage, expected_reaction_attribution,
-    amplifying_multiplier, crystallize_shield)
+    amplifying_multiplier, crystallize_shield_parts)
 from .gauges import Occurrence
 
 
@@ -36,10 +36,12 @@ class CrystallizeShard:
     identity: int
     owner: int
     element: str
-    shield: float
+    shield: float  # 不计其他护盾强效的吸收量（基础 × 元素精通加成）
     created: int
     pickup: int
     expires: int
+    base: float = 0  # 基础吸收量
+    mastery_bonus: float = 0  # 元素精通带来的护盾强效（百分数）
 
 
 class ReactionEffects:
@@ -233,12 +235,13 @@ class ReactionEffects:
         b = self.battle
         i = b.ids.index(owner)
         snap = resolve_member_snapshot(b.world, i)
-        shield = crystallize_shield(b.world.party[i].character.level, snap.stats['elemental_mastery'])
+        base, bonus = crystallize_shield_parts(b.world.party[i].character.level, snap.stats['elemental_mastery'])
+        shield = base * (1 + bonus / 100)
         if len(self.shards) == SHARD_LIMIT:
             self.remove_shard(min(self.shards), 'overflow')
         self.next_shard += 1
         shard = CrystallizeShard(self.next_shard, owner, element, shield, b.frame, b.frame + SHARD_PICKUP_DELAY,
-                                 b.frame + SHARD_LIFETIME)
+                                 b.frame + SHARD_LIFETIME, base=base, mastery_bonus=bonus)
         self.shards[shard.identity] = shard
         self.output('crystallize_shard', owner, element=element, shield=shield,
                     matching_element_absorption=shield * 2.5, shield_duration_frames=SHARD_SHIELD_FRAMES,
@@ -262,7 +265,8 @@ class ReactionEffects:
     def pick_up_shard(self, identity=None, element=None):
         """由当前场上角色拾取晶片（指定 ``identity``，否则取最早可拾取的一枚）：发出结晶护盾事件。
 
-        护盾不模拟承伤，按 15.1 秒持续（gcsim AddShieldKillShard）。返回是否拾取成功。
+        护盾持续 15.1 秒（gcsim AddShieldKillShard），保护当前场上角色；元素精通加成作为这面护盾自身的护盾强效。
+        返回是否拾取成功。
         """
         from gi_simulator.models.events import ShieldEvent
         b = self.battle
@@ -275,8 +279,9 @@ class ReactionEffects:
         active = b.ids[b.world.active_index]
         self.output('crystallize_pickup', shard.owner, identity=shard.identity, element=shard.element,
                     shield=shard.shield, target_id=active, shield_duration_frames=SHARD_SHIELD_FRAMES)
-        b.external(ShieldEvent(source_id=shard.owner, target_id=active, absorption=shard.shield,
-                               duration=SHARD_SHIELD_FRAMES / 60, shield_type='crystallize', element=shard.element),
+        b.external(ShieldEvent(source_id=shard.owner, target_id=active, absorption=shard.base,
+                               strength_bonus=shard.mastery_bonus, duration=SHARD_SHIELD_FRAMES / 60,
+                               shield_type='crystallize', element=shard.element),
                    assumed=False)
         return True
 

@@ -1,7 +1,7 @@
 """白术：游丝徵灵、无郤气护盾与灵气脉、突破与命座规则；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/baizhu.json、constellations/baizhu.json；护盾刷新节奏与延迟参考 gcsim。
-不模拟承伤与破盾：护盾按刷新节奏存在至最后一次刷新后到期；最后一次「结束」的治疗与灵气脉并入第六次刷新
+护盾按刷新节奏存在至最后一次刷新后到期；按帧战斗中被击破时立即治疗并释放灵气脉，下一次刷新只生成护盾（battle.py）；最后一次「结束」的治疗与灵气脉并入第六次刷新
 （gcsim 晚 6 帧）。未实现：六命游丝徵灵命中产生护盾。
 """
 from enka.enums.gi import Element
@@ -85,7 +85,7 @@ def shield_event(request, effects, state):
     absorption = DEFINITION.named_parameter('shield_hp', state.burst_level) * max_hp(request) + \
         DEFINITION.named_parameter('shield_flat', state.burst_level)
     effects.emitted_events.append(ShieldEvent(
-        source_id=ID, target_id=request.party[request.active_index].character.id, absorption=absorption,
+        source_id=ID, element='dendro', target_id=request.party[request.active_index].character.id, absorption=absorption,
         duration=DEFINITION.named_parameter('shield_duration', state.burst_level) + 7 / 60))
 
 
@@ -219,7 +219,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             DEFINITION.named_parameter('skill_heal_flat', level))))
     elif key == 'burst':
         level = DEFINITION.action_level(request, 'combat3')
-        state.pulse, state.burst_level = True, level
+        state.pulse, state.burst_level, state.shield_broken = True, level, False
         shield_event(request, effects, state)
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='baizhu.shield', source_id=ID, name=SHIELD_NAME, target='active',
@@ -234,7 +234,11 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     elif key == 'shield_tick':
         if not state.pulse:
             raise ValueError('Seamless Shield refresh requires Pulse of the Pharaoh')
-        shield_refresh(request, effects, state, member)
+        if state.shield_broken:
+            state.shield_broken = False
+            record_rule('shield', False, f'{SHIELD_NAME}已被击破：只生成新护盾')
+        else:
+            shield_refresh(request, effects, state, member)
         shield_event(request, effects, state)
     elif key == 'c2_heal':
         return c2_heal(request)

@@ -96,7 +96,7 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.ineffa.mechanics:prepare_reaction_damage'},
     {'id': 'character:ineffa.shield', 'name': SHIELD_NAME, 'phase': 'action',
      'condition': '施放元素战技（二命时元素爆发也为当前场上角色展开）',
-     'effect': '展开按攻击力计算的护盾并发出护盾事件；不模拟承伤与破盾',
+     'effect': '展开按攻击力计算的雷元素护盾并发出护盾事件（按帧战斗中受击吸收、可被击破）',
      'implementation': 'gi_simulator.skills.ineffa.mechanics:deploy_shield'},
     {'id': 'character:ineffa.birgitta', 'name': BIRGITTA_NAME, 'phase': 'action / periodic',
      'condition': '施放元素战技或元素爆发（爆发移除旧的薇尔琪塔并重新召唤）',

@@ -13,7 +13,7 @@ class IneffaState(OwnedCharacterState):
     ``birgitta_active`` / ``skill_level``：薇尔琪塔在场，以及最近一次元素战技的最终等级（放电按该等级计算；
     由爆发召唤时沿用，默认 10）。``thundercloud`` 表示薇尔琪塔附近存在月感电雷暴云（突破一）：显式接口由
     调用方写入，按帧战斗在每次放电前从元素系统同步。
-    ``shield_active`` / ``shield_absorption`` 只记录护盾存在与吸收量，不模拟承伤。
+    ``shield_active`` / ``shield_absorption`` 记录护盾存在与基础吸收量；按帧战斗中护盾被击破时随之结束。
     ``a4_mastery``：参数重构提供的元素精通（施放爆发时按伊涅芙攻击力计算），0 表示未生效。
     ``c1_active``：载流复合生效中。``c4_ready`` / ``c6_ready``：四命、六命的限频。
     """

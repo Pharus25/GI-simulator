@@ -15,3 +15,5 @@ class ZhongliState(OwnedCharacterState):
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
     # 按帧战斗置位：长按的玉璋护盾不随动作效果生成，由适配器在同帧两段命中之后单独生成。
     defer_shield: bool = Field(default=False, strict=True)
+    # 突破一的坚璧层数（按帧战斗中玉璋护盾受击时叠加，护盾消失时清零）。
+    fortify_stacks: int = Field(default=0, ge=0, le=5, strict=True)

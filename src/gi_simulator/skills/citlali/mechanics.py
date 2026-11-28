@@ -145,7 +145,7 @@ def raise_shield(request, effects, index, state, level):
                                + DEFINITION.named_parameter('shield_flat', level))
     record_rule('itzpapa', True, '展开白曜护盾', absorption=state.shield_absorption)
     state_event(effects, 'shield', 'refresh', duration)
-    effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=request.party[request.active_index].character.id,
+    effects.emitted_events.append(ShieldEvent(source_id=ID, element='cryo', target_id=request.party[request.active_index].character.id,
                                               absorption=state.shield_absorption, duration=duration))
 
 

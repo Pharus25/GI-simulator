@@ -103,10 +103,17 @@ def additive_base_damage(reaction, level, mastery, bonus=0):
     return rule.multiplier * level_multiplier(level) * (1 + 5 * mastery / (1200 + mastery) + bonus)
 
 
-def crystallize_shield(level, mastery):
+def crystallize_shield_parts(level, mastery):
+    """结晶护盾的基础吸收量与元素精通带来的护盾强效（百分数；gcsim 在受击时与其他护盾强效相加）。"""
     from gi_simulator.data.crystallize import SHIELD_LEVEL_BASE
     level_multiplier(level)  # shared level validation
-    return SHIELD_LEVEL_BASE[min(level, 100) - 1] * (1 + (40 / 9) * mastery / (1400 + mastery))
+    return SHIELD_LEVEL_BASE[min(level, 100) - 1], 100 * (40 / 9) * mastery / (1400 + mastery)
+
+
+def crystallize_shield(level, mastery):
+    """不计其他护盾强效时的结晶护盾吸收量。"""
+    base, bonus = crystallize_shield_parts(level, mastery)
+    return base * (1 + bonus / 100)
 
 
 def modifier_totals(modifiers, reaction, origin, element):

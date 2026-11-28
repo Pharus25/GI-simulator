@@ -85,7 +85,7 @@ def deploy_shield(request, effects, state, member, level, target_index):
     duration = DEFINITION.named_parameter('shield_duration', level)
     record_rule('shield', True, '展开光流屏障护盾', absorption=state.shield_absorption)
     state_event(effects, 'shield', 'refresh', duration)
-    effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=request.party[target_index].character.id,
+    effects.emitted_events.append(ShieldEvent(source_id=ID, element='electro', target_id=request.party[target_index].character.id,
                                               absorption=state.shield_absorption, duration=duration))
     if cons_of(member) >= 1:
         state.c1_active = True

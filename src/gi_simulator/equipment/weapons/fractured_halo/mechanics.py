@@ -1,6 +1,6 @@
 """支离轮光：战技 / 爆发后攻击力窗口与流电圣敕；返回描述，不修改调用方状态。
 
-单目标：视为队伍角色始终在附近。护盾不模拟承伤，只以护盾事件（``ShieldEvent``）作为创造护盾的依据。
+单目标：视为队伍角色始终在附近。以护盾事件（``ShieldEvent``）作为创造护盾的依据。
 """
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models import Buff

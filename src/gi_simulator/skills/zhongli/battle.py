@@ -1,8 +1,8 @@
-"""钟离的时间相关特例：岩脊共鸣节奏、长按时的岩脊伤害附着、产球、岩脊消失。"""
+"""钟离的时间相关特例：岩脊共鸣节奏、长按时的岩脊伤害附着、产球、岩脊消失、玉璋护盾受击（突破一、六命）与击破。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
-from .definition import (DEFINITION, HOLD_FRAME, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
+from .definition import (CHARACTER_ID, DEFINITION, HOLD_FRAME, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
                          PARTICLE_CHANCE)
 from .mechanics import STELE_EFFECTS, jade_shield, owner, stele_expired
 
@@ -63,7 +63,55 @@ def sample_cast(ctx, execution):
     ctx.schedule(execution.start + HOLD_FRAME, shield, priority=2)
 
 
+
+SHIELD_KEY = f'character:{CHARACTER_ID}'
+
+
+def shield_damaged(ctx, key, damage):
+    """玉璋护盾受到伤害：六命为当前场上角色恢复伤害 40% 的生命值（至多其生命值上限的 8%），突破一叠加坚璧。"""
+    from gi_simulator.engine.member_stats import resolve_member_stats
+    from gi_simulator.models.actions import HealingEffect
+    from gi_simulator.models.constellations import constellation_level
+    from gi_simulator.models.enums import ScalingStat
+    from gi_simulator.models.healing import Healing
+    from .definition import A1_MAX_STACKS, C6_NAME, C6_HEAL_RATIO, C6_HEAL_CAP
+    from .mechanics import record_rule
+    state, member = ctx.state, ctx.member
+    if key != SHIELD_KEY or state is None:
+        return
+    if constellation_level(member.character, member.constellation) >= 6:
+        cap = resolve_member_stats(ctx.world, ctx.world.active_index)['hp'] * C6_HEAL_CAP / 100
+        heal = min(damage * C6_HEAL_RATIO / 100, cap)
+        record_rule('c6', True, '玉璋护盾受到伤害，治疗当前场上角色', amount=heal)
+        ctx.run_effects(ActionEffects(healings=[HealingEffect(target='active', healing=Healing(
+            name=C6_NAME, scaling_stat=ScalingStat.HP, multiplier=0, flat=heal))]), C6_NAME)
+    if member.character.ascension >= 1 and state.fortify_stacks < A1_MAX_STACKS:
+        state.fortify_stacks += 1
+        record_rule('a1', True, '玉璋护盾受到伤害，获得坚璧', stacks=state.fortify_stacks)
+
+
+def on_event(ctx, event, created):
+    """记录玉璋护盾生成帧；护盾消失时坚璧清零，被击破时最后一次减抗保留 60 帧后结束（gcsim 每 18 帧施加 1 秒）。"""
+    from gi_simulator.models.events import ShieldEndEvent, ShieldEvent
+    from .definition import SHRED_TICK_FRAMES, SHRED_HOLD_FRAMES
+    from .mechanics import record_rule, shield_shred
+    if isinstance(event, ShieldEvent) and event.shield_key == SHIELD_KEY:
+        created['frame'] = ctx.frame
+        return
+    if not isinstance(event, ShieldEndEvent) or event.key != SHIELD_KEY or ctx.state is None:
+        return
+    ctx.state.fortify_stacks = 0
+    if event.reason != 'broken' or 'frame' not in created:
+        return
+    last = created['frame'] + (ctx.frame - created['frame']) // SHRED_TICK_FRAMES * SHRED_TICK_FRAMES
+    remaining = last + SHRED_HOLD_FRAMES - ctx.frame
+    record_rule('shield', True, '玉璋护盾被击破，减抗不再刷新', remaining_frames=remaining)
+    ctx.run_effects(ActionEffects(applied_effects=[shield_shred(remaining / 60)]), SHIELD_NAME)
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=6, adjust_timing=adjust_timing, configure_period=configure_period,
+    created = {}  # 每场战斗一份：最近一面玉璋护盾的生成帧
+    return BattleAdapter(shield_damaged=shield_damaged, on_event=lambda ctx, event: on_event(ctx, event, created),
+                         normal_count=6, adjust_timing=adjust_timing, configure_period=configure_period,
                          initialize=initialize, sample_cast=sample_cast, resolved=resolved,
                          expire_period=expire_period)

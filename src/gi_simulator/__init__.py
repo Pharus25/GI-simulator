@@ -51,6 +51,7 @@ from gi_simulator.models.events import (
     ReactionEvent,
     NightsoulBurstEvent,
     ShieldEvent,
+    ShieldEndEvent,
     EnergyEvent,
     CombatStatus,
 )
@@ -155,6 +156,7 @@ __all__ = [
     'ReactionEvent',
     'NightsoulBurstEvent',
     'ShieldEvent',
+    'ShieldEndEvent',
     'VortexEvent',
     'StellarDamageEvent',
     'EnergyEvent',

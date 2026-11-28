@@ -69,7 +69,8 @@ class Battle:
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
         self.electro_resonance_frame=None  # 强能之雷上次产球的帧
-        self.shield_until=0  # 当前护盾（按护盾事件持续时间）的结束帧
+        from .shields import ShieldSystem
+        self.shields=ShieldSystem(self)  # 护盾登记、到期与受击吸收
         self.swap_ready_frame=0  # 切人冷却：换人完成后 SWAP_COOLDOWN_FRAMES 帧内不能再切（gcsim 同）
         resonances=active_resonances(self.world.party,request.elemental_resonance)
         if resonances:
@@ -353,10 +354,14 @@ class Battle:
         if execution.command.incoming_damage:
             from gi_simulator.models.health import HealthChange
             from gi_simulator.engine.health import settle_health
+            # 减伤（如雨帘剑）先于护盾结算（gcsim 在伤害计算中处理减伤，再交给护盾）。
             amount=execution.command.incoming_damage*effects.incoming_damage_multiplier
-            for event in settle_health(self.world,[HealthChange(source_id=execution.actor,target_id=execution.actor,
-                    amount=-amount,reason='damage')],effects):
-                self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
+            element=execution.command.incoming_element
+            amount=self.shields.absorb(execution.actor,amount,None if element=='physical' else element)
+            if amount>0:
+                for event in settle_health(self.world,[HealthChange(source_id=execution.actor,target_id=execution.actor,
+                        amount=-amount,reason='damage')],effects):
+                    self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
             self.drain(execution)
         execution.finished=True
         self.log('action_resolved',execution.actor,action=getattr(execution.action,'key',execution.action.name if isinstance(execution.action,Skill) else ''))
@@ -464,13 +469,8 @@ class Battle:
         self.log('external_event' if assumed else 'reaction_event',event.source_id,event=event.model_dump(mode='json'))
         for owner,report in effects.character_reports.items():self.log('mechanism_report',owner,report=report.model_dump(mode='json'))
         self.bindings.party('on_event',event)
-        if getattr(event,'kind','')=='shield' and event.duration:
-            # 护盾按事件给出的持续时间存在（不模拟承伤与击破），供坚定之岩判定。
-            self.shield_until=max(self.shield_until,self.frame+math.ceil(event.duration*60))
-            object.__setattr__(self.world,'shielded',True)
-            def unshield():
-                if self.frame>=self.shield_until: object.__setattr__(self.world,'shielded',False)
-            self.schedule(self.shield_until,unshield)
+        if getattr(event,'kind','')=='shield':
+            self.shields.add(event)
         if not assumed and getattr(event,'kind','')=='reaction':
             from gi_simulator.engine.resonance import electro_particle,ELECTRO_PARTICLE_INTERVAL
             last=self.electro_resonance_frame

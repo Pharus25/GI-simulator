@@ -101,7 +101,7 @@ MECHANISMS = (
         'id': 'character:nicole.skill', 'name': SKILL_NAME, 'phase': 'action',
         'condition': '施放圣言默示·未现之光',
         'effect': '造成火元素伤害；清除旧的虚己之赐与圣祝之引后，按施放时尼可的攻击力为全队赋予虚己之赐'
-                  '（攻击力提升，有上限，持续二十秒），并为尼可展开炽光护盾（只产生护盾事件，不模拟承伤）',
+                  '（攻击力提升，有上限，持续二十秒），并为尼可展开炽光护盾（火元素护盾，保护当前场上角色）',
         'implementation': 'gi_simulator.skills.nicole.mechanics:cast_skill',
     },
     {

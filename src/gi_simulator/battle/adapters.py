@@ -158,6 +158,7 @@ class Timeline:
         effects = switch_active_member_in_place(b.world, b.ids.index(owner))
         for effect in effects.applied_effects: b.apply_effect(effect)
         for event in effects.state_events: self.state_event(event)
+        b.shields.sync()
         b.bindings.call(owner, 'after_switch')
         b.bindings.party('party_switch', active, owner)
         b.normal.pop(active, None)

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `character:ineffa.lunar_enable`<br>月兆祝赐·象拟中继 | reaction_capabilities | 伊涅芙在队伍中 | 队伍的感电转为月感电；伊涅芙计为月兆角色，队伍月兆提升一级 | [reaction_capabilities](../../src/gi_simulator/skills/ineffa/mechanics.py) |
 | `character:ineffa.lunar_base`<br>月感电基础伤害提升 | prepare_reaction_damage | 队伍角色造成月感电伤害（含直接月感电） | 基于伊涅芙攻击力，每 100 点提升 0.7% 基础伤害，至多 14% | [prepare_reaction_damage](../../src/gi_simulator/skills/ineffa/mechanics.py) |
-| `character:ineffa.shield`<br>光流屏障护盾 | action | 施放元素战技（二命时元素爆发也为当前场上角色展开） | 展开按攻击力计算的护盾并发出护盾事件；不模拟承伤与破盾 | [deploy_shield](../../src/gi_simulator/skills/ineffa/mechanics.py) |
+| `character:ineffa.shield`<br>光流屏障护盾 | action | 施放元素战技（二命时元素爆发也为当前场上角色展开） | 展开按攻击力计算的雷元素护盾并发出护盾事件（按帧战斗中受击吸收、可被击破） | [deploy_shield](../../src/gi_simulator/skills/ineffa/mechanics.py) |
 | `character:ineffa.birgitta`<br>薇尔琪塔 | action / periodic | 施放元素战技或元素爆发（爆发移除旧的薇尔琪塔并重新召唤） | 持续 20 秒，每 119 帧放电造成雷元素战技伤害；放电命中可能产生雷元素微粒 | [summon_birgitta](../../src/gi_simulator/skills/ineffa/mechanics.py) |
 | `character:ineffa.a1`<br>频率超限回路 | action | 突破一，薇尔琪塔放电时存在月感电雷暴云 | 额外造成攻击力 65% 的直接月感电伤害 | [birgitta_discharge](../../src/gi_simulator/skills/ineffa/mechanics.py) |
 | `character:ineffa.a4`<br>全相重构协议 | action / buffs | 突破四，施放元素爆发后 20 秒内 | 伊涅芙与当前场上角色元素精通提高，数值为施放爆发时伊涅芙攻击力的 6% | [collect_buffs](../../src/gi_simulator/skills/ineffa/mechanics.py) |

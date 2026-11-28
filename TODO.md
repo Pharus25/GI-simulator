@@ -203,7 +203,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 玛薇卡 `mavuika`（火，战意与夜魂；可检验自动夜魂迸发）
 - [x] 希诺宁 `xilonen`（岩，减抗通用辅助，纳塔）
 - [x] 胡桃 `hutao`（火，需要角色自身扣血）
-- [x] 钟离 `zhongli`（岩，只做减抗与伤害；护盾吸收不模拟）
+- [x] 钟离 `zhongli`（岩，只做减抗与伤害；2026-11-28 接入护盾系统：受击吸收、坚璧、六命治疗、击破后减抗结束）
 - [x] 那维莱特 `neuvillette`（水，重击扣血，与芙宁娜的血量变化联动）
 - [x] 甘雨 `ganyu`（冰）
 
@@ -404,7 +404,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ## P13：其余四星角色（gcsim 均已实现）
 
-标“护盾吸收不模拟”的角色只做伤害、治疗与增益部分，护盾等远期护盾系统再接入。
+护盾系统已接入（2026-11-28）：标“护盾”的角色按 EXTENDING.md 的护盾一行发出 `ShieldEvent`（元素、基础吸收量、持续时间），按帧战斗即可吸收伤害、被击破并发出 `ShieldEndEvent`。
 
 ### 蒙德
 
@@ -412,18 +412,18 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [ ] 芭芭拉 `barbara`（水）
 - [ ] 凯亚 `kaeya`（冰）
 - [ ] 丽莎 `lisa`（雷）
-- [ ] 诺艾尔 `noelle`（岩，护盾吸收不模拟）
+- [ ] 诺艾尔 `noelle`（岩，护盾）
 - [ ] 雷泽 `razor`（雷）
-- [ ] 迪奥娜 `diona`（冰，护盾吸收不模拟）
+- [ ] 迪奥娜 `diona`（冰，护盾）
 - [ ] 罗莎莉亚 `rosaria`（冰）
 - [ ] 米卡 `mika`（冰）
 
 ### 璃月
 
-- [ ] 北斗 `beidou`（雷，护盾吸收不模拟）
+- [ ] 北斗 `beidou`（雷，护盾）
 - [ ] 重云 `chongyun`（冰）
 - [ ] 凝光 `ningguang`（岩）
-- [ ] 辛焱 `xinyan`（火，护盾吸收不模拟）
+- [ ] 辛焱 `xinyan`（火，护盾）
 - [ ] 烟绯 `yanfei`（火）
 - [ ] 云堇 `yunjin`（岩）
 - [ ] 瑶瑶 `yaoyao`（草）
@@ -433,17 +433,17 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [ ] 早柚 `sayu`（风）
 - [ ] 九条裟罗 `kujousara`（雷）
-- [ ] 托马 `thoma`（火，护盾吸收不模拟）
+- [ ] 托马 `thoma`（火，护盾）
 - [ ] 五郎 `gorou`（岩）
 - [ ] 鹿野院平藏 `shikanoinheizou`（风）
-- [ ] 绮良良 `kirara`（草，护盾吸收不模拟）
+- [ ] 绮良良 `kirara`（草，护盾）
 
 ### 须弥
 
 - [ ] 柯莱 `collei`（草）
 - [ ] 多莉 `dori`（雷）
 - [ ] 坎蒂丝 `candace`（水）
-- [ ] 莱依拉 `layla`（冰，护盾吸收不模拟）
+- [ ] 莱依拉 `layla`（冰，护盾）
 - [ ] 珐露珊 `faruzan`（风）
 - [ ] 卡维 `kaveh`（草）
 - [ ] 赛索斯 `sethos`（雷）
@@ -467,7 +467,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 **单手剑**
 
 - [ ] 风鹰剑 `aquilafavonia`
-- [ ] 斫峰之刃 `summitshaper`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 斫峰之刃 `summitshaper`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
 - [ ] 磐岩结绿 `primordialjadecutter`
 - [ ] 波乱月白经津 `harangeppakufutsu`（神里绫人）
 - [ ] 有乐御簾切 `urakumisugiri`（千织）
@@ -479,7 +479,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [ ] 天空之傲 `skywardpride`
 - [ ] 狼的末路 `wolfsgravestone`
-- [ ] 无工之剑 `theunforged`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 无工之剑 `theunforged`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
 - [ ] 松籁响起之时 `songofbrokenpines`（优菈）
 - [ ] 赤角石溃杵 `redhornstonethresher`（荒泷一斗）
 - [ ] 苇海信标 `beaconofthereedsea`（迪希雅）
@@ -489,7 +489,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [ ] 和璞鸢 `primordialjadewingedspear`（魈）
 - [ ] 天空之脊 `skywardspine`
-- [ ] 贯虹之槊 `vortexvanquisher`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 贯虹之槊 `vortexvanquisher`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
 - [ ] 赤沙之杖 `staffofthescarletsands`（赛诺）
 - [ ] 灾悔 `disasterandremorse`
 
@@ -508,7 +508,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [ ] 四风原典 `lostprayertothesacredwinds`
 - [ ] 天空之卷 `skywardatlas`
-- [ ] 尘世之锁 `memoryofdust`（护盾下效果翻倍；护盾状态先作为输入）
+- [ ] 尘世之锁 `memoryofdust`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
 - [ ] 图莱杜拉的回忆 `tulaytullahsremembrance`（流浪者）
 - [ ] 碧落之珑 `jadefallssplendor`（白术）
 - [ ] 鹤鸣余音 `cranesechoingcall`（闲云）
@@ -762,8 +762,9 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 ## 远期（需要较大的引擎改动）
 
 - [ ] 多目标与范围传播（多个敌人、扩散传播到其他目标）
-- [ ] 护盾系统（护盾强效、吸收量；可接入钟离、坚定之岩的护盾下增伤与减抗、结晶护盾）
-  - 之后再做以护盾为核心的角色：塔利雅 `dahlia`、蓝砚 `lanyan`（gcsim 已实现；尼可已先行实现，其护盾吸收量只记录不参与抵挡）
+- [x] 护盾系统（2026-11-28；`battle/shields.py`，对应 gcsim `pkg/core/player/shield`：护盾登记与按 key 覆盖、保护当前场上角色或指定角色、带 `incoming_damage` 的受击按元素倍率与护盾强效吸收、击破与到期发出 `ShieldEndEvent`；结晶护盾的元素精通加成作为护盾自身的护盾强效；接入尼可、茜特菈莉、钟离（坚璧、六命治疗、击破后减抗结束）、白术（击破时治疗与灵气脉）、伊涅芙、哥伦比娅（雨海护盾只保护自身）；34 个 gcsim 对照配置的本项目结果不变）
+- [ ] 塔利雅 `dahlia`（护盾为核心；gcsim 已实现）
+- [ ] 蓝砚 `lanyan`（护盾为核心；gcsim 已实现）
 - [ ] 奈芙尔 `nefer`（月绽放主 C；gcsim 未实现，需按本地数据自行核对）
 - [ ] 莉奈娅 `linnea`、洛恩 `lohen`（gcsim 未实现，需按本地数据自行核对）
 - [ ] 旅行者 `aether` / `lumine`（风、岩、雷、草、水、火、冰七种元素形态；本地数据缺少旅行者天赋文件，gcsim 已实现）

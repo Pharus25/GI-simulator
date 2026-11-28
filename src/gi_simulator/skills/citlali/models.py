@@ -17,7 +17,7 @@ class CitlaliState(OwnedCharacterState):
     ``blessing`` 表示伊兹帕帕存在（夜魂加持），``opal_fire`` 表示白燧状态。
     ``skill_level`` 是召唤伊兹帕帕的战技最终等级，霜陨风暴按该等级计算。
     ``a1_ready`` / ``c1_ready`` / ``c4_ready`` 为各自八秒限频；调用方或按帧适配器在到期时恢复。
-    ``shield_active`` 与 ``shield_absorption`` 只记录护盾存在与吸收量，不模拟承伤。
+    ``shield_active`` 与 ``shield_absorption`` 记录护盾存在与基础吸收量；按帧战斗中护盾被击破时随之结束。
     """
     owner: ClassVar[CharacterIdentity] = CITLALI
     source_id: CharacterId = CITLALI.character_id

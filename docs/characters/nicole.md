@@ -6,7 +6,7 @@
 
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
-| `character:nicole.skill`<br>圣言默示·未现之光 | action | 施放圣言默示·未现之光 | 造成火元素伤害；清除旧的虚己之赐与圣祝之引后，按施放时尼可的攻击力为全队赋予虚己之赐（攻击力提升，有上限，持续二十秒），并为尼可展开炽光护盾（只产生护盾事件，不模拟承伤） | [cast_skill](../../src/gi_simulator/skills/nicole/mechanics.py) |
+| `character:nicole.skill`<br>圣言默示·未现之光 | action | 施放圣言默示·未现之光 | 造成火元素伤害；清除旧的虚己之赐与圣祝之引后，按施放时尼可的攻击力为全队赋予虚己之赐（攻击力提升，有上限，持续二十秒），并为尼可展开炽光护盾（火元素护盾，保护当前场上角色） | [cast_skill](../../src/gi_simulator/skills/nicole/mechanics.py) |
 | `character:nicole.kenosis`<br>虚己之赐 | buffs | 虚己之赐持续期间 | 队伍中所有角色的攻击力提升施放时算出的固定数值；二命另提升三百点（不计入上限） | [collect_buffs](../../src/gi_simulator/skills/nicole/mechanics.py) |
 | `character:nicole.a1`<br>分有 | battle | 突破一，虚己之赐持续期间切换到尼可以外的角色：持续在场三秒（魔导角色立即） | 该角色的虚己之赐升变为圣祝之引，额外提升三百点攻击力，直到虚己之赐结束；尼可以外的角色退场时还原（六命不还原）。显式接口中由调用方在状态中声明圣祝之引持有者 | [party_switch](../../src/gi_simulator/skills/nicole/battle.py) |
 | `character:nicole.a4`<br>慕善 | before_hit / on_reaction_damage | 突破四，虚己之赐持续期间当前场上角色的元素伤害（含其触发的剧变反应伤害）命中敌人 | 尼可自己的虚己之赐升变为圣祝之引，持续八秒（六命持续到虚己之赐结束）；攻击力加成从下一次命中起生效（gcsim 在命中前已锁定本次面板） | [before_hit](../../src/gi_simulator/skills/nicole/mechanics.py) |

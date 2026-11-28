@@ -1,7 +1,7 @@
 """钟离：动作效果、岩脊与原岩共鸣、玉璋护盾减抗与突破四；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/zhongli.json、constellations/zhongli.json。
-护盾吸收量只记录为 ShieldEvent，不模拟承伤、坚璧叠层（突破一）、护盾被击破与六命治疗；天星的石化不模拟。
+玉璋护盾为岩元素护盾（ShieldEvent）；受击吸收、坚璧叠层（突破一）、被击破与六命治疗由按帧战斗处理（battle.py），坚璧的护盾强效在此作为队伍 Buff 提供；天星的石化不模拟。
 """
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
 from gi_simulator.engine.member_stats import resolve_member_stats
@@ -12,7 +12,7 @@ from gi_simulator.models.events import ShieldEvent
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, STELE_NAME, SHIELD_NAME, A4_NAME, SHIELD_SHRED, A4_ATTACKS, A4_SKILL,
                          A4_BURST, C1_STELES, PRESS_STELE_FRAME, HOLD_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS,
-                         SHRED_FRAMES)
+                         SHRED_FRAMES, A1_FORTIFY, FORTIFY_NAME)
 from .models import ZhongliState
 
 ID = CHARACTER_ID
@@ -98,19 +98,34 @@ def new_stele(request, effects, state, member, level, stele_frame):
                 interval=RESONANCE_INTERVAL / 60)
 
 
+def shield_shred(duration):
+    """玉璋护盾的全抗性降低（按帧战斗中护盾被击破时以剩余时长重新施加）。"""
+    return AppliedEffect(
+        effect_id='zhongli.shield', source_id=ID, target='enemy', duration=duration, origin=origin('shield'),
+        buff=register_buff_source(Buff(name=SHIELD_NAME, resistance_shred=SHIELD_SHRED), SOURCE, f'{SOURCE}.shield',
+                                  owner_id=ID))
+
+
 def jade_shield(request, effects, level, member_index):
     """玉璋护盾：记录吸收量，附近敌人全抗性降低 20%。"""
     index, _ = owner(request)
     hp = resolve_member_stats(request, index)['hp']
     absorption = DEFINITION.named_parameter('shield_flat', level) + DEFINITION.named_parameter('shield_hp', level) * hp
     duration = DEFINITION.named_parameter('shield_duration', level)
-    effects.emitted_events.append(ShieldEvent(source_id=ID, target_id=request.party[member_index].character.id,
+    effects.emitted_events.append(ShieldEvent(source_id=ID, element='geo', target_id=request.party[member_index].character.id,
                                               absorption=absorption, duration=duration))
-    effects.applied_effects.append(AppliedEffect(
-        effect_id='zhongli.shield', source_id=ID, target='enemy', duration=SHRED_FRAMES / 60, origin=origin('shield'),
-        buff=register_buff_source(Buff(name=SHIELD_NAME, resistance_shred=SHIELD_SHRED), SOURCE, f'{SOURCE}.shield',
-                                  owner_id=ID)))
+    effects.applied_effects.append(shield_shred(SHRED_FRAMES / 60))
     record_rule('shield', True, f'形成{SHIELD_NAME}', absorption=absorption, shred=SHIELD_SHRED)
+
+
+
+def collect_buffs(request, index):
+    """突破一：坚璧使受玉璋护盾庇护的角色护盾强效提升（护盾强效只在护盾受击时读取受保护角色的数值）。"""
+    state = request.character_states.get(ID)
+    if state is None or not state.fortify_stacks:
+        return []
+    return [register_buff_source(Buff(name=FORTIFY_NAME, shield_strength=A1_FORTIFY * state.fortify_stacks),
+                                 SOURCE, f'{SOURCE}.a1', owner_id=ID)]
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
