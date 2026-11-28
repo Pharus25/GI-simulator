@@ -16,7 +16,7 @@
 | `character:columbina.a1`<br>月亮诱发的疯狂 | action / buffs | 突破一，触发引力干涉 | 哥伦比娅暴击率提升 5%，持续 10 秒，至多 3 层 | [collect_buffs](../../src/gi_simulator/skills/columbina/mechanics.py) |
 | `character:columbina.a4_extra`<br>新月自己的法则·额外攻击 | reaction_extra_hit | 突破四，月之领域存在（单目标：角色始终位于领域中） | 雷暴云雷击、月笼谐奏的每次攻击有 33% 概率额外进行一次 | [reaction_extra_hit](../../src/gi_simulator/skills/columbina/mechanics.py) |
 | `character:columbina.a4_dew`<br>新月自己的法则·山月草露 | battle | 突破四，月之领域中触发月绽放反应 | 为队伍提供一枚山月草露，每 18 秒至多 3 枚 | [on_event](../../src/gi_simulator/skills/columbina/battle.py) |
-| `character:columbina.c1`<br>遍照花海，隐入群山 | action | 一命：施放战技时立即触发一次引力干涉（15 秒一次）；满辉时按类型提供额外效果 | 月感电：当前场上角色恢复 6 点能量；月结晶：雨海护盾（只记录吸收量）；月绽放：抗打断（不模拟） | [interference](../../src/gi_simulator/skills/columbina/mechanics.py) |
+| `character:columbina.c1`<br>遍照花海，隐入群山 | action | 一命：施放战技时立即触发一次引力干涉（15 秒一次）；满辉时按类型提供额外效果 | 月感电：当前场上角色恢复 6 点能量；月结晶：雨海护盾（只保护哥伦比娅自身）；月绽放：抗打断（不模拟） | [interference](../../src/gi_simulator/skills/columbina/mechanics.py) |
 | `character:columbina.c2`<br>为夜增辉，与君遥伴 | action / buffs | 二命，触发引力干涉 | 引力值积攒速度提升 34%；生命值上限提升 40%，持续 8 秒；满辉时当前场上角色按类型获得攻击力 / 元素精通 / 防御力 | [collect_buffs](../../src/gi_simulator/skills/columbina/mechanics.py) |
 | `character:columbina.c4`<br>花岚云翳，山岩树影 | action / before_hit | 四命，触发引力干涉，15 秒一次 | 恢复 4 点能量，本次引力干涉伤害提升（生命值上限 12.5% / 2.5% / 12.5%） | [interference](../../src/gi_simulator/skills/columbina/mechanics.py) |
 | `character:columbina.c6`<br>夜昏且暗，且随月光 | on_event / buffs | 六命，月之领域中触发月曜反应 | 八秒内全队对应元素伤害的暴击伤害提升 80% | [on_event](../../src/gi_simulator/skills/columbina/mechanics.py) |

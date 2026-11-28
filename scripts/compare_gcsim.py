@@ -1,6 +1,7 @@
 """用同一份队伍与手法分别运行本项目（期望伤害）与 gcsim（N 次迭代的平均），对比各角色伤害与能量。
 
-用法：python scripts/compare_gcsim.py examples/gcsim/skirk_team.json [--iterations N] [--detail] [--random-crit]
+用法：python scripts/compare_gcsim.py examples/gcsim/skirk_team.json [--iterations N] [--detail] [--random-crit] [--shields]
+--shields 逐面对照护盾的生成帧、元素与吸收量。
 gcsim 可执行文件取环境变量 GCSIM，默认 ../gcsim/bin/gcsim（在 gcsim 仓库中 go build -o bin/gcsim ./cmd/gcsim）。
 默认把全员暴击率拉满，使两边每段伤害都是确定值；--random-crit 保留原始暴击。
 gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 级、全抗 10%，位于角色前方。
@@ -120,6 +121,34 @@ def ours(spec, work):
     return simulate_battle(request)
 
 
+def compare_shields(result, work, names):
+    """逐面对照护盾的生成帧、元素与吸收量（gcsim 取一次抽样运行的 ``shield added`` / ``shield overridden``）。
+
+    两边的吸收量都不含护盾强效（受击时才计入）；结晶护盾本项目按基础吸收量 × (1 + 元素精通加成) 显示。"""
+    out = subprocess.run([str(GCSIM), '-c', 'config.txt', '-sample', 'sample.json'], cwd=work, capture_output=True,
+                         text=True)
+    if out.returncode or not (work / 'sample.json').exists():
+        print(out.stdout[-2000:], out.stderr[-2000:])
+        return
+    sample = json.loads((work / 'sample.json').read_text())
+    theirs = [(e['frame'], e['logs'].get('name'), e['logs'].get('ele'), e['logs'].get('hp'), e['logs'].get('expiry'))
+              for e in sample['logs'] if e.get('msg') in ('shield added', 'shield overridden')]
+    mine = []
+    for e in result.logs:
+        if e.kind != 'shield':
+            continue
+        hp = e.details['absorption'] * (1 + e.details.get('strength_bonus', 0) / 100)
+        mine.append((e.frame, names.get(e.actor, e.actor), e.details['element'], hp, e.details['expires']))
+    print(f'shields ours {len(mine)}  gcsim {len(theirs)}')
+    for i in range(max(len(mine), len(theirs))):
+        a = mine[i] if i < len(mine) else None
+        b = theirs[i] if i < len(theirs) else None
+        left = f'{a[0]:5} {a[1]:>16} {str(a[2]):>8} {a[3]:10.1f} exp {a[4]:5}' if a else ' ' * 54
+        right = f'{b[0]:5} {str(b[1])[:28]:>28} {str(b[2]):>8} {b[3]:10.1f} exp {b[4]:5}' if b else ''
+        diff = f'{100 * (a[3] / b[3] - 1):+7.2f}%' if a and b and b[3] else ''
+        print(f'  ours {left} | gcsim {right} {diff}')
+
+
 def main():
     spec = json.loads(Path(sys.argv[1]).read_text())
     if '--random-crit' not in sys.argv:
@@ -175,6 +204,8 @@ def main():
             for (source, skill), (amount, count) in sorted(by_skill.items(), key=lambda kv: -kv[1][0]):
                 if str(source) == str(ids[name]):
                     print(f'{"":>28} ours  {skill:40} {amount:10.0f}  x{count}')
+    if '--shields' in sys.argv:
+        compare_shields(result, work, {ids[m['key']]: m['key'] for m in spec['party']})
     energy = {m['key']: result.final_state['equipment'][str(ids[m['key']])].get('energy') for m in spec['party']}
     g_energy = {names[i]: s['ending_energy']['mean'] for i, s in enumerate(stats['end_stats'])}
     print('ending energy ours', {k: round(v, 1) if v is not None else v for k, v in energy.items()}, 'gcsim', {k: round(v, 1) for k, v in g_energy.items()})

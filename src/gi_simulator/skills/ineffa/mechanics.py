@@ -78,7 +78,7 @@ def reaction_capabilities(request):
 # ---- 护盾与薇尔琪塔 -------------------------------------------------------------------------
 
 def deploy_shield(request, effects, state, member, level, target_index):
-    """展开光流屏障护盾（只记录吸收量）；一命同时开启载流复合。"""
+    """展开光流屏障护盾；一命同时开启载流复合。"""
     state.shield_active = True
     state.shield_absorption = (DEFINITION.named_parameter('shield_attack_ratio', level) * attack(request)
                                + DEFINITION.named_parameter('shield_flat', level))

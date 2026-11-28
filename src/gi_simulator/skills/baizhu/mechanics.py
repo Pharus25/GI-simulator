@@ -19,7 +19,7 @@ from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (
     CHARACTER_ID, DEFINITION, SPRITE_HITS, A1_HEALING_BONUS, A1_DENDRO_BONUS, A4_HP_CAP, A4_BLOOM_PER_1000,
     A4_CATALYZE_PER_1000, A4_LUNAR_PER_1000, A4_DURATION, C2_HEAL_RATIO, C2_INTERVAL, C4_MASTERY, C4_DURATION,
-    C6_FLAT_HP, SPRITE_NAME, SHIELD_NAME, WOOD_NAME, A1_NAME, C2_NAME, C4_NAME, C6_NAME,
+    C6_FLAT_HP, SHIELD_EXPIRY_FRAMES, SPRITE_NAME, SHIELD_NAME, WOOD_NAME, A1_NAME, C2_NAME, C4_NAME, C6_NAME,
 )
 from .models import BaizhuState
 
@@ -86,7 +86,7 @@ def shield_event(request, effects, state):
         DEFINITION.named_parameter('shield_flat', state.burst_level)
     effects.emitted_events.append(ShieldEvent(
         source_id=ID, element='dendro', target_id=request.party[request.active_index].character.id, absorption=absorption,
-        duration=DEFINITION.named_parameter('shield_duration', state.burst_level) + 7 / 60))
+        duration=SHIELD_EXPIRY_FRAMES / 60))
 
 
 def wood_effect(request, member):

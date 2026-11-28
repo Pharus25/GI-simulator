@@ -85,7 +85,7 @@ class ShieldSystem:
             self.shields.append(shield)
         b.log('shield', event.source_id, key=shield.key, absorption=shield.hp, element=shield.element,
               protects=shield.protects, target_id=shield.target_id, expires=shield.expires,
-              overwrite=replaced is not None)
+              strength_bonus=shield.strength_bonus, overwrite=replaced is not None)
         b.schedule(shield.expires, lambda: self.expire(shield))
         self.sync()
 

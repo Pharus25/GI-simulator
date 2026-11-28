@@ -68,6 +68,8 @@ C6_FLAT_HP = 8
 # 爆发第 81 帧展开护盾，第 223 帧起每 146 帧刷新一次（共 5 次，最后一面护盾 152 帧后结束）；刷新或结束时治疗
 # 当前场上角色并释放灵气脉（21 帧后释放、再飞行 8 帧）。二命游丝徵灵·切 13 帧后命中，51 帧后治疗。
 SHIELD_FIRST_FRAME = 81
+# 每面护盾存在 152 帧（gcsim burstShieldExpiry；天赋描述 2.5 秒），刷新间隔更短，只有最后一面会到期。
+SHIELD_EXPIRY_FRAMES = 152
 REFRESH_FIRST = 223
 REFRESH_INTERVAL = 146
 SPIRITVEIN_DELAY = 29
@@ -80,7 +82,7 @@ MECHANISMS = (
      'condition': '施放元素战技', 'effect': '三次草元素战技伤害，返回后为全队恢复生命值',
      'implementation': 'gi_simulator.skills.baizhu.mechanics:build_effects'},
     {'id': 'character:baizhu.shield', 'name': SHIELD_NAME, 'phase': 'action / periodic',
-     'condition': '施放元素爆发', 'effect': '护盾每 2.5 秒刷新；刷新或结束时治疗当前场上角色并释放灵气脉（只记录护盾吸收量）',
+     'condition': '施放元素爆发', 'effect': '护盾每 2.5 秒刷新；刷新或结束时治疗当前场上角色并释放灵气脉',
      'implementation': 'gi_simulator.skills.baizhu.mechanics:shield_refresh'},
     {'id': 'character:baizhu.a1', 'name': A1_NAME, 'phase': 'buffs',
      'condition': '突破一，按当前场上角色的生命值比例', 'effect': '低于 50%：治疗加成 +20%；不低于 50%：草元素伤害加成 +25%',

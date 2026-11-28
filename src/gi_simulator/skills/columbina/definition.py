@@ -144,7 +144,7 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.columbina.battle:on_event'},
     {'id': 'character:columbina.c1', 'name': C1_NAME, 'phase': 'action',
      'condition': '一命：施放战技时立即触发一次引力干涉（15 秒一次）；满辉时按类型提供额外效果',
-     'effect': '月感电：当前场上角色恢复 6 点能量；月结晶：雨海护盾（只记录吸收量）；月绽放：抗打断（不模拟）',
+     'effect': '月感电：当前场上角色恢复 6 点能量；月结晶：雨海护盾（只保护哥伦比娅自身）；月绽放：抗打断（不模拟）',
      'implementation': 'gi_simulator.skills.columbina.mechanics:interference'},
     {'id': 'character:columbina.c2', 'name': C2_NAME, 'phase': 'action / buffs',
      'condition': '二命，触发引力干涉', 'effect': '引力值积攒速度提升 34%；生命值上限提升 40%，持续 8 秒；满辉时当前场上角色按类型获得攻击力 / 元素精通 / 防御力',
