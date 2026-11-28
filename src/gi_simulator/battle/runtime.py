@@ -196,10 +196,17 @@ class Battle:
         char=character_registration(actor).key
         key=action.key if isinstance(action,SkillAction) else (action.source.key if action.source else action.name)
         builtin_override=command.timing
+        timing_owner=actor
         if isinstance(action,Skill) and background:
             builtin_override=ActionTiming(duration_frames=0,hit_frames=[0],effect_frame=0,persist_hits=True)
-        timing,origins=resolve_timing(char,key,self.config.timing_profile,template,builtin_override,
-            state=self.world.character_states.get(actor),background=background,adapter=self.bindings.adapter(actor))
+            # 记在其他队员名下的追加攻击（如尼可的奥迹造影视为场上角色造成）：附着等帧数据按技能来源角色查找。
+            source=action.source
+            if source is not None and source.character_id!=actor and source.character_id in self.ids:
+                timing_owner=source.character_id
+        timing_char=character_registration(timing_owner).key
+        timing,origins=resolve_timing(timing_char,key,self.config.timing_profile,template,builtin_override,
+            state=self.world.character_states.get(timing_owner),background=background,
+            adapter=self.bindings.adapter(timing_owner))
         # Attack speed changes recovery/cancel frames, not hitmarks.
         if category(key)=='normal':
             # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim.

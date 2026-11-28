@@ -68,6 +68,8 @@ class BattleAdapter:
     initialize: Callable[[BattleContext, bool], None] | None = None
     before_switch: Callable[[BattleContext], None] | None = None
     after_switch: Callable[[BattleContext], None] | None = None
+    # Called for every adapter after any swap: (ctx, previous active id, new active id), e.g. 尼可突破一的观测.
+    party_switch: Callable[[BattleContext, int, int], None] | None = None
     on_event: Callable[[BattleContext, CombatEvent], None] | None = None
     # Extra attack speed (0.08 = 8%) for the owner's normal attack about to start; added to the configured
     # attack_speed and applied to recovery / cancel frames only (e.g. 金流监督 three stacks).

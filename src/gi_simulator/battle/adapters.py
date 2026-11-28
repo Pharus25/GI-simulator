@@ -159,6 +159,7 @@ class Timeline:
         for effect in effects.applied_effects: b.apply_effect(effect)
         for event in effects.state_events: self.state_event(event)
         b.bindings.call(owner, 'after_switch')
+        b.bindings.party('party_switch', active, owner)
         b.normal.pop(active, None)
         b.last_kind.pop(active, None)
         b.attack_energy.reset()

@@ -1,0 +1,123 @@
+{
+ "name": "nicole team",
+ "party": [
+  {
+   "key": "varka",
+   "cons": 0,
+   "weapon": [
+    "ateaspoonoftranscendence",
+    1
+   ],
+   "sets": {
+    "gladiatorsfinale": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "anemo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "sucrose",
+   "cons": 0,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 0,
+   "weapon": [
+    "fleuvecendreferryman",
+    5
+   ],
+   "sets": {
+    "songofdayspast": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "hp_percent": 20
+   }
+  },
+  {
+   "key": "nicole",
+   "cons": 0,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "attack_percent",
+    "circlet": "crit_rate"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "energy_recharge": 30,
+    "crit_rate": 20
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "nicole",
+   "skill",
+   "burst"
+  ],
+  [
+   "bennett",
+   "burst",
+   "skill"
+  ],
+  [
+   "sucrose",
+   "skill",
+   "burst"
+  ],
+  [
+   "varka",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "charged_attack",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "burst"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}

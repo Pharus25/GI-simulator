@@ -262,7 +262,10 @@ class BattleBindings:
                    for adapter, context in self.members[owner])
 
     def followup_delay(self, owner, followup, ordinal):
-        for adapter, context in self.members[owner]:
+        """The source's adapters answer first; a follow-up credited to another member (e.g. 尼可的奥迹造影
+        视为场上角色造成) is timed by whichever party adapter declares it."""
+        ordered = [owner, *(member for member in self.members if member != owner)]
+        for adapter, context in (entry for member in ordered for entry in self.members[member]):
             if adapter.followup_delay is not None:
                 delay = adapter.followup_delay(context, followup, ordinal)
                 if delay is not None:

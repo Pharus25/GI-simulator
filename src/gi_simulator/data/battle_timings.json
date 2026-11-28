@@ -11768,6 +11768,174 @@
       "energy_cost": 50.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "nicole.normal_attack_1": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "charged": 19.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "nicole.normal_attack_2": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 17.0,
+        "skill": 8.0,
+        "burst": 8.0,
+        "dash": 8.0,
+        "jump": 8.0,
+        "swap": 8.0
+      },
+      "hit_frames": [
+        8.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "nicole.normal_attack_3": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "charged": 52.0,
+        "skill": 38.0,
+        "burst": 38.0,
+        "dash": 38.0,
+        "jump": 38.0,
+        "swap": 38.0
+      },
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "nicole.charged_attack": {
+      "duration_frames": 99.0,
+      "transition_frames": {
+        "skill": 66.0,
+        "burst": 66.0,
+        "dash": 66.0,
+        "jump": 66.0,
+        "swap": 66.0
+      },
+      "hit_frames": [
+        66.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_frames": 0.0
+    },
+    "nicole.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "nicole.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "nicole.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "nicole.skill": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "charged": 40.0,
+        "skill": 33.0,
+        "burst": 32.0,
+        "dash": 34.0,
+        "jump": 32.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 8.0,
+      "persist_hits": true,
+      "provisional": false,
+      "cooldown_frames": 960.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "nicole.burst": {
+      "duration_frames": 128.0,
+      "transition_frames": {
+        "normal": 117.0,
+        "charged": 120.0,
+        "skill": 116.0,
+        "dash": 118.0,
+        "jump": 117.0,
+        "swap": 113.0
+      },
+      "hit_frames": [
+        108.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 12.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "nicole.projection": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 0.0
+    },
+    "nicole.c1_projection": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 0.0
     }
   },
   "periods": {
@@ -12052,6 +12220,10 @@
     "emilie": {
       "xingqiu": 15.0,
       "yelan": 6.0
+    },
+    "nicole": {
+      "xingqiu": 8.0,
+      "yelan": 5.0
     }
   }
 }
