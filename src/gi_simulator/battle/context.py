@@ -131,6 +131,13 @@ class BattleContext:
         from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
         self.__battle.particles(self.owner, count, element, DEFAULT_PARTICLE_DELAY_FRAMES if delay is None else delay)
     def cooldown(self, key, frame): self.__battle.cooldowns[self.owner, key] = frame
+    def start_cooldown(self, key, frames):
+        """Start ``key``'s cooldown of ``frames`` now (cooldown reduction applies), as an action's built-in cooldown does;
+        for cooldowns that begin when an effect ends (e.g. 雅珂达的战技在秘藏瓶清空时进入冷却)."""
+        from gi_simulator.models.battle import ActionTiming
+        b = self.__battle
+        b.start_cooldown(self.owner, key, ActionTiming(cooldown_frames=frames))
+        b.log('cooldown', self.owner, action=key, ready_frame=b.cooldowns[self.owner, key])
     def on_cooldown(self, key):
         """True while any use of ``key`` ('skill' / 'burst') is still recovering."""
         b = self.__battle
@@ -259,6 +266,13 @@ class BattleBindings:
         if type(count) is not int or count < 1:
             raise ValueError(f'Cooldown charges must be a positive integer: {owner}.{key}')
         return count
+
+    def hold_action(self, owner, execution, next_category):
+        """Latest frame any of ``owner``'s adapters keeps ``execution`` going until, or None."""
+        frames = [adapter.hold_action(context, execution, next_category) for adapter, context in self.members[owner]
+                  if adapter.hold_action is not None]
+        frames = [frame for frame in frames if frame is not None]
+        return max(frames) if frames else None
 
     def allow_tick(self, owner, effect):
         return all(adapter.allow_tick is None or adapter.allow_tick(context, effect)

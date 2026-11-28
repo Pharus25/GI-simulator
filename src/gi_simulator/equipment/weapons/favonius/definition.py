@@ -11,7 +11,7 @@ PARTICLE_COUNT = 3
 PARAMETER_SEMANTICS = ('proc_probability_percent', 'cooldown_seconds')
 
 def mechanisms_for(key):
-    """同效果的西风武器（西风剑、西风长枪、西风秘典）各自的机制索引。"""
+    """同效果的西风武器（西风剑、西风长枪、西风秘典、西风猎弓）各自的机制索引。"""
     return (
         {
             'id': f'weapon:{key}.critical_particles',
@@ -27,3 +27,4 @@ def mechanisms_for(key):
 MECHANISMS = mechanisms_for(KEY)
 LANCE_MECHANISMS = mechanisms_for('favoniuslance')
 CODEX_MECHANISMS = mechanisms_for('favoniuscodex')
+WARBOW_MECHANISMS = mechanisms_for('favoniuswarbow')

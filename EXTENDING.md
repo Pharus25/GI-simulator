@@ -338,7 +338,8 @@ register_equipment(EquipmentRegistration(
 - `on_particles(ctx, count, element)`：队伍拾取元素微粒或晶球后对全队适配器调用（如雷电将军突破一）。`ctx.reduce_cooldown(key, frames, member=...)` 可缩短其他队员的冷却（如雷电将军六命）。
 - `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
 - 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`；角色另有以其他键施放的战技（如薇斯纳的 `windborne`、法尔伽的 `four_winds`）时，在注册中写 `skill_casts=(...)`，装备通过 `equipment.common.cast_kind` 统一识别。
-- 动作的冷却键默认为：`burst*` → `'burst'`，`skill`/`skill_hold` → `'skill'`，其余为动作键本身。不受普通爆发冷却限制的爆发变体（如菲林斯的雷霆交响 `burst_symphony`）在 `BattleAdapter.cooldown_keys` 中映射到自己的键；冷却不受其他效果影响时，在 `sample_cast` 用 `ctx.cooldown(key, frame)` 直接记录就绪帧（如北国枪阵）。
+- 动作的冷却键默认为：`burst*` → `'burst'`，`skill`/`skill_hold` → `'skill'`，其余为动作键本身。不受普通爆发冷却限制的爆发变体（如菲林斯的雷霆交响 `burst_symphony`）在 `BattleAdapter.cooldown_keys` 中映射到自己的键；冷却不受其他效果影响时，在 `sample_cast` 用 `ctx.cooldown(key, frame)` 直接记录就绪帧（如北国枪阵）。冷却在效果结束时才开始（如雅珂达的战技在秘藏瓶清空时）用 `ctx.start_cooldown(key, frames)`，与动作自带冷却一样计入冷却缩减。
+- 引导类动作持续到条件满足（如雅珂达的掠影追袭持续到秘藏瓶清空）：在 `BattleAdapter.hold_action(ctx, execution, next_category)` 返回动作可以结束的帧，或 None 立即结束；调度器每次等待后重新询问。
 - 以 `burst` 开头的动作键一律视为施放元素爆发（`cast_kind`，宗室、焚曜千阳等据此触发）；爆发的持续伤害、追加动作不要以 `burst` 开头（如甘雨的冰棱为 `shard_tick`）。
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。

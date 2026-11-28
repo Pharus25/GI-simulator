@@ -547,6 +547,9 @@ class Battle:
                 release=timing.transition_frames.get(next_category,timing.duration_frames)
                 if release<timing.effect_frame: raise ValueError('Transition precedes action effect_frame')
                 self.advance(execution.start+release)
+                # 适配器可让动作持续到条件满足（如雅珂达的掠影追袭），每次等待后重新询问。
+                while (until:=self.bindings.hold_action(execution.actor,execution,next_category)) is not None and until>self.frame:
+                    self.advance(until)
                 self.log('action_end',execution.actor,action=actionkey,start_frame=execution.start)
             self.result.completed=True
         except (ValueError,KeyError,TypeError) as error:

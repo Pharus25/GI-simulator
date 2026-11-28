@@ -193,7 +193,8 @@ def _resolve_healing_phase(request, effects, caster):
     caster_buffs, caster_state, caster_off_field, _ = member_inputs(request, request.caster_index)
     for effect in effects.healings:
         targets = range(len(request.party)) if effect.target == 'party' else [
-            request.active_index if effect.target == 'active' else request.caster_index]
+            request.active_index if effect.target == 'active' else
+            effect.target_index if effect.target == 'member' else request.caster_index]
         for index in targets:
             target = request.party[index]
             healing = calculate_healing(HealingRequest(

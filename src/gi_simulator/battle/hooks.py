@@ -63,6 +63,10 @@ class BattleAdapter:
     allow_tick: Callable[[BattleContext, PeriodicEffect], bool] | None = None
     expire_period: Callable[[BattleContext, str], None] | None = None
     followup_delay: Callable[[BattleContext, FollowupAction, int], float | None] | None = None
+    # Keeps the owner's foreground action going past its release frame: (ctx, execution, next action category) ->
+    # the frame it may end, or None to end now. Asked again after each wait, so a channel can end on a condition
+    # (e.g. 雅珂达的掠影追袭持续到秘藏瓶清空，再按下一动作的衔接帧结束).
+    hold_action: Callable[[BattleContext, Execution, str], int | None] | None = None
     # Called once before the first command; the bool says whether the user supplied this
     # character's state (character_states), so defaults apply only when it did not.
     initialize: Callable[[BattleContext, bool], None] | None = None

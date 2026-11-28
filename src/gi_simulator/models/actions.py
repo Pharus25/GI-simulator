@@ -282,7 +282,15 @@ class ActionRequest(StrictModel):
 class HealingEffect(StrictModel):
     scaling_owner: Literal['caster', 'target'] = 'caster'
     healing: Healing
-    target: Literal['party', 'active', 'caster']
+    # 'member' heals ``target_index`` (e.g. 雅珂达协调器对生命值最低角色的额外治疗).
+    target: Literal['party', 'active', 'caster', 'member']
+    target_index: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode='after')
+    def check_target(self):
+        if (self.target == 'member') != (self.target_index is not None):
+            raise ValueError("target_index is required for, and only allowed with, target='member'")
+        return self
 
 
 class PeriodicEffect(StrictModel):
