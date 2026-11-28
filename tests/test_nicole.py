@@ -305,3 +305,72 @@ def test_battle_normal_loop_windup():
     hits = [e.frame for e in damage_logs(out, '托喻')]
     # N1 10、N1→N2 18、N2 命中 8、N2→N3 22、N3 命中 38、N3→N1 52，循环回到第一段起手多 7 帧。
     assert hits == [10, 26, 78, 40 + 52 + 10 + 7]
+
+
+def reaction_hit(r, reaction, element, source, *, origin='indirect'):
+    """在 ``r`` 上结算一次剧变反应伤害并派发 on_reaction_damage，返回本次产生的效果。"""
+    from gi_simulator.engine.reaction_runtime import (build_reaction_request, observe_reaction_damage,
+                                                      prepare_reaction_damage)
+    from gi_simulator.models.actions import ActionEffects
+    damage = build_reaction_request(r, reaction, element, {source})
+    prepared = prepare_reaction_damage(r, damage)
+    effects = ActionEffects()
+    prepared.commit(r, effects)
+    # 直接反应伤害需要技能倍率才能构造；这里只改结果上的来源标记来检验过滤。
+    result = prepared.result.model_copy(deep=True)
+    result.breakdown.origin = origin
+    observe_reaction_damage(r, source, result, effects)
+    return effects
+
+
+def contemplating(cons=1):
+    r, _ = step(request(cons, partner='sucrose'), n.cast_skill())
+    r, _ = step(r, n.cast_burst())
+    # 尼可自己的爆发命中已用掉一命冷却，且战技命中使尼可升变；还原后由反应伤害重新触发。
+    r = expire_nicole(expire_nicole(r, 'c1_icd'), 'self_theosis')
+    return r.model_copy(deep=True, update={'active_index': 1})
+
+
+def test_reaction_damage_by_active_member_triggers_projection_a4_and_c1():
+    from gi_simulator.models.enums import Reaction
+    r = contemplating()
+    assert r.character_states[ID].theosis == []
+    effects = reaction_hit(r, Reaction.SWIRL, Element.PYRO, SUCROSE)
+    state = r.character_states[ID]
+    assert [(f.reason, f.source_id, f.skill.element) for f in effects.followups] == [
+        ('奥迹造影', SUCROSE, Element.ANEMO), ('奥迹造影·合一', SUCROSE, Element.ANEMO)]
+    assert state.projections == 1 and not state.projection_ready and not state.c1_ready
+    # 反应伤害已结算，升变直接生效（不经 theosis_pending）。
+    assert state.theosis == [ID] and not state.theosis_pending
+    # 冷却中再次触发反应不再召唤。
+    assert not reaction_hit(r, Reaction.SWIRL, Element.PYRO, SUCROSE).followups
+
+
+def test_reaction_damage_filters_source_direct_origin_and_physical():
+    from gi_simulator.models.enums import Reaction
+    # 非场上角色触发的反应伤害不触发。
+    r = contemplating()
+    assert not reaction_hit(r, Reaction.OVERLOADED, Element.PYRO, ID).followups
+    assert r.character_states[ID].theosis == []
+    # 直接反应伤害已在 before_hit 处理，这里不重复触发。
+    assert not reaction_hit(r, Reaction.SWIRL, Element.PYRO, SUCROSE, origin='direct').followups
+    # 碎冰为物理伤害：召唤奥迹造影，但不触发突破四。
+    effects = reaction_hit(r, Reaction.SHATTER, Element.NONE, SUCROSE)
+    assert [f.reason for f in effects.followups] == ['奥迹造影', '奥迹造影·合一']
+    assert r.character_states[ID].theosis == []
+
+
+def test_battle_bloom_damage_by_active_member_summons_projection():
+    """与 gcsim 一致：夜兰的战技命中时奥迹造影仍在冷却，之后其草原核爆炸（绽放伤害）召唤奥迹造影与合一。"""
+    YELAN = 10000060
+    steps = [act('skill'), act('burst'), Wait(frames=600), Swap(actor='baizhu'), act('skill'),
+             Swap(actor='yelan'), act('skill'), Wait(frames=700)]
+    out = battle(1, steps, partner='baizhu', third='yelan')
+    assert out.completed, out.error
+    blooms = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == 'bloom']
+    triggers = [(e.frame, e.details['skill']) for e in out.logs
+                if e.kind == 'followup' and e.details['skill'] in ('projection', 'c1_projection')]
+    assert blooms and (blooms[0], 'projection') in triggers and (blooms[0], 'c1_projection') in triggers
+    projections = [e for e in damage_logs(out, '奥迹造影') if e.frame == blooms[0] + 30]
+    assert len(projections) == 2
+    assert all(set(e.details['attribution']) == {str(YELAN)} for e in projections)

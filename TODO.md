@@ -753,7 +753,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 ## P18：7.2 版本新内容（至冬，gcsim 未实现）
 
 - [x] 更新本地数据到 7.2（`python scripts/update_game_data.py --skip-enka`；2026-11-25：genshin-db `8e5badd`，已有角色、武器数值无变化，测试全部通过）
-- [x] 尼可 `nicole`（火，魔导·秘仪辅助）（2026-11-28；与 gcsim 对照 `examples/gcsim/nicole_team.json`（法尔伽 / 砂糖 / 班尼特 / 尼可）0、1、2、4、6 命总伤均 +0.00%、全员一致；`examples/gcsim/nicole_international_team.json`（达达利亚 / 香菱 / 尼可 / 万叶）0、2、6 命 +0.29% / +0.21% / +0.04%，达达利亚、香菱、尼可一致，万叶差异来自同帧附着先后；引擎新增 `party_switch` 切人钩子、追加攻击可记在其他队员名下（帧数据按来源角色查找）；剧变反应伤害暂不触发奥迹造影、突破四与 1 命）
+- [x] 尼可 `nicole`（火，魔导·秘仪辅助）（2026-11-28；与 gcsim 对照 `examples/gcsim/nicole_team.json`（法尔伽 / 砂糖 / 班尼特 / 尼可）0、1、2、4、6 命总伤均 +0.00%、全员一致；`examples/gcsim/nicole_international_team.json`（达达利亚 / 香菱 / 尼可 / 万叶）0、2、6 命 +0.29% / +0.21% / +0.04%，达达利亚、香菱、尼可一致，万叶差异来自同帧附着先后；`examples/gcsim/nicole_bloom_team.json`（白术 / 夜兰 / 班尼特 / 尼可，草原核爆炸召唤奥迹造影）0、1、2、6 命 +0.00%；引擎新增 `party_switch` 切人钩子、追加攻击可记在其他队员名下（帧数据按来源角色查找）；场上角色的剧变反应伤害经 `on_reaction_damage` 触发奥迹造影、突破四与 1 命）
 - [ ] 米提亚 `mitya`（雷，五星法器；需按本地数据自行核对）
 - [ ] 瓦列里 `valeriy`（雷，四星单手剑；需按本地数据自行核对）
 - [ ] 秘星典谕 `starsealededict`（五星法器，米提亚专武待确认）

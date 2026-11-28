@@ -5,7 +5,8 @@ gcsim 在命中前（OnEnemyHit，伤害结算之前）处理奥迹造影、突�
 四命的附加伤害、六命的无视防御与二命减抗作用于触发它的这次命中；而攻击力在 gcsim 中已于命中前锁定，
 因此升变得到的三百点攻击力从下一次命中起生效（``theosis_pending``）。
 护盾只产生 ``ShieldEvent``，不模拟承伤；二命为当前场上角色展开的护盾与尼可施放战技时的护盾重合，不重复产生。
-只观察非反应伤害的命中：gcsim 中由场上角色触发的剧变反应伤害同样会触发奥迹造影、突破四与一命，本项目不触发。
+场上角色触发的剧变反应伤害在 gcsim 中同样是一次命中（OnEnemyHit 不区分攻击类型），由 ``on_reaction_damage``
+触发奥迹造影、突破四与一命；反应伤害此时已结算，因此由它引起的升变的二命减抗从下一次命中起生效。
 """
 from enka.enums.gi import Element
 from gi_simulator.catalog.affiliations import is_hexerei, secret_rite
@@ -311,6 +312,28 @@ def before_hit(request, resolution, context, effects):
             trigger_c1(request, effects, state)
     apply_c4(request, resolution, effects, state)
     apply_c6(request, resolution, state, member)
+
+
+def on_reaction_damage(request, event, effects):
+    """场上角色触发的剧变反应伤害命中：召唤奥迹造影、突破四（反应伤害带元素时）与一命（gcsim OnEnemyHit）。
+
+    技能本身即反应伤害的直接反应（``origin='direct'``）已经过 ``before_hit``，这里跳过；
+    四命只作用于普攻、重击、下落攻击、战技与爆发，六命的无视防御对剧变反应无意义，均不处理。
+    """
+    breakdown = event.result.breakdown
+    state = request.character_states.get(ID)
+    _, member = owner(request)
+    if state is None or member is None or breakdown.origin == 'direct':
+        return
+    if event.source_id != request.party[request.active_index].character.id:
+        return
+    trigger_projection(request, effects, state)
+    if member.character.ascension >= 4 and state.kenosis_active and breakdown.element != Element.NONE:
+        if upgrade(request, effects, ID):
+            record_rule('a4', True, '当前场上角色的剧变反应伤害命中，尼可的虚己之赐升变',
+                        reaction=breakdown.reaction.value)
+    if cons_of(member) >= 1:
+        trigger_c1(request, effects, state)
 
 
 # ---- 命中后与动作结束 ---------------------------------------------------------------------

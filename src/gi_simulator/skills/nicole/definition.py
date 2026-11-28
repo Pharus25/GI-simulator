@@ -118,8 +118,8 @@ MECHANISMS = (
         'implementation': 'gi_simulator.skills.nicole.battle:party_switch',
     },
     {
-        'id': 'character:nicole.a4', 'name': A4_NAME, 'phase': 'before_hit',
-        'condition': '突破四，虚己之赐持续期间当前场上角色的元素伤害命中敌人',
+        'id': 'character:nicole.a4', 'name': A4_NAME, 'phase': 'before_hit / on_reaction_damage',
+        'condition': '突破四，虚己之赐持续期间当前场上角色的元素伤害（含其触发的剧变反应伤害）命中敌人',
         'effect': '尼可自己的虚己之赐升变为圣祝之引，持续八秒（六命持续到虚己之赐结束）；'
                   '攻击力加成从下一次命中起生效（gcsim 在命中前已锁定本次面板）',
         'implementation': 'gi_simulator.skills.nicole.mechanics:before_hit',
@@ -137,8 +137,8 @@ MECHANISMS = (
         'implementation': 'gi_simulator.skills.nicole.mechanics:after_hit',
     },
     {
-        'id': 'character:nicole.projection', 'name': PROJECTION_NAME, 'phase': 'before_hit',
-        'condition': '默观颂祷模式中，当前场上角色的攻击命中敌人；每三秒至多一次，每次进入模式后至多四次',
+        'id': 'character:nicole.projection', 'name': PROJECTION_NAME, 'phase': 'before_hit / on_reaction_damage',
+        'condition': '默观颂祷模式中，当前场上角色的攻击或其触发的剧变反应伤害命中敌人；每三秒至多一次，每次进入模式后至多四次',
         'effect': '三十帧后召唤奥迹造影协同攻击：按该角色的元素与攻击力造成伤害，视为由该角色造成，不附着元素',
         'implementation': 'gi_simulator.skills.nicole.mechanics:trigger_projection',
     },
@@ -149,8 +149,8 @@ MECHANISMS = (
         'implementation': 'gi_simulator.skills.nicole.mechanics:apply_rite',
     },
     {
-        'id': 'character:nicole.c1', 'name': C1_NAME, 'phase': 'before_hit',
-        'condition': '一命，当前场上角色的攻击命中敌人；每六秒至多一次',
+        'id': 'character:nicole.c1', 'name': C1_NAME, 'phase': 'before_hit / on_reaction_damage',
+        'condition': '一命，当前场上角色的攻击或其触发的剧变反应伤害命中敌人；每六秒至多一次',
         'effect': '三十帧后召唤奥迹造影·合一：该角色攻击力百分之六百的对应元素伤害，视为由该角色造成',
         'implementation': 'gi_simulator.skills.nicole.mechanics:trigger_c1',
     },
@@ -158,7 +158,7 @@ MECHANISMS = (
         'id': 'character:nicole.c2', 'name': C2_NAME, 'phase': 'before_hit',
         'condition': '二命，角色的虚己之赐升变为圣祝之引',
         'effect': '持有期间每零点三秒使敌人对应元素抗性降低百分之二十五一秒（gcsim），同元素不叠加；'
-                  '升变当次命中即生效',
+                  '升变当次命中即生效（剧变反应伤害引起的升变从下一次命中起生效）',
         'implementation': 'gi_simulator.skills.nicole.mechanics:upgrade',
     },
     {

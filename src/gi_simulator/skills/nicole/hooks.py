@@ -18,6 +18,10 @@ def before_hit(request, resolution, context, effects):
     return mechanics.before_hit(request, resolution, context, effects)
 
 
+def on_reaction_damage(request, event, effects):
+    return mechanics.on_reaction_damage(request, event, effects)
+
+
 def after_hit(request, resolution, context, effects, health_events):
     return mechanics.after_hit(request, resolution, context, effects, health_events)
 
@@ -29,4 +33,5 @@ def after_damage_phase(request, effects):
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
     return CharacterHooks(order=HOOK_ORDER, initialize=initialize, buffs=buffs, before_hit=before_hit,
-                          after_hit=after_hit, after_damage_phase=after_damage_phase)
+                          after_hit=after_hit, after_damage_phase=after_damage_phase,
+                          on_reaction_damage=on_reaction_damage)
