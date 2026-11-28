@@ -1,0 +1,135 @@
+{
+ "name": "zibai lunar-crystallize team",
+ "party": [
+  {
+   "key": "zibai",
+   "cons": 0,
+   "weapon": [
+    "favoniussword",
+    1
+   ],
+   "sets": {
+    "nightoftheskysunveiling": 4
+   },
+   "main": {
+    "sands": "defense_percent",
+    "goblet": "geo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "defense_percent": 30,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "columbina",
+   "cons": 0,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "aubadeofmorningstarandmoon": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "furina",
+   "cons": 0,
+   "weapon": [
+    "splendoroftranquilwaters",
+    1
+   ],
+   "sets": {
+    "goldentroupe": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "sacrificialsword",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "furina",
+   "skill",
+   "burst"
+  ],
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "columbina",
+   "skill",
+   "burst"
+  ],
+  [
+   "zibai",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "walk_30",
+   "skill",
+   "burst",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "walk_30",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "walk_30",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "walk_30",
+   "skill"
+  ],
+  [
+   "wait",
+   120
+  ]
+ ]
+}

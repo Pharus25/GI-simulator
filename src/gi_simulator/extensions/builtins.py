@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1429,4 +1429,17 @@ def install():
         state_model='gi_simulator.skills.lanyan.models:LanyanState',
         input_model='gi_simulator.skills.lanyan.models:LanyanInputs',
         battle_adapter_loader='gi_simulator.skills.lanyan.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ZIBAI,
+        action_loader='gi_simulator.skills.zibai.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.zibai.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.zibai.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.zibai.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.zibai.definition:MECHANISMS',
+        constellation_id=12601,
+        energy_max=60,
+        state_model='gi_simulator.skills.zibai.models:ZibaiState',
+        battle_adapter_loader='gi_simulator.skills.zibai.battle:battle_adapter',
+        skill_casts=('skill_stride',),
     ))

@@ -176,7 +176,7 @@ class ReactionDamageResolvedEvent(StrictModel):
 
 class ReactionStateEvent(StrictModel):
     """Internal lifecycle notification, dispatched through character hooks."""
-    kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered']
+    kind: Literal['vortex_created', 'vortex_detonated', 'radiance_entered', 'moondrift_harmony']
     source_id: CharacterId
     reaction: Reaction
     duration_frames: int = Field(default=0, ge=0)

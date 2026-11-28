@@ -182,7 +182,8 @@ class Battle:
         if key!='normal' and not background:
             if 'normal_attack_' in key and key[-1:].isdigit():
                 self.normal[actor]=(int(key[-1]),self.frame)
-            elif key in adapter.combo_keys and actor in self.normal:
+            elif actor in self.normal and (key in adapter.combo_keys
+                    or (adapter.keep_combo is not None and adapter.keep_combo(state,key))):
                 # The combo continues after this action (e.g. 莱欧斯利的战技与冲刺): keep the count, restart the window.
                 self.normal[actor]=(self.normal[actor][0],self.frame)
             else:self.normal.pop(actor,None)

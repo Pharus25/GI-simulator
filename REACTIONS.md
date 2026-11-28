@@ -101,7 +101,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `reaction_capabilities(request) -> list[ReactionContext]`：返回开启能力、月兆身份和辉映资格；沿用角色注册表。
 - `prepare_reaction_damage(request_copy, damage_request, effects)`：在副本上修改贡献者的 `modifiers`，描述消耗与效果。预览和期望枚举不会重复消耗，成功结算只提交一次。
 - `on_reaction_damage(request, event, effects)`：专用伤害结算后通知，独立反应不再经过普通技能 `after_hit/on_party_damage`。
-- `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映通知；允许调整 `duration_frames`。
+- `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映、月笼谐奏（`moondrift_harmony`，在谐奏攻击排入之前，gcsim OnMoondriftHarmony；如兹白突破一）通知；允许调整 `duration_frames`。
 - `bloom_core_lifetime(request, owner) -> int | None`：绽放（含月绽放的核心）改为生成丰穰之核时返回其寿命帧数（全队取最短）。丰穰之核不能触发超绽放与烈绽放，伤害请求带 `variant='bountiful'`（如妮露突破一）。
 - `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。

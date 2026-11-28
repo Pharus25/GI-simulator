@@ -487,6 +487,8 @@ class ReactionEffects:
             state['expires'] = b.frame + MOONDRIFT_LIFETIME
             self.expiry('moondrift', state)
             b.gate(0, 'moondrift_harmony', 37)
+            # 月笼谐奏通知（gcsim OnMoondriftHarmony，在谐奏攻击排入之前），如兹白突破一。
+            self.lifecycle('moondrift_harmony', owner, R.LUNAR_CRYSTALLIZE)
             for delay in MOONDRIFT_HIT_FRAMES:
                 def strike():
                     if self.moondrift is state:

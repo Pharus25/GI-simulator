@@ -330,7 +330,9 @@ register_equipment(EquipmentRegistration(
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
 - `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速）。
 - `combo_keys`：持有者的这些动作不重置普攻段数，下一次 `normal` 接着上一段（如莱欧斯利的 `skill`、`dash`）。
+- `keep_combo(state, key)`：按持有者状态决定这些动作是否保留普攻段数（与 `combo_keys` 相同的效果，`key` 为 `resolve_action` 之前的动作键；如兹白四命「月转时隙」中段数不会重置）。
 - `uncounted_keys`：`resolve_action` 把普攻改成的这些动作既不推进也不重置普攻段数，段数保持该指令之前的状态（gcsim 同；如蓝砚腾跃时普攻抛出的翦月环 `ring`）。
+- 直接月/星伤害（`Skill.reaction_damage`）命中后同样调用施法者适配器的 `resolved`（gcsim 的攻击回调，如兹白灵驹飞踏第二段的产球与浮光），但不调用 `roll_hit` 与全队的 `observe_hit`。
 - `party_switch(ctx, previous, current)`：任意切人后对全队适配器调用（`before_switch` / `after_switch` 只通知退场与登场的角色本身），如尼可突破一观测登场角色。
 - 视为由其他队员造成的追加攻击（如尼可的奥迹造影）：`FollowupAction.source_id` 写该队员，伤害按其面板结算并记在其名下；技能来源（`skill.source`）仍是声明它的角色，帧数据与附着按来源角色的 `battle_timings.json` 键查找（如 `nicole.projection`），追加延迟先问 `source_id` 的适配器、再问其他队员的适配器。
 - `on_particles(ctx, count, element)`：队伍拾取元素微粒或晶球后对全队适配器调用（如雷电将军突破一）。`ctx.reduce_cooldown(key, frames, member=...)` 可缩短其他队员的冷却（如雷电将军六命）。

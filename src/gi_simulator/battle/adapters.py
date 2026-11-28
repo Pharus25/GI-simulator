@@ -28,6 +28,8 @@ class Timeline:
                 element=skill.element.name.lower(),
                 buff_usages=[u.model_dump(mode='json') for c in damage.contributions for u in c.buff_usages or ()],
                 reaction_damage=damage.model_dump(mode='json'))
+            # 直接月/星伤害命中同样通知施法者的适配器（gcsim 的攻击回调，如兹白灵驹飞踏第二段产球）。
+            b.bindings.call(execution.actor, 'resolved', execution, skill)
             return
         context.critical = b.rng.random() < damage.effective_crit_rate
         owner = execution.actor

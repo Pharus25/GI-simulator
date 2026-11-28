@@ -81,6 +81,9 @@ class BattleAdapter:
     party_attack_speed: Callable[[BattleContext, int], float] | None = None
     # The owner's own actions that keep the normal attack combo instead of resetting it (e.g. 莱欧斯利的战技与冲刺).
     combo_keys: frozenset[str] = frozenset()
+    # Like ``combo_keys`` but decided from the owner's state: (state, action key before ``resolve_action``) -> True keeps the combo
+    # (e.g. 兹白四命：「月转时隙」中普攻连击段数不会重置).
+    keep_combo: Callable[[BaseModel | None, str], bool] | None = None
     # Actions that ``resolve_action`` substitutes for a normal attack without counting as one: the combo count stays
     # as it was before the command (gcsim neither advances nor resets it; e.g. 蓝砚腾跃时普攻抛出的翦月环).
     uncounted_keys: frozenset[str] = frozenset()
