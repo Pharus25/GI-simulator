@@ -164,6 +164,10 @@ class ActionRequest(StrictModel):
     # The active character is protected by a shield (Geo resonance). Timed battles derive it from the shield
     # system (battle/shields.py); explicit callers set it themselves.
     shielded: bool = False
+    # Moondrifts formed by Lunar-Crystallize are nearby (single target: whenever one exists); Geo resonance and
+    # effects that count Geo constructs read it. Timed battles derive it from the reaction system; explicit callers
+    # set it themselves.
+    moondrift: bool = False
     # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
     # cleared by apply_action_result.
     stat_snapshot: StatSnapshot | None = None

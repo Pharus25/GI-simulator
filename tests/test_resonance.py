@@ -1,7 +1,7 @@
 """元素共鸣：满四人、同元素两名生效；常驻属性、粉碎之冰按敌人状态、迅捷之风缩短冷却与开关。"""
 import pytest
 
-from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Skill, Wait,
+from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Skill, Swap, Wait,
                           calculate_action, load_character, simulate_battle)
 from gi_simulator.engine import resonance
 from gi_simulator.engine.member_stats import collect_member_buffs, resolve_member_stats
@@ -174,6 +174,32 @@ def test_geo_resonance_shielded_bonus_for_active_member():
     assert shred.buff.elemental_resistance_shred and shred.duration == 15
     assert resonance.geo_shred(r, r.party[1].character.id) is None
 
+
+
+def test_geo_resonance_moondrift_counts_like_a_shield():
+    """附近存在月结晶反应形成的月笼时，坚定之岩的增伤与减抗同样生效（gcsim updateGeoResonance）。"""
+    hit = Skill(name='岩击', multiplier=1, element='geo')
+    plain = calculate_action(request(GEO_TEAM, action=hit)).damages[0]
+    drift = calculate_action(request(GEO_TEAM, action=hit, moondrift=True)).damages[0]
+    assert drift.breakdown.damage_bonus_multiplier == pytest.approx(plain.breakdown.damage_bonus_multiplier + .15)
+    r = request(GEO_TEAM, moondrift=True)
+    assert resonance.geo_shred(r, r.party[0].character.id) is not None
+    assert resonance.geo_shred(request(GEO_TEAM), r.party[0].character.id) is None
+
+
+def test_battle_moondrift_tracks_lunar_crystallize_lifecycle():
+    """月笼随月结晶生成、到期时消失；期间当前场上角色的命中触发坚定之岩减抗。"""
+    steps = [Swap(actor='furina'), ActionCommand(action='skill'), Swap(actor='zibai'), ActionCommand(action='skill'),
+             *[ActionCommand(action='normal') for _ in range(4)], Wait(frames=900)]
+    out = simulate_battle(BattleRequest(party=party(('zibai', 'illuga', 'columbina', 'furina')), log_mode='full',
+                                        rotations=[Rotation(steps=steps)]))
+    assert out.completed, out.error
+    drift = [e for e in out.logs if e.kind == 'reaction_construct' and e.details.get('construct') == 'moondrift']
+    assert drift and drift[-1].details['operation'] == 'expire'
+    created = min(e.frame for e in out.logs if e.kind == 'reaction' and e.details['reaction'] == 'lunar_crystallize')
+    shreds = [e.frame for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'resonance.geo_shred']
+    assert shreds and min(shreds) >= created
+    assert not out.final_state.get('moondrift', False)
 
 def test_battle_geo_resonance_from_zhongli_shield():
     out = simulate_battle(BattleRequest(party=party(GEO_TEAM), log_mode='full', rotations=[Rotation(steps=[

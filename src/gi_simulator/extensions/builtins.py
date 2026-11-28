@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1442,4 +1442,16 @@ def install():
         state_model='gi_simulator.skills.zibai.models:ZibaiState',
         battle_adapter_loader='gi_simulator.skills.zibai.battle:battle_adapter',
         skill_casts=('skill_stride',),
+    ))
+    register_character(CharacterRegistration.for_character(
+        ILLUGA,
+        action_loader='gi_simulator.skills.illuga.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.illuga.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.illuga.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.illuga.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.illuga.definition:MECHANISMS',
+        constellation_id=12701,
+        energy_max=60,
+        state_model='gi_simulator.skills.illuga.models:IllugaState',
+        battle_adapter_loader='gi_simulator.skills.illuga.battle:battle_adapter',
     ))

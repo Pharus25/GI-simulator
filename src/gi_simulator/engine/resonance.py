@@ -5,7 +5,8 @@
 - 热诚之火（火）：攻击力 +25%。
 - 愈疗之水（水）：生命值上限 +25%。
 - 蔓生之草（草）：元素精通 +50。
-- 坚定之岩（岩）：护盾强效 +15%；受护盾保护时（``ActionRequest.shielded``，按帧战斗由护盾系统按当前场上角色判定）
+- 坚定之岩（岩）：护盾强效 +15%；受护盾保护时（``ActionRequest.shielded``，按帧战斗由护盾系统按当前场上角色判定），
+  或附近存在月结晶反应形成的月笼时（``ActionRequest.moondrift``，按帧战斗由反应系统维护；gcsim 同），
   当前场上角色伤害 +15%，其命中使敌人岩元素抗性降低 20%（15 秒，按帧战斗）。
   增伤与减抗都在命中时判定（gcsim 的攻击修正与 OnEnemyDamage），不进入锁面板。
 - 粉碎之冰（冰）：攻击处于冰元素影响或冻结状态的敌人时，暴击率 +15%；按命中时的敌人元素状态判断，
@@ -74,9 +75,14 @@ def party_buffs(request, index=None):
             if element in STATIC_BUFFS]
 
 
+def geo_resonance_condition(request):
+    """坚定之岩的特殊效果条件：当前场上角色受护盾保护，或附近存在月笼。"""
+    return getattr(request, 'shielded', False) or getattr(request, 'moondrift', False)
+
+
 def _geo_shielded_actor(request, actor_id):
-    """坚定之岩此刻对 ``actor_id`` 生效：受护盾保护，且其为当前场上角色。"""
-    return ('geo' in active_resonances(request.party, _enabled(request)) and getattr(request, 'shielded', False)
+    """坚定之岩此刻对 ``actor_id`` 生效：满足护盾或月笼条件，且其为当前场上角色。"""
+    return ('geo' in active_resonances(request.party, _enabled(request)) and geo_resonance_condition(request)
             and request.party[request.active_index].character.id == actor_id)
 
 

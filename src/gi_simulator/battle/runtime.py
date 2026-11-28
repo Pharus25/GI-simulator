@@ -328,7 +328,8 @@ class Battle:
         def resolved(i,skill,damage,context):
             # Only landed hits reach here (_resolve_damage_phase skips misses).
             self.timeline.resolved(execution,i,skill,damage,context)
-            if self.world.shielded:
+            from gi_simulator.engine.resonance import geo_resonance_condition
+            if geo_resonance_condition(self.world):
                 from gi_simulator.engine.resonance import geo_shred
                 shred=geo_shred(self.world,execution.actor)
                 if shred is not None: self.apply_effect(shred)

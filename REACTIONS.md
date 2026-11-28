@@ -84,13 +84,13 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 | 结晶 | 普通结晶 60 帧全局门控，包括元素量消耗；23 帧后生成晶片（冻结视为冰），护盾值按生成时的等级/精通锁定；生成 31 帧后可拾取，存在 900 帧，至多 3 枚（超出时最早的消失）；拾取后场上角色获得 906 帧结晶护盾（`ShieldEvent`，`shield_type='crystallize'`）；以上按 gcsim。拾取由 `pick_up_crystallize` 指令、`auto_crystallize_pickup` 或角色适配器（`ctx.pick_up_crystallize()`）触发 |
 | 月感电 | 雷云 330 帧，触发刷新寿命；初次检查 9 帧，之后每 6 帧检查水雷；雷击后 2 秒（到期当帧仍算在内，与 gcsim 相同）内不再雷击，实际间隔 126 帧；消耗各 0.4U |
 | 月绽放 | 普通核心加草露；每次有效生成排入 150 帧填充队列；库存及待填充合计最多 3 |
-| 月结晶 | 仅替代水结晶，无普通结晶门控；三个有效触发产生一次三段谐奏，23/35/47 帧命中；月笼 540 帧，谐奏刷新寿命与清空本轮贡献者 |
+| 月结晶 | 仅替代水结晶，无普通结晶门控；三个有效触发产生一次三段谐奏，23/35/47 帧命中；月笼 540 帧，谐奏刷新寿命与清空本轮贡献者；月笼存在期间 `ActionRequest.moondrift` 为真（坚定之岩、计数岩元素创造物的效果读取） |
 | 星超导 | 领域 360 帧，可刷新；每 240 帧读取并清空有效冰雷附着计数，最多 12，同角色计数间隔 6 帧；首个创建领域的命中不计数 |
 | 星扩散 | 冰扩散才替代；风旋 181 帧自动引爆，第三次触发提升等级，第六次提前引爆；初始风伤无附着，爆炸 1U 冰；辉映 480 帧 |
 
 超载、超导、扩散的生成间隔为 6 帧，碎冰为 12 帧；与各自的伤害限频分开。超载每来源每 30 帧一次，超导/碎冰/各元素扩散每来源每 30 帧两次。附着与反应通知不因伤害限频而消失。
 
-星超导每轮记录 `n=0` 时伤害系数 1、冰雷增伤 20%；`n>0` 时系数 `1.4+0.05n`、冰雷增伤 `28%+n%`，物理减抗 40%。辉映独立记录，星超导优先。月兆二级的非月兆角色施放战技/爆发会按现有面板施加最长 20 秒、最高 36% 的月反应增益，后施放者覆盖前者。
+星超导每轮记录 `n=0` 时伤害系数 1、冰雷增伤 20%；`n>0` 时系数 `1.4+0.05n`、冰雷增伤 `28%+n%`，物理减抗 40%。辉映独立记录，星超导优先。月兆二级的非月兆角色施放战技/爆发会按现有面板施加最长 20 秒、最高 36% 的月反应增益，后施放者覆盖前者；数值每 60 帧按施放者当前面板刷新（持续时间不变），任何角色（含月兆角色）再施放战技/爆发时停止刷新、保留当时的数值（gcsim setupAscendantGleam 同）。
 
 单目标模型不生成扩散对原目标之外的传播或额外命中。草原核的生成、爆炸、烈绽放与超绽放按上表的固定延迟结算，转化在命中当帧发生；不模拟核心的落点、飞行路线和距离。月笼、雷云、风旋按表中帧规则调度；范围视为有效。这些是仿真时序约定，不代表客户端每种命中的网络/动画延迟。
 
@@ -101,7 +101,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `reaction_capabilities(request) -> list[ReactionContext]`：返回开启能力、月兆身份和辉映资格；沿用角色注册表。
 - `prepare_reaction_damage(request_copy, damage_request, effects)`：在副本上修改贡献者的 `modifiers`，描述消耗与效果。预览和期望枚举不会重复消耗，成功结算只提交一次。
 - `on_reaction_damage(request, event, effects)`：专用伤害结算后通知，独立反应不再经过普通技能 `after_hit/on_party_damage`。
-- `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映、月笼谐奏（`moondrift_harmony`，在谐奏攻击排入之前，gcsim OnMoondriftHarmony；如兹白突破一）通知；允许调整 `duration_frames`。
+- `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映、月笼生成（`moondrift_created`，无月笼时的月结晶形成新的月笼，gcsim 一次生成 3 个岩元素创造物；如叶洛亚的夜莺之歌）、月笼谐奏（`moondrift_harmony`，在谐奏攻击排入之前，gcsim OnMoondriftHarmony；如兹白突破一）通知；允许调整 `duration_frames`。
 - `bloom_core_lifetime(request, owner) -> int | None`：绽放（含月绽放的核心）改为生成丰穰之核时返回其寿命帧数（全队取最短）。丰穰之核不能触发超绽放与烈绽放，伤害请求带 `variant='bountiful'`（如妮露突破一）。
 - `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。

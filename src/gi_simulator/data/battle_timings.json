@@ -12627,6 +12627,198 @@
       "aura_units": 1.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "illuga.normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0,
+        "normal": 14.0,
+        "charged": 21.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.normal_attack_2": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0,
+        "normal": 21.0,
+        "charged": 21.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.normal_attack_3": {
+      "duration_frames": 57.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 32.0,
+        "jump": 32.0,
+        "swap": 32.0,
+        "normal": 45.0,
+        "charged": 52.0
+      },
+      "hit_frames": [
+        20.0,
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.normal_attack_4": {
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "skill": 43.0,
+        "burst": 43.0,
+        "dash": 43.0,
+        "jump": 43.0,
+        "swap": 43.0,
+        "normal": 66.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.charged_attack": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 63.0,
+        "skill": 64.0,
+        "burst": 64.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "illuga.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "illuga.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "illuga.skill": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 38.0,
+        "burst": 38.0,
+        "dash": 37.0,
+        "jump": 39.0,
+        "swap": 36.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 24.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 24.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.skill_hold": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "burst": 50.0,
+        "dash": 50.0,
+        "jump": 49.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 33.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 33.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.burst": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "dash": 64.0,
+        "jump": 64.0,
+        "walk": 64.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "effect_frame": 48.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 6.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "illuga.c2_hit": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -12923,6 +13115,9 @@
     "zibai": {
       "xingqiu": 18.0,
       "yelan": 7.0
+    },
+    "illuga": {
+      "xingqiu": 11.0
     }
   }
 }

@@ -5,6 +5,7 @@ from gi_simulator.data.reaction_rules import (
     REACTIONS, RULES_VERSION, CORE_SPAWN_DELAY, CORE_LIFETIME, CORE_BURST_DELAY, BURGEON_DELAY, HYPERBLOOM_DELAY,
     CORE_LIMIT, LUNAR_CLOUD_LIFETIME,
     LUNAR_CLOUD_FIRST_TICK, LUNAR_CLOUD_STRIKE_GATE, LUNAR_CLOUD_EXTRA_DELAY, MOONDRIFT_LIFETIME, MOONDRIFT_HIT_FRAMES,
+    GLEAM_DURATION_FRAMES, GLEAM_REFRESH_FRAMES,
     VORTEX_LIFETIME, POLESTAR_LIFETIME, POLESTAR_INTERVAL, VERDANT_DEW_INTERVAL,
     SHARD_SPAWN_DELAY, SHARD_PICKUP_DELAY, SHARD_LIFETIME, SHARD_LIMIT, SHARD_SHIELD_FRAMES,
 )
@@ -424,6 +425,8 @@ class ReactionEffects:
             if b.versions.get(('reaction_expiry', name)) != version or getattr(self, name) is not state:
                 return
             setattr(self, name, None)
+            if name == 'moondrift':
+                object.__setattr__(b.world, 'moondrift', False)
             b.log('reaction_construct', state['owner'], construct=name, operation='expire')
         b.schedule(state['expires'], expire, priority=0)
 
@@ -476,6 +479,9 @@ class ReactionEffects:
         if self.moondrift is None:
             self.moondrift = dict(owner=owner, count=0, contributors=set(), expires=b.frame + MOONDRIFT_LIFETIME)
             self.expiry('moondrift', self.moondrift)
+            # 月笼是岩元素创造物（gcsim 一次生成 3 个）：坚定之岩与计数岩造物的效果（如叶洛亚的夜莺之歌）读取。
+            object.__setattr__(b.world, 'moondrift', True)
+            self.lifecycle('moondrift_created', owner, R.LUNAR_CRYSTALLIZE)
         state = self.moondrift
         state['owner'] = owner
         state['count'] = min(6, state['count'] + 1)
@@ -600,23 +606,48 @@ class ReactionEffects:
 
     def on_cast(self, execution):
         b = self.battle
-        if execution.background or self.context.moonsign_level < 2 or execution.actor in self.context.moonsign_members:
+        if execution.background or self.context.moonsign_level < 2:
             return
         key = getattr(execution.action, 'key', '')
         dtype = getattr(execution.action, 'damage_type', None)
         if key not in ('skill', 'skill_hold', 'burst') and dtype not in ('skill', 'burst'):
             return
-        i = b.ids.index(execution.actor)
-        member = b.world.party[i]
-        stats = resolve_member_snapshot(b.world, i).stats
-        element = member.character.element.name.lower()
+        # gcsim 在任何角色施放战技或爆发时都重置刷新链（月兆角色施放时不提供新的加成，原加成的数值就此不再刷新）。
+        version = b.version(('reaction', 'moonsign_gleam'))
+        if execution.actor in self.context.moonsign_members:
+            return
+        caster = b.ids.index(execution.actor)
+        bonus = self.gleam_bonus(caster)
+        end = b.frame + GLEAM_DURATION_FRAMES
+        self.apply_gleam(bonus, GLEAM_DURATION_FRAMES)
+        # gcsim 每 60 帧按施放者当前属性重新计算加成（如芙宁娜的静水流涌之辉叠层后生命值提高），持续时间不变。
+        current = {'bonus': bonus}
+
+        def refresh():
+            if b.versions.get(('reaction', 'moonsign_gleam')) != version or b.frame >= end:
+                return
+            value = self.gleam_bonus(caster)
+            if value != current['bonus']:
+                current['bonus'] = value
+                self.apply_gleam(value, end - b.frame)
+            b.schedule(b.frame + GLEAM_REFRESH_FRAMES, refresh)
+        b.schedule(b.frame + GLEAM_REFRESH_FRAMES, refresh)
+
+    def gleam_bonus(self, index):
+        """「月兆·满辉」：非月兆角色施放战技或爆发时，按其属性提供的月曜反应伤害提升（小数，至多 36%）。"""
+        world = self.battle.world
+        stats = resolve_member_snapshot(world, index).stats
+        element = world.party[index].character.element.name.lower()
         stat, factor = (('hp', .000006) if element == 'hydro' else ('defense', .0001) if element == 'geo'
                         else ('elemental_mastery', .000225) if element in ('anemo', 'dendro') else ('attack', .00009))
-        bonus = min(.36, stats[stat] * factor)
+        return min(.36, stats[stat] * factor)
+
+    def apply_gleam(self, bonus, frames):
+        b = self.battle
         # Shared source identity implements latest-cast replacement, not max.
         for i in range(len(b.ids)):
             b.apply_effect(AppliedEffect(effect_id='reaction.moonsign', source_id=b.ids[0],
-                target='member', target_index=i, duration=20,
+                target='member', target_index=i, duration=frames / 60,
                 buff=Buff(name='Moonsign Team Bonus', reaction_modifiers=[ReactionModifier(
                     reactions={R.LUNAR_CHARGED, R.LUNAR_BLOOM, R.LUNAR_CRYSTALLIZE}, damage_bonus=bonus * 100)])))
 
