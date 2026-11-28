@@ -21,6 +21,8 @@ DEFINITION = CharacterDefinition.for_character(XINGQIU, {
     'skill_hit_1': DamageComponent('combat2', 'param1', 'hydro', 'attack', 'skill'),
     'skill_hit_2': DamageComponent('combat2', 'param2', 'hydro', 'attack', 'skill'),
     'sword_rain': DamageComponent('combat3', 'param1', 'hydro', 'attack', 'burst'),
+    # 雨帘剑环绕的水元素附着：gcsim 为 0 伤害、无攻击类型的攻击，命中敌人时同样触发命中类效果（如尼可的奥迹造影）。
+    'orbital': DamageComponent(None, None, 'hydro', 'attack', None, fixed_multiplier=0, name='雨帘剑环绕'),
 }, talent_upgrades={'combat3': 3, 'combat2': 5}, extra_parameters={
     'rain_sword_reduction': ('combat2', 'param3'),
     'rain_screen_duration': ('combat2', 'param4'),
@@ -66,7 +68,7 @@ C6_WAVE_PATTERN = (2, 3, 5)
 # 按帧战斗（gcsim）：当前场上角色开始普通攻击时触发，每 60 帧至多一次；持续普攻期间每 60 帧再触发；剑雨在 20 帧后命中。
 WAVE_GATE_FRAMES = 60
 WAVE_HIT_FRAME = 20
-# 按帧战斗（gcsim）：雨帘剑环绕对附近敌人施加 1U 水元素（无伤害、无附着冷却），每 135 帧一次；
+# 按帧战斗（gcsim）：雨帘剑环绕对附近敌人造成 0 伤害的 1U 水元素命中（无附着冷却），每 135 帧一次；
 # 战技后第 44 帧、爆发后（环绕未生效时）第 19 帧首次施加。战技持续 15 秒，爆发按虹剑势时长重新设定结束时间。
 ORBITAL_UNITS = 1
 ORBITAL_INTERVAL_FRAMES = 135
@@ -88,7 +90,8 @@ MECHANISMS = (
         'name': '雨帘剑环绕',
         'phase': 'battle',
         'condition': '按帧战斗中施放元素战技或元素爆发，环绕持续期间（战技十五秒，爆发为虹剑势时长）',
-        'effect': '每 135 帧对敌人施加一次 1U 水元素，不造成伤害、不受附着冷却限制（gcsim）；首次在战技后 44 帧或爆发后 19 帧',
+        'effect': '每 135 帧对敌人造成一次 0 伤害的 1U 水元素命中，不受附着冷却限制，可触发命中类效果（gcsim）；'
+                  '首次在战技后 44 帧或爆发后 19 帧',
         'implementation': 'gi_simulator.skills.xingqiu.battle:start_orbital',
     },
     {

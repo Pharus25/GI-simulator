@@ -228,6 +228,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         state.c6_energy_pending = count == C6_WAVE_PATTERN[-1] and cons >= 6
         record_rule('sword_rain', True, '召唤剑雨', swords=count, wave=state.wave_index)
         effects.damages = [DEFINITION.damage('sword_rain', state.burst_level, 'final') for _ in range(count)]
+    elif key == 'orbital':
+        effects.damages = [DEFINITION.damage('orbital', 10, 'final')]
     elif key == 'rain_sword_heal':
         if not state.pending_heals:
             raise ValueError('Rain Sword healing requires a pending shatter or expiry')

@@ -59,7 +59,7 @@ def test_fixture_validation_and_registration():
     resolve(registration.validate_data)(None)
 
 
-@pytest.mark.parametrize('key', list(DEFINITION.components))
+@pytest.mark.parametrize('key', [k for k, v in DEFINITION.components.items() if v.fixed_multiplier is None])
 @pytest.mark.parametrize('level', [1, 10, 15])
 def test_components_from_pinned_fixture(key, level):
     component = DEFINITION.components[key]
@@ -272,11 +272,16 @@ def test_battle_sword_rain_ticker_stops_outside_normal_attacks():
     assert waves and waves[0] == start + start_delay('skirk', 'xingqiu') + 20 and all(f - 20 < dash for f in waves)
 
 
-# ---- 雨帘剑环绕：按帧战斗中的水元素附着 ------------------------------------------------------
+# ---- 雨帘剑环绕：按帧战斗中 0 伤害的水元素命中 --------------------------------------------------
 
 def orbital_frames(out):
-    return [e.frame for e in out.logs if e.kind == 'aura' and e.details.get('secondary')
-            and e.details['element'] == 'hydro' and e.actor == 10000025]
+    return [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == '雨帘剑环绕'
+            and e.actor == 10000025]
+
+
+def test_orbital_component_is_zero_damage_hydro_without_attack_type():
+    skill = x.damage('orbital')
+    assert skill.multiplier == 0 and skill.element == Element.HYDRO and skill.damage_type is None
 
 
 def test_battle_orbital_applies_hydro_on_gcsim_schedule():
@@ -288,9 +293,11 @@ def test_battle_orbital_applies_hydro_on_gcsim_schedule():
     assert frames[:3] == [44, 179, 314]
     assert all(b - a == 135 for a, b in zip(frames, frames[1:]))
     assert frames[-1] < burst + 15 * 60 <= frames[-1] + 135
-    # 只附着，不产生伤害记录。
-    assert not any(e.kind == 'damage' and e.frame in frames and e.actor == 10000025 and e.details['amount'] == 0
-                   for e in out.logs)
+    # gcsim 中为 0 伤害的攻击：每次都附着水元素（无附着冷却）。
+    hits = [e for e in out.logs if e.kind == 'damage' and e.details['skill'] == '雨帘剑环绕']
+    assert all(e.details['amount'] == 0 for e in hits)
+    assert [e.frame for e in out.logs if e.kind == 'aura' and e.details['element'] == 'hydro'
+            and e.actor == 10000025 and e.frame in frames] == frames
     assert any('Rain Screen orbital' in a for a in out.assumptions)
 
 

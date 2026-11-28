@@ -1929,6 +1929,18 @@
       "aura_units": 1.0,
       "provisional": false
     },
+    "xingqiu.orbital": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
     "xingqiu.rain_sword_heal": {
       "duration_frames": 0.0,
       "transition_frames": {},

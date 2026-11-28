@@ -30,7 +30,7 @@ def heal(ctx, count):
 
 
 def start_orbital(ctx, event, clock):
-    """雨帘剑环绕（gcsim applyOrbital）：重新设定结束时间；未在环绕中时，按事件给定的帧数开始施加水元素。"""
+    """雨帘剑环绕（gcsim applyOrbital）：重新设定结束时间；未在环绕中时，按事件给定的帧数开始 0 伤害的水元素命中。"""
     from .mechanics import record_rule
     clock['end'] = ctx.frame + round(event.duration * 60)
     if clock.get('active'):
@@ -45,8 +45,8 @@ def start_orbital(ctx, event, clock):
         if ctx.frame >= clock['end']:
             clock['active'] = False
             return
-        ctx.apply_element('hydro', ORBITAL_UNITS)
         record_rule('orbital', True, '雨帘剑环绕施加水元素', units=ORBITAL_UNITS)
+        ctx.start_action('orbital')
         ctx.schedule(ctx.frame + ORBITAL_INTERVAL_FRAMES, tick)
     ctx.schedule(ctx.frame + int(event.amount or 0), tick)
 
