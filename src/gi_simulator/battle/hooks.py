@@ -81,6 +81,9 @@ class BattleAdapter:
     party_attack_speed: Callable[[BattleContext, int], float] | None = None
     # The owner's own actions that keep the normal attack combo instead of resetting it (e.g. 莱欧斯利的战技与冲刺).
     combo_keys: frozenset[str] = frozenset()
+    # Actions that ``resolve_action`` substitutes for a normal attack without counting as one: the combo count stays
+    # as it was before the command (gcsim neither advances nor resets it; e.g. 蓝砚腾跃时普攻抛出的翦月环).
+    uncounted_keys: frozenset[str] = frozenset()
     # Called for every adapter after the party picks up particles or orbs: (ctx, count, element).
     on_particles: Callable[[BattleContext, float, str], None] | None = None
     report: Callable[[BattleContext, Execution, BaseModel], None] | None = None

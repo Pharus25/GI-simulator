@@ -1,0 +1,128 @@
+{
+ "name": "lanyan national team",
+ "party": [
+  {
+   "key": "xiangling",
+   "cons": 6,
+   "weapon": [
+    "thecatch",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "crit_damage": 40,
+    "elemental_mastery": 40
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 5,
+   "weapon": [
+    "skywardblade",
+    1
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "hp_percent": 20
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "wolffang",
+    1
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "lanyan",
+   "cons": 0,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "team": {
+  "character_states": {
+   "xiangling": {
+    "chili_pickup": false
+   }
+  }
+ },
+ "rotation": [
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "bennett",
+   "burst",
+   "skill"
+  ],
+  [
+   "xiangling",
+   "burst",
+   "skill"
+  ],
+  [
+   "lanyan",
+   "skill",
+   "normal",
+   "normal",
+   "burst"
+  ],
+  [
+   "bennett",
+   "skill",
+   "normal",
+   "normal"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}

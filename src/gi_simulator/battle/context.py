@@ -103,6 +103,13 @@ class BattleContext:
         Crystallize shield (a ``ShieldEvent`` with ``shield_type='crystallize'``); returns whether it succeeded."""
         return self.__battle.elements.effects.pick_up_shard(identity)
 
+    def shield(self, key):
+        """The registered shield with ``key`` as a copy (key, source_id, element, hp = remaining absorption,
+        expires = expiry frame, ...), or None (gcsim Shields.Get); read-only."""
+        from dataclasses import replace
+        shield = self.__battle.shields.get(key)
+        return None if shield is None else replace(shield)
+
     def consume_verdant_dew(self, amount):
         self.__battle.elements.effects.consume_resource(amount, owner=self.owner)
     def add_moonridge_dew(self):

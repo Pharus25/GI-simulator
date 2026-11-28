@@ -171,6 +171,7 @@ class Battle:
         if not isinstance(command.action,str): return command.action.model_copy(deep=True)
         registration=character_registration(actor); key=command.action
         state=self.world.character_states.get(actor)
+        prior=self.normal.get(actor)
         if key=='normal':
             count=self.bindings.adapter(actor).normal_count
             previous,last=self.normal.get(actor,(0,-1000))
@@ -185,7 +186,12 @@ class Battle:
                 # The combo continues after this action (e.g. 莱欧斯利的战技与冲刺): keep the count, restart the window.
                 self.normal[actor]=(self.normal[actor][0],self.frame)
             else:self.normal.pop(actor,None)
-        if adapter.resolve_action is not None: key=adapter.resolve_action(state,key)
+        if adapter.resolve_action is not None:
+            resolved=adapter.resolve_action(state,key)
+            if resolved in adapter.uncounted_keys and 'normal_attack_' in key and not background:
+                if prior is None: self.normal.pop(actor,None)
+                else: self.normal[actor]=prior
+            key=resolved
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
 
     def start_action(self,command,template=None,background=False,inputs=None,snapshot=None,period_effect=None):
