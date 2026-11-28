@@ -11948,6 +11948,199 @@
       "persist_hits": true,
       "provisional": false,
       "aura_units": 0.0
+    },
+    "dahlia.normal_attack_1": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 21.0,
+        "skill": 15.0,
+        "burst": 15.0,
+        "dash": 15.0,
+        "jump": 15.0,
+        "swap": 15.0
+      },
+      "hit_frames": [
+        15.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dahlia.normal_attack_2": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 21.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dahlia.normal_attack_3": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 39.0,
+        "skill": 15.0,
+        "burst": 15.0,
+        "dash": 15.0,
+        "jump": 15.0,
+        "swap": 15.0
+      },
+      "hit_frames": [
+        14.0,
+        15.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dahlia.normal_attack_4": {
+      "duration_frames": 71.0,
+      "transition_frames": {
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0,
+        "walk": 62.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dahlia.charged_attack": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "skill": 42.0,
+        "burst": 42.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        10.0,
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dahlia.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "dahlia.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "dahlia.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "dahlia.skill": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "charged": 32.0,
+        "burst": 33.0,
+        "skill": 36.0,
+        "dash": 31.0,
+        "jump": 29.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 23.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "dahlia.skill_hold": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 35.0,
+        "charged": 35.0,
+        "burst": 35.0,
+        "skill": 37.0,
+        "dash": 33.0,
+        "jump": 32.0,
+        "swap": 33.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 21.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "dahlia.burst": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "skill": 52.0,
+        "dash": 51.0,
+        "jump": 51.0,
+        "swap": 52.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 8.0,
+      "energy_cost": 60.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0
+    },
+    "dahlia.favor": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -12236,6 +12429,10 @@
     "nicole": {
       "xingqiu": 8.0,
       "yelan": 5.0
+    },
+    "dahlia": {
+      "xingqiu": 10.0,
+      "yelan": 0.0
     }
   }
 }
