@@ -54,8 +54,8 @@ def main() -> int:
     args = parser.parse_args()
     directory = ROOT / 'docs'
     documents = {directory / path: content for path, content in render().items()}
-    # Narrative guides such as reactions.md are maintained by hand. Only the
-    # three mechanism-reference directories belong to this generator.
+    # docs/ holds only generated files: the three mechanism-reference directories
+    # belong to this generator; hand-written guides live in the repository root.
     generated = {path for folder in ('characters', 'weapons', 'artifacts')
                  for path in (directory / folder).glob('*.md')}
     stale = generated - documents.keys()

@@ -2,7 +2,7 @@
 
 开发扩展请先阅读根目录的 [角色、武器与圣遗物扩展指南](EXTENDING.md)，其中包含模块职责、注册方式、事件与时间适配、数据校验及验收清单，供维护者和后续 agent 使用。
 
-按帧战斗支持七元素附着、普通反应、三种月反应与星超导/星扩散，包含共存附着、持续伤害、草原核、反应资源及多人贡献结算。配置说明见 [BATTLE.md](BATTLE.md)，规则、公式与角色接入接口见 [元素反应文档](docs/reactions.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。运行 `python -m examples.reactions` 可执行普通、草、月、星四组示例。
+按帧战斗支持七元素附着、普通反应、三种月反应与星超导/星扩散，包含共存附着、持续伤害、草原核、反应资源及多人贡献结算。配置说明见 [BATTLE.md](BATTLE.md)，规则、公式与角色接入接口见 [元素反应文档](REACTIONS.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。运行 `python -m examples.reactions` 可执行普通、草、月、星四组示例。
 
 按帧战斗支持独立队伍配装和简洁动作顺序配置。在 IDE 中直接运行 `scripts/run_battle.py`，自动读取 `examples/battle.run.json`；手法写在 `examples/battle.json`，配装与天赋写在 `examples/battle.team.json`。模拟器自动切人并读取内置动作帧，输出位置、随机种子和日志开关在运行配置中设置。使用方法和精度边界见 [BATTLE.md](BATTLE.md)。
 
@@ -227,7 +227,7 @@ custom_result = calculate_damage(SimulationRequest(
 ))
 ```
 
-倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`、`elemental_mastery`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。单次命中 `reaction` 支持显式蒸发/融化/超激化/蔓激化；`Skill.reaction_damage` 标记直接月/星伤害，与普通攻击类型分开。自动附着使用 `simulate_battle`，独立反应公式使用 `calculate_reaction_damage`，见 [接口与示例](docs/reactions.md)。
+倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`、`elemental_mastery`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。单次命中 `reaction` 支持显式蒸发/融化/超激化/蔓激化；`Skill.reaction_damage` 标记直接月/星伤害，与普通攻击类型分开。自动附着使用 `simulate_battle`，独立反应公式使用 `calculate_reaction_damage`，见 [接口与示例](REACTIONS.md)。
 
 单段接口适合指定条件的计算；角色状态变化、命座触发和队伍联动使用下一节的动作接口。
 

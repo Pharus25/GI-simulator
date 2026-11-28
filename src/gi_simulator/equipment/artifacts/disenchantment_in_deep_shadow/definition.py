@@ -10,7 +10,7 @@ ATTACK_PERCENT = 18
 SUPERCONDUCT_BONUS = 80
 STELLAR_CONDUCT_BONUS = 40
 CRIT_RATE = 16
-# 「受到超导或星超导影响」：敌人身上有超导物理减抗；星超导领域每轮施加的是同一效果（见 docs/reactions.md），gcsim 同样以减抗状态判断。
+# 「受到超导或星超导影响」：敌人身上有超导物理减抗；星超导领域每轮施加的是同一效果（见 REACTIONS.md），gcsim 同样以减抗状态判断。
 SHRED_EFFECT_ID = 'reaction.superconduct'
 
 ARTIFACT_RULES = {

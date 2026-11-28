@@ -1,6 +1,6 @@
 """Versioned single-target rules shared by validation, gauges and damage.
 
-Simulation boundaries are documented in docs/reactions.md. All
+Simulation boundaries are documented in REACTIONS.md. All
 durations here are simulation frames (60 fps); damage bonuses are ratios.
 """
 from dataclasses import dataclass

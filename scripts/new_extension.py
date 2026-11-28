@@ -106,7 +106,7 @@ def draft_components(talents, element, weapon_type):
                 if combat == 'combat1' and damage_type == 'charged' and weapon_type == 'WEAPON_BOW':
                     comment += '；弓箭满蓄力瞄准为元素伤害，请核对元素'
                 if re.search(r'月(感电|绽放|结晶)|星(扩散|超导)', title):
-                    comment += '；月/星反应伤害：需设置 reaction_damage，见 docs/reactions.md'
+                    comment += '；月/星反应伤害：需设置 reaction_damage，见 REACTIONS.md'
                 components.append((name, (combat, match.group(1), hit_element, scaling_for(tail), damage_type), comment))
     return components, normal_counts
 

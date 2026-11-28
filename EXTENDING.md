@@ -6,7 +6,7 @@
 
 ## 1. 开始任务时先做什么
 
-1. 阅读 [README.md](README.md)、本文，以及目标机制最接近的已有实现。涉及战斗配置时读 [BATTLE.md](BATTLE.md)，涉及附着或反应时读 [docs/reactions.md](docs/reactions.md)。
+1. 阅读 [README.md](README.md)、本文，以及目标机制最接近的已有实现。涉及战斗配置时读 [BATTLE.md](BATTLE.md)，涉及附着或反应时读 [REACTIONS.md](REACTIONS.md)。
 2. 检查工作区现有改动，确认目标的上游英文键、数值 ID、数据版本和参数含义。
 3. 列出本次支持范围：基础属性、单段伤害/治疗、完整动作、突破天赋/命座、装备联动、按帧战斗、简化 JSON 手法。未实现部分须明确记录，不能用空 Hook 或默认触发伪装成完整支持。
 4. 先整理“条件 → 阶段 → 状态变化 → 效果 → 持续/冷却 → 验证用例”，再写代码。无法从数据确定的命中帧、ICD、触发限制需要查证或标明假设。
@@ -365,7 +365,7 @@ register_equipment(EquipmentRegistration(
 
 ### 反应与特殊资源
 
-复用 [docs/reactions.md](docs/reactions.md) 的能力、反应修正与资源接口。元素属性不能自动代表开启月/星反应；需要 `reaction_capabilities` 等明确声明。独立反应伤害有专用观察流程，不应再当普通命中重复通知或入账。
+复用 [REACTIONS.md](REACTIONS.md) 的能力、反应修正与资源接口。元素属性不能自动代表开启月/星反应；需要 `reaction_capabilities` 等明确声明。独立反应伤害有专用观察流程，不应再当普通命中重复通知或入账。
 
 ### 简化 JSON 手法
 
@@ -390,7 +390,7 @@ python scripts/generate_mechanism_docs.py
 python scripts/generate_mechanism_docs.py --check
 ```
 
-生成器管理 `docs/characters/`、`docs/weapons/`、`docs/artifacts/` 内的 Markdown，并清理这些目录中的过期文件。不要直接编辑生成结果或在这些目录存放手写指南；修改 `definition.py` 后重新生成。根目录的本文以及 `docs/reactions.md` 是手写文档。
+生成器管理 `docs/characters/`、`docs/weapons/`、`docs/artifacts/` 内的 Markdown，并清理这些目录中的过期文件。不要直接编辑生成结果或在这些目录存放手写指南；修改 `definition.py` 后重新生成。根目录的本文、`BATTLE.md` 与 `REACTIONS.md` 是手写文档。
 
 ## 10. 测试与完成标准
 
