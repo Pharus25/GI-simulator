@@ -96,17 +96,19 @@ def test_validation_rejects_changed_assumptions(tmp_path):
 @pytest.mark.parametrize('power,cons,beams', [(0, 0, 3), (21, 0, 3), (22, 0, 2), (55, 0, 1), (88, 0, 0),
                                               (0, 1, 6), (12, 1, 5), (95, 1, 0)])
 def test_beam_count_from_remaining_power(power, cons, beams):
-    plan, _, _ = plan_charged_attack(SandroneState(power=power), cons)
+    plan = plan_charged_attack(SandroneState(power=power), cons).hits
     assert sum(1 for _, kind in plan if kind == 'beam') == beams
     if not beams:
         # 剩余空间不足一次射线：继续扫射直到功率达到上限，不是功率过载射击。
         assert {kind for _, kind in plan} == {'sweep'}
-    overdrive, _, gain = plan_charged_attack(SandroneState(power=100, overdrive=True), cons)
-    assert {kind for _, kind in overdrive} == {'overdrive'} and gain == 0
+    overdrive = plan_charged_attack(SandroneState(power=100, overdrive=True), cons)
+    assert {kind for _, kind in overdrive.hits} == {'overdrive'} and overdrive.gain == 0
+    # 过载射击在首跳后 3 帧发出，10 帧后命中。
+    assert [f for f, _ in overdrive.hits] == [13, 37, 61]
 
 
 def test_plan_orders_sweeps_beams_and_c6_clusters():
-    plan, end, _ = plan_charged_attack(SandroneState(), 6)
+    plan, end, _, _ = plan_charged_attack(SandroneState(), 6)
     assert end == 360
     beams = [f for f, k in plan if k == 'beam']
     clusters = [f for f, k in plan if k == 'cluster']
@@ -116,21 +118,24 @@ def test_plan_orders_sweeps_beams_and_c6_clusters():
     assert sweeps[:4] == [0, 24, 42, 67] and sweeps[-1] <= 360
 
 
-@pytest.mark.parametrize('cons,gain', [(0, 99), (1, 99)])
-def test_charged_attack_raises_power_once(cons, gain):
+@pytest.mark.parametrize('cons', [0, 1])
+def test_charged_attack_raises_power_once(cons):
     r, result = step(request(cons), s.cast_charged_attack())
     beams = 6 if cons >= 1 else 3
-    assert kinds(result)['DamageResult'] == len(plan_charged_attack(SandroneState(), cons)[0])
+    assert kinds(result)['DamageResult'] == len(plan_charged_attack(SandroneState(), cons).hits)
     assert sum(1 for d in result.damages if d.breakdown.skill_multiplier == pytest.approx(param('combat1', 'param5'))) == beams
-    assert state(r).power == pytest.approx(gain) and not state(r).decoding and not state(r).overdrive
+    # gcsim：射线 17 点、每 12 帧 3.2 点，最后一道射线同帧仍有一次提升，打满射线后恰好达到 100 并进入功率过载。
+    assert plan_charged_attack(SandroneState(), cons).gain == pytest.approx(3.2 * (beams * 5 + 1) + 17 * beams)
+    assert state(r).power == 100 and not state(r).decoding and state(r).overdrive
 
 
 def test_near_full_power_decodes_until_overdrive():
     r, result = step(request(state=SandroneState(power=95)), s.cast_charged_attack())
     assert all(d.breakdown.skill_multiplier == pytest.approx(param('combat1', 'param4')) for d in result.damages)
     assert state(r).power == 100 and state(r).overdrive
-    _, end, _ = plan_charged_attack(SandroneState(power=95), 0)
-    assert end == 2 * 12 + 19  # 两次 0.2 秒提升后再经 19 帧切换
+    plan = plan_charged_attack(SandroneState(power=95), 0)
+    assert plan.exit == plan.switch == 12 + 19  # 第二次提升（首跳后 12 帧）达到上限，再经 19 帧切换
+    assert [f for f, _ in plan.hits] == [0, 24]
 
 
 def test_overdrive_entry_exit_and_overdrive_shots():
@@ -259,14 +264,14 @@ def test_battle_charged_attack_frames_and_duration():
     first = 25 + 18
     assert beams == [first + 60 * n for n in (1, 2, 3)]
     end = next(e.frame for e in out.logs if e.kind == 'action_end' and e.details['action'] == 'charged_attack')
-    assert end == first + 180 + 1 + 20
+    assert end == first + 180 + 1  # gcsim：解算结束的下一帧即可接下一动作
 
 
 def test_battle_power_decays_after_decoding():
     out = battle(0, [act('charged_attack'), Wait(frames=300)])
     assert out.completed, out.error
-    # 99 点，结束后每 30 帧降低 2.5 点，约 10 次。
-    assert out.final_state['characters'][str(ID)]['power'] == pytest.approx(99 - 2.5 * 10, abs=2.5)
+    # 100 点，结束后每 30 帧降低 2.5 点，约 10 次。
+    assert out.final_state['characters'][str(ID)]['power'] == pytest.approx(100 - 2.5 * 10, abs=2.5)
     off = battle(0, [act('charged_attack'), Swap(actor='xingqiu'), Wait(frames=300)])
     assert off.final_state['characters'][str(ID)]['power'] < out.final_state['characters'][str(ID)]['power'] - 40
 
@@ -277,3 +282,89 @@ def test_battle_overdrive_after_full_power():
     assert out.completed, out.error
     names = Counter(e.details['skill'] for e in out.logs if e.kind == 'damage')
     assert names['事象数式·自明演绎 · 功率过载时伤害'] >= 3
+
+
+# ---- 重击参数（gcsim charge[frames=N] / charge[beams=N]） -----------------------------------
+
+def test_split_action_parses_gcsim_parameters():
+    from gi_simulator.battle.timing import category, split_action
+    assert split_action('charged_attack') == ('charged_attack', {})
+    assert split_action('charged_attack[frames=24]') == ('charged_attack', {'frames': 24})
+    assert split_action('charged_attack[ beams = 1 , x=2]') == ('charged_attack', {'beams': 1, 'x': 2})
+    assert category('charged_attack[frames=24]') == 'charged'
+    for bad in ('charged_attack[frames]', 'charged_attack[frames=1.5]', 'charged_attack[frames=1', 'a[x=1,x=2]'):
+        with pytest.raises(ValueError):
+            split_action(bad)
+
+
+def test_frames_parameter_sweeps_then_stops():
+    plan = plan_charged_attack(SandroneState(), 0, {'frames': 24})
+    assert plan.hits == [(0, 'sweep'), (24, 'sweep')] and plan.exit == 24
+    assert plan.gain == pytest.approx(3 * 3.2)  # 首跳后 0、12、24 帧
+    r, result = step(request(), s.cast_charged_attack(frames=24))
+    assert len(result.damages) == 2 and state(r).power == pytest.approx(9.6) and not state(r).overdrive
+    # 时长内照常发射射线；一命提升减半。
+    plan = plan_charged_attack(SandroneState(), 1, {'frames': 130})
+    assert [f for f, k in plan.hits if k == 'beam'] == [60, 120]
+    assert plan.gain == pytest.approx(11 * 3.2 + 2 * 17)
+
+
+def test_frames_parameter_switches_to_overdrive_shots():
+    plan = plan_charged_attack(SandroneState(), 0, {'frames': 400})
+    beams = [f for f, k in plan.hits if k == 'beam']
+    shots = [f for f, k in plan.hits if k == 'overdrive']
+    assert beams == [60, 120, 180] and plan.switch == 180 + 19
+    assert max(f for f, k in plan.hits if k == 'sweep') <= plan.switch
+    assert shots == [f + 10 for f in range(199 + 21, 401, 24)] and plan.exit == 400
+    overdrive = plan_charged_attack(SandroneState(power=100, overdrive=True), 0, {'frames': 100})
+    assert [f for f, _ in overdrive.hits] == [f + 10 for f in range(3, 102, 24)]
+
+
+def test_beams_parameter():
+    plan = plan_charged_attack(SandroneState(), 0, {'beams': 1})
+    assert [f for f, k in plan.hits if k == 'beam'] == [60] and plan.exit == 60
+    assert plan.gain == pytest.approx(6 * 3.2 + 17)
+    assert plan_charged_attack(SandroneState(), 0, {'beams': 0}).hits == plan.hits  # gcsim：0 与 1 相同
+    assert [f for f, k in plan_charged_attack(SandroneState(), 1, {'beams': 4}).hits if k == 'beam'] == [60, 120, 180, 240]
+
+
+@pytest.mark.parametrize('st,cons,params,message', [
+    (SandroneState(), 0, {'frames': 24, 'beams': 1}, 'both'),
+    (SandroneState(), 0, {'beams': 4}, 'between 0 and 3'),
+    (SandroneState(), 1, {'beams': 7}, 'between 0 and 6'),
+    (SandroneState(power=22), 0, {'beams': 3}, 'too high'),
+    (SandroneState(power=100, overdrive=True), 0, {'beams': 1}, 'frames'),
+    (SandroneState(), 0, {'frames': -1}, 'nonnegative'),
+    (SandroneState(), 0, {'hold': 1}, 'does not accept'),
+])
+def test_charge_parameter_errors(st, cons, params, message):
+    with pytest.raises(ValueError, match=message):
+        plan_charged_attack(st, cons, params)
+
+
+def test_battle_charge_parameters_match_gcsim_frames():
+    # gcsim：charge[frames=24] 后接 charge[frames=24]，再接普攻：动作在第 0、72、115 帧开始。
+    out = battle(0, [act('charged_attack[frames=24]'), act('charged_attack[frames=24]'), act('normal'), Wait(frames=10)])
+    assert out.completed, out.error
+    starts = [e.frame for e in out.logs if e.kind == 'action_start' and e.actor == ID]
+    assert starts == [0, 72, 115]
+    assert [e.frame for e in out.logs if e.kind == 'damage'][:4] == [43, 67, 90, 114]
+    with_error = battle(0, [act('skill[frames=24]')])
+    assert not with_error.completed and 'does not accept parameters' in with_error.error
+
+
+def test_battle_overdrive_switch_pending_after_full_power():
+    # gcsim：默认重击在第 223 帧使功率达到上限，第 224 帧开始的 charge[frames=100] 仍以解算开始，
+    # 第 242 帧切换为功率过载，过载射击在 263 帧起发出、10 帧后命中。
+    out = battle(0, [act('charged_attack'), act('charged_attack[frames=100]'), act('normal'), Wait(frames=10)])
+    assert out.completed, out.error
+    second = [e for e in out.logs if e.kind == 'damage' and 224 <= e.frame < 360]
+    assert [e.frame for e in second] == [273, 297, 321, 345]
+    assert all('功率过载' in e.details['skill'] for e in second)
+
+
+def test_battle_power_gain_lands_before_next_action():
+    # 六命最后一道集束射线晚于解算结束命中；功率提升在解算结束的下一帧计入，紧接的战技按已提升的功率降低。
+    out = battle(6, [act('charged_attack'), act('skill'), Wait(frames=10)])
+    assert out.completed, out.error
+    assert out.final_state['characters'][str(ID)]['power'] == 0

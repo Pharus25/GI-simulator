@@ -83,11 +83,12 @@ SKILL_POWER_REDUCTION = 100  # 浮行时快速降低（70 + 3×10）
 MAX_BEAMS = 3
 C1_MAX_BEAMS = 6
 BEAM_POWER_NEEDED = (0, 12.8, 45.8, 78.8, 111.8, 144.8, 177.8)  # 发射 n 次射线前所需的剩余功率空间
-OVERDRIVE_SHOTS = 3          # 功率过载时一次重击的射击次数（gcsim 需指定时长；暂定值）
+OVERDRIVE_SHOTS = 3          # 功率过载时不指定参数的重击射击次数（gcsim 要求指定 frames；暂定值）
 CA_WINDUP = 25               # 从待机、冲刺、跳跃或切人起手时的前摇
 CA_FIRST_TICK = 18
 OVERDRIVE_FIRST_TICK = 21
 OVERDRIVE_INTERVAL = 24
+OVERDRIVE_HIT_DELAY = 10      # 过载射击发出后命中
 BEAM_INTERVAL = 60
 SWEEP_INTERVALS = (24, 18, 25, 15, 18, 24, 18, 18, 22, 18, 18, 24, 18, 18, 24, 18, 18, 24, 18, 18, 24, 18, 18, 24)
 CLUSTER_DELAY = 3
@@ -102,7 +103,7 @@ MECHANISMS = (
      'condition': '桑多涅在队伍中', 'effect': '超导/冰扩散转为星超导/星扩散；按桑多涅攻击力提升星烁基础伤害，至多 14%',
      'implementation': 'gi_simulator.skills.sandrone.mechanics:prepare_reaction_damage'},
     {'id': 'character:sandrone.decoding', 'name': '法洁欧·解算', 'phase': 'action',
-     'condition': '重击且未处于功率过载', 'effect': '扫射与冷凝射线；射线次数按剩余解算功率空间决定，结束时累计提升解算功率',
+     'condition': '重击且未处于功率过载', 'effect': '扫射与冷凝射线；射线次数按剩余解算功率空间决定或由 frames / beams 参数指定，结束时累计提升解算功率',
      'implementation': 'gi_simulator.skills.sandrone.mechanics:plan_charged_attack'},
     {'id': 'character:sandrone.overdrive', 'name': '功率过载', 'phase': 'action',
      'condition': '解算功率达到 100', 'effect': '重击改为间隔更长的冰元素射击；功率降至 50 以下退出',

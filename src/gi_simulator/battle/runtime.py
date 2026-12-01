@@ -8,7 +8,7 @@ from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, 
                                        PickUpCrystallize)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
-from .timing import resolve_timing, category, PLAIN_WALK
+from .timing import resolve_timing, category, PLAIN_WALK, split_action
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
 from gi_simulator.equipment.models import EquipmentState
@@ -60,7 +60,7 @@ class Battle:
         self.elements=ElementalSystem(self)
         self.self_auras={}  # 当前场上角色身上的元素（自身附着，如鼓舞领域的火元素）：元素 -> 消失帧
         self.normal={}
-        self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.round_start=0; self.round_damage=0
+        self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.starting_params={}; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
             enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
@@ -169,7 +169,7 @@ class Battle:
 
     def resolve_action(self,command,actor,background=False):
         if not isinstance(command.action,str): return command.action.model_copy(deep=True)
-        registration=character_registration(actor); key=command.action
+        registration=character_registration(actor); key,params=split_action(command.action)
         state=self.world.character_states.get(actor)
         prior=self.normal.get(actor)
         if key=='normal':
@@ -193,7 +193,10 @@ class Battle:
                 if prior is None: self.normal.pop(actor,None)
                 else: self.normal[actor]=prior
             key=resolved
-        return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level)
+        unknown=set(params)-set(adapter.action_params.get(key,()))
+        if unknown:
+            raise ValueError(f'{registration.key}.{key} does not accept parameters: {", ".join(sorted(unknown))}')
+        return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level,params=params)
 
     def start_action(self,command,template=None,background=False,inputs=None,snapshot=None,period_effect=None):
         actor=command.actor or self.ids[self.world.active_index]
@@ -226,6 +229,8 @@ class Battle:
                 if origins.get('transition_frames.'+transition)=='builtin':
                     timing.transition_frames[transition]=value-int(value*factor)
         previous=self.last_kind.get(actor,'')
+        # 适配器在 adjust_timing 中经 ctx.action_params 读取本动作的参数。
+        self.starting_params=dict(getattr(action,'params',{}))
         self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
         if not background:self.last_kind[actor]=category(key)
         if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')

@@ -41,12 +41,36 @@ WALK = re.compile(r'(?:[a-z0-9]+_)*walk_([1-9]\d*)')
 PLAIN_WALK = re.compile(r'walk_[1-9]\d*')
 
 
+# 动作参数（gcsim 写法）：``charged_attack[frames=24]``、``charged_attack[beams=1]``，逗号分隔多个，值为整数。
+ACTION_WITH_PARAMS = re.compile(r'([a-z0-9_]+)\[([^\[\]]*)\]')
+ACTION_PARAM = re.compile(r'\s*([a-z_][a-z0-9_]*)\s*=\s*(-?\d+)\s*')
+
+
+def split_action(action):
+    """``key[name=value,...]`` → (key, {name: value})；不带参数时返回 (action, {})。"""
+    match = ACTION_WITH_PARAMS.fullmatch(action)
+    if match is None:
+        if '[' in action or ']' in action:
+            raise ValueError(f'Malformed action parameters: {action}')
+        return action, {}
+    params = {}
+    for part in match.group(2).split(','):
+        item = ACTION_PARAM.fullmatch(part)
+        if item is None:
+            raise ValueError(f'Malformed action parameter {part.strip()!r} in {action}; expected name=integer')
+        if item.group(1) in params:
+            raise ValueError(f'Duplicate action parameter {item.group(1)!r} in {action}')
+        params[item.group(1)] = int(item.group(2))
+    return match.group(1), params
+
+
 def walk_frames(action):
     match = WALK.fullmatch(action)
     return int(match.group(1)) if match else None
 
 
 def category(action):
+    action = action.split('[', 1)[0]
     if walk_frames(action) is not None: return 'walk'
     if 'normal' in action: return 'normal'
     if 'charged' in action: return 'charged'

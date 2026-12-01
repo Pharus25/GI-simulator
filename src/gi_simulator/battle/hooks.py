@@ -43,6 +43,9 @@ class BattleAdapter:
     # skill/skill_hold, else the key itself), e.g. a burst variant that ignores the normal burst cooldown.
     cooldown_keys: Mapping[str, str] = field(default_factory=dict)
     resolve_action: Callable[[BaseModel | None, str], str] | None = None
+    # Parameter names each action key accepts in the gcsim form ``key[name=value]`` (after ``resolve_action``), e.g.
+    # 桑多涅 ``charged_attack`` 的 frames / beams；其他动作带参数时报错。值的校验由角色机制负责。
+    action_params: Mapping[str, frozenset[str]] = field(default_factory=dict)
     # Form-dependent coordinated start delays: returns a variant name so ``coordinated_delays`` is read
     # from ``<character>.<variant>`` when present (e.g. 达达利亚近战状态 ``tartaglia.melee``).
     coordinated_variant: Callable[[BaseModel | None], str | None] | None = None

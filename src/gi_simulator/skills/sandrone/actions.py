@@ -21,9 +21,15 @@ def cast_normal_attack(n: int, *, level: int = 10, level_mode: LevelMode = 'base
     return _action(f'normal_attack_{n}', level, level_mode)
 
 
-def cast_charged_attack(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    """一次完整的解算（或功率过载射击）：射线次数按当前解算功率决定，结算后计入功率提升。"""
-    return _action('charged_attack', level, level_mode)
+def cast_charged_attack(*, frames: int | None = None, beams: int | None = None, level: int = 10,
+                        level_mode: LevelMode = 'base') -> SkillAction:
+    """一次完整的解算（或功率过载射击），结算后计入功率提升。
+
+    默认射线次数按当前解算功率决定；``beams`` 指定射线次数，``frames`` 指定首跳后的持续帧数（gcsim
+    ``charge[beams=N]`` / ``charge[frames=N]``，二者不可同时使用）。
+    """
+    params = {k: v for k, v in (('frames', frames), ('beams', beams)) if v is not None}
+    return _action('charged_attack', level, level_mode).model_copy(update={'params': params})
 
 
 def cast_plunge_collision(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:

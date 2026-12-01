@@ -33,10 +33,12 @@ GCSIM_ACTIONS = {'normal': 'attack', 'charged_attack': 'charge', 'skill': 'skill
 
 
 def gcsim_action(action):
-    """本项目动作名 → gcsim 动作；``walk_<帧数>`` 对应 ``walk[f=帧数]``。"""
+    """本项目动作名 → gcsim 动作；``walk_<帧数>`` 对应 ``walk[f=帧数]``；``key[参数]`` 的参数原样带上
+    （如 ``charged_attack[frames=24]`` → ``charge[frames=24]``）。"""
+    key, bracket, params = action.partition('[')
     if action.startswith('walk_') and action[5:].isdigit():
         return f'walk[f={action[5:]}]'
-    return GCSIM_ACTIONS.get(action, action)
+    return GCSIM_ACTIONS.get(key, key) + bracket + params
 
 
 def gcsim_config(spec, duration, iterations):
@@ -97,7 +99,7 @@ def ours(spec, work):
         elif step[0] == 'pick_up_crystallize':
             steps.append({'pick_up_crystallize': step[1]})
         else:
-            steps.append({'actor': step[0], 'actions': [a.split('[')[0] for a in step[1:]]})
+            steps.append({'actor': step[0], 'actions': list(step[1:])})
     (work / 'team.json').write_text(json.dumps(team))
     (work / 'seq.json').write_text(json.dumps({'rotations': [{'name': spec['name'], 'steps': steps}]}))
     (work / 'run.json').write_text(json.dumps({'team': 'team.json', 'sequence': 'seq.json', 'damage_mode': 'expected',

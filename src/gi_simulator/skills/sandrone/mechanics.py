@@ -5,6 +5,7 @@
 星烁转化在每段命中时按当时的辉映判断。
 """
 import math
+from typing import NamedTuple
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.engine.stats import resolve_combat_stats
 from gi_simulator.engine.effects import active_buffs
@@ -20,7 +21,7 @@ from .definition import (
     A1_SECOND_SHOT_MULTIPLIER, A1_POWER_PER_STACK, A1_MAX_STACKS, A1_DURATION, A1_RAY_PER_STACK, A4_EM_PER_100_ATK,
     A4_MAX_EM, C1_DECODE_DIVISOR, C1_STELLAR_BONUS, C2_CRIT_DAMAGE, C4_INTERVAL, C6_ELEVATION, GAIN_PER_TICK,
     GAIN_TICK_FRAMES, BEAM_GAIN, DECAY_PER_TICK, DECAY_TICK_FRAMES, SKILL_POWER_REDUCTION, MAX_BEAMS, C1_MAX_BEAMS,
-    BEAM_POWER_NEEDED, OVERDRIVE_SHOTS, OVERDRIVE_INTERVAL, OVERDRIVE_SWITCH_DELAY, BEAM_INTERVAL, SWEEP_INTERVALS,
+    BEAM_POWER_NEEDED, OVERDRIVE_SHOTS, OVERDRIVE_INTERVAL, OVERDRIVE_FIRST_TICK, OVERDRIVE_HIT_DELAY, CA_FIRST_TICK, OVERDRIVE_SWITCH_DELAY, BEAM_INTERVAL, SWEEP_INTERVALS,
     CLUSTER_DELAY, A4_NAME,
 )
 from .models import SandroneState
@@ -108,17 +109,25 @@ def cool_fagio(request, seconds: float, *, off_field: bool = False):
 
 # ---- 重击计划 --------------------------------------------------------------------------
 
+# 动作参数（gcsim ``charge[frames=N]`` / ``charge[beams=N]``），两者不可同时使用。
+CHARGE_PARAMS = frozenset({'frames', 'beams'})
+
+
 def max_beams(cons):
     return C1_MAX_BEAMS if cons >= 1 else MAX_BEAMS
 
 
+def _tenths(value):
+    return round(value * 10)
+
+
 def beam_count(state, cons):
-    """本次解算可发射的射线次数：剩余功率空间足够时取上限，否则逐次减少。"""
+    """不指定参数时本次解算的射线次数：剩余功率空间足够时取上限，否则逐次减少。"""
     if state.overdrive:
         return 0
     divisor = C1_DECODE_DIVISOR if cons >= 1 else 1
     for count in range(max_beams(cons), 0, -1):
-        if state.power < MAX_POWER - BEAM_POWER_NEEDED[count] / divisor:
+        if _tenths(state.power) < _tenths(MAX_POWER) - _tenths(BEAM_POWER_NEEDED[count]) // divisor:
             return count
     return 0
 
@@ -132,34 +141,120 @@ def sweeps_until(end):
     return plan
 
 
-def plan_charged_attack(state, cons):
-    """返回 (按时间排序的 (相对首跳的帧, 分量) 列表, 最后一段的相对帧, 本次功率提升原始值)。
-
-    功率过载：过载射击；可发射射线：扫射、射线（六命自第三次起追加集束射线）；剩余空间不足一次射线：
-    扫射至功率达到上限（再经 19 帧切换延迟）后结束，并进入功率过载（gcsim 同）。
-    """
-    divisor = C1_DECODE_DIVISOR if cons >= 1 else 1
-    if state.overdrive:
-        shots = [(i * OVERDRIVE_INTERVAL, 'overdrive') for i in range(OVERDRIVE_SHOTS)]
-        return shots, shots[-1][0], 0.0
-    beams = beam_count(state, cons)
-    if not beams:
-        ticks = math.ceil((MAX_POWER - state.power) / (GAIN_PER_TICK / divisor))
-        end = ticks * GAIN_TICK_FRAMES + OVERDRIVE_SWITCH_DELAY
-        return sweeps_until(end), end, (MAX_POWER - state.power) * divisor
-    end = beams * BEAM_INTERVAL
+def _sweeps(end, switch, reached):
+    """首跳后至 ``end`` 的扫射。恰在切换帧的一次扫射只在它早于切换排入时发生：即上一次扫射早于功率达到上限，
+    或与之同帧且排入得更早（再上一次扫射早于触发上限的事件排入）；上一次重击留下的切换总是更早排入。"""
     plan = sweeps_until(end)
-    for n in range(1, beams + 1):
-        plan.append((n * BEAM_INTERVAL, 'beam'))
+    if not plan or plan[-1][0] != switch:
+        return plan
+    if reached is None:
+        return plan[:-1]
+    frames = [0, 0] + [frame for frame, _ in plan]    # 首跳的扫射在开始解算时排入
+    previous, before = frames[-2], frames[-3]
+    if previous < reached[0] or (previous == reached[0] and before < reached[1]):
+        return plan
+    return plan[:-1]
+
+
+def _check_params(state, cons, params):
+    unknown = set(params) - CHARGE_PARAMS
+    if unknown:
+        raise ValueError(f'Sandrone charged_attack does not accept parameters: {", ".join(sorted(unknown))}')
+    if 'frames' in params and 'beams' in params:
+        raise ValueError("Sandrone charged_attack: cannot use both 'beams' and 'frames'")
+    if params.get('frames', 0) < 0:
+        raise ValueError('Sandrone charged_attack: frames must be nonnegative')
+    if 'beams' not in params:
+        return
+    beams = params['beams']
+    if not 0 <= beams <= max_beams(cons):
+        raise ValueError(f'Sandrone charged_attack: beams must be between 0 and {max_beams(cons)}')
+    if state.overdrive:
+        raise ValueError("Sandrone charged_attack: Power Overdrive needs 'frames', not 'beams'")
+    divisor = C1_DECODE_DIVISOR if cons >= 1 else 1
+    limit = _tenths(MAX_POWER) - _tenths(BEAM_POWER_NEEDED[beams]) // divisor
+    if _tenths(state.power) > limit:
+        raise ValueError(f'Sandrone charged_attack: Decoding Power too high to fire {beams} beams '
+                         f'(needs <= {limit / 10:g}, has {state.power:g})')
+
+
+class ChargePlan(NamedTuple):
+    hits: list          # 按时间排序的 (相对首跳的命中帧, 分量)
+    exit: int           # 解算结束的相对帧；下一帧起可接下一动作（gcsim exitCA）
+    gain: float         # 本次功率提升原始值（未计一命减半），动作结束时一次性计入
+    switch: float       # 功率达到上限后切换为功率过载的相对帧；不切换时为 inf
+
+
+def plan_charged_attack(state, cons, params=None) -> ChargePlan:
+    """一次重击的命中、结束帧与功率提升；帧均相对于解算首跳（前摇后 18 帧）。``params`` 为动作参数：
+
+    - 不指定：射线次数按剩余功率空间取最大（gcsim 必须能发射全部射线，否则报错；本项目改为自动减少）；
+      功率过载时为 3 次过载射击（gcsim 要求指定 frames；暂定）。
+    - ``beams=N``：发射 N 次射线后结束（0 与 1 相同，gcsim 同），功率不足以发射时报错；功率过载时不可用。
+    - ``frames=N``：解算持续到首跳后第 N 帧，其间照常扫射、每 60 帧发射射线；功率达到上限 19 帧后转为过载射击
+      直到结束。功率过载时为过载射击（首发在首跳后 3 帧，每 24 帧一次）。
+
+    解算按 gcsim 逐事件推进：每 12 帧提升 3.2 点（结束帧的下一帧仍计入一次）、射线 17 点（一命减半，按 0.1 点取整）；
+    功率达到上限 19 帧后切换为功率过载，此时按射线次数结算的解算立即结束。过载射击发出 10 帧后命中。
+    ``state.overdrive_switch`` 不为空时（上一次重击使功率达到上限、尚未切换时又开始重击，由按帧战斗设置），
+    本次重击按 gcsim 以解算开始，并在该相对帧切换为过载射击。
+    """
+    params = params or {}
+    _check_params(state, cons, params)
+    frames = params.get('frames')
+    pending = state.overdrive_switch if state.overdrive and frames is not None else None
+    if state.overdrive and pending is None:
+        offset = OVERDRIVE_FIRST_TICK - CA_FIRST_TICK
+        if frames is None:
+            ticks = [offset + i * OVERDRIVE_INTERVAL for i in range(OVERDRIVE_SHOTS)]
+            exit_frame = ticks[-1]
+        else:
+            # gcsim：结束帧的下一帧仍会射出一发。
+            ticks, exit_frame = list(range(offset, frames + 2, OVERDRIVE_INTERVAL)), frames
+        return ChargePlan([(t + OVERDRIVE_HIT_DELAY, 'overdrive') for t in ticks], exit_frame, 0.0, math.inf)
+    divisor = C1_DECODE_DIVISOR if cons >= 1 else 1
+    if 'beams' in params:
+        cap = max(params['beams'], 1)
+    else:
+        cap = None if frames is not None else max(beam_count(state, cons), 1)
+    tick_gain, beam_gain = _tenths(GAIN_PER_TICK), _tenths(BEAM_GAIN)
+    power, full = _tenths(state.power), _tenths(MAX_POWER)
+    # 切换为功率过载的帧，此后不再扫射、提升与发射射线；同帧的事件按 gcsim 的任务排入顺序判断（见下）。
+    switch = math.inf if pending is None else pending
+    reached = None         # (功率达到上限的帧, 触发事件的排入帧)
+    exit_frame = frames
+    beams, ticks, t = [], 0, 0
+    while t <= switch and (exit_frame is None or t <= exit_frame + 1):
+        # 同帧先射线后提升（射线任务排入更早）；结束帧的下一帧仍有一次提升。切换帧上的射线早于切换排入，
+        # 仍会发射；提升在功率达到上限之后排入，不再发生。
+        if (t and t % BEAM_INTERVAL == 0 and (cap is None or len(beams) < cap)
+                and (exit_frame is None or t <= exit_frame) and pending is None):
+            beams.append(t)
+            power = min(full, power + beam_gain // divisor)
+            if power >= full and reached is None:
+                reached, switch = (t, t - BEAM_INTERVAL), t + OVERDRIVE_SWITCH_DELAY
+            if cap is not None and len(beams) == cap:
+                exit_frame = t
+        if t % GAIN_TICK_FRAMES == 0 and t < switch:
+            ticks += 1
+            power = min(full, power + tick_gain // divisor)
+            if power >= full and reached is None:
+                reached, switch = (t, t - GAIN_TICK_FRAMES), t + OVERDRIVE_SWITCH_DELAY
+        if t == switch and exit_frame is None:
+            exit_frame = t     # 按射线次数结算时，切换为功率过载即结束
+        t += 1
+    plan = _sweeps(min(exit_frame, switch), switch, reached)
+    for n, frame in enumerate(beams, 1):
+        plan.append((frame, 'beam'))
         if cons >= 6 and n >= 3:
-            plan.append((n * BEAM_INTERVAL + CLUSTER_DELAY, 'cluster'))
-    order = {'beam': 0, 'cluster': 1, 'sweep': 2}
-    return sorted(plan, key=lambda item: (item[0], order[item[1]])), end, decoding_gain(beams)
-
-
-def decoding_gain(beams):
-    """一次解算的功率提升（未计一命减半）：每 0.2 秒 3.2 点，每次射线 17 点。"""
-    return GAIN_PER_TICK * beams * BEAM_INTERVAL / GAIN_TICK_FRAMES + BEAM_GAIN * beams
+            plan.append((frame + CLUSTER_DELAY, 'cluster'))
+    # 切换后 21 帧起过载射击，至结束帧为止；gcsim 的射击计时在首跳前开始时找不到本次解算，不射击。
+    if frames is not None and switch <= frames and switch + OVERDRIVE_FIRST_TICK >= 0:
+        plan.extend((f + OVERDRIVE_HIT_DELAY, 'overdrive')
+                    for f in range(int(switch) + OVERDRIVE_FIRST_TICK, frames + 1, OVERDRIVE_INTERVAL))
+    order = {'beam': 0, 'cluster': 1, 'sweep': 2, 'overdrive': 3}
+    gain = (ticks * tick_gain + len(beams) * beam_gain) / 10
+    return ChargePlan(sorted(plan, key=lambda item: (item[0], order[item[1]])), exit_frame, gain, switch)
 
 
 # ---- 命中修正 ----------------------------------------------------------------------------
@@ -262,6 +357,11 @@ def finalize_action(request, effects):
     if getattr(request.action, 'key', '') != 'charged_attack':
         return
     _, member = owner(request)
+    end_decoding(state, member, effects)
+
+
+def end_decoding(state, member, effects=None):
+    """结束解算并一次性计入功率提升；按帧战斗在解算结束（exitCA）的下一帧调用，早于此后命中的集束射线与过载射击。"""
     state.decoding = False
     change_power(state, state.planned_gain, member, effects)
     record_rule('decoding', True, '解算结束，提升解算功率', power=state.power)
@@ -305,15 +405,17 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
     elif key == 'charged_attack':
         level = DEFINITION.action_level(request, 'combat1')
-        plan, _, gain = plan_charged_attack(state, cons)
-        beams = sum(1 for _, kind in plan if kind == 'beam')
-        overdrive = state.overdrive
-        state.planned_gain = gain
-        state.decoding = not overdrive
+        plan = plan_charged_attack(state, cons, request.action.params)
+        beams = sum(1 for _, kind in plan.hits if kind == 'beam')
+        decoding = any(kind != 'overdrive' for _, kind in plan.hits)
+        state.planned_gain = plan.gain
+        state.decoding = decoding
+        state.overdrive_switch = None
         state.c2_stacks = 0
-        record_rule('overdrive' if overdrive else 'decoding', True,
-                    '功率过载射击' if overdrive else '法洁欧进入解算模式', beams=beams, power=state.power)
-        effects.damages = [DEFINITION.damage(kind, level, 'final') for _, kind in plan]
+        record_rule('decoding' if decoding else 'overdrive', True,
+                    '法洁欧进入解算模式' if decoding else '功率过载射击', beams=beams, power=state.power,
+                    params=dict(request.action.params))
+        effects.damages = [DEFINITION.damage(kind, level, 'final') for _, kind in plan.hits]
     elif key == 'skill':
         level = DEFINITION.action_level(request, 'combat2')
         state.prism_boost = (member.character.ascension >= 1 and state.power > A1_POWER_THRESHOLD

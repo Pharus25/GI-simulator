@@ -11,7 +11,7 @@ from gi_simulator.models.battle_config import (
 )
 from .hooks import load_adapter
 from .runtime import simulate_battle
-from .timing import load_battle_timings, PLAIN_WALK
+from .timing import load_battle_timings, PLAIN_WALK, split_action
 
 
 def _read_config(path, model):
@@ -41,6 +41,7 @@ _NORMAL_ATTACK = re.compile(r'normal_attack_[1-9]\d*')
 
 def _talent_category(action, adapter=None):
     """Talent whose level applies to a user-facing action; adapters declare character-specific names."""
+    action, _ = split_action(action)
     if adapter is not None and action in adapter.talent_categories:
         return adapter.talent_categories[action]
     if action in ('skill', 'skill_hold'):

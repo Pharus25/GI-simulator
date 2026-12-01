@@ -7,7 +7,7 @@
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
 | `character:sandrone.stellar_enable`<br>星耀祝礼·唯理为光 | reaction_capabilities / prepare_reaction_damage | 桑多涅在队伍中 | 超导/冰扩散转为星超导/星扩散；按桑多涅攻击力提升星烁基础伤害，至多 14% | [prepare_reaction_damage](../../src/gi_simulator/skills/sandrone/mechanics.py) |
-| `character:sandrone.decoding`<br>法洁欧·解算 | action | 重击且未处于功率过载 | 扫射与冷凝射线；射线次数按剩余解算功率空间决定，结束时累计提升解算功率 | [plan_charged_attack](../../src/gi_simulator/skills/sandrone/mechanics.py) |
+| `character:sandrone.decoding`<br>法洁欧·解算 | action | 重击且未处于功率过载 | 扫射与冷凝射线；射线次数按剩余解算功率空间决定或由 frames / beams 参数指定，结束时累计提升解算功率 | [plan_charged_attack](../../src/gi_simulator/skills/sandrone/mechanics.py) |
 | `character:sandrone.overdrive`<br>功率过载 | action | 解算功率达到 100 | 重击改为间隔更长的冰元素射击；功率降至 50 以下退出 | [change_power](../../src/gi_simulator/skills/sandrone/mechanics.py) |
 | `character:sandrone.power_decay`<br>解算功率降低 | battle | 不处于解算模式；按帧战斗每 0.5 秒，后台三倍 | 解算功率降低，每降低 10 点获得一层改进战术 | [cool_fagio](../../src/gi_simulator/skills/sandrone/mechanics.py) |
 | `character:sandrone.stellar_hits`<br>辉映·星烁转化 | before_hit | 桑多涅处于辉映状态时，冷凝射线、第二枚棱晶弹、负温聚能光束命中 | 改为对应星烁反应伤害 | [apply_hit_modifiers](../../src/gi_simulator/skills/sandrone/mechanics.py) |

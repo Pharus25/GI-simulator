@@ -41,6 +41,10 @@ class BattleContext:
         return ForegroundAction(pending.actor, getattr(pending.action, 'key', ''), pending.start,
                                 pending.start + pending.timing.duration_frames)
     @property
+    def action_params(self):
+        """Parameters (``key[name=value]``) of the action whose timing is being resolved (``adjust_timing``); a copy."""
+        return dict(self.__battle.starting_params)
+    @property
     def reaction_context(self): return self.__battle.elements.effects.context.model_copy(deep=True)
     @property
     def aura_elements(self):

@@ -48,6 +48,8 @@ class SkillAction(StrictModel):
     character_id: CharacterId
     key: str
     level: int = Field(default=10, ge=1, le=15, strict=True)
+    # 动作参数（gcsim 写法 ``key[name=value]``），只接受角色适配器声明的名称（``BattleAdapter.action_params``）。
+    params: dict[str, int] = Field(default_factory=dict)
 
 
 class AppliedEffect(StrictModel):

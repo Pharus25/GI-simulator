@@ -26,3 +26,5 @@ class SandroneState(OwnedCharacterState):
     planned_gain: float = Field(default=0, ge=0, allow_inf_nan=False)
     c2_stacks: int = Field(default=0, ge=0, le=len(C2_CRIT_DAMAGE) - 1, strict=True)
     c4_ready: bool = Field(default=True, strict=True)
+    # 上一次重击使功率达到上限、尚未切换为功率过载时开始的重击：切换相对本次首跳的帧（按帧战斗设置，结算后清除）。
+    overdrive_switch: int | None = Field(default=None, strict=True)
