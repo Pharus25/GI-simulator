@@ -66,6 +66,14 @@ PICKUP_FRAME = 3
 EVAL_FRAMES = (209, 152, 98, 0)
 JUDGMENT_FRAMES = 173
 JUDGMENT_TICKS = (6, 28, 53, 78, 103, 128, 153, 173)
+# gcsim charge[ticks=N]：只结算前 N 次（至少 1 次）后提前结束；不足 8 次时只能接战技、爆发、冲刺或跳跃。
+JUDGMENT_PARAMS = frozenset({'ticks'})
+
+
+def judgment_ticks(params):
+    """衡平推裁各次伤害相对开始的帧；``ticks`` 参数截取前 N 次。"""
+    ticks = params.get('ticks')
+    return JUDGMENT_TICKS if ticks is None else JUDGMENT_TICKS[:max(1, ticks)]
 DRAIN_START = 40
 MAX_PICKUP = 3
 DROPLETS = {'skill': 3, 'burst': 3, 'waterfall_1': 2, 'waterfall_2': 1}

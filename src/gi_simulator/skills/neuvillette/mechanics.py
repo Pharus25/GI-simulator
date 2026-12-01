@@ -16,7 +16,7 @@ from gi_simulator.models.healing import Healing
 from gi_simulator.models.health import HealthChange
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, DROPLET_NAME, A1_NAME, A4_NAME, C2_NAME, LOW_HP, A1_MULTIPLIERS,
-                         A1_DURATION, A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE, JUDGMENT_TICKS, MAX_PICKUP,
+                         A1_DURATION, A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE, JUDGMENT_TICKS, MAX_PICKUP, judgment_ticks,
                          DROPLETS)
 from .models import NeuvilletteInputs, NeuvilletteState
 
@@ -167,7 +167,7 @@ def judgment(request, effects, state, member):
         picked = droplets_to_pickup(state)
         state.droplets -= picked
         effects.healings = [droplet_heal(request) for _ in range(picked)]
-    effects.damages = [DEFINITION.damage('judgment', level, 'final') for _ in JUDGMENT_TICKS]
+    effects.damages = [DEFINITION.damage('judgment', level, 'final') for _ in judgment_ticks(request.action.params)]
     record_rule('judgment', True, '施放衡平推裁', droplets=picked)
 
 

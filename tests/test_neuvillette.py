@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from enka.enums.gi import Element
 
-from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Wait,
+from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Swap, Wait,
                           apply_action_result, calculate_action, load_character, simulate_battle)
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.extensions.registry import character_registration, resolve
@@ -153,3 +153,26 @@ def test_battle_judgment_frames_by_droplets(prefix, start):
     assert len(heals) == (3 if prefix else 0)
     hp = out.final_state['health'][str(ID)]
     assert hp['current'] < hp['maximum']
+
+
+def test_judgment_ticks_param():
+    r, result = step(request(), nv.cast_judgment(ticks=3))
+    assert len(result.damages) == 3
+    r, result = step(request(), nv.cast_judgment(ticks=0))
+    assert len(result.damages) == 1
+
+
+def test_battle_judgment_ticks_early_end_and_drain_cutoff():
+    def frames(out, action):
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == action]
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='charged_attack[ticks=3]'),
+                  ActionCommand(action='dash'), ActionCommand(action='charged_attack'), Wait(frames=30)])
+    assert out.completed, out.error
+    # gcsim：第 21 帧施放，第 24 帧开始，3 次结算（第 30、52、77 帧）后在第 77 帧接冲刺；那维莱特冲刺 19 帧。
+    ticks = [e.frame for e in out.logs if e.kind == 'damage' and '衡平推裁' in e.details['skill']]
+    assert ticks[:3] == [30, 52, 77] and frames(out, 'dash') == [77] and frames(out, 'charged_attack')[1] == 96
+    # 提前结束后生命值消耗照常进行，直到第 96 帧施放下一次衡平推裁（第 64、94 帧两次），之后为新一次的 5 次。
+    assert frames(out, 'judgment_drain') == [64, 94, *range(362, 483, 30)]
+    for steps in ([ActionCommand(action='normal')], [Swap(actor='xingqiu')], [Wait(frames=10), ActionCommand(action='normal')]):
+        bad = battle([ActionCommand(action='skill'), ActionCommand(action='charged_attack[ticks=2]'), *steps])
+        assert not bad.completed and 'ended early by ticks' in bad.error

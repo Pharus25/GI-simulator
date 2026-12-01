@@ -13,8 +13,10 @@ def cast_normal(index: int, *, level: int = 10, level_mode: LevelMode = 'base') 
     return DEFINITION.action(f'normal_attack_{index}', level, level_mode)
 
 
-def cast_judgment(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    return DEFINITION.action('charged_attack', level, level_mode)
+def cast_judgment(*, ticks: int | None = None, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """衡平推裁；``ticks`` 只结算前 N 次（按帧战斗中写作 ``charged_attack[ticks=N]``）。"""
+    action = DEFINITION.action('charged_attack', level, level_mode)
+    return action if ticks is None else action.model_copy(update={'params': {'ticks': ticks}})
 
 
 def cast_short_charged(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
