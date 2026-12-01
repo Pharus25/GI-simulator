@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1477,4 +1477,17 @@ def install():
         state_model='gi_simulator.skills.jahoda.models:JahodaState',
         input_model='gi_simulator.skills.jahoda.models:JahodaInputs',
         battle_adapter_loader='gi_simulator.skills.jahoda.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ALYOSHA,
+        action_loader='gi_simulator.skills.alyosha.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.alyosha.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.alyosha.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.alyosha.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.alyosha.definition:MECHANISMS',
+        constellation_id=14801,
+        energy_max=70,
+        state_model='gi_simulator.skills.alyosha.models:AlyoshaState',
+        input_model='gi_simulator.skills.alyosha.models:AlyoshaInputs',
+        battle_adapter_loader='gi_simulator.skills.alyosha.battle:battle_adapter',
     ))

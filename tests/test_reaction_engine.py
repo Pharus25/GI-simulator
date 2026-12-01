@@ -332,9 +332,10 @@ def test_lunar_crystallize_harmony_uses_actual_contributors_only():
 
 
 def test_stellar_field_counts_effective_applications_and_updates_every_four_seconds():
+    # 同角色计数冷却 6 帧且到期当帧仍有效（gcsim）：间隔 6 帧的冰附着不计数，间隔 7 帧的雷附着计数。
     steps = [hit('electro'), hit('cryo'), Wait(frames=6), hit('cryo', name='count'),
-             hit('cryo', name='count'), Wait(frames=6), hit('cryo', units=0),
-             hit('electro'), Wait(frames=228)]
+             hit('cryo', name='count'), Wait(frames=6), hit('cryo'), Wait(frames=1), hit('cryo', units=0),
+             hit('electro'), Wait(frames=227)]
     b, out = run(steps, variants={R.STELLAR_CONDUCT})
     assert b.elements.effects.field['stacks'] == 2
     assert b.elements.effects.field['recorded'] == 0

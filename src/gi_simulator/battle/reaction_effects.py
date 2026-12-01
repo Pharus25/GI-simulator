@@ -538,7 +538,8 @@ class ReactionEffects:
         b = self.battle
         if self.field and element in ('cryo', 'electro') and b.ready(owner, 'polestar_record'):
             self.field['recorded'] = min(12, self.field['recorded'] + 1)
-            b.gate(owner, 'polestar_record', 6)
+            # gcsim 为角色加 6 帧的计数冷却状态，状态在到期当帧仍有效，因此第 7 帧起才能再次计数。
+            b.gate(owner, 'polestar_record', 7)
 
     def direct_coefficient(self, reaction):
         if reaction == R.STELLAR_CONDUCT and self.battle.frame < self.conduct_until:
