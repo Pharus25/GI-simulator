@@ -1,7 +1,8 @@
 """玛薇卡：诸火武装（焚曜之环 / 驰轮车）、夜魂加持、战意、燔天之时与死生之炉、突破；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/mavuika.json。战意来自 NightsoulConsumeEvent（队伍消耗夜魂值）与
-队伍普通攻击命中。驰轮车的重击循环、冲刺伤害、形态切换的再次施放与命座均未实现。
+队伍普通攻击命中。驰轮车重击的转圈命中与终结时机见 flamestrider.py（按帧战斗排定）；驰轮车冲刺与坠地冲击伤害、
+形态切换的再次施放与命座均未实现。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
@@ -28,6 +29,9 @@ BASIC_ATTACKS = {
     'high_plunge': ('high_plunge',),
 }
 BIKE = tuple(f'bike_attack_{n}' for n in range(1, 6))
+# 驰轮车重击：bike_charged 为玩家的一段重击动作，bike_spin / bike_final 为未续转时自动终结的转圈与终结（后台）。
+BIKE_CHARGE = ('bike_charged', 'bike_spin', 'bike_final')
+BIKE_CHARGE_DAMAGE = {'cyclic': 'bike_charged', 'final': 'bike_charged_final'}
 
 
 def owner(request):
@@ -131,12 +135,13 @@ def collect_buffs(request, index):
 
 
 def apply_hit_modifiers(request, resolution, context, effects):
-    """死生之炉：按施放时战意提高坠日斩与驰轮车普攻的伤害（攻击力倍数）。"""
+    """死生之炉：按施放时战意提高坠日斩与驰轮车普攻、重击的伤害（攻击力倍数）。"""
     key = own_key(request, resolution.skill)
     state = request.character_states[ID]
-    if not state.crucible or (key != 'sunfell' and key not in BIKE):
+    charged = key in BIKE_CHARGE_DAMAGE.values()
+    if not state.crucible or (key != 'sunfell' and key not in BIKE and not charged):
         return
-    rate = 'sunfell_per_spirit' if key == 'sunfell' else 'bike_attack_per_spirit'
+    rate = 'sunfell_per_spirit' if key == 'sunfell' else 'bike_charged_per_spirit' if charged else 'bike_attack_per_spirit'
     index, _ = owner(request)
     addition = state.burst_spirit * DEFINITION.named_parameter(rate, state.burst_level) * \
         resolve_member_stats(request, index)['attack']
@@ -189,6 +194,15 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not (state.blessing and state.form == 'bike'):
             raise ValueError('Flamestrider attacks require the Flamestrider in Nightsoul\'s Blessing')
         effects.damages = [DEFINITION.damage(key, DEFINITION.action_level(request, 'combat2'), 'final')]
+    elif key in BIKE_CHARGE:
+        if key == 'bike_charged' and not (state.blessing and state.form == 'bike'):
+            raise ValueError('Flamestrider charged attacks require the Flamestrider in Nightsoul\'s Blessing')
+        hits = state.charge_hits
+        if hits is None:
+            hits = ['final'] if key == 'bike_final' or request.action.params.get('final') else ['cyclic']
+        state.charge_hits = None
+        level = DEFINITION.action_level(request, 'combat2')
+        effects.damages = [DEFINITION.damage(BIKE_CHARGE_DAMAGE[kind], level, 'final') for kind in hits]
     elif key in ('skill', 'skill_hold'):
         level = DEFINITION.action_level(request, 'combat2')
         state.skill_level = level

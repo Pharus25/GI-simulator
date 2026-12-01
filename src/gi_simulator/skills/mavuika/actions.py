@@ -31,3 +31,11 @@ def cast_ring() -> SkillAction:
 
 def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
     return DEFINITION.action('burst', level, level_mode)
+
+
+def cast_bike_charged(*, hold: int | None = None, final: bool = False, level: int = 10,
+                      level_mode: LevelMode = 'base') -> SkillAction:
+    """驰轮车重击的一段：默认一次重击循环伤害，``final=True`` 为终结伤害。转圈命中次数与时机只在按帧战斗中排定
+    （``charged_attack``、``charged_attack[hold=N]``、``charged_attack[final=1]``）。"""
+    params = {k: v for k, v in (('hold', hold), ('final', 1 if final else None)) if v is not None}
+    return DEFINITION.action('bike_charged', level, level_mode).model_copy(update={'params': params})

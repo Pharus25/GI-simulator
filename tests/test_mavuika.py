@@ -148,3 +148,84 @@ def test_battle_burst_bike_attacks_and_a4_decay():
     assert starts[2:7] == [f'bike_attack_{n}' for n in range(1, 6)]
     final = out.final_state['characters'][str(ID)]
     assert final['a4_steps'] == 0 and not final['crucible']
+
+
+# ---- 驰轮车重击 --------------------------------------------------------------------------
+
+def test_flamestrider_spin_geometry_and_segments():
+    from gi_simulator.skills.mavuika import flamestrider as fs
+    assert fs.COLLISION == (14, 1)
+    ca, seg = fs.segment(None, 43, {}, 15, 500)
+    assert seg.hits == [(62, 'cyclic')] and seg.auto_final == 63 and seg.release['normal'] == 136
+    assert seg.release['charged'] == seg.release['dash'] == 62
+    ca, seg = fs.segment(ca, 62, {}, 0, 500)
+    assert seg.hits == [(104, 'cyclic')]
+    ca, seg = fs.segment(ca, 104, {}, 0, 500)
+    ca, seg = fs.segment(ca, 146, {'final': 1}, 0, 500)
+    assert seg.hits == [(191, 'final')] and seg.release['normal'] == 220
+    # 夜魂值不足时强制终结，并在预计帧耗尽。
+    _, seg = fs.segment(None, 0, {}, 0, 20)
+    assert seg.hits[0] == (34, 'cyclic') and seg.hits[-1][1] == 'final'
+    assert seg.nightsoul_exit == 20 and seg.auto_final is None
+    assert fs.windup_skip(('skill', 'skill_hold', 0), 43) == 15
+    assert fs.windup_skip(('skill', 'skill_hold', 0), 30) == 13
+    assert fs.windup_skip(('burst', 'burst', 0), 50, buffered=0) == 0
+    assert fs.windup_skip(None, 50) == 0
+
+
+def test_bike_charged_damage_components():
+    r, _ = step(request(), mv.cast_skill_hold())
+    r, hit = step(r, mv.cast_bike_charged())
+    assert hit.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat2', 'param10'))
+    r, hit = step(r, mv.cast_bike_charged(final=True))
+    assert hit.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat2', 'param11'))
+    r, _ = step(request(spirit=200), mv.cast_burst())
+    atk = resolve_member_stats(r, 0)['attack']
+    r, hit = step(r, mv.cast_bike_charged())
+    assert hit.damages[0].breakdown.additive_base_damage == pytest.approx(200 * param('combat3', 'param5') * atk,
+                                                                        rel=1e-3)
+    with pytest.raises(ValueError, match='Flamestrider'):
+        step(request(), mv.cast_bike_charged())
+
+
+def damage_frames(out):
+    return [(e.frame, e.details['skill'].split(' · ')[1]) for e in out.logs if e.kind == 'damage' and e.actor == ID]
+
+
+def test_battle_bike_charge_auto_final_and_continue():
+    out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack'),
+                  ActionCommand(action='normal'), Wait(frames=100)])
+    assert out.completed, out.error
+    # gcsim：转一次后松开，第 63 帧开始终结、第 108 帧命中；普攻在第 136 帧开始。
+    assert damage_frames(out)[1:] == [(62, '驰轮车重击循环伤害'), (108, '驰轮车重击终结伤害'), (155, '驰轮车普通攻击一段伤害')]
+    out = battle([ActionCommand(action='skill_hold'), *[ActionCommand(action='charged_attack') for _ in range(3)],
+                  ActionCommand(action='charged_attack[final=1]'), ActionCommand(action='normal'), Wait(frames=100)])
+    assert out.completed, out.error
+    assert [f for f, _ in damage_frames(out)[1:]] == [62, 104, 146, 191, 239]
+    assert damage_frames(out)[4][1] == '驰轮车重击终结伤害'
+
+
+def test_battle_bike_charge_cancel_and_swap_to_ring():
+    out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack'),
+                  ActionCommand(action='charged_attack[hold=45]'), ActionCommand(action='charged_attack[hold=30]'),
+                  Swap(actor='xingqiu'), Wait(frames=150), Swap(actor='mavuika'), ActionCommand(action='charged_attack'),
+                  Wait(frames=60)])
+    assert out.completed, out.error
+    hits = damage_frames(out)
+    # 切人中断重击（不打终结）；退场时驰轮车切回焚曜之环，回场后的重击为普通重击。
+    assert hits[1:3] == [(62, '驰轮车重击循环伤害'), (104, '驰轮车重击循环伤害')]
+    assert '驰轮车重击终结伤害' not in [k for _, k in hits]
+    assert '焚曜之环伤害' in [k for _, k in hits] and hits[-1][1] == '重击伤害'
+    with pytest.raises(ValueError, match='does not accept parameters'):
+        out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack[frames=10]')])
+        raise ValueError(out.error)
+
+
+def test_battle_bike_charge_exhausts_nightsoul():
+    out = battle([ActionCommand(action='skill_hold'), *[ActionCommand(action='normal') for _ in range(10)],
+                  *[ActionCommand(action='charged_attack') for _ in range(4)], Wait(frames=200)])
+    assert out.completed, out.error
+    kinds = [k for _, k in damage_frames(out)]
+    # 夜魂值将尽时强制终结并结束夜魂加持，之后的重击为普通重击。
+    assert kinds.count('驰轮车重击终结伤害') == 1 and kinds[-1] == '重击伤害'
+    assert not out.final_state['characters'][str(ID)]['blessing']

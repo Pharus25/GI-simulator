@@ -1,13 +1,18 @@
-"""玛薇卡的时间相关特例：驰轮车动作映射、夜魂值持续消耗、焚曜之环节奏、「基扬戈兹」衰减、产球与退场。"""
+"""玛薇卡的时间相关特例：驰轮车动作映射、驰轮车重击、夜魂值持续消耗、焚曜之环节奏、「基扬戈兹」衰减、产球与退场。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.timing import category
 from gi_simulator.models.actions import ActionEffects
-from .definition import (SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES,
-                         A4_STEPS)
-from .mechanics import EXPIRY_KEYS, consume_nightsoul, expire_in_place
+from gi_simulator.models.events import NightsoulConsumeEvent
+from . import flamestrider
+from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, BIKE_CHARGE_DRAIN,
+                         RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES, A4_STEPS, CRUCIBLE_FRAME)
+from .mechanics import ID, EXPIRY_KEYS, consume_nightsoul, exit_blessing, expire_in_place, record_rule, state_event
 
 
 def resolve_action(state, key):
-    """驰轮车夜魂加持期间普攻改为驰轮车普攻（五段）；普通状态只有四段，第五次普攻重新从第一段开始。"""
+    """驰轮车夜魂加持期间普攻改为驰轮车普攻（五段）、重击改为驰轮车重击；普通状态只有四段，第五次普攻重新从第一段开始。"""
+    if key == 'charged_attack' and state is not None and state.blessing and state.form == 'bike':
+        return 'bike_charged'
     if key.startswith('normal_attack_'):
         n = int(key.rsplit('_', 1)[1])
         if state is not None and state.blessing and state.form == 'bike':
@@ -19,20 +24,6 @@ def resolve_action(state, key):
 def run(ctx, effects):
     if effects.emitted_events or effects.state_events:
         ctx.run_effects(effects, '夜魂值消耗')
-
-
-def start_drain(ctx):
-    version = ctx.version('blessing')
-
-    def drain():
-        if not ctx.current('blessing', version) or not ctx.state.blessing:
-            return
-        effects = ActionEffects()
-        consume_nightsoul(ctx.state, effects, BIKE_DRAIN if ctx.state.form == 'bike' else RING_DRAIN)
-        run(ctx, effects)
-        if ctx.state.blessing:
-            ctx.schedule(ctx.frame + DRAIN_INTERVAL, drain)
-    ctx.schedule(ctx.frame + DRAIN_INTERVAL, drain)
 
 
 def start_ring(ctx):
@@ -60,18 +51,20 @@ def start_a4(ctx):
     ctx.schedule(ctx.frame + SUNFELL_FRAME + 60, decay)
 
 
-def state_event(ctx, event):
-    if event.operation != 'activate':
-        return False
-    if event.key == 'mavuika.blessing':
-        start_drain(ctx)
-    elif event.key == 'mavuika.ring':
-        start_ring(ctx)
-    elif event.key == 'mavuika.a4':
-        start_a4(ctx)
-    else:
-        return False
-    return True
+def make_state_event(start_drain):
+    def state_event(ctx, event):
+        if event.operation != 'activate':
+            return False
+        if event.key == 'mavuika.blessing':
+            start_drain(ctx)
+        elif event.key == 'mavuika.ring':
+            start_ring(ctx)
+        elif event.key == 'mavuika.a4':
+            start_a4(ctx)
+        else:
+            return False
+        return True
+    return state_event
 
 
 def resolved(ctx, execution, skill):
@@ -82,13 +75,6 @@ def resolved(ctx, execution, skill):
         ctx.particles(PARTICLES, 'pyro')
 
 
-def before_switch(ctx):
-    """死生之炉在退场时解除。"""
-    if ctx.state is not None and ctx.state.crucible and ctx.active_id == ctx.owner:
-        ctx.state.crucible = False
-        ctx.invalidate_state('mavuika.crucible')
-
-
 def expire_state(ctx, key, target):
     name = key.removeprefix('mavuika.')
     if not key.startswith('mavuika.') or name not in EXPIRY_KEYS:
@@ -97,7 +83,155 @@ def expire_state(ctx, key, target):
     return True
 
 
+BIKE_CHARGE_PARAMS = frozenset({'hold', 'final', 'buffered'})
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=5, resolve_action=resolve_action, state_event=state_event, resolved=resolved,
-                         before_switch=before_switch, expire_state=expire_state,
+    # 每场战斗一个实例。ca：进行中的驰轮车重击（gcsim ChargeState）；drain_start：夜魂值消耗计时的起点；
+    # charge_until：玛薇卡自己的重击状态在该帧结束（切人等不经过动作的结束）；background：下一个后台重击动作的命中。
+    memory = {'ca': None, 'drain_start': 0, 'charge_until': None, 'background': []}
+
+    def charging(ctx):
+        """当前处于重击状态（gcsim 的 Player.CurrentState，作用于全队）：最近的动作是重击且动画未结束。"""
+        foreground = ctx.foreground
+        if foreground is None or category(foreground.key) != 'charged' or ctx.frame > foreground.end:
+            return False
+        until = memory['charge_until']
+        return not (foreground.actor == ctx.owner and until is not None and ctx.frame >= until)
+
+    def start_drain(ctx):
+        version = ctx.version('blessing')
+        memory['drain_start'] = ctx.frame
+
+        def drain():
+            if not ctx.current('blessing', version) or not ctx.state.blessing:
+                return
+            effects = ActionEffects()
+            amount = RING_DRAIN
+            if ctx.state.form == 'bike':
+                amount = BIKE_DRAIN + (BIKE_CHARGE_DRAIN if charging(ctx) else 0)
+            consume_nightsoul(ctx.state, effects, amount)
+            run(ctx, effects)
+            if ctx.state.blessing:
+                ctx.schedule(ctx.frame + DRAIN_INTERVAL, drain)
+        ctx.schedule(ctx.frame + DRAIN_INTERVAL, drain)
+
+    def nightsoul_frames(ctx):
+        state = ctx.state
+        crucible = None
+        if state.crucible and memory.get('burst_at') is not None:
+            crucible = memory['burst_at'] + CRUCIBLE_FRAME + round(
+                DEFINITION.named_parameter('crucible_duration', state.burst_level) * 60)
+        return flamestrider.nightsoul_frames(state.nightsoul, ctx.frame, memory['drain_start'], crucible)
+
+    def previous_action(ctx):
+        foreground = ctx.foreground
+        # gcsim 的动作状态持续到动画结束那一帧（含）。
+        if foreground is None or foreground.actor != ctx.owner or ctx.frame > foreground.end:
+            return None
+        kind = 'normal' if foreground.key.startswith('bike_attack_') else category(foreground.key)
+        return kind, foreground.key, foreground.start
+
+    def exhaust(ctx):
+        # gcsim：终结前夜魂值将耗尽时，在预计帧一次消耗全部夜魂值并结束加持。
+        state = ctx.state
+        if not state.blessing:
+            return
+        effects = ActionEffects()
+        used, state.nightsoul = state.nightsoul, 0.0
+        if used > 0:
+            effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+        exit_blessing(state)
+        run(ctx, effects)
+
+    def after_segment(ctx, ca, segment):
+        if segment.nightsoul_exit is not None:
+            ctx.schedule(segment.nightsoul_exit, lambda: exhaust(ctx))
+        if segment.final_at is not None:
+            src = ca.src
+
+            def landed():
+                if memory['ca'] is ca and ca.src == src:
+                    memory['ca'] = None
+            ctx.schedule(segment.final_at, landed)
+
+    def auto_final(ctx, ca, src):
+        # gcsim：未续转、未被中断时，在本段结束的下一帧开始终结。
+        if memory['ca'] is not ca or ca.src != src:
+            return
+        segment = flamestrider.final(ca, ctx.frame, 0, 0, nightsoul_frames(ctx))
+        spins = [frame for frame, kind in segment.hits if kind == 'cyclic']
+        if spins:
+            memory['background'] = [(frame - ctx.frame, 'cyclic') for frame in spins]
+            ctx.start_action('bike_spin')
+        if segment.nightsoul_exit is not None:
+            ctx.schedule(segment.nightsoul_exit, lambda: exhaust(ctx))
+
+        def land():
+            # 终结时玛薇卡须在场、仍是同一次重击并处于驰轮车形态（gcsim）。
+            if ctx.active_id != ctx.owner or memory['ca'] is not ca or ca.src != src or ctx.state.form != 'bike':
+                return
+            memory['ca'] = None
+            memory['background'] = [(0, 'final')]
+            ctx.start_action('bike_final')
+        ctx.schedule(segment.final_at, land)
+
+    def adjust_timing(ctx, key, previous, timing, origins):
+        state = ctx.state
+        if key == 'burst':
+            memory['burst_at'] = ctx.frame
+            return
+        if key in ('bike_spin', 'bike_final'):
+            hits, memory['background'] = memory['background'], []
+            timing.hit_frames = [float(frame) for frame, _ in hits]
+            timing.duration_frames = 0.0
+            state.charge_hits = [kind for _, kind in hits]
+            return
+        if key != 'bike_charged':
+            return
+        params = ctx.action_params
+        buffered = params.get('buffered', flamestrider.MAX_BUFFERED)
+        nightsoul = nightsoul_frames(ctx)
+        ca = memory['ca']
+        skipped = 0 if ca is not None else flamestrider.windup_skip(previous_action(ctx), ctx.frame, buffered)
+        ca, segment = flamestrider.segment(ca, ctx.frame, params, skipped, nightsoul)
+        memory['ca'], memory['charge_until'] = ca, None
+        hits = sorted(segment.hits, key=lambda hit: hit[0])
+        timing.hit_frames = [float(frame - ctx.frame) for frame, _ in hits]
+        state.charge_hits = [kind for _, kind in hits]
+        timing.duration_frames = float(segment.animation - ctx.frame)
+        timing.transition_frames = {k: float(v - ctx.frame) for k, v in segment.release.items()}
+        after_segment(ctx, ca, segment)
+        if segment.auto_final is not None:
+            src = ca.src
+            ctx.schedule(segment.auto_final, lambda: auto_final(ctx, ca, src))
+
+    def hold_action(ctx, execution, next_category):
+        # 不延长动作，只记录重击状态的结束：接重击为续转，接其他动作时这次重击结束（gcsim OnRemoved）。
+        if getattr(execution.action, 'key', '') == 'bike_charged':
+            memory['charge_until'] = ctx.frame
+            if next_category != 'charged':
+                memory['ca'] = None
+        return None
+
+    def before_switch(ctx):
+        """退场时死生之炉解除；夜魂加持中的驰轮车切回焚曜之环（gcsim ``exitBike``），焚曜之环重新开始计时。"""
+        state = ctx.state
+        if state is None or ctx.active_id != ctx.owner:
+            return
+        if state.crucible:
+            state.crucible = False
+            ctx.invalidate_state('mavuika.crucible')
+        if state.blessing and state.form == 'bike':
+            state.form = 'ring'
+            effects = ActionEffects()
+            state_event(effects, 'ring', operation='activate')
+            record_rule('form', True, '退场时驰轮车切回焚曜之环', form='ring')
+            ctx.run_effects(effects, '焚曜之环')
+
+    return BattleAdapter(normal_count=5, resolve_action=resolve_action, state_event=make_state_event(start_drain),
+                         resolved=resolved, before_switch=before_switch, expire_state=expire_state,
+                         adjust_timing=adjust_timing, hold_action=hold_action,
+                         # 夜魂值提前耗尽时重击变为普通重击，参数同 gcsim 一样忽略，不致整段手法报错。
+                         action_params={'bike_charged': BIKE_CHARGE_PARAMS, 'charged_attack': BIKE_CHARGE_PARAMS},
                          talent_categories={**{f'bike_attack_{n}': 'normal' for n in range(1, 6)}, 'ring': 'skill'})
