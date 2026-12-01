@@ -1056,22 +1056,6 @@
       "persist_hits": true,
       "provisional": false
     },
-    "default.dash": {
-      "duration_frames": 30.0,
-      "transition_frames": {},
-      "hit_frames": [],
-      "effect_frame": 0.0,
-      "persist_hits": true,
-      "provisional": false
-    },
-    "default.jump": {
-      "duration_frames": 30.0,
-      "transition_frames": {},
-      "hit_frames": [],
-      "effect_frame": 0.0,
-      "persist_hits": true,
-      "provisional": false
-    },
     "skirk.dash": {
       "duration_frames": 11.0,
       "transition_frames": {},
@@ -7286,24 +7270,6 @@
       "persist_hits": true,
       "provisional": false
     },
-    "neuvillette.dash": {
-      "duration_frames": 19.0,
-      "transition_frames": {
-        "jump": 3.0
-      },
-      "hit_frames": [],
-      "effect_frame": 0.0,
-      "persist_hits": true,
-      "provisional": false
-    },
-    "neuvillette.jump": {
-      "duration_frames": 28.0,
-      "transition_frames": {},
-      "hit_frames": [],
-      "effect_frame": 0.0,
-      "persist_hits": true,
-      "provisional": false
-    },
     "neuvillette.judgment_drain": {
       "duration_frames": 0.0,
       "transition_frames": {},
@@ -7634,16 +7600,6 @@
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "mavuika.flamestrider",
-      "persist_hits": true,
-      "provisional": false
-    },
-    "mavuika.dash": {
-      "duration_frames": 22.0,
-      "transition_frames": {
-        "jump": 3.0
-      },
-      "hit_frames": [],
-      "effect_frame": 0.0,
       "persist_hits": true,
       "provisional": false
     },

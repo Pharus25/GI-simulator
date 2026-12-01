@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from gi_simulator.battle.timing import load_battle_timings, resolve_timing
+from gi_simulator.battle.timing import body_type, load_battle_timings, resolve_timing
 from gi_simulator.battle import timing as battle_timings
+from gi_simulator import ActionCommand, BattleRequest, Rotation, Wait, simulate_battle
 from gi_simulator.models.battle import ActionTiming, Swap
 from gi_simulator.skills.furina.models import FurinaState
 
@@ -49,9 +50,9 @@ def test_invalid_timing_json_identifies_record(tmp_path, monkeypatch, field, val
 
 
 def test_movement_variants_and_overrides_are_isolated():
-    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 30
+    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 20
     assert resolve_timing('skirk', 'dash', {})[0].duration_frames == 11
-    assert resolve_timing('skirk', 'jump', {})[0].duration_frames == 30
+    assert resolve_timing('skirk', 'jump', {})[0].duration_frames == 31
     state = FurinaState(alignment='pneuma')
     original = load_battle_timings().actions['furina.skill_pneuma'].model_dump()
     selected, origins = resolve_timing('furina', 'skill', {}, state=state,
@@ -63,6 +64,49 @@ def test_movement_variants_and_overrides_are_isolated():
     assert load_battle_timings().actions['furina.skill_pneuma'].model_dump() == original
     assert resolve_timing('furina', 'skill', {}, state=state)[0].duration_frames == 57
     assert resolve_timing('furina', 'skill', {})[0].hit_frames == [18]
+
+
+# gcsim stam.go：体型 → (冲刺, 冲刺接跳跃, 跳跃, 冲刺后的跳跃)
+BODY_MOVEMENT = {
+    'xingqiu': ('BODY_BOY', 21, 2, 31, 34),
+    'furina': ('BODY_GIRL', 20, 4, 31, 34),
+    'neuvillette': ('BODY_MALE', 19, 3, 28, 37),
+    'mavuika': ('BODY_LADY', 22, 3, 32, 37),
+    'nahida': ('BODY_LOLI', 21, 4, 29, 37),
+}
+
+
+@pytest.mark.parametrize('char', BODY_MOVEMENT)
+def test_dash_and_jump_follow_gcsim_body_type(char):
+    body, dash, dash_jump, jump, jump_after_dash = BODY_MOVEMENT[char]
+    assert body_type(char) == body
+    timing = resolve_timing(char, 'dash', {})[0]
+    assert timing.duration_frames == dash and timing.transition_frames == {'jump': dash_jump}
+    assert resolve_timing(char, 'jump', {})[0].duration_frames == jump
+    assert resolve_timing(char, 'jump', {}, after_dash=True)[0].duration_frames == jump_after_dash
+
+
+def test_character_movement_entries_and_unknown_body_fallback():
+    # 塔塔利亚的冲刺按 gcsim 专属帧（19 帧，接战技 3 帧），不按体型。
+    timing = resolve_timing('tartaglia', 'dash', {})[0]
+    assert timing.duration_frames == 19 and timing.transition_frames == {'skill': 3}
+    assert battle_timings.movement_timing('no_such_character', 'dash').duration_frames == 20
+    assert battle_timings.movement_timing('no_such_character', 'jump').duration_frames == 30
+    assert battle_timings.movement_timing('no_such_character', 'jump', after_dash=True).duration_frames == 37
+
+
+def test_jump_directly_after_dash_is_longer():
+    """gcsim 按 Player.LastAction 判断：冲刺后直接跳跃 34 帧（少女），中间切人则按普通跳跃。"""
+    def starts(steps):
+        out = simulate_battle(BattleRequest(party=[dict(character='furina'), dict(character='xingqiu')],
+                                            rotations=[Rotation(steps=steps + [Wait(frames=1)])]))
+        assert out.completed, out.error
+        return [(e.details['action'], e.frame) for e in out.logs if e.kind == 'action_start']
+    jump = ActionCommand(action='jump')
+    assert starts([ActionCommand(action='dash'), jump, jump]) == [('dash', 0), ('jump', 4), ('jump', 38)]
+    swapped = starts([ActionCommand(action='dash'), Swap(actor='xingqiu'), Swap(actor='furina'), jump, jump])
+    jumps = [frame for action, frame in swapped if action == 'jump']
+    assert jumps[1] - jumps[0] == 31
 
 
 def test_first_use_reads_once_and_reuses_cache(monkeypatch):
@@ -130,13 +174,13 @@ def test_cache_clear_refreshes_actions_periods_and_new_swaps(tmp_path, monkeypat
     before = first_period()
     assert (before['first_frame'], before['interval']) == (148, 58.5)
     raw['default_swap_frames'] = 18
-    raw['actions']['default.dash']['duration_frames'] = 45
+    raw['actions']['furina.dash'] = {'duration_frames': 45, 'hit_frames': [], 'persist_hits': True}
     raw['periods']['escoffier.cold_storage'] = [200, 70]
     path.write_text(json.dumps(raw), encoding='utf-8')
 
     # Editing the resource does not invalidate the cache automatically.
     assert Swap(actor='furina').frames == 12
-    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 30
+    assert resolve_timing('furina', 'dash', {})[0].duration_frames == 20
     assert first_period()['first_frame'] == 148
     load_battle_timings.cache_clear()
     assert Swap(actor='furina').frames == 18
@@ -144,4 +188,4 @@ def test_cache_clear_refreshes_actions_periods_and_new_swaps(tmp_path, monkeypat
     after = first_period()
     assert (after['first_frame'], after['interval']) == (200, 70)
     assert old_swap.frames == 12
-    assert old_timing.duration_frames == 30
+    assert old_timing.duration_frames == 20

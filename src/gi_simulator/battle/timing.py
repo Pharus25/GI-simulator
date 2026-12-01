@@ -69,6 +69,40 @@ def walk_frames(action):
     return int(match.group(1)) if match else None
 
 
+# 通用冲刺、跳跃按体型取帧（gcsim internal/template/character/stam.go 的 DashLength、DashToJumpLength、
+# JumpLength）；体型取上游角色数据的 bodyType（与 gcsim 目录一致）。表中没有的体型（含未知体型）取 gcsim 的缺省值。
+DASH_FRAMES = {'BODY_BOY': 21, 'BODY_LOLI': 21, 'BODY_MALE': 19, 'BODY_LADY': 22}
+DASH_TO_JUMP_FRAMES = {'BODY_GIRL': 4, 'BODY_LOLI': 4, 'BODY_BOY': 2}
+JUMP_FRAMES = {'BODY_BOY': 31, 'BODY_GIRL': 31, 'BODY_MALE': 28, 'BODY_LADY': 32, 'BODY_LOLI': 29}
+# 上一个动作（全队最近一次动作，切人也算）是冲刺时的跳跃。
+JUMP_AFTER_DASH_FRAMES = {'BODY_GIRL': 34, 'BODY_BOY': 34}
+DEFAULT_DASH_FRAMES, DEFAULT_DASH_TO_JUMP_FRAMES, DEFAULT_JUMP_FRAMES, DEFAULT_JUMP_AFTER_DASH_FRAMES = 20, 3, 30, 37
+
+
+@cache
+def body_type(char):
+    """角色键对应的上游体型（如 ``BODY_LADY``）；缺少数据时返回 None。"""
+    from gi_simulator.data.upstream import read_json
+    try:
+        return read_json(f'ChineseSimplified/characters/{char}.json', keys=('bodyType',))
+    except (FileNotFoundError, KeyError, TypeError):
+        return None
+
+
+def movement_timing(char, key, *, after_dash=False):
+    """按体型生成通用冲刺（``dash``）或跳跃（``jump``）的时序。"""
+    body = body_type(char)
+    if key == 'dash':
+        frames = DASH_FRAMES.get(body, DEFAULT_DASH_FRAMES)
+        transitions = {'jump': DASH_TO_JUMP_FRAMES.get(body, DEFAULT_DASH_TO_JUMP_FRAMES)}
+    else:
+        table, default = ((JUMP_AFTER_DASH_FRAMES, DEFAULT_JUMP_AFTER_DASH_FRAMES) if after_dash
+                          else (JUMP_FRAMES, DEFAULT_JUMP_FRAMES))
+        frames, transitions = table.get(body, default), {}
+    return ActionTiming(duration_frames=frames, transition_frames=transitions, hit_frames=[], effect_frame=0,
+                        persist_hits=True, provisional=False)
+
+
 def category(action):
     action = action.split('[', 1)[0]
     if walk_frames(action) is not None: return 'walk'
@@ -78,7 +112,9 @@ def category(action):
     if action.startswith('skill'): return 'skill'
     return action
 
-def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False, adapter=None):
+def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False, adapter=None,
+                   after_dash=False):
+    """``after_dash``：上一个动作是冲刺（只影响按体型取帧的通用跳跃）。"""
     builtins=load_battle_timings().actions
     if adapter is None:
         from gi_simulator.extensions.registry import characters
@@ -88,7 +124,8 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
     timing_key=adapter.timing_key(state,key) if adapter is not None and adapter.timing_key else key
     builtin=builtins.get(f'{char}.{timing_key}')
     if key in ('dash','jump'):
-        builtin=builtins.get(f'{char}.{key}', builtins.get(f'default.{key}'))
+        # 帧表中的角色专属时序（如塔塔利亚的冲刺）优先，其余按体型。
+        builtin=builtins.get(f'{char}.{key}') or movement_timing(char,key,after_dash=after_dash)
     elif walk_frames(key) is not None:
         builtin=ActionTiming(duration_frames=walk_frames(key),hit_frames=[],effect_frame=0,persist_hits=True)
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),

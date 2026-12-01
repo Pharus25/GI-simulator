@@ -60,7 +60,10 @@ class Battle:
         self.elements=ElementalSystem(self)
         self.self_auras={}  # 当前场上角色身上的元素（自身附着，如鼓舞领域的火元素）：元素 -> 消失帧
         self.normal={}
-        self.last_action_path='rotation'; self.last_kind={}; self.pending=None; self.starting_params={}; self.round_start=0; self.round_damage=0
+        self.last_action_path='rotation'; self.last_kind={}
+        # 全队最近一次前台动作的指令键（切人记为 swap），按 gcsim 的 Player.LastAction 判断冲刺后的跳跃。
+        self.last_command=''
+        self.pending=None; self.starting_params={}; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
             enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
@@ -216,9 +219,11 @@ class Battle:
             if source is not None and source.character_id!=actor and source.character_id in self.ids:
                 timing_owner=source.character_id
         timing_char=character_registration(timing_owner).key
+        command_key=split_action(command.action)[0] if isinstance(command.action,str) else key
         timing,origins=resolve_timing(timing_char,key,self.config.timing_profile,template,builtin_override,
             state=self.world.character_states.get(timing_owner),background=background,
-            adapter=self.bindings.adapter(timing_owner))
+            adapter=self.bindings.adapter(timing_owner),after_dash=not background and self.last_command=='dash')
+        if not background: self.last_command=command_key
         # Attack speed changes recovery/cancel frames, not hitmarks.
         if category(key)=='normal':
             # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim.
@@ -537,6 +542,7 @@ class Battle:
                         # 切人冷却未结束时等待（gcsim 同：切人动作在冷却结束前不可用）。
                         self.log('swap_wait',frames=self.swap_ready_frame-self.frame);self.advance(self.swap_ready_frame)
                     # 切人耗时内原角色仍在场，耗时结束时才换人（gcsim 同）。
+                    self.last_command='swap'
                     self.advance(self.frame+command.frames);self.timeline.swap(command.actor)
                     self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES;continue
                 next_category=''
