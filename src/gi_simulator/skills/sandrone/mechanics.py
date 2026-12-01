@@ -180,10 +180,11 @@ def apply_hit_modifiers(request, resolution, context, effects):
     _, member = owner(request)
     cons = cons_of(member)
     key = skill.source.key
-    # 二命层数在本次射线结算后增加（直接星烁伤害不经过 after_hit，因此在此处先取后加）。
-    c2_stacks = state.c2_stacks
+    # 二命：每次发射冷凝射线时叠层，本次射线即享受新层数（描述「本次解算期间发射的所有冷凝射线」；gcsim 在射线命中前
+    # 叠层，首道射线已是 60%）。六命集束射线沿用当前层数，不叠层。
     if key == 'beam' and cons >= 2:
-        state.c2_stacks = min(len(C2_CRIT_DAMAGE) - 1, c2_stacks + 1)
+        state.c2_stacks = min(len(C2_CRIT_DAMAGE) - 1, state.c2_stacks + 1)
+    c2_stacks = state.c2_stacks
     if key not in STELLAR_FORMS or state.radiance == 'none':
         return
     resolution.skill = stellar_form(skill, state.radiance)

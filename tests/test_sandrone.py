@@ -222,7 +222,7 @@ def test_c2_beam_crit_damage_stacks():
     crit = [d.contributions[0].crit_damage for d in beams]
     _, base = step(request(0, state=radiant()), s.cast_charged_attack())
     base_crit = [d.contributions[0].crit_damage for d in base.damages if isinstance(d, ReactionDamageResult)]
-    assert [a - b for a, b in zip(crit, base_crit)][:3] == [pytest.approx(.4), pytest.approx(.6), pytest.approx(.8)]
+    assert [a - b for a, b in zip(crit, base_crit)][:3] == [pytest.approx(.6), pytest.approx(.8), pytest.approx(1.0)]  # 首道射线已叠 1 层
 
 
 def test_c4_coordinated_attack_and_interval():
