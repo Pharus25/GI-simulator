@@ -1505,3 +1505,13 @@ def install():
         skill_casts=('skill_recast',),
         battle_adapter_loader='gi_simulator.skills.prune.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='lightbearingmoonshard', identity=11519,
+        metadata=WeaponMetadata("朏魄含光", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.lightbearing_moonshard.mechanics:LightbearingMoonshard',
+        passive_validator='gi_simulator.equipment.weapons.lightbearing_moonshard.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lightbearing_moonshard.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lightbearing_moonshard.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.lightbearing_moonshard.models:LightbearingMoonshardState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.lightbearing_moonshard.battle:battle_adapter',
+    ))
