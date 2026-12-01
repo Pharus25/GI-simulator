@@ -31,6 +31,8 @@ class BattleAdapter:
     True only when it extended an existing period instead of replacing it.
     """
     normal_count: int = 4
+    # 普攻段数随状态变化时（如玛薇卡驰轮车五段、普通状态四段）：(角色状态) -> 段数，覆盖 normal_count。
+    normal_count_for: Callable[[BaseModel | None], int] | None = None
     energy_max: float | None = None
     # Uses available per cooldown key ('skill' covers skill and skill_hold, 'burst'); used
     # charges recover one after another. None means a single use.

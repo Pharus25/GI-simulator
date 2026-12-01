@@ -275,3 +275,21 @@ def test_battle_bike_dash_and_charge_cancel():
     bad = battle([ActionCommand(action='skill_hold'), ActionCommand(action='dash[charge_cancel=1]'),
                   ActionCommand(action='normal')])
     assert not bad.completed and 'charge-cancelled dash' in bad.error
+
+
+def test_battle_normal_chain_after_nightsoul_ends():
+    def chain(steps):
+        out = battle(steps)
+        assert out.completed, out.error
+        return [e.details['action'] for e in out.logs if e.kind == 'action_start' and e.actor == ID]
+    # 驰轮车第四段时夜魂加持结束：接普通第四段，之后按四段循环（gcsim exitNightsoul）。
+    keys = chain([ActionCommand(action='skill_hold'), ActionCommand(action='normal'), ActionCommand(action='normal'),
+                  ActionCommand(action='dash'), *[ActionCommand(action='normal') for _ in range(20)]])
+    tail = keys[keys.index('normal_attack_4'):]
+    assert keys[keys.index('normal_attack_4') - 1] == 'bike_attack_4'
+    assert tail[:6] == ['normal_attack_4', 'normal_attack_1', 'normal_attack_2', 'normal_attack_3',
+                        'normal_attack_4', 'normal_attack_1']
+    # 重击中结束时普攻重新从第一段开始。
+    keys = chain([ActionCommand(action='skill_hold'), *[ActionCommand(action='normal') for _ in range(9)],
+                  *[ActionCommand(action='charged_attack') for _ in range(3)], ActionCommand(action='normal')])
+    assert keys[-1] == 'normal_attack_1'

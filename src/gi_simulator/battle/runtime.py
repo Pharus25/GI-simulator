@@ -173,7 +173,8 @@ class Battle:
         state=self.world.character_states.get(actor)
         prior=self.normal.get(actor)
         if key=='normal':
-            count=self.bindings.adapter(actor).normal_count
+            adapter=self.bindings.adapter(actor)
+            count=adapter.normal_count_for(state) if adapter.normal_count_for is not None else adapter.normal_count
             previous,last=self.normal.get(actor,(0,-1000))
             n=(previous%count)+1 if self.frame-last<90 else 1
             self.normal[actor]=(n,self.frame)

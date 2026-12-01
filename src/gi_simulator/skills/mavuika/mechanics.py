@@ -97,7 +97,7 @@ def consume_nightsoul(state, effects, amount):
     if used > 0:
         effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
     if state.nightsoul < .001:
-        exit_blessing(state)
+        exit_blessing(state, effects)
     return used
 
 
@@ -111,10 +111,13 @@ def enter_or_regenerate(state, effects, points):
         state.nightsoul = min(nightsoul_max(state), state.nightsoul + points)
 
 
-def exit_blessing(state):
+def exit_blessing(state, effects=None):
+    """结束夜魂加持；``effects`` 中附上 ``mavuika.blessing`` 的 clear 事件，供按帧战斗调整普攻段数。"""
     if state.blessing:
         state.blessing, state.nightsoul = False, 0.0
         record_rule('blessing_end', True, '夜魂加持结束，诸火武装消失')
+        if effects is not None:
+            state_event(effects, 'blessing', operation='clear')
 
 
 # ---- Buff 与命中修正 -------------------------------------------------------------------------

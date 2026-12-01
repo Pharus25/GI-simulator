@@ -54,8 +54,24 @@ def start_a4(ctx):
     ctx.schedule(ctx.frame + SUNFELL_FRAME + 60, decay)
 
 
+def normal_count_for(state):
+    """驰轮车夜魂加持中普攻五段，否则四段。"""
+    return 5 if state is not None and state.blessing and state.form == 'bike' else 4
+
+
+def end_blessing(ctx):
+    """gcsim ``exitNightsoul``：驰轮车普攻进行中结束加持时，普攻接着第 min(4, 下一段) 段，否则重新从第一段开始。"""
+    foreground = ctx.foreground
+    attacking = (ctx.state.form == 'bike' and foreground is not None and foreground.actor == ctx.owner
+                 and foreground.key.startswith('bike_attack_') and ctx.frame <= foreground.end)
+    ctx.set_normal_step(min(3, ctx.normal_step % 5) if attacking else 0)
+
+
 def make_state_event(start_drain):
     def state_event(ctx, event):
+        if event.key == 'mavuika.blessing' and event.operation == 'clear':
+            end_blessing(ctx)
+            return True
         if event.operation != 'activate':
             return False
         if event.key == 'mavuika.blessing':
@@ -154,7 +170,7 @@ def battle_adapter():
         used, state.nightsoul = state.nightsoul, 0.0
         if used > 0:
             effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
-        exit_blessing(state)
+        exit_blessing(state, effects)
         run(ctx, effects)
 
     def after_segment(ctx, ca, segment):
@@ -269,7 +285,7 @@ def battle_adapter():
             record_rule('form', True, '退场时驰轮车切回焚曜之环', form='ring')
             ctx.run_effects(effects, '焚曜之环')
 
-    return BattleAdapter(normal_count=5, resolve_action=resolve_action, state_event=make_state_event(start_drain),
+    return BattleAdapter(normal_count=5, normal_count_for=normal_count_for, resolve_action=resolve_action, state_event=make_state_event(start_drain),
                          resolved=resolved, before_switch=before_switch, expire_state=expire_state,
                          adjust_timing=adjust_timing, hold_action=hold_action,
                          # 夜魂值提前耗尽时重击变为普通重击，参数同 gcsim 一样忽略，不致整段手法报错。

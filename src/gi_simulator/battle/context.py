@@ -202,6 +202,18 @@ class BattleContext:
               buffs=[entry.buff.name for entry in execution.snapshot.buffs])
 
     def state_event(self, event): self.__battle.timeline.state_event(event)
+    @property
+    def normal_step(self):
+        """The owner's last counted normal attack step (1-based), or 0 when the combo is reset."""
+        entry = self.__battle.normal.get(self.owner)
+        return 0 if entry is None else entry[0]
+    def set_normal_step(self, step):
+        """Set the owner's combo so the next ``normal`` is step ``step + 1`` (0 resets it; the combo window is kept)."""
+        normal = self.__battle.normal
+        if step <= 0 or self.owner not in normal:
+            normal.pop(self.owner, None)
+        else:
+            normal[self.owner] = (step, normal[self.owner][1])
     def run_effects(self, effects, name):
         """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster."""
         self.__battle.side_effects(self.owner, effects, name)

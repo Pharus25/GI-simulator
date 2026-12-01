@@ -327,7 +327,7 @@ register_equipment(EquipmentRegistration(
 - `state_event` / `expire_state`：处理窗口和层数到期；仅当适配器确实接管该处理时按接口返回 `True`，否则让其他适配器继续处理。
 - `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
 - `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
-- `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数。
+- `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数，随状态变化时用 `normal_count_for(state)`。
 - `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速）。
 - `combo_keys`：持有者的这些动作不重置普攻段数，下一次 `normal` 接着上一段（如莱欧斯利的 `skill`、`dash`）。
 - `keep_combo(state, key)`：按持有者状态决定这些动作是否保留普攻段数（与 `combo_keys` 相同的效果，`key` 为 `resolve_action` 之前的动作键；如兹白四命「月转时隙」中段数不会重置）。
