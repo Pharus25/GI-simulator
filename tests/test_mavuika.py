@@ -229,3 +229,49 @@ def test_battle_bike_charge_exhausts_nightsoul():
     # 夜魂值将尽时强制终结并结束夜魂加持，之后的重击为普通重击。
     assert kinds.count('驰轮车重击终结伤害') == 1 and kinds[-1] == '重击伤害'
     assert not out.final_state['characters'][str(ID)]['blessing']
+
+
+# ---- 驰轮车冲刺 --------------------------------------------------------------------------
+
+def test_bike_dash_damage_and_cost():
+    r, _ = step(request(spirit=0), mv.cast_skill_hold())
+    r, hit = step(r, mv.cast_bike_dash())
+    assert hit.damages[0].breakdown.skill_multiplier == pytest.approx(param('combat2', 'param9'))
+    assert state(r).nightsoul == 70 and state(r).spirit == 10  # 消耗的夜魂值转为战意
+    r, hit = step(r, mv.cast_bike_dash(collision=False))
+    assert hit.damages == [] and state(r).nightsoul == 60
+    with pytest.raises(ValueError, match='Flamestrider'):
+        step(request(), mv.cast_bike_dash())
+
+
+def test_flamestrider_dash_frames_and_lockout():
+    from gi_simulator.skills.mavuika import flamestrider as fs
+    assert fs.dash({}) == (6, {'charged': 20, 'normal': 18, 'skill': 20, 'burst': 20, 'swap': 6, 'jump': 6})
+    assert fs.dash({'travel': 30})[0] == 24 and fs.dash({'collision': 0})[0] is None
+    assert fs.dash({'charge_cancel': 1})[1]['charged'] == 6
+    ca = fs.ChargeState(start=43, skipped=15)
+    assert [fs.lockout(ca, f) for f in (106, 107, 115, 116, 152)] == [False, True, True, False, True]
+    ca.ended = 120
+    assert not fs.lockout(ca, 152)
+
+
+def test_battle_bike_dash_and_charge_cancel():
+    out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack'),
+                  ActionCommand(action='charged_attack[hold=45]'), ActionCommand(action='charged_attack[hold=30]'),
+                  ActionCommand(action='dash'), ActionCommand(action='normal'), Wait(frames=60)])
+    assert out.completed, out.error
+    # gcsim：续转至第 137 帧冲刺（不打终结）、第 143 帧命中，冲刺后 18 帧接驰轮车普攻。
+    assert damage_frames(out)[3:] == [(143, '驰轮车冲刺伤害'), (174, '驰轮车普通攻击一段伤害')]
+    # 冲刺取消重击：接重击的衔接改为命中帧；处于锁定角度（第 107 帧）时按普通冲刺处理。
+    cancel = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack'),
+                     ActionCommand(action='charged_attack[hold=40]'), ActionCommand(action='dash[charge_cancel=1]'),
+                     ActionCommand(action='charged_attack'), Wait(frames=100)])
+    locked = battle([ActionCommand(action='skill_hold'), ActionCommand(action='charged_attack'),
+                     ActionCommand(action='charged_attack[hold=45]'), ActionCommand(action='dash[charge_cancel=1]'),
+                     ActionCommand(action='charged_attack'), Wait(frames=100)])
+    assert cancel.completed and locked.completed
+    assert [f for f, _ in damage_frames(cancel)[1:4]] == [62, 108, 127]
+    assert [f for f, _ in damage_frames(locked)[2:5]] == [104, 113, 146]
+    bad = battle([ActionCommand(action='skill_hold'), ActionCommand(action='dash[charge_cancel=1]'),
+                  ActionCommand(action='normal')])
+    assert not bad.completed and 'charge-cancelled dash' in bad.error

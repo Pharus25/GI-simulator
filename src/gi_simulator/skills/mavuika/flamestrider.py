@@ -25,6 +25,10 @@ FINAL_ANIMATION = 74      # 终结动画（接普攻）
 FINAL_FRAMES = {'normal': 74, 'walk': 73, 'burst': 45, 'dash': 45, 'jump': 45, 'swap': 45, 'skill': 45}
 # 持续中接这些动作时立即中断（不打终结；接重击为续转），其他动作先打完终结。
 CANCEL_CATEGORIES = frozenset({'charged', 'burst', 'skill', 'dash', 'jump', 'swap'})
+DASH_FRAMES = 24          # 驰轮车冲刺接冲刺、行走等
+DASH_TRAVEL = 6           # 冲刺默认第 6 帧命中（gcsim travel，2–24）
+LOCKOUT_START = 79        # 完整前摇的重击自第 79 帧起每圈有 9 帧不能冲刺取消重击（gcsim cdcLockout）
+LOCKOUT_FRAMES = 9
 
 
 def _angle_to_frame(theta):
@@ -69,12 +73,14 @@ def finisher_delay(spin_frame):
 
 @dataclass
 class ChargeState:
-    """一次驰轮车重击（gcsim ``ChargeState``）：开始帧、省略的前摇、累计帧数、上次命中（重击帧坐标）、当前段。"""
+    """一次驰轮车重击（gcsim ``ChargeState``）：开始帧、省略的前摇、累计帧数、上次命中（重击帧坐标）、当前段；
+    ``ended``：这次重击结束（被中断或终结命中）的帧。"""
     start: int
     skipped: int
     elapsed: int = 0
     last_hit: int = 0
     src: int = 0
+    ended: int | None = None
 
 
 @dataclass
@@ -214,6 +220,31 @@ def segment(ca, now, params, skipped, nightsoul):
         release.setdefault(kind, now + duration + delay + frames)
     return ca, Segment(hits=hits, release=release, animation=now + duration + delay + FINAL_ANIMATION,
                        auto_final=now + duration + 1)
+
+
+def dash(params):
+    """驰轮车冲刺（gcsim ``Dash``）：返回 (命中帧或 None, 衔接帧)。``travel=N`` 命中帧（2–24），``collision=0`` 不造成伤害
+    （衔接按 2 帧），``charge_cancel=1`` 接重击的衔接改为命中帧。"""
+    travel = min(max(params.get('travel', DASH_TRAVEL), 2), 24)
+    collision = params.get('collision', 1)
+    if not collision:
+        travel = 2
+    release = {'charged': max(20, travel), 'normal': max(18, travel), 'skill': max(20, travel),
+               'burst': max(20, travel), 'swap': travel, 'jump': travel}
+    if params.get('charge_cancel', 0):
+        release['charged'] = travel
+    return (travel if collision else None), release
+
+
+def lockout(ca, frame):
+    """``frame`` 是否处于不能冲刺取消重击的锁定中：完整前摇的第 79 帧起每 45 帧锁定 9 帧，至重击结束为止。"""
+    if ca is None:
+        return False
+    anchor = ca.start + LOCKOUT_START - ca.skipped
+    if frame < anchor:
+        return False
+    tick = anchor + (frame - anchor) // SPIN_FRAMES * SPIN_FRAMES
+    return frame - tick < LOCKOUT_FRAMES and (ca.ended is None or tick <= ca.ended)
 
 
 def nightsoul_frames(points, frame, drain_start, crucible_end=None):

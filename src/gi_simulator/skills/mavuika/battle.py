@@ -9,10 +9,13 @@ from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, 
 from .mechanics import ID, EXPIRY_KEYS, consume_nightsoul, exit_blessing, expire_in_place, record_rule, state_event
 
 
+BIKE_ACTIONS = {'charged_attack': 'bike_charged', 'dash': 'bike_dash'}
+
+
 def resolve_action(state, key):
-    """驰轮车夜魂加持期间普攻改为驰轮车普攻（五段）、重击改为驰轮车重击；普通状态只有四段，第五次普攻重新从第一段开始。"""
-    if key == 'charged_attack' and state is not None and state.blessing and state.form == 'bike':
-        return 'bike_charged'
+    """驰轮车夜魂加持期间普攻、重击、冲刺改为驰轮车普攻（五段）、重击、冲刺；普通状态只有四段，第五次普攻重新从第一段开始。"""
+    if key in BIKE_ACTIONS and state is not None and state.blessing and state.form == 'bike':
+        return BIKE_ACTIONS[key]
     if key.startswith('normal_attack_'):
         n = int(key.rsplit('_', 1)[1])
         if state is not None and state.blessing and state.form == 'bike':
@@ -84,12 +87,21 @@ def expire_state(ctx, key, target):
 
 
 BIKE_CHARGE_PARAMS = frozenset({'hold', 'final', 'buffered'})
+BIKE_DASH_PARAMS = frozenset({'travel', 'collision', 'charge_cancel'})
 
 
 def battle_adapter():
     # 每场战斗一个实例。ca：进行中的驰轮车重击（gcsim ChargeState）；drain_start：夜魂值消耗计时的起点；
-    # charge_until：玛薇卡自己的重击状态在该帧结束（切人等不经过动作的结束）；background：下一个后台重击动作的命中。
-    memory = {'ca': None, 'drain_start': 0, 'charge_until': None, 'background': []}
+    # charge_until：玛薇卡自己的重击状态在该帧结束（切人等不经过动作的结束）；background：下一个后台重击动作的命中；
+    # last_ca：最近一次重击（冲刺取消的锁定按它判断）；charge_cancel：上一次驰轮车冲刺要求以重击取消。
+    memory = {'ca': None, 'last_ca': None, 'drain_start': 0, 'charge_until': None, 'background': [],
+              'charge_cancel': False}
+
+    def end_charge(ctx):
+        ca = memory['ca']
+        if ca is not None:
+            ca.ended = ctx.frame
+        memory['ca'] = None
 
     def charging(ctx):
         """当前处于重击状态（gcsim 的 Player.CurrentState，作用于全队）：最近的动作是重击且动画未结束。"""
@@ -129,7 +141,8 @@ def battle_adapter():
         # gcsim 的动作状态持续到动画结束那一帧（含）。
         if foreground is None or foreground.actor != ctx.owner or ctx.frame > foreground.end:
             return None
-        kind = 'normal' if foreground.key.startswith('bike_attack_') else category(foreground.key)
+        kind = ('normal' if foreground.key.startswith('bike_attack_') else 'dash' if foreground.key == 'bike_dash'
+                else category(foreground.key))
         return kind, foreground.key, foreground.start
 
     def exhaust(ctx):
@@ -152,7 +165,7 @@ def battle_adapter():
 
             def landed():
                 if memory['ca'] is ca and ca.src == src:
-                    memory['ca'] = None
+                    end_charge(ctx)
             ctx.schedule(segment.final_at, landed)
 
     def auto_final(ctx, ca, src):
@@ -171,7 +184,7 @@ def battle_adapter():
             # 终结时玛薇卡须在场、仍是同一次重击并处于驰轮车形态（gcsim）。
             if ctx.active_id != ctx.owner or memory['ca'] is not ca or ca.src != src or ctx.state.form != 'bike':
                 return
-            memory['ca'] = None
+            end_charge(ctx)
             memory['background'] = [(0, 'final')]
             ctx.start_action('bike_final')
         ctx.schedule(segment.final_at, land)
@@ -187,15 +200,27 @@ def battle_adapter():
             timing.duration_frames = 0.0
             state.charge_hits = [kind for _, kind in hits]
             return
+        if key == 'bike_dash':
+            dash(ctx, timing)
+            return
+        if key == 'charged_attack' and memory['charge_cancel']:
+            raise ValueError('Mavuika can only cancel a dash with a Flamestrider charged attack')
         if key != 'bike_charged':
             return
         params = ctx.action_params
         buffered = params.get('buffered', flamestrider.MAX_BUFFERED)
         nightsoul = nightsoul_frames(ctx)
         ca = memory['ca']
-        skipped = 0 if ca is not None else flamestrider.windup_skip(previous_action(ctx), ctx.frame, buffered)
+        previous = previous_action(ctx)
+        if ca is not None:
+            skipped = 0
+        elif memory['charge_cancel'] and previous is not None and previous[0] == 'dash':
+            skipped = flamestrider.MAX_BUFFERED  # gcsim：冲刺取消时总是省略完整前摇（不受 buffered 限制）
+        else:
+            skipped = flamestrider.windup_skip(previous, ctx.frame, buffered)
+        memory['charge_cancel'] = False
         ca, segment = flamestrider.segment(ca, ctx.frame, params, skipped, nightsoul)
-        memory['ca'], memory['charge_until'] = ca, None
+        memory['ca'], memory['last_ca'], memory['charge_until'] = ca, ca, None
         hits = sorted(segment.hits, key=lambda hit: hit[0])
         timing.hit_frames = [float(frame - ctx.frame) for frame, _ in hits]
         state.charge_hits = [kind for _, kind in hits]
@@ -206,12 +231,27 @@ def battle_adapter():
             src = ca.src
             ctx.schedule(segment.auto_final, lambda: auto_final(ctx, ca, src))
 
+    def dash(ctx, timing):
+        params = ctx.action_params
+        if params.get('charge_cancel', 0) and flamestrider.lockout(memory['last_ca'], ctx.frame):
+            # gcsim：重击转到锁定角度时不能冲刺取消，按普通冲刺处理。
+            params['charge_cancel'] = 0
+            record_rule('charge_cancel', False, '驰轮车重击处于锁定角度，不能冲刺取消重击')
+        memory['charge_cancel'] = bool(params.get('charge_cancel', 0))
+        hit, release = flamestrider.dash(params)
+        timing.hit_frames = [] if hit is None else [float(hit)]
+        timing.duration_frames = float(flamestrider.DASH_FRAMES)
+        timing.transition_frames = {k: float(v) for k, v in release.items()}
+
     def hold_action(ctx, execution, next_category):
         # 不延长动作，只记录重击状态的结束：接重击为续转，接其他动作时这次重击结束（gcsim OnRemoved）。
-        if getattr(execution.action, 'key', '') == 'bike_charged':
+        key = getattr(execution.action, 'key', '')
+        if key == 'bike_charged':
             memory['charge_until'] = ctx.frame
             if next_category != 'charged':
-                memory['ca'] = None
+                end_charge(ctx)
+        elif key == 'bike_dash' and memory['charge_cancel'] and next_category != 'charged':
+            raise ValueError('Mavuika must perform a Flamestrider charged attack after a charge-cancelled dash')
         return None
 
     def before_switch(ctx):
@@ -233,5 +273,6 @@ def battle_adapter():
                          resolved=resolved, before_switch=before_switch, expire_state=expire_state,
                          adjust_timing=adjust_timing, hold_action=hold_action,
                          # 夜魂值提前耗尽时重击变为普通重击，参数同 gcsim 一样忽略，不致整段手法报错。
-                         action_params={'bike_charged': BIKE_CHARGE_PARAMS, 'charged_attack': BIKE_CHARGE_PARAMS},
+                         action_params={'bike_charged': BIKE_CHARGE_PARAMS, 'charged_attack': BIKE_CHARGE_PARAMS,
+                                        'bike_dash': BIKE_DASH_PARAMS, 'dash': BIKE_DASH_PARAMS},
                          talent_categories={**{f'bike_attack_{n}': 'normal' for n in range(1, 6)}, 'ring': 'skill'})

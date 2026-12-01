@@ -13,7 +13,7 @@ from gi_simulator.models.events import CombatStatus, NightsoulBurstEvent, Nights
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, CRUCIBLE_NAME, A1_NAME, A4_NAME, SPIRIT_MAX, BURST_THRESHOLD,
                          SPIRIT_PER_NORMAL, SPIRIT_INTERVAL, BURST_NIGHTSOUL, A1_ATTACK, A1_DURATION, A4_PER_SPIRIT,
-                         A4_CAP, A4_STEPS, BIKE_HIT_COST, RING_COST, CRUCIBLE_FRAME)
+                         A4_CAP, A4_STEPS, BIKE_HIT_COST, BIKE_DASH_COST, RING_COST, CRUCIBLE_FRAME)
 from .models import MavuikaState
 
 ID = CHARACTER_ID
@@ -194,6 +194,12 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not (state.blessing and state.form == 'bike'):
             raise ValueError('Flamestrider attacks require the Flamestrider in Nightsoul\'s Blessing')
         effects.damages = [DEFINITION.damage(key, DEFINITION.action_level(request, 'combat2'), 'final')]
+    elif key == 'bike_dash':
+        if not (state.blessing and state.form == 'bike'):
+            raise ValueError('The Flamestrider sprint requires the Flamestrider in Nightsoul\'s Blessing')
+        consume_nightsoul(state, effects, BIKE_DASH_COST)
+        if request.action.params.get('collision', 1):
+            effects.damages = [DEFINITION.damage('bike_dash', DEFINITION.action_level(request, 'combat2'), 'final')]
     elif key in BIKE_CHARGE:
         if key == 'bike_charged' and not (state.blessing and state.form == 'bike'):
             raise ValueError('Flamestrider charged attacks require the Flamestrider in Nightsoul\'s Blessing')

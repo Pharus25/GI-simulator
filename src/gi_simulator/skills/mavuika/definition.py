@@ -21,6 +21,8 @@ DEFINITION = CharacterDefinition.for_character(MAVUIKA, {
     'bike_attack_3': DamageComponent('combat2', 'param6', 'pyro', 'attack', 'normal', nightsoul=True),
     'bike_attack_4': DamageComponent('combat2', 'param7', 'pyro', 'attack', 'normal', nightsoul=True),
     'bike_attack_5': DamageComponent('combat2', 'param8', 'pyro', 'attack', 'normal', nightsoul=True),
+    # 驰轮车冲刺：无攻击类型（gcsim AttackTagNone），与驰轮车普攻、重击共用附着冷却。
+    'bike_dash': DamageComponent('combat2', 'param9', 'pyro', 'attack', None, nightsoul=True),
     'bike_charged': DamageComponent('combat2', 'param10', 'pyro', 'attack', 'charged', nightsoul=True),
     'bike_charged_final': DamageComponent('combat2', 'param11', 'pyro', 'attack', 'charged', nightsoul=True),
     'sunfell': DamageComponent('combat3', 'param1', 'pyro', 'attack', 'burst', nightsoul=True),
@@ -72,6 +74,7 @@ DRAIN_INTERVAL = 6
 RING_DRAIN, BIKE_DRAIN = .5, .9
 BIKE_CHARGE_DRAIN = .2       # 驰轮车重击（含终结）期间每 6 帧额外消耗（gcsim）
 BIKE_HIT_COST = 1
+BIKE_DASH_COST = 10          # 驰轮车冲刺开始时消耗（gcsim）
 RING_COST = 3
 RING_INTERVAL_FRAMES = 120
 BURST_NIGHTSOUL_FRAME = 87
@@ -90,6 +93,10 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.mavuika.mechanics:build_effects'},
     {'id': 'character:mavuika.bike', 'name': BIKE_NAME, 'phase': 'action',
      'condition': '驰轮车形态的夜魂加持', 'effect': '普通攻击转为驰轮车普攻（五段火元素伤害，每段消耗 1 点夜魂值）；退场时切回焚曜之环',
+     'implementation': 'gi_simulator.skills.mavuika.mechanics:build_effects'},
+    {'id': 'character:mavuika.bike_dash', 'name': f'{BIKE_NAME}冲刺', 'phase': 'action / battle',
+     'condition': '驰轮车形态的夜魂加持中冲刺',
+     'effect': '消耗 10 点夜魂值，冲刺路径上造成火元素伤害（默认第 6 帧命中）。可用 travel / collision / charge_cancel 参数',
      'implementation': 'gi_simulator.skills.mavuika.mechanics:build_effects'},
     {'id': 'character:mavuika.bike_charged', 'name': f'{BIKE_NAME}重击', 'phase': 'action / battle',
      'condition': '驰轮车形态的夜魂加持中重击',

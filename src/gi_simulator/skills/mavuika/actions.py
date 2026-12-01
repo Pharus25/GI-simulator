@@ -39,3 +39,10 @@ def cast_bike_charged(*, hold: int | None = None, final: bool = False, level: in
     （``charged_attack``、``charged_attack[hold=N]``、``charged_attack[final=1]``）。"""
     params = {k: v for k, v in (('hold', hold), ('final', 1 if final else None)) if v is not None}
     return DEFINITION.action('bike_charged', level, level_mode).model_copy(update={'params': params})
+
+
+def cast_bike_dash(*, collision: bool = True, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """驰轮车冲刺：消耗 10 点夜魂值，``collision=False`` 时不造成伤害。按帧战斗中写作 ``dash``（``dash[travel=N]``、
+    ``dash[collision=0]``、``dash[charge_cancel=1]``）。"""
+    params = {} if collision else {'collision': 0}
+    return DEFINITION.action('bike_dash', level, level_mode).model_copy(update={'params': params})
