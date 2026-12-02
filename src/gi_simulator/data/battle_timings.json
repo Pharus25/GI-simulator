@@ -7744,6 +7744,48 @@
       "persist_hits": true,
       "provisional": false
     },
+    "mavuika.bike_low_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "charged": 60.0,
+        "skill": 41.0,
+        "burst": 61.0,
+        "dash": 41.0,
+        "jump": 76.0,
+        "swap": 75.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mavuika.bike_high_plunge": {
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "normal": 63.0,
+        "charged": 63.0,
+        "skill": 44.0,
+        "burst": 64.0,
+        "dash": 45.0,
+        "jump": 79.0,
+        "swap": 78.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mavuika.flamestrider",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
     "mavuika.skill": {
       "duration_frames": 28.0,
       "transition_frames": {

@@ -29,6 +29,7 @@ BASIC_ATTACKS = {
     'high_plunge': ('high_plunge',),
 }
 BIKE = tuple(f'bike_attack_{n}' for n in range(1, 6))
+BIKE_PLUNGES = ('bike_low_plunge', 'bike_high_plunge')
 # 驰轮车重击：bike_charged 为玩家的一段重击动作，bike_spin / bike_final 为未续转时自动终结的转圈与终结（后台）。
 BIKE_CHARGE = ('bike_charged', 'bike_spin', 'bike_final')
 BIKE_CHARGE_DAMAGE = {'cyclic': 'bike_charged', 'final': 'bike_charged_final'}
@@ -197,6 +198,10 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not (state.blessing and state.form == 'bike'):
             raise ValueError('Flamestrider attacks require the Flamestrider in Nightsoul\'s Blessing')
         effects.damages = [DEFINITION.damage(key, DEFINITION.action_level(request, 'combat2'), 'final')]
+    elif key in BIKE_PLUNGES:
+        if not state.blessing:
+            raise ValueError('Flamestrider plunges require Nightsoul\'s Blessing')
+        effects.damages = [DEFINITION.damage('bike_plunge', DEFINITION.action_level(request, 'combat2'), 'final')]
     elif key == 'bike_dash':
         if not (state.blessing and state.form == 'bike'):
             raise ValueError('The Flamestrider sprint requires the Flamestrider in Nightsoul\'s Blessing')

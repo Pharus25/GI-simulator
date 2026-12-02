@@ -25,6 +25,8 @@ DEFINITION = CharacterDefinition.for_character(MAVUIKA, {
     'bike_dash': DamageComponent('combat2', 'param9', 'pyro', 'attack', None, nightsoul=True),
     'bike_charged': DamageComponent('combat2', 'param10', 'pyro', 'attack', 'charged', nightsoul=True),
     'bike_charged_final': DamageComponent('combat2', 'param11', 'pyro', 'attack', 'charged', nightsoul=True),
+    # 驰轮车坠地冲击：夜魂加持中的下落攻击（gcsim bikePlungeAttack，与驰轮车普攻共用附着冷却）。
+    'bike_plunge': DamageComponent('combat2', 'param12', 'pyro', 'attack', 'plunge', nightsoul=True),
     'sunfell': DamageComponent('combat3', 'param1', 'pyro', 'attack', 'burst', nightsoul=True),
 }, talent_upgrades={'combat3': 3, 'combat2': 5}, extra_parameters={
     'ring_interval': ('combat2', 'param3'),

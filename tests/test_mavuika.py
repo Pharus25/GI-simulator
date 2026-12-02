@@ -293,3 +293,25 @@ def test_battle_normal_chain_after_nightsoul_ends():
     keys = chain([ActionCommand(action='skill_hold'), *[ActionCommand(action='normal') for _ in range(9)],
                   *[ActionCommand(action='charged_attack') for _ in range(3)], ActionCommand(action='normal')])
     assert keys[-1] == 'normal_attack_1'
+
+
+def test_battle_flamestrider_jump_and_plunge():
+    # gcsim：驰轮车行走中跳跃 42 帧、第 16 帧接低空下落；夜魂加持中的下落为驰轮车坠地冲击（火元素、夜魂，
+    # 低空第 37 帧、高空第 41 帧命中，不消耗夜魂值）。
+    out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='walk_10'), ActionCommand(action='jump'),
+                  ActionCommand(action='low_plunge'), Wait(frames=100)])
+    assert out.completed, out.error
+    starts = [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start' and e.actor == ID
+              and not e.details.get('background')]
+    walk, jump, plunge = starts[1:4]
+    assert jump[1] == 'jump' and plunge == (jump[0] + 16, 'bike_low_plunge')
+    hit, = [e for e in out.logs if e.kind == 'damage' and e.details['skill'].endswith('驰轮车坠地冲击伤害')]
+    assert hit.frame == plunge[0] + 37 and hit.details['element'] == 'pyro'
+    out = battle([ActionCommand(action='skill_hold'), ActionCommand(action='high_plunge'), Wait(frames=100)])
+    assert out.completed, out.error
+    plunge, = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'bike_high_plunge']
+    assert [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'].endswith('驰轮车坠地冲击伤害')] == [plunge + 41]
+    # 夜魂加持外仍是普通下落。
+    out = battle([ActionCommand(action='high_plunge'), Wait(frames=100)])
+    assert out.completed, out.error
+    assert [e.details['action'] for e in out.logs if e.kind == 'action_start' and e.actor == ID] == ['high_plunge']

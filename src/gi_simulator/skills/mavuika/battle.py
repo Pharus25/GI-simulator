@@ -9,13 +9,19 @@ from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, 
 from .mechanics import ID, EXPIRY_KEYS, consume_nightsoul, exit_blessing, expire_in_place, record_rule, state_event
 
 
-BIKE_ACTIONS = {'charged_attack': 'bike_charged', 'dash': 'bike_dash'}
+# gcsim bikeJumpFrames：驰轮车行走中跳跃 42 帧，第 16 帧可接低空下落（坠地冲击）。
+BIKE_JUMP_FRAMES = 42
+BIKE_JUMP_PLUNGE_FRAMES = 16
+BIKE_ACTIONS = {'charged_attack': 'bike_charged', 'dash': 'bike_dash', 'high_plunge': 'bike_high_plunge'}
 
 
 def resolve_action(state, key):
-    """驰轮车夜魂加持期间普攻、重击、冲刺改为驰轮车普攻（五段）、重击、冲刺；普通状态只有四段，第五次普攻重新从第一段开始。"""
+    """驰轮车夜魂加持期间普攻、重击、冲刺、高空下落改为驰轮车普攻（五段）、重击、冲刺、坠地冲击；普通状态只有四段，
+    第五次普攻重新从第一段开始。低空下落只要处于夜魂加持即为坠地冲击（gcsim 不检查形态）。"""
     if key in BIKE_ACTIONS and state is not None and state.blessing and state.form == 'bike':
         return BIKE_ACTIONS[key]
+    if key == 'low_plunge' and state is not None and state.blessing:
+        return 'bike_low_plunge'
     if key.startswith('normal_attack_'):
         n = int(key.rsplit('_', 1)[1])
         if state is not None and state.blessing and state.form == 'bike':
@@ -218,6 +224,12 @@ def battle_adapter():
             return
         if key == 'bike_dash':
             dash(ctx, timing)
+            return
+        if (key == 'jump' and previous == 'walk' and state is not None and state.blessing and state.form == 'bike'
+                and origins.get('duration_frames') == 'builtin'):
+            # gcsim：驰轮车行走中跳跃为驰轮车跳跃（42 帧，第 16 帧可接坠地冲击）。
+            timing.duration_frames = float(BIKE_JUMP_FRAMES)
+            timing.transition_frames = {'low_plunge': float(BIKE_JUMP_PLUNGE_FRAMES)}
             return
         if key == 'charged_attack' and memory['charge_cancel']:
             raise ValueError('Mavuika can only cancel a dash with a Flamestrider charged attack')
