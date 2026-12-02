@@ -24,6 +24,8 @@ from .models import KinichState
 ID = CHARACTER_ID
 SOURCE = 'character:kinich'
 NORMALS = ('normal_attack_1', 'normal_attack_2', 'normal_attack_3')
+# 夜魂加持外的下落攻击（闲云托举等）；gcsim 未实现，帧数据为暂定默认值。
+PLUNGES = ('plunge_collision', 'low_plunge', 'high_plunge')
 LOOP_SHOTS = ('loop_shot_1', 'loop_shot_2')
 CANNONS = ('cannon', 'cannon_hold')
 CANNON_KEYS = ('cannon', 'c6_bounce')
@@ -192,6 +194,10 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in NORMALS or key == 'charged_attack':
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(key, level, 'final') for _ in range(3 if key == 'charged_attack' else 1)]
+    elif key in PLUNGES:
+        if state.blessing:
+            raise ValueError(f"Kinich cannot use {key} during Nightsoul's Blessing")
+        effects.damages = [DEFINITION.damage(key, DEFINITION.action_level(request, 'combat1'), 'final')]
     elif key in ('skill', 'skill_hold'):
         if state.blessing:
             fire_cannon(request, effects, member, state)

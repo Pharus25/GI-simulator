@@ -12,6 +12,9 @@ DEFINITION = CharacterDefinition.for_character(KINICH, {
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
     'normal_attack_3': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
     'charged_attack': DamageComponent('combat1', 'param4', 'none', 'attack', 'charged'),  # ×3
+    'plunge_collision': DamageComponent('combat1', 'param6', 'none', 'attack', 'plunge'),
+    'low_plunge': DamageComponent('combat1', 'param7', 'none', 'attack', 'plunge'),
+    'high_plunge': DamageComponent('combat1', 'param8', 'none', 'attack', 'plunge'),
     # 环绕射击（每次两段）与迴猎贯鳞炮视为元素战技伤害，具有夜魂性质。
     'loop_shot': DamageComponent('combat2', 'param1', 'dendro', 'attack', 'skill', nightsoul=True),
     'cannon': DamageComponent('combat2', 'param2', 'dendro', 'attack', 'skill', nightsoul=True),

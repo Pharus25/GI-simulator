@@ -270,3 +270,18 @@ def test_battle_dragon_breath_count():
     assert len(breaths) == 6 and breaths[0] == 253
     assert all(b - a in (145, 150) for a, b in zip(breaths, breaths[1:]))
     assert damage_frames(result, 'burst') == [161]
+
+
+def test_battle_plunge_outside_blessing_uses_default_frames():
+    # gcsim 未实现基尼奇的下落攻击：夜魂加持外按普通下落结算，帧数据为暂定默认值；加持中不可下落。
+    from gi_simulator import BattleRequest, PartyMember, Rotation, Wait, load_character, simulate_battle
+    def run(steps):
+        return simulate_battle(BattleRequest(party=[PartyMember(character=load_character('kinich'))],
+                                             rotations=[Rotation(steps=steps)], log_mode='full'))
+    out = run([ActionCommand(action='plunge_collision'), ActionCommand(action='high_plunge'), Wait(frames=60)])
+    assert out.completed, out.error
+    assert [(e.frame, e.details['action']) for e in out.logs if e.kind == 'damage'] == [
+        (24, 'plunge_collision'), (30, 'high_plunge')]
+    assert any('kinich.high_plunge: provisional timing' in a for a in out.assumptions)
+    out = run([ActionCommand(action='skill'), ActionCommand(action='low_plunge')])
+    assert not out.completed and 'Nightsoul' in out.error

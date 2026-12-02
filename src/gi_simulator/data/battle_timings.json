@@ -632,10 +632,10 @@
       "provisional": false
     },
     "skirk.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
@@ -668,10 +668,10 @@
       "provisional": true
     },
     "skirk.flash_plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
@@ -777,10 +777,10 @@
       "provisional": true
     },
     "vodyanitsa.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
@@ -1199,10 +1199,10 @@
       "provisional": false
     },
     "shenhe.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -1381,10 +1381,10 @@
       "provisional": false
     },
     "citlali.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -1659,10 +1659,10 @@
       "provisional": false
     },
     "yelan.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -1848,10 +1848,10 @@
       "provisional": false
     },
     "xingqiu.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -2287,10 +2287,10 @@
       "provisional": false
     },
     "odette.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -2466,10 +2466,10 @@
       "provisional": false
     },
     "sandrone.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -2661,10 +2661,10 @@
       "provisional": true
     },
     "vesna.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -2911,10 +2911,10 @@
       "provisional": false
     },
     "varka.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -3504,9 +3504,9 @@
       "provisional": false
     },
     "sangonomiyakokomi.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "hit_frames": [
-        30.0
+        24.0
       ],
       "provisional": true,
       "transition_frames": {},
@@ -4168,10 +4168,10 @@
       "provisional": false
     },
     "ineffa.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -4465,10 +4465,10 @@
       "icd_frames": 0.0
     },
     "flins.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -4635,10 +4635,10 @@
       "provisional": true
     },
     "aino.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -4806,10 +4806,10 @@
       "provisional": false
     },
     "lauma.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -5007,10 +5007,10 @@
       "provisional": false
     },
     "columbina.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -5558,10 +5558,10 @@
       "provisional": false
     },
     "nahida.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -5737,10 +5737,10 @@
       "provisional": false
     },
     "nilou.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -6035,10 +6035,10 @@
       "icd_frames": 0.0
     },
     "baizhu.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -6204,10 +6204,10 @@
       "provisional": false
     },
     "kukishinobu.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -6437,10 +6437,10 @@
       "provisional": false
     },
     "ganyu.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -6633,10 +6633,10 @@
       "provisional": false
     },
     "zhongli.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -7401,10 +7401,10 @@
       "provisional": false
     },
     "neuvillette.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -7965,10 +7965,10 @@
       "provisional": false
     },
     "mualani.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
@@ -8224,10 +8224,10 @@
       "provisional": false
     },
     "chevreuse.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -8602,10 +8602,10 @@
       "provisional": false
     },
     "fischl.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -9668,10 +9668,10 @@
       "provisional": false
     },
     "tartaglia.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -10356,10 +10356,10 @@
       "provisional": false
     },
     "clorinde.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -11158,10 +11158,10 @@
       "provisional": false
     },
     "ororon.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -11613,6 +11613,39 @@
         71.0,
         95.0,
         119.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kinich.plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kinich.low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "kinich.high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
       ],
       "effect_frame": 0.0,
       "blunt": true,
@@ -12115,10 +12148,10 @@
       "icd_frames": 0.0
     },
     "nicole.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -12301,10 +12334,10 @@
       "provisional": false
     },
     "dahlia.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
@@ -12799,10 +12832,10 @@
       "provisional": false
     },
     "zibai.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -12980,10 +13013,10 @@
       "provisional": false
     },
     "illuga.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -13160,10 +13193,10 @@
       "provisional": false
     },
     "jahoda.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -13541,10 +13574,10 @@
       "provisional": false
     },
     "alyosha.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -13742,10 +13775,10 @@
       "provisional": false
     },
     "prune.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "provisional": true,
@@ -13985,10 +14018,10 @@
       "provisional": false
     },
     "jean.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        24.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
