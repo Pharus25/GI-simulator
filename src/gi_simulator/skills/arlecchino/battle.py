@@ -1,12 +1,13 @@
 """阿蕾奇诺的时间相关特例：重击起手、勒令跳伤、产球、红死之宴冷却缩短、爆发清除战技冷却、二命 / 四命与状态到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.timing import category
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import EnergyEvent
 from .definition import (DEFINITION, DIRECTIVE_TICKS, MASQUE_CD_REDUCTION, C2_INTERVAL, C4_CD_REDUCTION, C4_ENERGY,
-                         C4_INTERVAL, C4_NAME, CHARGED_WINDUP, BURST_SKILL_RESET, C2_DELAY, PARTICLE_COUNT,
+                         C4_INTERVAL, C4_NAME, CHARGED_PARAMS, CHARGED_WINDUP, EARLY_CANCEL_FRAMES, BURST_SKILL_RESET, C2_DELAY, PARTICLE_COUNT,
                          PARTICLE_GATE_FRAMES, MASQUE_GATE_FRAMES)
-from .mechanics import EXPIRY_KEYS, expire_in_place, masque_active, record_rule
+from .mechanics import EXPIRY_KEYS, early_cancel, expire_in_place, masque_active, record_rule
 from .models import ArlecchinoHitInputs
 
 TALENT_CATEGORIES = {'directive_tick': 'skill', 'c2_bloodfire': 'skill'}
@@ -17,8 +18,17 @@ def _cons(ctx):
 
 
 def adjust_timing(ctx, key, previous, timing, origins):
-    """紧接普攻的重击提前 12 帧回收勒令与命中（gcsim 的起手缩短）。"""
-    if key != 'charged_attack' or previous != 'normal':
+    """紧接普攻的重击提前 12 帧回收勒令与命中（gcsim 的起手缩短）；``early_cancel`` 时只回收勒令，第 13 帧结束。"""
+    if key != 'charged_attack':
+        return
+    if early_cancel(ctx.action_params):
+        if origins.get('duration_frames') == 'builtin':
+            timing.duration_frames = EARLY_CANCEL_FRAMES
+            timing.transition_frames = {k: v for k, v in timing.transition_frames.items()
+                                        if origins.get(f'transition_frames.{k}') != 'builtin'}
+        if origins.get('hit_frames') == 'builtin':
+            timing.hit_frames = []
+    if previous != 'normal':
         return
     for field in ('duration_frames', 'effect_frame'):
         if origins.get(field) == 'builtin':
@@ -90,8 +100,31 @@ def expire_state(ctx, key, target):
     return True
 
 
+# gcsim：提前取消的重击之后只能接冲刺或跳跃（不能切人）。
+EARLY_CANCEL_NEXT = frozenset({'dash', 'jump'})
+FOREGROUND = frozenset({'normal', 'charged', 'skill', 'burst', 'walk', 'dash', 'jump', 'plunge_collision', 'low_plunge',
+                        'high_plunge'})
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=6, adjust_timing=adjust_timing, prepare_hit=prepare_hit, resolved=resolved,
-                         sample_cast=sample_cast,
+    # early：上一次重击按 early_cancel 提前取消，必须先接冲刺或跳跃。
+    memory = {'early': False}
+
+    def timing(ctx, key, previous, timing, origins):
+        kind = category(key)
+        if kind in FOREGROUND:   # 勒令跳伤、厄月血火等后台动作不受限制
+            if memory['early'] and kind not in EARLY_CANCEL_NEXT:
+                raise ValueError(f'arlecchino.{key}: a charged attack with early_cancel must be followed by a dash '
+                                 'or jump')
+            memory['early'] = key == 'charged_attack' and early_cancel(ctx.action_params)
+        adjust_timing(ctx, key, previous, timing, origins)
+
+    def before_switch(ctx):
+        if memory['early']:
+            raise ValueError('arlecchino: cannot swap out after a charged attack with early_cancel; dash or jump first')
+
+    return BattleAdapter(normal_count=6, adjust_timing=timing, prepare_hit=prepare_hit, resolved=resolved,
+                         sample_cast=sample_cast, before_switch=before_switch,
+                         action_params={'charged_attack': CHARGED_PARAMS},
                          configure_period=configure_period, allow_tick=allow_tick, state_event=state_event,
                          expire_state=expire_state, talent_categories=TALENT_CATEGORIES)

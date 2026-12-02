@@ -246,3 +246,26 @@ def test_battle_burst_resets_skill_and_c2_c4():
     assert out.completed, out.error
     absorb = starts(out, 'charged_attack')[0] + 12
     assert [e.frame for e in damages(out, 'c2_bloodfire')] == [absorb + 50]
+
+
+def test_charged_early_cancel_only_absorbs_and_needs_dash_or_jump():
+    # gcsim charge[early_cancel=1]：第 12 帧回收勒令，不出手攻击，13 帧后（紧接普攻为 1 帧）接冲刺或跳跃。
+    r, charged = step(request(), ar.cast_skill())
+    r, charged = step(r, ar.cast_charged_attack(early_cancel=True))
+    assert not charged.damages and bond(r) > 0
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='charged_attack[early_cancel=1]'),
+                  ActionCommand(action='dash'), Wait(frames=400)])
+    assert out.completed, out.error
+    charge = starts(out, 'charged_attack')[0]
+    assert starts(out, 'dash') == [charge + 13]
+    assert not damages(out, 'charged_attack') and not damages(out, 'directive_tick')
+    assert out.final_state['health'][str(ID)]['bond'] > 0
+    out = battle([ActionCommand(action='normal_attack_1'), ActionCommand(action='charged_attack[early_cancel=1]'),
+                  ActionCommand(action='jump'), Wait(frames=60)])
+    assert out.completed, out.error
+    assert starts(out, 'jump') == [starts(out, 'charged_attack')[0] + 1]
+    for nxt in ('normal', 'skill'):
+        out = battle([ActionCommand(action='charged_attack[early_cancel=1]'), ActionCommand(action=nxt)])
+        assert not out.completed and 'dash or jump' in out.error
+    out = battle([ActionCommand(action='charged_attack[early_cancel=1]'), Swap(actor='bennett')])
+    assert not out.completed and 'dash or jump' in out.error

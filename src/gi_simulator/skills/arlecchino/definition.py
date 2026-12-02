@@ -87,6 +87,9 @@ C6_INTERVAL = 15
 # 重击在第 12 帧回收勒令（紧接普攻时提前 12 帧，并在第 25 帧命中）；爆发在第 22 帧回收、第 107 帧清除战技冷却、
 # 第 110 帧命中、第 123 帧治疗。二命厄月血火在回收后 50 帧命中。普攻消耗生命之契 2 帧一次。
 CHARGED_WINDUP = 12
+# gcsim ``charge[early_cancel=1]``：重击只回收血偿勒令（不出手攻击），第 13 帧（紧接普攻为第 1 帧）起必须接冲刺或跳跃。
+CHARGED_PARAMS = frozenset({'early_cancel'})
+EARLY_CANCEL_FRAMES = 13
 BURST_SKILL_RESET = 107
 SKILL_LIMIT_FRAME = 39
 C2_DELAY = 50

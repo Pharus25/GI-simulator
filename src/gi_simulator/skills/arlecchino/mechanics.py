@@ -21,7 +21,7 @@ from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .actions import cast_directive_tick
 from .definition import (CHARACTER_ID, DEFINITION, MASQUE_NAME, DIRECTIVE_NAME, BURST_HEAL_NAME, PASSIVE_NAME, C6_NAME,
                          PASSIVE_PYRO_BONUS, SKILL_BOND_LIMIT, SKILL_LIMIT_DURATION, DIRECTIVE_DURATION, DIRECTIVE_TICKS, DUE_BOND,
-                         A1_UPGRADE, C1_BONUS, C6_BURST_RATIO, C6_CRIT_RATE, C6_CRIT_DAMAGE, C6_DURATION, C6_INTERVAL)
+                         A1_UPGRADE, C1_BONUS, C6_BURST_RATIO, C6_CRIT_RATE, C6_CRIT_DAMAGE, C6_DURATION, C6_INTERVAL, CHARGED_PARAMS)
 from .models import ArlecchinoState
 
 ID = CHARACTER_ID
@@ -256,6 +256,14 @@ def cast_burst(request, effects):
         multiplier=DEFINITION.named_parameter('burst_heal_attack', level) * 100, flat=flat)))
 
 
+def early_cancel(params):
+    """重击是否提前取消（gcsim ``charge[early_cancel=1]``：只回收血偿勒令，不造成伤害）。"""
+    unknown = set(params) - CHARGED_PARAMS
+    if unknown:
+        raise ValueError(f'Arlecchino charged_attack does not accept parameters: {", ".join(sorted(unknown))}')
+    return params.get('early_cancel', 0) > 0
+
+
 def build_effects(request: ActionRequest) -> ActionEffects:
     key = request.action.key
     member = request.party[request.caster_index]
@@ -265,6 +273,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in BASIC_ATTACKS:
         if key == 'charged_attack':
             absorb_directive(request, effects)
+            if early_cancel(request.action.params):
+                return effects
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
     elif key == 'skill':

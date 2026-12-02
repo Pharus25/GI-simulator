@@ -21,9 +21,11 @@ def cast_normal_attack(n: int, *, level: int = 10, level_mode: LevelMode = 'base
     return _action(f'normal_attack_{n}', level, level_mode)
 
 
-def cast_charged_attack(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    """重击：先回收血偿勒令，再造成伤害；不计算体力消耗。"""
-    return _action('charged_attack', level, level_mode)
+def cast_charged_attack(*, level: int = 10, level_mode: LevelMode = 'base', early_cancel: bool = False) -> SkillAction:
+    """重击：先回收血偿勒令，再造成伤害；不计算体力消耗。``early_cancel=True`` 只回收勒令
+    （gcsim ``charge[early_cancel=1]``）。"""
+    action = _action('charged_attack', level, level_mode)
+    return action.model_copy(update={'params': {'early_cancel': 1}}) if early_cancel else action
 
 
 def cast_skill(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
