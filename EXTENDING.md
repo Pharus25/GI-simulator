@@ -365,7 +365,7 @@ register_equipment(EquipmentRegistration(
 ### 生命之契与角色自身附着
 
 - 生命之契记在 `HealthState.bond`（绝对数值，至多生命值上限的 200%）。赋予或消耗用 `HealthChange(reason='bond', amount=±数值)` 交给 `settle_health()`；受到治疗时先抵消生命之契（按完整治疗量减少），剩余部分才恢复生命值（gcsim 同）。装备通过 `EquipmentEffects.health_changes` 描述生命值或生命之契变化（如赤月之形），未初始化生命值时跳过。只接受特定治疗的角色在 `modify_healing` 中把其他治疗量改为 0（参考 `skills/arlecchino/`）。
-- 当前场上角色身上的元素（如鼓舞领域每次判定附着的火元素）用 `ctx.apply_self_aura(element, frames)` 记录；它不参与敌人身上的反应，只供判定范围覆盖角色的元素转化读取（`ctx.absorbable_elements_around_player`，如万叶）。判定范围在敌人处的转化（如砂糖的大型风灵）仍用 `ctx.absorbable_elements`。
+- 当前场上角色身上的元素（如鼓舞领域每次判定附着的火元素）用 `ctx.apply_self_aura(element, frames)` 记录；它不参与敌人身上的反应，只供判定范围覆盖角色的元素转化读取（`ctx.absorbable_elements_around_player`，如万叶）。判定范围在敌人处的转化（如砂糖的大型风灵）仍用 `ctx.absorbable_elements`。`apply_self_aura` 的 `units` 默认 1U，重复附着保持衰减速度、取较大量。风元素影响角色自身时用 `ctx.self_swirl(units)`（如蒲公英领域每次判定）：逐元素消耗自身附着，5 帧后由该角色对敌人造成扩散伤害并附着，返回被扩散的元素列表（参考 `skills/jean/battle.py`）。
 
 ### 反应与特殊资源
 

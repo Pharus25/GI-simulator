@@ -34,6 +34,23 @@ def shred_on_swirl(context, request, event):
         elements = [e.name.lower() for e in event.elements if e.name.lower() in SWIRL_ELEMENTS]
     else:
         return EquipmentEffects()
+    return shred(context, elements)
+
+
+def shred_on_swirl_damage(context, request, event):
+    """持有者的扩散伤害命中敌人时同样降低对应元素抗性（gcsim 的 OnEnemyDamage 路径）：覆盖不经敌人扩散反应的扩散攻击，
+    如琴的蒲公英领域扩散角色自身元素后的范围攻击；经由扩散反应的伤害与反应事件同帧，重复施加只刷新同一效果。"""
+    breakdown = event.result.breakdown
+    if event.source_id != context.character.id or breakdown.reaction != Reaction.SWIRL:
+        return EquipmentEffects()
+    element = breakdown.element.name.lower()
+    return shred(context, [element] if element in SWIRL_ELEMENTS else [])
+
+
+def shred(context, elements):
+    identity = context.character.id
+    if not elements:
+        return EquipmentEffects()
     if context.off_field:
         explain(SOURCE, 'shred', owner_id=identity, triggered=False, reason='holder_off_field')
         return EquipmentEffects()
@@ -57,3 +74,6 @@ class Viridescent(EquipmentEffect):
 
     def on_event(self, context, request, event):
         return shred_on_swirl(context, request, event)
+
+    def on_reaction_damage(self, context, request, event):
+        return shred_on_swirl_damage(context, request, event)

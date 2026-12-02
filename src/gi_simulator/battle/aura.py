@@ -5,7 +5,7 @@ from gi_simulator.models.enums import Reaction
 from gi_simulator.models.events import ReactionEvent
 from gi_simulator.data.reaction_rules import GAUGE_RULES, HIT_REACTIONS, event_elements, RULES_VERSION
 from .timing import merge_timings
-from .gauges import Aura, Occurrence
+from .gauges import Aura, Occurrence, EPSILON
 
 REACTION_RULES = GAUGE_RULES
 
@@ -42,10 +42,59 @@ class ReactionResolution:
         return any(r.reaction == Reaction.SHATTER for r in self.reactions)
 
 
+class SelfAuras:
+    """Auras on the active character (gcsim ApplySelfInfusion), in U with a linear decay; e.g. 鼓舞领域的火元素."""
+    ELEMENTS = ('electro', 'pyro', 'hydro', 'cryo')   # gcsim 风元素攻击的扩散顺序
+
+    def __init__(self, battle):
+        self.battle = battle
+        self.auras = {}   # element -> [units, decay per frame, frame of the last change]
+
+    def units(self, element):
+        aura = self.auras.get(element)
+        if aura is None:
+            return 0.0
+        units, decay, frame = aura
+        return max(0.0, units - decay * (self.battle.frame - frame))
+
+    def elements(self):
+        return [e for e in self.ELEMENTS if self.units(e) > EPSILON]
+
+    def apply(self, element, units, frames, frame):
+        """Returns the frame the aura runs out."""
+        current = self.units(element)
+        if current > EPSILON:
+            decay = self.auras[element][1]
+            # 已有附着时只补足到本次的量，衰减速度不变（gcsim 同）。
+            self.auras[element] = [max(current, units), decay, frame]
+        else:
+            self.auras[element] = [units, units / frames, frame]
+        units, decay, _ = self.auras[element]
+        return frame + units / decay
+
+    def reduce(self, element, amount):
+        current = self.units(element)
+        used = min(amount, current)
+        self.auras[element] = [current - used, self.auras[element][1], self.battle.frame]
+        return used
+
+
+SELF_SWIRL_AOE_DELAY = 5    # gcsim queueSwirl：自身一次（1 帧）之后 4 帧的范围攻击
+SELF_SWIRL_GCD = 6          # 同元素的扩散攻击 0.1 秒一次
+
+
+def swirl_attack_units(consumed, source):
+    """扩散范围攻击的附着量：``consumed`` 为扩散消耗的风元素量，``source`` 为风元素攻击的量（gcsim
+    calcSwirlAtkDurability，以 U 计：25 点耐久为 1U）。"""
+    consumed, source = consumed * 25, source * 25
+    return (1.25 * (.5 * consumed - 1) + 25 if consumed < source else 1.25 * (source - 1) + 25) / 25
+
+
 class ElementalSystem:
     def __init__(self, battle):
         self.battle = battle
         self.gauge = Aura()
+        self.self_auras = SelfAuras(battle)
         self.icd = {}
         from .reaction_effects import ReactionEffects
         self.effects = ReactionEffects(self)
@@ -99,6 +148,9 @@ class ElementalSystem:
         physical = element in ('none', 'physical')
         blunt = bool(config.blunt or skill.damage_type == 'plunge' or element == 'geo')
         allowed = False
+        if physical and units:
+            # 物理攻击同样推进附着冷却的计数（gcsim WillApplyEle 对所有带元素量的攻击计数），如附魔前的普攻段。
+            _, result.icd_identity, result.icd_update = self.check_icd(execution, skill, config)
         if not physical and units:
             allowed, result.icd_identity, result.icd_update = self.check_icd(execution, skill, config)
             if element in ('pyro', 'electro') and config.hits_cores is not False:
@@ -165,6 +217,36 @@ class ElementalSystem:
               reaction_multiplier=reaction_multiplier, contributors=sorted(occurrence.contributors),
               frozen_until=self.frozen_until, immune=b.config.freeze_immune, rules_version=RULES_VERSION)
         self.effects.react(occurrence, owner, cast_frame)
+
+    def self_swirl(self, owner, units):
+        """gcsim Player.ReactWithSelf：风元素攻击扩散当前场上角色身上的元素，每个元素的附着至多减少攻击量的一半；
+        扩散的范围攻击 5 帧后命中敌人，附着该元素（附着量按消耗量换算），并造成扩散伤害（水元素没有伤害）。
+        范围攻击的附着可与敌人身上的元素反应（如增幅扩散伤害）；自身扩散不触发翠绿之影等针对敌人的扩散效果。"""
+        b = self.battle
+        swirled = []
+        for element in self.self_auras.elements():
+            if units <= EPSILON:
+                break
+            # 附着至多减少攻击量的一半；按减少量换算消耗的风元素（gcsim reduce 返回减少量 / 0.5）。
+            consumed = self.self_auras.reduce(element, units * .5) / .5
+            attack_units = swirl_attack_units(consumed, units)
+            units -= consumed
+            swirled.append(element)
+            b.log('self_swirl', owner, element=element, consumed=consumed, aura_units=attack_units)
+            if not b.ready(0, ('self_swirl', element)):
+                continue
+            b.gate(0, ('self_swirl', element), SELF_SWIRL_GCD)
+            cast = b.frame
+
+            def aoe(element=element, attack_units=attack_units, cast=cast):
+                def damage(occurrences):
+                    if element == 'hydro':
+                        return
+                    amp = next((o.reaction for o in occurrences if o.reaction in (Reaction.VAPORIZE, Reaction.MELT)), None)
+                    self.effects.damage(Reaction.SWIRL, element, owner, cast, amplifying=amp)
+                self.apply_secondary(element, attack_units, owner, cast, deal_damage=damage)
+            b.schedule(b.frame + SELF_SWIRL_AOE_DELAY, aoe)
+        return swirled
 
     def apply_secondary(self, element, units, owner, cast_frame, *, deal_damage=None):
         """Reaction-generated applications use the same resolver and commit order."""

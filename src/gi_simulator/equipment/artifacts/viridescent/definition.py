@@ -49,8 +49,8 @@ MECHANISMS = (
     {
         'id': 'artifact:viridescentvenerer.shred',
         'name': '4件套抗性降低',
-        'phase': 'event',
-        'condition': '至少装备4件，在场的装备者触发扩散（对应元素）或星扩散（冰）',
+        'phase': 'event / on_reaction_damage',
+        'condition': '至少装备4件，在场的装备者触发扩散（对应元素）或星扩散（冰），或装备者的扩散伤害命中敌人（如琴的领域扩散角色自身元素，gcsim 同）',
         'effect': '敌人对应元素抗性降低40%，持续10秒；同元素效果不叠加',
         'implementation': 'gi_simulator.equipment.artifacts.viridescent.mechanics:shred_on_swirl',
     },

@@ -73,15 +73,20 @@ class BattleContext:
     def absorbable_elements_around_player(self):
         """Like ``absorbable_elements`` for a check area that also covers the active character, so its
         self-applied aura (e.g. Inspiration Field's Pyro) counts too (gcsim AbsorbCheck; Kazuha's checks)."""
+        return self.absorbable_elements | set(self.__battle.elements.self_auras.elements())
+    def apply_self_aura(self, element, frames, units=1):
+        """Apply ``units`` of ``element`` to the active character (gcsim ApplySelfInfusion: a fresh aura decays
+        over ``frames``; refilling an existing one keeps its decay rate). Only absorption checks centred on the
+        player (``absorbable_elements_around_player``) and self-swirls (``self_swirl``) read it."""
         b = self.__battle
-        return self.absorbable_elements | {element for element, end in b.self_auras.items() if end > b.frame}
-    def apply_self_aura(self, element, frames):
-        """Apply ``element`` to the active character for ``frames`` (gcsim ApplySelfInfusion: refilling keeps the
-        decay rate, so the aura lasts ``frames`` from the latest application). Only absorption checks centred on the
-        player read it (``absorbable_elements_around_player``)."""
+        end = b.elements.self_auras.apply(element, units, frames, b.frame)
+        b.log('self_aura', self.owner, element=element, end_frame=end)
+    def self_swirl(self, units=1):
+        """An Anemo attack of ``units`` on the active character swirls its self-applied auras (gcsim
+        Player.ReactWithSelf, e.g. 琴的蒲公英领域): the swirl's AoE part hits the enemy 5 frames later, applying the
+        element (and dealing swirl damage except for Hydro). Returns the swirled elements."""
         b = self.__battle
-        b.self_auras[element] = b.frame + frames
-        b.log('self_aura', self.owner, element=element, end_frame=b.frame + frames)
+        return b.elements.self_swirl(self.owner, units)
     @property
     def thundercloud(self):
         """True while a Lunar-Charged Thundercloud exists (single target: always in range)."""
