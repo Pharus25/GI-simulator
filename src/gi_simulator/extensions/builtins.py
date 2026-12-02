@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1616,4 +1616,29 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.venti.models:VentiState',
         battle_adapter_loader='gi_simulator.skills.venti.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ALBEDO,
+        action_loader='gi_simulator.skills.albedo.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.albedo.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.albedo.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.albedo.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.albedo.definition:MECHANISMS',
+        constellation_id=3801,
+        energy_max=40,
+        state_model='gi_simulator.skills.albedo.models:AlbedoState',
+        battle_adapter_loader='gi_simulator.skills.albedo.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        XIAO,
+        action_loader='gi_simulator.skills.xiao.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.xiao.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.xiao.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.xiao.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.xiao.definition:MECHANISMS',
+        constellation_id=2601,
+        energy_max=70,
+        state_model='gi_simulator.skills.xiao.models:XiaoState',
+        input_model='gi_simulator.skills.xiao.models:XiaoInputs',
+        battle_adapter_loader='gi_simulator.skills.xiao.battle:battle_adapter',
     ))
