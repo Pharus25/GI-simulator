@@ -389,3 +389,36 @@ def test_battle_swap_clears_discipline():
     out = battle(0, [act('burst'), Swap(actor='shenhe'), Wait(frames=10)])
     assert out.completed, out.error
     assert out.final_state['characters'][str(ID)]['discipline'] == []
+
+
+def particle_frames(out):
+    return [e.frame for e in out.logs if e.kind == 'particles_spawn' and e.actor == ID]
+
+
+def test_battle_particles_one_per_hit_with_shared_cooldown():
+    # 战技、风翎、翔风剑与爆发命中各产 1 个微粒，共用 2.5 秒冷却（ellen.wiki）。
+    out = battle(0, [act('skill'), *[act('normal')] * 6, act('skill'), act('skill'), act('burst'), Wait(frames=200)])
+    assert out.completed, out.error
+    frames = particle_frames(out)
+    assert len(frames) >= 2
+    assert all(e.details['count'] == 1 and e.details['element'] == 'anemo'
+               for e in out.logs if e.kind == 'particles_spawn' and e.actor == ID)
+    assert all(b - a >= 150 for a, b in zip(frames, frames[1:]))
+    # 只施放战技：仅首段命中产 1 个。
+    assert len(particle_frames(battle(0, [act('skill'), Wait(frames=120)]))) == 1
+
+
+def test_battle_normal_attacks_outside_mode_do_not_generate_particles():
+    out = battle(0, [*[act('normal')] * 6, Wait(frames=30)])
+    assert out.completed, out.error
+    assert particle_frames(out) == []
+
+
+def test_transpose_shares_pinion_attachment(monkeypatch):
+    from types import SimpleNamespace
+    from gi_simulator.models.battle import ActionTiming
+    from gi_simulator.skills.vesna import battle as vb
+    monkeypatch.setattr(vb, 'sync_radiance', lambda ctx: None)
+    timing = ActionTiming(duration_frames=40, hit_frames=[15, 30])
+    vb.adjust_timing(SimpleNamespace(state=VesnaState(transpose_ready=True)), 'transpose', None, timing, {})
+    assert timing.hit_applications == {0: vb.FEATHER_ICD, 1: vb.FEATHER_ICD}

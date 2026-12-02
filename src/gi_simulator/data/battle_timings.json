@@ -2733,10 +2733,6 @@
       "effect_frame": 0.0,
       "persist_hits": true,
       "cooldown_frames": 1080.0,
-      "particle_frame": 20.0,
-      "particle_count": 3.0,
-      "particle_delay_frames": 100.0,
-      "icd_frames": 0.0,
       "aura_units": 1.0,
       "provisional": true
     },

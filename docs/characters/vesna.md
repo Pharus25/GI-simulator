@@ -17,5 +17,6 @@
 | `character:vesna.c1`<br>送冬的华宴 | action / prepare_reaction_damage | 一命 | 三阶翔风剑可施放四次，首次不消耗剑气；巡风列装中星扩散伤害 +20% | [cast_windborne](../../src/gi_simulator/skills/vesna/mechanics.py) |
 | `character:vesna.c2`<br>迎春的轮舞 | action / buffs | 二命且解锁突破一 | 进入巡风列装时获得最大层数整肃；整肃满层时攻击力 +40% | [collect_buffs](../../src/gi_simulator/skills/vesna/mechanics.py) |
 | `character:vesna.c6`<br>不移的赤忱 | action / prepare_reaction_damage | 六命，施放三阶翔风剑后五秒内点按普攻或战技 | 翔风剑·变移：攻击力 150% 风伤与 200% 灵剑（巡风列装中追加风翎）；星扩散擢升 20% | [build_effects](../../src/gi_simulator/skills/vesna/mechanics.py) |
+| `character:vesna.particles`<br>操典·制胜有道产球 | battle | 战技、风翎、翔风剑、灵剑、元素爆发或翔风剑·变移命中，且产球冷却已结束 | 产生 1 个风元素微粒，进入 2.5 秒共用冷却 | [resolved](../../src/gi_simulator/skills/vesna/battle.py) |
 | `character:vesna.expire`<br>薇斯纳状态到期 | expiry | 巡风列装、整肃层、六命窗口结束或退场 | 清除对应状态；退出巡风列装时清除剑气 | [expire_vesna](../../src/gi_simulator/skills/vesna/mechanics.py) |
 | `character:vesna.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/vesna/definition.py) |

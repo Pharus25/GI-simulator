@@ -85,6 +85,13 @@ WINDBORNE_COST = 1            # 每次翔风剑消耗一层剑气（资料站一
 PINIONS = {'normal_attack_1': 1, 'normal_attack_2': 1, 'normal_attack_3': 2, 'normal_attack_4': 1, 'normal_attack_5': 1,
            'normal_attack_6': 2, 'charged_attack': 2, 'plunge_collision': 0, 'low_plunge': 2, 'high_plunge': 2}
 PINION_DELAY_FRAMES = 10      # 未查到，使用默认值：风翎在该段攻击的最后命中后 10 帧命中
+# 产球（ellen.wiki）：战技、风翎、各阶翔风剑与灵剑、元素爆发、六命变移每次命中产 1 个风元素微粒，共用 2.5 秒冷却。
+# 辉映·星扩散下灵剑转为星扩散伤害时是否仍产球未查到，按仍产球处理。
+PARTICLES = 1
+PARTICLE_GATE_FRAMES = 150
+PARTICLE_KEYS = frozenset({'skill', 'pinion', 'windborne_1', 'windborne_2', 'blade_2', 'blade_3', 'blade_3_final',
+                           'burst_blade', 'transpose', 'transpose_blade', 'blade_2_swirl', 'blade_3_swirl',
+                           'blade_3_final_swirl', 'burst_blade_swirl', 'transpose_blade_swirl'})
 
 
 MECHANISMS = (
@@ -121,6 +128,10 @@ MECHANISMS = (
     {'id': 'character:vesna.c6', 'name': '不移的赤忱', 'phase': 'action / prepare_reaction_damage',
      'condition': '六命，施放三阶翔风剑后五秒内点按普攻或战技', 'effect': '翔风剑·变移：攻击力 150% 风伤与 200% 灵剑（巡风列装中追加风翎）；星扩散擢升 20%',
      'implementation': 'gi_simulator.skills.vesna.mechanics:build_effects'},
+    {'id': 'character:vesna.particles', 'name': '操典·制胜有道产球', 'phase': 'battle',
+     'condition': '战技、风翎、翔风剑、灵剑、元素爆发或翔风剑·变移命中，且产球冷却已结束',
+     'effect': '产生 1 个风元素微粒，进入 2.5 秒共用冷却',
+     'implementation': 'gi_simulator.skills.vesna.battle:resolved'},
     {'id': 'character:vesna.expire', 'name': '薇斯纳状态到期', 'phase': 'expiry',
      'condition': '巡风列装、整肃层、六命窗口结束或退场', 'effect': '清除对应状态；退出巡风列装时清除剑气',
      'implementation': 'gi_simulator.skills.vesna.mechanics:expire_vesna'},
