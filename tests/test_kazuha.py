@@ -296,3 +296,19 @@ def test_battle_field_tick_order_follows_aura():
     for tick in (e for e in ticks if e.details['reaction'] == 'vaporize'):
         same = [e for e in out.logs if e.kind == 'damage' and e.actor == ID and e.frame == tick.frame]
         assert same[0] is tick
+
+
+def test_battle_glide_cancel_frames_and_no_midare():
+    # gcsim skill[glide_cancel=1]：滑翔取消的衔接帧（点按接爆发 61 帧，长按接普攻 158 帧），之后不能施展乱岚拨止。
+    def starts(out):
+        return [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start'
+                and not e.details.get('background')]
+    out = battle(6, [act('skill[glide_cancel=1]'), act('burst'), Wait(frames=30)])
+    assert out.completed, out.error
+    assert starts(out)[:2] == [(0, 'skill'), (61, 'burst')]
+    out = battle(0, [act('skill_hold[glide_cancel=1]'), act('normal'), Wait(frames=10)])
+    assert out.completed, out.error
+    assert starts(out) == [(0, 'skill_hold'), (158, 'normal_attack_1')]
+    out = battle(0, [act('skill[glide_cancel=1]'), act('high_plunge'), Wait(frames=100)])
+    assert out.completed, out.error
+    assert [a for _, a in starts(out)] == ['skill', 'high_plunge']

@@ -80,6 +80,13 @@ BURST_ABSORB_INTERVAL = 18
 BURST_ABSORB_CHECKS = 17
 
 
+# gcsim ``skill[glide_cancel=1]``：千早振后立即滑翔取消，改用滑翔取消的衔接帧，之后不能施展乱岚拨止。
+SKILL_PARAMS = frozenset({'glide_cancel'})
+GLIDE_CANCEL_TIMINGS = {
+    'skill': (69, {'burst': 61, 'dash': 61, 'jump': 59, 'swap': 60}),
+    'skill_hold': (160, {'normal': 158, 'burst': 159, 'swap': 155}),
+}
+
 MECHANISMS = (
     {
         'id': 'character:kaedeharakazuha.chihayaburu',

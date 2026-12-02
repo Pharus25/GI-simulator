@@ -1,4 +1,4 @@
-"""枫原万叶的时间相关特例：元素转化检查、乱岚拨止映射与帧数、一命冷却、领域跳数、状态到期。"""
+"""枫原万叶的时间相关特例：元素转化检查、乱岚拨止映射与帧数、滑翔取消、一命冷却、领域跳数、状态到期。"""
 import math
 
 from gi_simulator.battle.hooks import BattleAdapter
@@ -6,8 +6,9 @@ from gi_simulator.data.reaction_rules import GAUGE_RULES
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (ABSORB_ELEMENTS, C1_COOLDOWN_REDUCTION, FIELD_TICKS, SKILL_ABSORB_INTERVAL,
-                         BURST_ABSORB_START, BURST_ABSORB_INTERVAL, BURST_ABSORB_CHECKS)
-from .mechanics import EXPIRY_KEYS, absorb_in_place, expire_in_place, record_rule
+                         BURST_ABSORB_START, BURST_ABSORB_INTERVAL, BURST_ABSORB_CHECKS, GLIDE_CANCEL_TIMINGS,
+                         SKILL_PARAMS)
+from .mechanics import EXPIRY_KEYS, absorb_in_place, expire_in_place, glide_cancel, record_rule
 
 # gcsim：长按千早振后的乱岚拨止在 41 帧命中，其余衔接帧见下；点按版本使用 battle_timings.json。
 MIDARE_HOLD_HIT = 41
@@ -30,6 +31,12 @@ def adjust_timing(ctx, key, previous, timing, origins):
     state = ctx.state
     if key in ('skill', 'skill_hold') and _cons(ctx) >= 1 and timing.cooldown_frames:
         timing.cooldown_frames = timing.cooldown_frames * (100 - C1_COOLDOWN_REDUCTION) / 100
+    if key in GLIDE_CANCEL_TIMINGS and glide_cancel(ctx.action_params):
+        duration, transitions = GLIDE_CANCEL_TIMINGS[key]
+        if origins.get('duration_frames') == 'builtin':
+            timing.duration_frames = float(duration)
+        kept = {k: v for k, v in timing.transition_frames.items() if origins.get(f'transition_frames.{k}') != 'builtin'}
+        timing.transition_frames = {**{k: float(v) for k, v in transitions.items()}, **kept}
     if key == 'midare_ranzan' and state is not None:
         if state.midare_hold:
             timing.hit_frames = [MIDARE_HOLD_HIT]
@@ -100,4 +107,5 @@ def expire_state(ctx, key, target):
 def battle_adapter():
     return BattleAdapter(normal_count=5, resolve_action=resolve_action, adjust_timing=adjust_timing,
                          sample_cast=sample_cast, configure_period=configure_period, expire_state=expire_state,
-                         talent_categories={'midare_ranzan': 'normal'})
+                         talent_categories={'midare_ranzan': 'normal'},
+                         action_params={'skill': SKILL_PARAMS, 'skill_hold': SKILL_PARAMS})

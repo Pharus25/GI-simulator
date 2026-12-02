@@ -13,7 +13,7 @@ from gi_simulator.models.trace import BuffOrigin
 from .buffs import a4_element_bonus, c2_mastery, c6_damage
 from .definition import (CHARACTER_ID, DEFINITION, BURST_NAME, SKILL_NAME, MIDARE_NAME, ABSORB_ELEMENTS, SWIRL_REACTIONS, MIDARE_WINDOW,
                          A4_BONUS_PER_EM, A4_DURATION, C2_MASTERY, C4_ENERGY_THRESHOLD, C4_PRESS_ENERGY,
-                         C4_HOLD_ENERGY, C6_DURATION, C6_BONUS_PER_EM, FIELD_STATE_FRAMES)
+                         C4_HOLD_ENERGY, C6_DURATION, C6_BONUS_PER_EM, FIELD_STATE_FRAMES, SKILL_PARAMS)
 from .models import KazuhaState
 
 ID = CHARACTER_ID
@@ -182,6 +182,14 @@ def start_c6(state, effects, cons):
         state_event(effects, 'c6', 'refresh', C6_DURATION)
 
 
+def glide_cancel(params):
+    """千早振是否滑翔取消（gcsim ``skill[glide_cancel=1]``）。"""
+    unknown = set(params) - SKILL_PARAMS
+    if unknown:
+        raise ValueError(f'Kazuha skill does not accept parameters: {", ".join(sorted(unknown))}')
+    return params.get('glide_cancel', 0) > 0
+
+
 def build_effects(request: ActionRequest) -> ActionEffects:
     key = request.action.key
     member = request.party[request.caster_index]
@@ -194,9 +202,13 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     elif key in SKILL_KEYS:
         level = DEFINITION.action_level(request, 'combat2')
         effects.damages.append(DEFINITION.damage(SKILL_KEYS[key], level, 'final'))
-        state.midare_ready, state.midare_hold, state.skill_absorb = True, key == 'skill_hold', None
-        record_rule('chihayaburu', True, '千早振腾空，可施展乱岚拨止', hold=state.midare_hold)
-        state_event(effects, 'midare', 'refresh', MIDARE_WINDOW)
+        glide = glide_cancel(request.action.params)
+        state.midare_ready, state.midare_hold, state.skill_absorb = not glide, key == 'skill_hold', None
+        if glide:
+            record_rule('chihayaburu', False, '千早振后滑翔取消，不能施展乱岚拨止', hold=state.midare_hold)
+        else:
+            record_rule('chihayaburu', True, '千早振腾空，可施展乱岚拨止', hold=state.midare_hold)
+            state_event(effects, 'midare', 'refresh', MIDARE_WINDOW)
         energy = request.equipment_states.get(ID)
         if cons >= 4 and energy is not None and (energy.energy or 0) < C4_ENERGY_THRESHOLD:
             amount = C4_HOLD_ENERGY if state.midare_hold else C4_PRESS_ENERGY
