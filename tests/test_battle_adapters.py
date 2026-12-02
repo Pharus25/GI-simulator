@@ -122,3 +122,27 @@ def test_adapter_charges_must_be_positive_integers(monkeypatch):
     out = simulate_battle(BattleRequest(party=[dict(character='escoffier')],
                                         rotations=[Rotation(steps=[ActionCommand(action='skill')])]))
     assert not out.completed and 'positive integer' in out.error
+
+
+def test_adjust_timing_receives_next_category(monkeypatch):
+    import dataclasses
+    from gi_simulator.battle import context
+    seen = []
+    original = context.load_adapter
+
+    def wrap(registration):
+        adapter = original(registration)
+        prev_adjust = adapter.adjust_timing
+
+        def adjust(ctx, key, previous, timing, origins):
+            seen.append((key, ctx.next_category))
+            if prev_adjust is not None:
+                prev_adjust(ctx, key, previous, timing, origins)
+        return dataclasses.replace(adapter, adjust_timing=adjust)
+
+    monkeypatch.setattr(context, 'load_adapter', wrap)
+    out = simulate_battle(BattleRequest(
+        party=[dict(character='escoffier')],
+        rotations=[Rotation(steps=[ActionCommand(action='normal'), ActionCommand(action='jump')])]))
+    assert out.completed, out.error
+    assert seen == [('normal_attack_1', 'jump'), ('jump', '')]

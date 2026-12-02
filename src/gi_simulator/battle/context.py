@@ -45,6 +45,10 @@ class BattleContext:
         """Parameters (``key[name=value]``) of the action whose timing is being resolved (``adjust_timing``); a copy."""
         return dict(self.__battle.starting_params)
     @property
+    def next_category(self):
+        """Category of the next foreground command during ``adjust_timing`` (``'dash'``, ``'burst'``, etc.), or ``''``."""
+        return self.__battle.starting_next
+    @property
     def reaction_context(self): return self.__battle.elements.effects.context.model_copy(deep=True)
     @property
     def aura_elements(self):

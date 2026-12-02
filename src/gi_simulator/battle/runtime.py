@@ -62,7 +62,7 @@ class Battle:
         self.last_action_path='rotation'; self.last_kind={}
         # 全队最近一次前台动作的指令键（切人记为 swap），按 gcsim 的 Player.LastAction 判断冲刺后的跳跃。
         self.last_command=''
-        self.pending=None; self.starting_params={}; self.round_start=0; self.round_damage=0
+        self.pending=None; self.starting_params={}; self.starting_next=''; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
             enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
@@ -201,7 +201,7 @@ class Battle:
             raise ValueError(f'{registration.key}.{key} does not accept parameters: {", ".join(sorted(unknown))}')
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level,params=params)
 
-    def start_action(self,command,template=None,background=False,inputs=None,snapshot=None,period_effect=None):
+    def start_action(self,command,template=None,background=False,inputs=None,snapshot=None,period_effect=None,next_category=''):
         actor=command.actor or self.ids[self.world.active_index]
         if actor not in self.ids: raise ValueError('Action actor does not belong to party')
         if not background and actor!=self.ids[self.world.active_index]:
@@ -234,8 +234,9 @@ class Battle:
                 if origins.get('transition_frames.'+transition)=='builtin':
                     timing.transition_frames[transition]=value-int(value*factor)
         previous=self.last_kind.get(actor,'')
-        # 适配器在 adjust_timing 中经 ctx.action_params 读取本动作的参数。
+        # 适配器在 adjust_timing 中经 ctx.action_params / ctx.next_category 读取本动作的参数与下一动作类别。
         self.starting_params=dict(getattr(action,'params',{}))
+        self.starting_next='' if background else next_category
         self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
         if not background:self.last_kind[actor]=category(key)
         if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')
@@ -551,7 +552,7 @@ class Battle:
                         c=following.command
                         next_category='swap' if isinstance(c,Swap) else category(c.action if isinstance(c.action,str) else getattr(c.action,'key','')) if isinstance(c,ActionCommand) else ''
                         break
-                execution=self.start_action(command,instruction.template)
+                execution=self.start_action(command,instruction.template,next_category=next_category)
                 self.last_action_path=self.path
                 timing=execution.timing
                 actionkey=getattr(execution.action,'key','')
