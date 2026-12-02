@@ -185,3 +185,17 @@ def test_battle_c2_explodes_two_seconds_later():
     assert out.completed, out.error
     n5 = hits(out, '白案功夫 · 五段伤害')
     assert hits(out, '大火宽油') == [n5[0] + 120]
+
+
+def test_battle_chili_pickup_delay():
+    # gcsim skill[a4_delay=N]：锅巴消失（第 451 帧）N 帧后才拾取辣椒，至多 600 帧。
+    def pickups(out):
+        return [e.frame for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'xiangling.a4']
+    out = battle(0, [act('skill'), Wait(frames=500)])
+    assert out.completed, out.error
+    assert pickups(out) == [451]
+    out = battle(0, [act('skill[a4_delay=90]'), Wait(frames=600)])
+    assert out.completed, out.error
+    assert pickups(out) == [451 + 90]
+    out = battle(0, [act('skill[a4_delay=5000]'), Wait(frames=1100)])
+    assert pickups(out) == [451 + 600]

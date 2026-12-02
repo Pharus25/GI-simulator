@@ -51,6 +51,9 @@ TERMS = {GUOBA_NAME: ('talents', 'combat2'), CHILI_NAME: ('talents', 'passive2')
 # 天赋与命座描述中的数值（百分点或秒）；业务代码只引用这些名称。
 A4_ATTACK_BONUS = 10
 A4_DURATION = 10
+# gcsim ``skill[a4_delay=N]``：锅巴消失 N 帧后（至多 600 帧）才拾取辣椒；不写时在消失时拾取。
+SKILL_PARAMS = frozenset({'a4_delay'})
+A4_MAX_DELAY_FRAMES = 600
 C1_SHRED = 15
 C1_DURATION = 6
 C2_DELAY = 2
