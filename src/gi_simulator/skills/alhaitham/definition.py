@@ -95,6 +95,10 @@ SKILL_HOLD_MIRROR_FRAME = 23
 BURST_MIRROR_FRAME = 184
 PARTICLE_GATE_FRAMES = 90
 
+# gcsim ``low_plunge[short=1]``：长按战技后的下落攻击省去 20 帧（命中与全部衔接帧提前）。
+LOW_PLUNGE_PARAMS = frozenset({'short'})
+SHORT_PLUNGE_SKIP = 20
+
 MECHANISMS = (
     {'id': 'character:alhaitham.mirror', 'name': MIRROR_NAME, 'phase': 'action',
      'condition': '施放共相·理式摹写（点按或长按）', 'effect': '产生 1 枚琢光镜，未持有时额外 1 枚；至多 3 枚',

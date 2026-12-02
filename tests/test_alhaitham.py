@@ -249,3 +249,15 @@ def test_battle_infusion_not_overridden_by_bennett():
     out = battle(steps, team=('bennett', 'nahida', 'kukishinobu'), party_cons={'bennett': 6})
     assert out.completed, out.error
     assert [e.details['element'] for e in damages(out, 'normal_attack_1')] == ['pyro', 'dendro']
+
+
+def test_battle_short_low_plunge_after_hold_skill():
+    # gcsim low_plunge[short=1]：长按战技后的下落攻击命中与衔接帧各提前 20 帧。
+    for params, hit, recovery in (('', 38, 49), ('[short=1]', 18, 29)):
+        out = battle([ActionCommand(action='skill_hold'), ActionCommand(action=f'low_plunge{params}'),
+                      ActionCommand(action='normal_attack_1'), Wait(frames=60)])
+        assert out.completed, out.error
+        plunge, = starts(out, 'low_plunge')
+        assert plunge == 35
+        assert [e.frame for e in damages(out, 'low_plunge')] == [plunge + hit]
+        assert starts(out, 'normal_attack_1') == [plunge + recovery]
