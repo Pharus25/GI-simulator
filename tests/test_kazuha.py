@@ -155,6 +155,11 @@ def test_burst_field_ticks_and_absorb():
     r, tick = step(r, period.action)
     assert [d.breakdown.skill_multiplier for d in tick.damages] == [
         pytest.approx(param('combat3', 'param2', 13)), pytest.approx(param('combat3', 'param3', 13))]
+    # 附加元素能与敌人身上的元素反应时先结算（按帧战斗在判定前设置，gcsim 未反应的附着延到帧末）。
+    r.character_states[ID].field_absorb_first = True
+    _, tick = step(r, period.action)
+    assert [d.breakdown.skill_multiplier for d in tick.damages] == [
+        pytest.approx(param('combat3', 'param3', 13)), pytest.approx(param('combat3', 'param2', 13))]
     with pytest.raises(ValueError, match='Autumn'):
         step(expire_kazuha(r, 'field'), period.action)
 
@@ -274,3 +279,20 @@ def test_battle_c1_cooldown_reduction():
     assert out.completed, out.error
     cd = [e.details['ready_frame'] for e in out.logs if e.kind == 'cooldown']
     assert cd[0] == 8 + 324
+
+
+def test_battle_field_tick_order_follows_aura():
+    """流风秋野：敌人身上有可与附加元素反应的元素时，附加元素伤害先结算（蒸发），风元素持续伤害不再扩散。"""
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('kaedeharakazuha')), PartyMember(character=load_character('bennett')),
+               PartyMember(character=load_character('xingqiu'))],
+        rotations=[Rotation(steps=[Swap(actor='bennett'), ActionCommand(action='skill'), Swap(actor='kaedeharakazuha'),
+                                   ActionCommand(action='burst'), Swap(actor='xingqiu'), ActionCommand(action='skill'),
+                                   Wait(frames=400)])],
+        log_mode='full', equipment_states={'kaedeharakazuha': {'energy': 60}}))
+    assert out.completed, out.error
+    ticks = [e for e in out.logs if e.kind == 'damage' and e.actor == ID and '附加' in (e.details.get('skill') or '')]
+    assert ticks and any(e.details['reaction'] == 'vaporize' for e in ticks)
+    for tick in (e for e in ticks if e.details['reaction'] == 'vaporize'):
+        same = [e for e in out.logs if e.kind == 'damage' and e.actor == ID and e.frame == tick.frame]
+        assert same[0] is tick

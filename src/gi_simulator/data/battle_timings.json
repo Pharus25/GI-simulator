@@ -13840,6 +13840,212 @@
       "aura_units": 2.0,
       "icd_frames": 0.0,
       "provisional": false
+    },
+    "diluc.normal_attack_1": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.normal_attack_2": {
+      "duration_frames": 46.0,
+      "transition_frames": {
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0
+      },
+      "hit_frames": [
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.normal_attack_3": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.normal_attack_4": {
+      "duration_frames": 99.0,
+      "transition_frames": {
+        "skill": 49.0,
+        "burst": 49.0,
+        "dash": 49.0,
+        "jump": 49.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        49.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.plunge_collision": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true
+    },
+    "diluc.low_plunge": {
+      "duration_frames": 78.0,
+      "transition_frames": {
+        "normal": 49.0,
+        "skill": 50.0,
+        "burst": 49.0,
+        "dash": 36.0,
+        "jump": 77.0,
+        "swap": 59.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "diluc.high_plunge": {
+      "duration_frames": 81.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "skill": 53.0,
+        "burst": 51.0,
+        "dash": 40.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "diluc.skill": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "skill": 31.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 30.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 0.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.skill_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "skill": 37.0,
+        "burst": 37.0,
+        "dash": 28.0,
+        "jump": 31.0,
+        "swap": 36.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.skill_3": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 57.0,
+        "burst": 57.0,
+        "dash": 47.0,
+        "jump": 48.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "diluc.burst": {
+      "duration_frames": 140.0,
+      "transition_frames": {
+        "normal": 139.0,
+        "skill": 139.0,
+        "jump": 139.0,
+        "swap": 138.0
+      },
+      "hit_frames": [
+        101.0,
+        112.0,
+        124.0,
+        136.0,
+        148.0,
+        160.0,
+        172.0,
+        184.0,
+        196.0,
+        202.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 14.0,
+      "energy_frame": 21.0,
+      "energy_cost": 40.0,
+      "aura_units": 2.0,
+      "icd_frames": 300.0,
+      "icd_hits": 5,
+      "provisional": false
     }
   },
   "periods": {
@@ -14157,6 +14363,9 @@
     },
     "jean": {
       "xingqiu": 6
+    },
+    "diluc": {
+      "xingqiu": 15
     }
   }
 }

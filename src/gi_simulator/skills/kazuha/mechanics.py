@@ -233,8 +233,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             raise ValueError('Kazuha field tick requires an active Autumn Whirlwind')
         effects.damages.append(DEFINITION.damage('field_tick', state.field_level, 'final'))
         if state.field_absorb is not None:
-            effects.damages.append(with_element(DEFINITION.damage('field_absorb', state.field_level, 'final'),
-                                                state.field_absorb))
+            absorb = with_element(DEFINITION.damage('field_absorb', state.field_level, 'final'), state.field_absorb)
+            effects.damages.insert(0 if state.field_absorb_first else 1, absorb)
     else:
         raise ValueError(f'Unsupported Kazuha action: {key}')
     return effects

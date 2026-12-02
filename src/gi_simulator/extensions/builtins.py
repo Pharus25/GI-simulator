@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1527,4 +1527,17 @@ def install():
         state_model='gi_simulator.skills.jean.models:JeanState',
         hit_input_model='gi_simulator.skills.jean.models:JeanHitInputs',
         battle_adapter_loader='gi_simulator.skills.jean.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        DILUC,
+        action_loader='gi_simulator.skills.diluc.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.diluc.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.diluc.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.diluc.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.diluc.definition:MECHANISMS',
+        constellation_id=1601,
+        energy_max=40,
+        state_model='gi_simulator.skills.diluc.models:DilucState',
+        skill_casts=('skill_2', 'skill_3'),
+        battle_adapter_loader='gi_simulator.skills.diluc.battle:battle_adapter',
     ))

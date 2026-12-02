@@ -1,0 +1,23 @@
+"""引擎阶段委托给命名角色规则；条件与效果由规则自身记录。"""
+from . import mechanics
+
+
+def initialize(request):
+    return mechanics.initialize_state(request)
+
+
+def buffs(request, index):
+    return mechanics.collect_buffs(request, index)
+
+
+def before_hit(request, resolution, context, effects):
+    return mechanics.before_own_hit(request, resolution, context, effects)
+
+
+def finalize_action(request, effects):
+    return mechanics.on_incoming_damage(request, effects)
+
+
+def combat_hooks():
+    from gi_simulator.skills.hooks import CharacterHooks
+    return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, finalize_action=finalize_action)

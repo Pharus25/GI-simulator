@@ -2,6 +2,7 @@
 import math
 
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.data.reaction_rules import GAUGE_RULES
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (ABSORB_ELEMENTS, C1_COOLDOWN_REDUCTION, FIELD_TICKS, SKILL_ABSORB_INTERVAL,
@@ -59,8 +60,19 @@ def schedule_checks(ctx, which, first, interval, count):
     ctx.schedule(first, lambda: check(0))
 
 
+def order_field_tick(ctx):
+    """同一次判定的附加元素伤害与风元素持续伤害同帧命中。gcsim 先排入附加元素的攻击，但同帧内反应立即结算、
+    未反应的附着延到帧末：附加元素能与敌人身上的元素反应时它先结算（如火元素蒸发水元素后风元素无物可扩散），
+    否则风元素先扩散、附加元素在帧末才附着（空附着时风元素不会扩散刚附加的元素）。"""
+    state = ctx.state
+    present = [e for e, v in ctx.aura_elements.items() if v.get('units', 0) > 0]
+    state.field_absorb_first = any(GAUGE_RULES.get((state.field_absorb, e)) for e in present)
+
+
 def sample_cast(ctx, execution):
     key = getattr(execution.action, 'key', '')
+    if key == 'field_tick' and ctx.state is not None and ctx.state.field_absorb is not None:
+        order_field_tick(ctx)
     if key in ('skill', 'skill_hold') and ctx.member.character.ascension >= 1:
         hit = execution.timing.hit_frames[0]
         schedule_checks(ctx, 'skill', execution.start + 1, SKILL_ABSORB_INTERVAL,
