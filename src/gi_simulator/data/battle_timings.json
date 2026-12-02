@@ -514,40 +514,54 @@
       "provisional": false
     },
     "escoffier.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        35.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "escoffier.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 75.0,
+        "walk": 74.0,
+        "swap": 61.0
+      },
       "hit_frames": [
-        30.0
+        41.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "escoffier.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 61.0,
+        "burst": 60.0,
+        "jump": 76.0,
+        "walk": 76.0,
+        "swap": 63.0
+      },
       "hit_frames": [
-        30.0
+        43.0
       ],
       "effect_frame": 0.0,
       "cooldown_frames": 0.0,
       "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "furina.charged_attack": {
       "duration_frames": 253.0,
@@ -2038,14 +2052,14 @@
       "provisional": false
     },
     "kaedeharakazuha.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        40.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "kaedeharakazuha.low_plunge": {
       "duration_frames": 73.0,
@@ -3085,14 +3099,14 @@
       "provisional": false
     },
     "sucrose.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
         39.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "sucrose.low_plunge": {
       "duration_frames": 66.0,
@@ -3301,11 +3315,11 @@
       "provisional": false
     },
     "kamisatoayaka.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "hit_frames": [
-        30.0
+        40.0
       ],
-      "provisional": true,
+      "provisional": false,
       "transition_frames": {},
       "effect_frame": 0.0,
       "persist_hits": true
@@ -3317,12 +3331,13 @@
         "skill": 58.0,
         "burst": 58.0,
         "dash": 57.0,
+        "walk": 72.0,
         "swap": 61.0
       },
       "hit_frames": [
         46.0
       ],
-      "provisional": true,
+      "provisional": false,
       "effect_frame": 0.0,
       "persist_hits": true
     },
@@ -3338,7 +3353,7 @@
       "hit_frames": [
         48.0
       ],
-      "provisional": true,
+      "provisional": false,
       "effect_frame": 0.0,
       "persist_hits": true
     },
@@ -3677,32 +3692,45 @@
       "provisional": false
     },
     "xiangling.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "hit_frames": [
-        30.0
+        39.0
       ],
-      "provisional": true,
+      "provisional": false,
       "transition_frames": {},
       "effect_frame": 0.0,
       "persist_hits": true
     },
     "xiangling.low_plunge": {
-      "duration_frames": 60.0,
+      "duration_frames": 77.0,
       "hit_frames": [
-        30.0
+        45.0
       ],
-      "provisional": true,
-      "transition_frames": {},
+      "provisional": false,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 59.0,
+        "burst": 58.0,
+        "dash": 75.0,
+        "walk": 74.0,
+        "swap": 62.0
+      },
       "effect_frame": 0.0,
       "persist_hits": true
     },
     "xiangling.high_plunge": {
-      "duration_frames": 60.0,
+      "duration_frames": 77.0,
       "hit_frames": [
-        30.0
+        46.0
       ],
-      "provisional": true,
-      "transition_frames": {},
+      "provisional": false,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "walk": 76.0,
+        "swap": 63.0
+      },
       "effect_frame": 0.0,
       "persist_hits": true
     },
@@ -3879,32 +3907,46 @@
       "provisional": false
     },
     "bennett.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "hit_frames": [
         30.0
       ],
-      "provisional": true,
+      "provisional": false,
       "transition_frames": {},
       "effect_frame": 0.0,
       "persist_hits": true
     },
     "bennett.low_plunge": {
-      "duration_frames": 60.0,
+      "duration_frames": 67.0,
       "hit_frames": [
-        30.0
+        36.0
       ],
-      "provisional": true,
-      "transition_frames": {},
+      "provisional": false,
+      "transition_frames": {
+        "normal": 45.0,
+        "skill": 46.0,
+        "burst": 46.0,
+        "dash": 36.0,
+        "walk": 66.0,
+        "swap": 53.0
+      },
       "effect_frame": 0.0,
       "persist_hits": true
     },
     "bennett.high_plunge": {
-      "duration_frames": 60.0,
+      "duration_frames": 68.0,
       "hit_frames": [
-        30.0
+        38.0
       ],
-      "provisional": true,
-      "transition_frames": {},
+      "provisional": false,
+      "transition_frames": {
+        "normal": 47.0,
+        "skill": 46.0,
+        "burst": 47.0,
+        "dash": 38.0,
+        "walk": 67.0,
+        "swap": 54.0
+      },
       "effect_frame": 0.0,
       "persist_hits": true
     },
@@ -5296,66 +5338,94 @@
       "provisional": false
     },
     "raidenshogun.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        41.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "raidenshogun.isshin_plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        43.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true,
+      "provisional": false,
       "aura_units": 1.0
     },
     "raidenshogun.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 59.0,
+        "burst": 60.0,
+        "dash": 80.0,
+        "jump": 80.0,
+        "swap": 62.0
+      },
       "hit_frames": [
-        30.0
+        47.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "raidenshogun.isshin_low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 85.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 78.0,
+        "jump": 81.0,
+        "swap": 60.0
+      },
       "hit_frames": [
-        30.0
+        49.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true,
+      "provisional": false,
       "aura_units": 1.0
     },
     "raidenshogun.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 99.0,
+      "transition_frames": {
+        "normal": 61.0,
+        "skill": 60.0,
+        "burst": 62.0,
+        "dash": 84.0,
+        "jump": 84.0,
+        "swap": 65.0
+      },
       "hit_frames": [
-        30.0
+        49.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "raidenshogun.isshin_high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 88.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "dash": 83.0,
+        "jump": 81.0,
+        "swap": 61.0
+      },
       "hit_frames": [
-        30.0
+        51.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true,
+      "provisional": false,
       "aura_units": 1.0
     },
     "raidenshogun.skill": {
@@ -6863,34 +6933,45 @@
       "provisional": false
     },
     "hutao.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        38.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "hutao.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "jump": 74.0,
+        "swap": 61.0
+      },
       "hit_frames": [
-        30.0
+        44.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "hutao.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "swap": 64.0
+      },
       "hit_frames": [
-        30.0
+        45.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "hutao.skill": {
       "duration_frames": 52.0,
@@ -7085,34 +7166,48 @@
       "provisional": false
     },
     "xilonen.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        41.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "xilonen.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 59.0,
+        "burst": 58.0,
+        "dash": 47.0,
+        "walk": 74.0,
+        "swap": 60.0
+      },
       "hit_frames": [
-        30.0
+        47.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "xilonen.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "skill": 60.0,
+        "burst": 61.0,
+        "dash": 50.0,
+        "jump": 74.0,
+        "swap": 61.0
+      },
       "hit_frames": [
-        30.0
+        50.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "xilonen.skill": {
       "duration_frames": 20.0,
@@ -7604,34 +7699,50 @@
       "provisional": false
     },
     "mavuika.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        31.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "mavuika.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "charged": 52.0,
+        "skill": 37.0,
+        "burst": 51.0,
+        "dash": 37.0,
+        "walk": 79.0,
+        "swap": 62.0
+      },
       "hit_frames": [
-        30.0
+        37.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "mavuika.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 83.0,
+      "transition_frames": {
+        "normal": 54.0,
+        "charged": 55.0,
+        "skill": 40.0,
+        "burst": 53.0,
+        "dash": 41.0,
+        "walk": 82.0,
+        "swap": 65.0
+      },
       "hit_frames": [
-        30.0
+        41.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "mavuika.skill": {
       "duration_frames": 28.0,
@@ -8787,15 +8898,15 @@
       "provisional": false
     },
     "alhaitham.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        40.0
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "alhaitham.low_plunge": {
       "duration_frames": 70.0,
@@ -9188,37 +9299,53 @@
       "provisional": false
     },
     "arlecchino.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        41.0
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "arlecchino.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 79.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 69.0,
+        "skill": 60.0,
+        "burst": 61.0,
+        "jump": 78.0,
+        "walk": 75.0,
+        "swap": 63.0
+      },
       "hit_frames": [
-        30.0
+        47.0
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "arlecchino.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 81.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 73.0,
+        "skill": 64.0,
+        "burst": 63.0,
+        "jump": 80.0,
+        "walk": 78.0,
+        "swap": 66.0
+      },
       "hit_frames": [
-        30.0
+        48.0
       ],
       "effect_frame": 0.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "arlecchino.skill": {
       "duration_frames": 77.0,
@@ -9966,39 +10093,51 @@
       "blunt": true
     },
     "wriothesley.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        38.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "wriothesley.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "wriothesley.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "skill": 63.0,
+        "burst": 64.0,
+        "dash": 44.0,
+        "swap": 49.0
+      },
       "hit_frames": [
-        30.0
+        44.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "wriothesley.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "wriothesley.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 65.0,
+        "skill": 64.0,
+        "burst": 63.0,
+        "dash": 47.0,
+        "swap": 51.0
+      },
       "hit_frames": [
-        30.0
+        47.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "wriothesley.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "wriothesley.skill": {
@@ -10423,39 +10562,53 @@
       "provisional": false
     },
     "yaemiko.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        40.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "yaemiko.low_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "charged": 48.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 46.0,
+        "swap": 50.0
+      },
       "hit_frames": [
-        30.0
+        46.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "yaemiko.high_plunge": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "charged": 51.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "dash": 49.0,
+        "swap": 52.0
+      },
       "hit_frames": [
-        30.0
+        49.0
       ],
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "yaemiko.skill": {
@@ -10612,13 +10765,13 @@
       "provisional": false
     },
     "chasca.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
-        30.0
+        44.0
       ],
       "effect_frame": 0.0,
-      "provisional": true,
+      "provisional": false,
       "persist_hits": true
     },
     "chasca.low_plunge": {
@@ -12278,14 +12431,14 @@
       "provisional": false
     },
     "lanyan.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
         38.0
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": true,
+      "provisional": false,
       "aura_units": 0.0
     },
     "lanyan.low_plunge": {
@@ -13910,7 +14063,7 @@
       "provisional": false
     },
     "diluc.plunge_collision": {
-      "duration_frames": 60.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
         30.0
@@ -13919,7 +14072,7 @@
       "blunt": true,
       "persist_hits": true,
       "icd_frames": 0.0,
-      "provisional": true
+      "provisional": false
     },
     "diluc.low_plunge": {
       "duration_frames": 78.0,
@@ -14057,6 +14210,48 @@
       "blunt": true,
       "persist_hits": true,
       "provisional": true
+    },
+    "hutao.paramita_low_plunge": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "walk": 74.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "hutao.paramita_high_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "walk": 76.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "hutao.paramita_plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {

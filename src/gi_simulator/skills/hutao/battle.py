@@ -3,11 +3,11 @@ from gi_simulator.battle.hooks import BattleAdapter
 from .definition import BLOSSOM_INTERVAL, PARTICLE_GATE_FRAMES, PARTICLE_TRIPLE_CHANCE
 from .mechanics import EXPIRY_KEYS, end_paramita, expire_in_place
 
-PARAMITA_TIMINGS = ('normal_attack_5', 'normal_attack_6', 'charged_attack')
+PARAMITA_TIMINGS = ('normal_attack_5', 'normal_attack_6', 'charged_attack', 'plunge_collision', 'low_plunge', 'high_plunge')
 
 
 def timing_key(state, key):
-    """彼岸蝶舞期间五段、六段与重击使用不同的帧（gcsim）。"""
+    """彼岸蝶舞期间五段、六段、重击与下落使用不同的帧（gcsim）。"""
     if state is not None and state.paramita and key in PARAMITA_TIMINGS:
         return f'paramita_{key}'
     return key
