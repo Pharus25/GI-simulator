@@ -1,5 +1,6 @@
 """甘雨的时间相关特例：二命充能、六命免蓄力、冰棱节奏与单目标命中、冰莲产球、到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.timing import shift_snapshot
 from gi_simulator.models.constellations import constellation_level
 from .definition import (C2_SKILL_CHARGES, C6_SKIP_FRAMES, BURST_START, SHARD_INTERVAL, SHARD_COUNT, SHARD_MARK_CYCLE,
                          SHARD_RANDOM_HIT)
@@ -20,6 +21,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
         return
     timing.duration_frames -= C6_SKIP_FRAMES
     timing.hit_frames = [f - C6_SKIP_FRAMES for f in timing.hit_frames]
+    shift_snapshot(timing, -C6_SKIP_FRAMES)
     timing.transition_frames = {k: v - C6_SKIP_FRAMES for k, v in timing.transition_frames.items()}
 
 

@@ -68,12 +68,6 @@ def prepare_hit(ctx, execution, hit_context):
         record_rule('c6_revelation_icicle', False, '冰锥未触发：不处于强化状态或辉映·星超导')
 
 
-def sample_cast(ctx, execution):
-    """重击（含凌跃拳）与黑金狼噬在施放时锁定面板（gcsim 施放时 Snapshot，命中沿用）。"""
-    if execution.actor == ctx.owner and getattr(execution.action, 'key', '') in ('charged_attack', 'burst'):
-        ctx.freeze_stats(execution)
-
-
 def before_switch(ctx):
     """退场时解除寒烈的惩裁（检偿之敕的攻击力加成仍按原时长保留，gcsim 同）。"""
     if ctx.state is not None and ctx.state.chilling and ctx.active_id == ctx.owner:
@@ -129,5 +123,5 @@ def expire_state(ctx, key, target):
 
 def battle_adapter():
     return BattleAdapter(normal_count=5, combo_keys=frozenset({'skill', 'dash'}), adjust_timing=adjust_timing,
-                         prepare_hit=prepare_hit, sample_cast=sample_cast, before_switch=before_switch, resolved=resolved, attack_speed=attack_speed,
+                         prepare_hit=prepare_hit, before_switch=before_switch, resolved=resolved, attack_speed=attack_speed,
                          party_attack_speed=party_attack_speed, expire_state=expire_state)

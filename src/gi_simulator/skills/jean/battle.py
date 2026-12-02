@@ -38,10 +38,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 def sample_cast(ctx, execution):
     key = getattr(execution.action, 'key', '')
-    if key in ('skill', 'burst'):
-        # gcsim 在施放时锁定风压剑与爆发的面板（QueueAttackWithSnap）。
-        ctx.freeze_stats(execution)
-    elif key == 'field_tick' and ctx.state is not None and ctx.state.field_ticks >= 1:
+    if key == 'field_tick' and ctx.state is not None and ctx.state.field_ticks >= 1:
         # 持续治疗的每次判定令当前场上角色受到风元素影响（1U），扩散其身上的元素（gcsim ReactWithSelf）。
         swirled = ctx.self_swirl(SELF_SWIRL_UNITS)
         if swirled:

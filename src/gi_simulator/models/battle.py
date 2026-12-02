@@ -54,7 +54,12 @@ class ActionTiming(AttachmentConfig):
     # 锁面板的持续效果在动作开始后第几帧冻结属性；None 表示在持续效果开始时（动作生效帧）冻结。
     periodic_snapshot_frame: Frame | None = None
     persist_hits: bool | None = None
-    snapshot: bool | None = None
+    # 锁面板帧（相对动作开始，gcsim QueueAttack 的快照延迟）：在该帧冻结施放者面板，各段按冻结面板结算；
+    # 敌方减抗减防、命中级加成与声明 snapshot: live 的机制仍在命中时读取。None 或不早于该段命中帧时，该段在命中时读取；
+    # 早于 effect_frame 时在 effect_frame 冻结。
+    snapshot_frame: Frame | None = None
+    # 按伤害段零基索引覆盖 snapshot_frame。
+    hit_snapshot_frames: dict[Annotated[int, Field(ge=0)], Frame] = Field(default_factory=dict)
     hit_applications: dict[Annotated[int, Field(ge=0)], AttachmentConfig] = Field(default_factory=dict)
     provisional: bool | None = None
 

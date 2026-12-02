@@ -145,8 +145,24 @@ class Timeline:
         execution.cursors['followup:' + key] = ordinal + 1
         delay = b.bindings.followup_delay(followup.source_id, followup, ordinal)
         b.log('followup', followup.source_id, skill=key, phase=followup.phase, hit_frame=b.frame + delay)
+        # 追加攻击在触发后 delay 帧才开始；帧表中它的 snapshot_frame 自触发时刻起算（gcsim 先锁面板、delay 帧后命中，
+        # 如纳西妲灭净三业、白术灵气脉），早于命中时在该帧冻结施放者面板。
+        source = followup.skill.source
+        owner = source.character_id if source is not None and source.character_id in b.ids else followup.source_id
+        from gi_simulator.extensions.registry import character_registration
+        timing = load_battle_timings().actions.get(f'{character_registration(owner).key}.{key}')
+        snap_frame = timing.snapshot_frame if timing is not None else None
+        frozen = {}
+        if snap_frame is not None and snap_frame < delay:
+            def capture():
+                from gi_simulator.engine.snapshots import capture_stat_snapshot
+                frozen['snapshot'] = capture_stat_snapshot(b.world, b.ids.index(followup.source_id))
+                b.log('stat_snapshot', followup.source_id, action=key,
+                      buffs=[entry.buff.name for entry in frozen['snapshot'].buffs])
+            if snap_frame <= 0: capture()
+            else: b.schedule(b.frame + snap_frame, capture, priority=0)
         b.schedule(b.frame + delay, lambda: b.start_action(ActionCommand(actor=followup.source_id, action=followup.skill),
-                   background=True, inputs=followup.character_inputs))
+                   background=True, inputs=followup.character_inputs, snapshot=frozen.get('snapshot')))
 
     def swap(self, owner):
         b = self.battle

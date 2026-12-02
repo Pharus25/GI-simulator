@@ -78,11 +78,10 @@ SKILL_WINDOW_SECONDS = 4
 SKILL_STAGE_KEYS = ('skill', 'skill_2', 'skill_3')
 SKILL_PARTICLE_GATE_FRAMES = 18
 SKILL_DOUBLE_PARTICLE_CHANCE = .33
-# 黎明（gcsim）：施放时获得火元素附魔（8 秒，突破四 12 秒）；第 100 帧锁定面板，第 101 帧斩击，之后每 12 帧
+# 黎明（gcsim）：施放时获得火元素附魔（8 秒，突破四 12 秒）；第 100 帧锁定面板（帧表 snapshot_frame），第 101 帧斩击，之后每 12 帧
 # 一次持续伤害（火之鸟飞行中至多 8 次），第 202 帧火之鸟在终点爆裂。全部 2U 火，共用附着冷却（每 5 次命中附着
 # 一次，5 秒重置）。火之鸟向前飞行，命中次数取决于敌人位置：gcsim 默认敌人与角色重合，持续伤害命中前 4 次、
 # 爆裂不命中，这里同样作为默认值；``burst[dot=N,explosion=0|1]`` 指定持续伤害次数（0～8）与爆裂是否命中。
-BURST_SNAPSHOT_FRAME = 100
 BURST_SLASH_FRAME = 101
 BURST_DOT_INTERVAL = 12
 BURST_EXPLOSION_FRAME = 202

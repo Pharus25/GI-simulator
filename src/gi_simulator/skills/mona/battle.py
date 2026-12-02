@@ -81,10 +81,7 @@ def battle_adapter():
 
     def sample_cast(ctx, execution):
         key = getattr(execution.action, 'key', '')
-        if key in ('skill', 'skill_hold'):
-            # gcsim：水中幻愿 4 段持续与 1 段爆裂全部在第 0 帧锁面板。
-            ctx.freeze_stats(execution)
-        elif key == 'torrent':
+        if key == 'torrent':
             version = ctx.version('torrent')
             end_frame = execution.start + torrent_release
             # 突破一：持续虚实流动每满 2 秒（120 帧）生成虚影，2 秒后破裂造成 50% 战技爆裂伤害。

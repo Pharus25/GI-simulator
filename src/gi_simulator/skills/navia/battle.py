@@ -8,8 +8,6 @@ from .definition import (SHOT_FIRE_FRAMES, PULL_FIRST_FRAME, PULL_INTERVAL, PULL
 from .mechanics import EXPIRY_KEYS, SKILL_CASTS, expire_in_place, record_rule
 
 SKILL_CHARGES = 2
-SNAPSHOT_AT_CAST = ('skill', 'skill_hold', 'cannon', 'c2_cannon')
-N3_SNAPSHOT_FRAME = 29  # gcsim：普攻第三段在最早可取消帧（第 29 帧）锁定面板，三次命中在第 31/39/48 帧
 # 消耗至少 3 枚弹片时的战技动作帧（gcsim skillFrames[*][1]）：(总帧数, 衔接帧)。
 SKILL_FRAMES_FULL = {
     'skill': (41, {'normal': 40, 'dash': 26, 'jump': 24, 'walk': 39, 'swap': 40}),
@@ -81,11 +79,6 @@ def battle_adapter():
         key = getattr(execution.action, 'key', '')
         if execution.actor != ctx.owner:
             return
-        if key in SNAPSHOT_AT_CAST:
-            # gcsim：晶弹在射击时、炮击在发射时锁定面板，命中晚于快照。
-            ctx.freeze_stats(execution)
-        elif key == 'normal_attack_3':
-            ctx.schedule(execution.start + N3_SNAPSHOT_FRAME, lambda: ctx.freeze_stats(execution), priority=0)
         if key in SKILL_CASTS:
             count = ctx.state.shrapnel
             used = min(count, SHRAPNEL_COUNTED)

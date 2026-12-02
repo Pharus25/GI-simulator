@@ -93,7 +93,7 @@ def battle_adapter():
             state.meowballs = False
             return
         state.flask_gauge = max(0, state.flask_gauge - MEOWBALL_COST)
-        ctx.freeze_stats(ctx.start_action('meowball'))
+        ctx.start_action('meowball')
         ctx.schedule(ctx.frame + MEOWBALL_INTERVAL_FRAMES, lambda: meowball(ctx, meow))
 
     # ---- 秘器·猎人的七道具 ----------------------------------------------------------------
@@ -184,7 +184,7 @@ def battle_adapter():
                 energy(ctx, DEFINITION.named_parameter('meowball_energy', 10), MEOWBALL_NAME)
             if cons_of(ctx.member) >= 1 and ctx.random() >= C1_CHANCE / 100:
                 record_rule('c1', True, '猫猫球弹跳', element=ctx.state.flask_element)
-                ctx.schedule(ctx.frame, lambda: ctx.freeze_stats(ctx.start_action('meowball_c1')))
+                ctx.schedule(ctx.frame, lambda: ctx.start_action('meowball_c1'))
 
     return BattleAdapter(normal_count=3, resolve_action=resolve_action, talent_categories={'aimed_shot': 'normal'},
                          prepare_inputs=prepare_inputs, sample_cast=sample_cast, hold_action=hold_action,

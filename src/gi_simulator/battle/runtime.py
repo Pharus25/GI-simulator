@@ -37,6 +37,14 @@ class Execution:
     remaining: int = 0
     finished: bool = False
     snapshot: object = None  # StatSnapshot for 锁面板 actions (e.g. a snapshotted periodic tick)
+    # 按时间轴数据（ActionTiming.snapshot_frame / hit_snapshot_frames）冻结的面板：{伤害段索引: StatSnapshot}；
+    # ``snapshot`` 已设置时（持续效果或适配器 freeze_stats）以它为准。
+    hit_snapshots: dict = field(default_factory=dict)
+    last_snapshot: object = None  # 最近一次按数据冻结的面板，供本动作的治疗沿用
+
+    def frozen(self):
+        """本动作当前锁定的面板（适配器 / 持续效果的优先，其次是按数据最近一次冻结的）；未锁定时为 None。"""
+        return self.snapshot or self.last_snapshot
     period_effect: object = None  # PeriodicEffect for a periodic tick; re-checked when the tick takes effect
 
 from .adapters import Timeline
@@ -159,13 +167,14 @@ class Battle:
         """Keep the existing explicit state-event entry point."""
         self.timeline.state_event(event)
 
-    def activate(self,execution):
+    def activate(self,execution,snapshot=None):
         w=self.world
         # Atomic action context replacement; party/state objects remain shared.
         for key,value in dict(action=execution.action,caster_index=self.ids.index(execution.actor),
             hit=execution.command.hit,hit_contexts=None,followup=None,cast_type=None,
             incoming_damage=execution.command.incoming_damage,combat_events=[],
-            character_inputs=dict(execution.inputs),equipment_inputs={},stat_snapshot=execution.snapshot).items():
+            character_inputs=dict(execution.inputs),equipment_inputs={},
+            stat_snapshot=execution.snapshot or snapshot).items():
             object.__setattr__(w,key,value)
         self.bindings.party('prepare_inputs',execution)
 
@@ -304,6 +313,7 @@ class Battle:
         from gi_simulator.skills import resolve_action,apply_party_talent_bonus
         from gi_simulator.equipment import on_cast
         self.bindings.call(execution.actor,'sample_cast',execution)
+        deferred=self.plan_snapshots(execution)
         apply_party_talent_bonus(self.world)
         execution.action=self.world.action
         execution.effects=resolve_action(self.world)
@@ -317,14 +327,44 @@ class Battle:
             if offset<execution.timing.effect_frame:
                 raise ValueError(f'{key}: hit {i} precedes effect_frame')
             self.schedule(execution.start+offset,lambda i=i:self.hit(execution,i))
+        # 晚于生效帧的冻结排在本动作同帧命中之后（gcsim 在首段命中的任务里再入队后续段，快照含首段的触发效果）。
+        for frame,indices in deferred:
+            self.schedule(execution.start+frame,lambda indices=indices:self.capture_snapshot(execution,indices))
         finish=max([execution.timing.effect_frame,*execution.timing.hit_frames])
         healing=execution.timing.healing_frame
         if healing is not None and healing<finish: raise ValueError(f'{key}: healing_frame precedes last primary hit')
         self.schedule(execution.start+(healing if healing is not None else finish),lambda:self.finish(execution))
 
+    def plan_snapshots(self,execution):
+        """按 ``snapshot_frame`` / ``hit_snapshot_frames`` 安排冻结施放者面板（gcsim QueueAttack 的快照延迟）。
+
+        不早于命中帧的段在命中时读取；早于或等于 effect_frame 的在此刻（适配器 sample_cast 之后）冻结；
+        其余返回 ``[(帧, 段索引)]``，由调用方排在本动作同帧命中之后。"""
+        timing=execution.timing
+        if execution.snapshot is not None or (timing.snapshot_frame is None and not timing.hit_snapshot_frames): return []
+        groups={}
+        for i,hit in enumerate(timing.hit_frames):
+            frame=timing.hit_snapshot_frames.get(i,timing.snapshot_frame)
+            if frame is None or frame>=hit: continue
+            groups.setdefault(max(frame,timing.effect_frame),[]).append(i)
+        deferred=[]
+        for frame,indices in sorted(groups.items()):
+            if frame<=timing.effect_frame: self.capture_snapshot(execution,indices)
+            else: deferred.append((frame,indices))
+        return deferred
+
+    def capture_snapshot(self,execution,indices):
+        if execution.snapshot is not None: return
+        from gi_simulator.engine.snapshots import capture_stat_snapshot
+        frozen=capture_stat_snapshot(self.world,self.ids.index(execution.actor))
+        for i in indices: execution.hit_snapshots[i]=frozen
+        execution.last_snapshot=frozen
+        self.log('stat_snapshot',execution.actor,action=getattr(execution.action,'key',''),hits=list(indices),
+                 buffs=[entry.buff.name for entry in frozen.buffs])
+
     def hit(self,execution,index):
         if execution.cancelled: return
-        self.activate(execution)
+        self.activate(execution,execution.hit_snapshots.get(index))
         contexts=[HitContext(hit=execution.command.hit) for _ in execution.effects.damages]
         self.bindings.party('prepare_hit',execution,contexts[index])
         prepared=None
@@ -358,7 +398,7 @@ class Battle:
 
     def finish(self,execution):
         if execution.cancelled: return
-        self.activate(execution)
+        self.activate(execution,execution.last_snapshot)
         effects=execution.effects
         if not effects.damages: _dispatch_hook(self.world,'after_damage_phase',effects)
         caster=self.world.party[self.world.caster_index]

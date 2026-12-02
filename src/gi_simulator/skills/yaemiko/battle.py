@@ -63,9 +63,6 @@ def sample_cast(ctx, execution):
     key = getattr(execution.action, 'key', '')
     if ctx.state is None or execution.actor != ctx.owner:
         return
-    if key.startswith('normal_attack_') or key == 'charged_attack':
-        # gcsim 在出手时锁定普攻与重击的面板（QueueAttack 快照延迟为 0，命中在其后）。
-        ctx.freeze_stats(execution)
     if key == 'skill':
         ctx.schedule(ctx.frame + SPAWN_FRAME, lambda: spawn(ctx))
     if key != 'burst':

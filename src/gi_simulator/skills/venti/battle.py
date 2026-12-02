@@ -44,6 +44,9 @@ def battle_adapter():
         elif key in ('aimed_shot', 'charged_attack'):
             travel = parse_travel(params)
             if key == 'charged_attack' and not parse_hold(params, default=1):
+                # gcsim：瞄准射击在放箭帧锁面板（帧表 snapshot_frame：满蓄力 86、未蓄力 15），飞行 travel 帧后命中。
+                if origins.get('snapshot_frame') == 'builtin':
+                    timing.snapshot_frame = float(AIM_PHYS_HITMARK)
                 if origins.get('hit_frames') == 'builtin':
                     timing.hit_frames = [float(AIM_PHYS_HITMARK + travel)]
                 if origins.get('duration_frames') == 'builtin':
@@ -73,16 +76,6 @@ def battle_adapter():
     def sample_cast(ctx, execution):
         nonlocal burst_snap
         key = getattr(execution.action, 'key', '')
-        if key in ('skill', 'skill_hold'):
-            # gcsim：高天之歌点按与长按均在第 0 帧锁面板。
-            ctx.freeze_stats(execution)
-            return
-        if key in ('aimed_shot', 'charged_attack'):
-            # gcsim：瞄准射击在放箭帧（15 / 86 帧）锁面板，飞行 travel 帧后命中。
-            params = getattr(execution.action, 'params', {})
-            release = AIM_PHYS_HITMARK if (key == 'aimed_shot' or not parse_hold(params, default=1)) else 86
-            ctx.schedule(execution.start + release, lambda: ctx.freeze_stats(execution), priority=0)
-            return
         if key != 'burst':
             return
         version = ctx.version('burst')

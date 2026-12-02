@@ -125,8 +125,7 @@ def battle_adapter():
         if key in ('skill', 'skill_hold'):
             start_blessing(ctx)
         elif key in CANNONS:
-            # gcsim：出手后一帧消耗夜魂值并锁定面板，之后产生新的死角区。
-            ctx.freeze_stats(execution)
+            # gcsim：出手后一帧消耗夜魂值（锁面板见帧表 snapshot_frame），之后产生新的死角区。
             version = ctx.version('blessing_spot')
             ctx.schedule(ctx.frame + CANNON_BLIND_SPOT_DELAY[key],
                          lambda: ctx.current('blessing_spot', version) and ctx.state.blessing and create_blind_spot(ctx))
@@ -143,7 +142,7 @@ def battle_adapter():
             spot['particles'] = True
             ctx.particles(PARTICLE_COUNT, 'dendro')
         if source.key == 'cannon' and _cons(ctx) >= 6:
-            ctx.schedule(ctx.frame + C6_TRAVEL, lambda: ctx.start_action('c6_bounce', snapshot=execution.snapshot))
+            ctx.schedule(ctx.frame + C6_TRAVEL, lambda: ctx.start_action('c6_bounce', snapshot=execution.frozen()))
 
     def expire_state(ctx, key, target):
         name = key.removeprefix('kinich.')

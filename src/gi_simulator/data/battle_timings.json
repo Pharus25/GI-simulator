@@ -858,7 +858,8 @@
         0.0,
         0.0,
         0.0
-      ]
+      ],
+      "snapshot_frame": 0.0
     },
     "escoffier.c6_followup": {
       "duration_frames": 0.0,
@@ -1323,7 +1324,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 16.0
     },
     "citlali.normal_attack_2": {
       "duration_frames": 39.0,
@@ -1341,7 +1343,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 16.0
     },
     "citlali.normal_attack_3": {
       "duration_frames": 52.0,
@@ -1359,7 +1362,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 36.0
     },
     "citlali.charged_attack": {
       "duration_frames": 56.0,
@@ -1378,7 +1382,8 @@
       "effect_frame": 0.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 50.0
     },
     "citlali.plunge_collision": {
       "duration_frames": 0.0,
@@ -1485,7 +1490,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 13.0
     },
     "yelan.mastermind_normal_attack_1": {
       "duration_frames": 15.0,
@@ -1503,7 +1509,8 @@
       "aura_units": 1.0,
       "icd_group": "yelan.mastermind",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 13.0
     },
     "yelan.normal_attack_2": {
       "duration_frames": 21.0,
@@ -1519,7 +1526,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 13.0
     },
     "yelan.mastermind_normal_attack_2": {
       "duration_frames": 21.0,
@@ -1537,7 +1545,8 @@
       "aura_units": 1.0,
       "icd_group": "yelan.mastermind",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 13.0
     },
     "yelan.normal_attack_3": {
       "duration_frames": 38.0,
@@ -1553,7 +1562,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 18.0
     },
     "yelan.mastermind_normal_attack_3": {
       "duration_frames": 38.0,
@@ -1571,7 +1581,8 @@
       "aura_units": 1.0,
       "icd_group": "yelan.mastermind",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 18.0
     },
     "yelan.normal_attack_4": {
       "duration_frames": 67.0,
@@ -1588,7 +1599,11 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 29.0
+      }
     },
     "yelan.mastermind_normal_attack_4": {
       "duration_frames": 67.0,
@@ -1607,7 +1622,11 @@
       "aura_units": 1.0,
       "icd_group": "yelan.mastermind",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 29.0
+      }
     },
     "yelan.aimed_shot": {
       "duration_frames": 25.0,
@@ -1620,7 +1639,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "yelan.charged_attack": {
       "duration_frames": 96.0,
@@ -1635,7 +1655,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 86.0
     },
     "yelan.charged_breakthrough_barb": {
       "duration_frames": 42.0,
@@ -1656,7 +1677,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 32.0
     },
     "yelan.plunge_collision": {
       "duration_frames": 0.0,
@@ -1741,7 +1763,8 @@
       "aura_units": 1.0,
       "icd_frames": 120.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "xingqiu.normal_attack_1": {
       "duration_frames": 35.0,
@@ -1925,7 +1948,8 @@
       "effect_frame": 0.0,
       "persist_hits": true,
       "aura_units": 1.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "xingqiu.orbital": {
       "duration_frames": 0.0,
@@ -2128,7 +2152,8 @@
       "persist_hits": true,
       "icd_frames": 0.0,
       "aura_units": 1.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "kaedeharakazuha.skill_hold": {
       "duration_frames": 175.0,
@@ -2147,7 +2172,8 @@
       "persist_hits": true,
       "icd_frames": 0.0,
       "aura_units": 2.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "kaedeharakazuha.burst": {
       "duration_frames": 93.0,
@@ -2515,7 +2541,8 @@
       "persist_hits": true,
       "icd_frames": 0.0,
       "aura_units": 1.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 24.0
     },
     "sandrone.burst": {
       "duration_frames": 128.0,
@@ -3167,7 +3194,8 @@
       "particle_delay_frames": 100.0,
       "icd_frames": 0.0,
       "aura_units": 1.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "sucrose.burst": {
       "duration_frames": 65.0,
@@ -3389,7 +3417,8 @@
       "icd_frames": 0.0,
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "kamisatoayaka.burst": {
       "duration_frames": 125.0,
@@ -3448,7 +3477,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 2.0
     },
     "sangonomiyakokomi.normal_attack_2": {
       "duration_frames": 34.0,
@@ -3465,7 +3495,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 9.0
     },
     "sangonomiyakokomi.normal_attack_3": {
       "duration_frames": 65.0,
@@ -3482,7 +3513,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 26.0
     },
     "sangonomiyakokomi.charged_attack": {
       "duration_frames": 76.0,
@@ -4552,7 +4584,8 @@
       "energy_cost": 80.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 93.0
     },
     "flins.burst_symphony": {
       "duration_frames": 81.0,
@@ -4570,7 +4603,8 @@
       "energy_frame": 3.0,
       "energy_cost": 30.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 44.0
     },
     "aino.normal_attack_1": {
       "duration_frames": 48.0,
@@ -5101,7 +5135,14 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 51.0,
+        "1": 56.0,
+        "2": 62.0,
+        "3": 71.0,
+        "4": 82.0
+      }
     },
     "columbina.burst": {
       "duration_frames": 131.0,
@@ -5605,7 +5646,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "nahida.skill_hold": {
       "duration_frames": 63.0,
@@ -5627,7 +5669,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "nahida.tri_karma": {
       "duration_frames": 0.0,
@@ -5653,7 +5696,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "nahida.burst": {
       "duration_frames": 112.0,
@@ -6085,7 +6129,8 @@
       "cooldown_start_frame": 23.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "baizhu.burst": {
       "duration_frames": 105.0,
@@ -6288,7 +6333,8 @@
       "aura_units": 1.0,
       "icd_group": "kukishinobu.burst",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "ganyu.normal_attack_1": {
       "duration_frames": 19.0,
@@ -6305,7 +6351,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 13.0
     },
     "ganyu.normal_attack_2": {
       "duration_frames": 27.0,
@@ -6322,7 +6369,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 14.0
     },
     "ganyu.normal_attack_3": {
       "duration_frames": 38.0,
@@ -6339,7 +6387,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 20.0
     },
     "ganyu.normal_attack_4": {
       "duration_frames": 37.0,
@@ -6356,7 +6405,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 26.0
     },
     "ganyu.normal_attack_5": {
       "duration_frames": 28.0,
@@ -6373,7 +6423,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 21.0
     },
     "ganyu.normal_attack_6": {
       "duration_frames": 59.0,
@@ -6390,7 +6441,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 22.0
     },
     "ganyu.aimed_shot": {
       "duration_frames": 25.0,
@@ -6403,7 +6455,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "ganyu.charged_attack_1": {
       "duration_frames": 85.0,
@@ -6418,7 +6471,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 74.0
     },
     "ganyu.charged_attack": {
       "duration_frames": 113.0,
@@ -6434,7 +6488,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 103.0
     },
     "ganyu.plunge_collision": {
       "duration_frames": 0.0,
@@ -6481,7 +6536,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "ganyu.burst": {
       "duration_frames": 125.0,
@@ -6699,7 +6755,10 @@
       "icd_group": "zhongli.skill",
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 0.0
+      }
     },
     "zhongli.resonance": {
       "duration_frames": 0.0,
@@ -6897,7 +6956,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "hutao.paramita_charged_attack": {
       "duration_frames": 42.0,
@@ -6930,7 +6990,8 @@
       ],
       "icd_group": "hutao.charged",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "hutao.plunge_collision": {
       "duration_frames": 0.0,
@@ -7018,7 +7079,8 @@
       "aura_units": 2.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "xilonen.normal_attack_1": {
       "duration_frames": 34.0,
@@ -8481,7 +8543,8 @@
         }
       },
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 43.0
     },
     "fischl.normal_attack_1": {
       "duration_frames": 25.0,
@@ -8499,7 +8562,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "fischl.normal_attack_2": {
       "duration_frames": 22.0,
@@ -8517,7 +8581,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 11.0
     },
     "fischl.normal_attack_3": {
       "duration_frames": 38.0,
@@ -8535,7 +8600,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 24.0
     },
     "fischl.normal_attack_4": {
       "duration_frames": 32.0,
@@ -8553,7 +8619,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 26.0
     },
     "fischl.normal_attack_5": {
       "duration_frames": 67.0,
@@ -8571,7 +8638,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 21.0
     },
     "fischl.aimed_shot": {
       "duration_frames": 25.0,
@@ -8584,7 +8652,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "fischl.charged_attack": {
       "duration_frames": 96.0,
@@ -8599,7 +8668,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 86.0
     },
     "fischl.plunge_collision": {
       "duration_frames": 0.0,
@@ -8647,7 +8717,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 18.0
     },
     "fischl.skill_recast": {
       "duration_frames": 37.0,
@@ -9090,7 +9161,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 20.0
     },
     "alhaitham.projection_2": {
       "duration_frames": 0.0,
@@ -9130,7 +9202,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 22.0
     },
     "alhaitham.projection_3": {
       "duration_frames": 0.0,
@@ -9171,7 +9244,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 26.0
     },
     "alhaitham.burst": {
       "duration_frames": 91.0,
@@ -9202,7 +9276,8 @@
       "aura_units": 1.0,
       "icd_group": "alhaitham.burst",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 67.0
     },
     "alhaitham.burst_mirrors": {
       "duration_frames": 0.0,
@@ -9552,7 +9627,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 17.0
     },
     "tartaglia.normal_attack_2": {
       "duration_frames": 27.0,
@@ -9569,7 +9645,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 8.0
     },
     "tartaglia.normal_attack_3": {
       "duration_frames": 33.0,
@@ -9586,7 +9663,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "tartaglia.normal_attack_4": {
       "duration_frames": 32.0,
@@ -9603,7 +9681,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 19.0
     },
     "tartaglia.normal_attack_5": {
       "duration_frames": 33.0,
@@ -9620,7 +9699,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 11.0
     },
     "tartaglia.normal_attack_6": {
       "duration_frames": 66.0,
@@ -9637,7 +9717,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 14.0
     },
     "tartaglia.aimed_shot": {
       "duration_frames": 23.0,
@@ -9650,7 +9731,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "tartaglia.charged_attack": {
       "duration_frames": 94.0,
@@ -9665,7 +9747,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 86.0
     },
     "tartaglia.plunge_collision": {
       "duration_frames": 0.0,
@@ -10159,7 +10242,8 @@
       "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false,
-      "blunt": true
+      "blunt": true,
+      "snapshot_frame": 0.0
     },
     "wriothesley.plunge_collision": {
       "duration_frames": 0.0,
@@ -10251,7 +10335,8 @@
         }
       },
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "clorinde.normal_attack_1": {
       "duration_frames": 24.0,
@@ -10554,7 +10639,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 21.0
     },
     "yaemiko.normal_attack_1": {
       "duration_frames": 28.0,
@@ -10573,7 +10659,8 @@
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "yaemiko.normal_attack_2": {
       "duration_frames": 40.0,
@@ -10592,7 +10679,8 @@
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "yaemiko.normal_attack_3": {
       "duration_frames": 79.0,
@@ -10611,7 +10699,8 @@
       "aura_units": 1.0,
       "icd_group": "yaemiko.normal",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "yaemiko.charged_attack": {
       "duration_frames": 96.0,
@@ -10628,7 +10717,8 @@
       "aura_units": 1.0,
       "icd_group": "yaemiko.charged",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "yaemiko.plunge_collision": {
       "duration_frames": 0.0,
@@ -10746,7 +10836,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 10.0
     },
     "chasca.normal_attack_2": {
       "duration_frames": 29.0,
@@ -10764,7 +10855,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 8.0
     },
     "chasca.normal_attack_3": {
       "duration_frames": 53.0,
@@ -10783,7 +10875,11 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 14.0,
+        "1": 20.0
+      }
     },
     "chasca.normal_attack_4": {
       "duration_frames": 73.0,
@@ -10803,7 +10899,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 39.0
     },
     "chasca.aimed_shot": {
       "duration_frames": 26.0,
@@ -10816,7 +10913,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 14.0
     },
     "chasca.charged_attack": {
       "duration_frames": 96.0,
@@ -10831,7 +10929,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 86.0
     },
     "chasca.plunge_collision": {
       "duration_frames": 0.0,
@@ -11049,7 +11148,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "chasca.c2_blast": {
       "duration_frames": 0.0,
@@ -11091,7 +11191,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 12.0
     },
     "ororon.normal_attack_2": {
       "duration_frames": 53.0,
@@ -11109,7 +11210,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 10.0
     },
     "ororon.normal_attack_3": {
       "duration_frames": 70.0,
@@ -11127,7 +11229,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 20.0
     },
     "ororon.aimed_shot": {
       "duration_frames": 23.0,
@@ -11140,7 +11243,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "ororon.charged_attack": {
       "duration_frames": 85.0,
@@ -11155,7 +11259,8 @@
       "icd_frames": 0.0,
       "aura_units": 1.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 84.0
     },
     "ororon.plunge_collision": {
       "duration_frames": 0.0,
@@ -11207,7 +11312,8 @@
       "particle_count": 3.0,
       "particle_frame": 41.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 31.0
     },
     "ororon.burst": {
       "duration_frames": 62.0,
@@ -11326,7 +11432,8 @@
       "effect_frame": 0.0,
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 29.0
     },
     "navia.normal_attack_4": {
       "duration_frames": 93.0,
@@ -11411,7 +11518,8 @@
       "icd_frames": 0.0,
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "navia.skill_hold": {
       "duration_frames": 71.0,
@@ -11432,7 +11540,8 @@
       "icd_frames": 0.0,
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "navia.arkhe": {
       "duration_frames": 0.0,
@@ -11506,7 +11615,8 @@
       ],
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "navia.c2_cannon": {
       "duration_frames": 0.0,
@@ -11546,7 +11656,8 @@
       ],
       "blunt": true,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "kinich.normal_attack_1": {
       "duration_frames": 47.0,
@@ -11760,7 +11871,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 36.0
     },
     "kinich.cannon_hold": {
       "duration_frames": 82.0,
@@ -11786,7 +11898,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 18.0
     },
     "kinich.c6_bounce": {
       "duration_frames": 0.0,
@@ -13131,7 +13244,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 14.0
     },
     "jahoda.normal_attack_2": {
       "duration_frames": 52.0,
@@ -13150,7 +13264,11 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 29.0
+      }
     },
     "jahoda.normal_attack_3": {
       "duration_frames": 99.0,
@@ -13168,7 +13286,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 40.0
     },
     "jahoda.aimed_shot": {
       "duration_frames": 15.0,
@@ -13178,7 +13297,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "jahoda.charged_attack": {
       "duration_frames": 85.0,
@@ -13190,7 +13310,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 85.0
     },
     "jahoda.plunge_collision": {
       "duration_frames": 0.0,
@@ -13263,7 +13384,8 @@
       "aura_units": 1.0,
       "icd_group": "jahoda.skill",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jahoda.flask_filled": {
       "duration_frames": 0.0,
@@ -13275,7 +13397,8 @@
       "aura_units": 1.0,
       "icd_group": "jahoda.skill",
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jahoda.meowball": {
       "duration_frames": 0.0,
@@ -13287,7 +13410,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jahoda.meowball_c1": {
       "duration_frames": 0.0,
@@ -13312,7 +13436,8 @@
         0.0
       ],
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jahoda.burst": {
       "duration_frames": 55.0,
@@ -13334,7 +13459,8 @@
       "energy_frame": 13.0,
       "energy_cost": 70.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jahoda.robot_pyro": {
       "duration_frames": 0.0,
@@ -13571,7 +13697,8 @@
       ],
       "effect_frame": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "alyosha.plunge_collision": {
       "duration_frames": 0.0,
@@ -14063,7 +14190,8 @@
       "cooldown_start_frame": 19.0,
       "aura_units": 2.0,
       "icd_frames": 0.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jean.burst": {
       "duration_frames": 90.0,
@@ -14084,7 +14212,8 @@
       "energy_cost": 80.0,
       "aura_units": 2.0,
       "icd_frames": 0.0,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "jean.field_tick": {
       "duration_frames": 0.0,
@@ -14300,7 +14429,8 @@
       "aura_units": 2.0,
       "icd_frames": 300.0,
       "icd_hits": 5,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 100.0
     },
     "diluc.charged_attack": {
       "duration_frames": 60.0,
@@ -14782,7 +14912,8 @@
         }
       },
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "klee.burst": {
       "duration_frames": 139.0,
@@ -15025,7 +15156,8 @@
         }
       },
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "mona.skill_hold": {
       "duration_frames": 80.0,
@@ -15057,7 +15189,8 @@
         }
       },
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "mona.a1_explosion": {
       "duration_frames": 0.0,
@@ -15356,7 +15489,11 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 17.0,
+        "1": 27.0
+      }
     },
     "venti.normal_attack_2": {
       "duration_frames": 38.0,
@@ -15376,7 +15513,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 19.0
     },
     "venti.normal_attack_3": {
       "duration_frames": 33.0,
@@ -15396,7 +15534,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 28.0
     },
     "venti.normal_attack_4": {
       "duration_frames": 31.0,
@@ -15417,7 +15556,11 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 28.0
+      }
     },
     "venti.normal_attack_5": {
       "duration_frames": 22.0,
@@ -15437,7 +15580,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 17.0
     },
     "venti.normal_attack_6": {
       "duration_frames": 98.0,
@@ -15457,7 +15601,8 @@
       "aura_units": 1.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 49.0
     },
     "venti.aimed_shot": {
       "duration_frames": 23.0,
@@ -15474,7 +15619,8 @@
       "icd_frames": 60.0,
       "icd_hits": 3,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 15.0
     },
     "venti.charged_attack": {
       "duration_frames": 94.0,
@@ -15491,7 +15637,8 @@
       "icd_frames": 60.0,
       "icd_hits": 3,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 86.0
     },
     "venti.plunge_collision": {
       "duration_frames": 52.0,
@@ -15546,7 +15693,8 @@
       "aura_units": 2.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "venti.skill_hold": {
       "duration_frames": 289.0,
@@ -15562,7 +15710,8 @@
       "aura_units": 2.0,
       "icd_frames": 0.0,
       "persist_hits": true,
-      "provisional": false
+      "provisional": false,
+      "snapshot_frame": 0.0
     },
     "venti.burst": {
       "duration_frames": 95.0,

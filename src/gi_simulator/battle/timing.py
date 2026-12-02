@@ -24,9 +24,9 @@ def merge_timings(*layers):
     for name, layer in layers:
         if layer is None: continue
         for field,value in layer.model_dump(exclude_none=True).items():
-            if field=='transition_frames':
+            if field in ('transition_frames','hit_snapshot_frames'):
                 values.setdefault(field,{}).update(value)
-                for key in value: origins[f'transition_frames.{key}']=name
+                for key in value: origins[f'{field}.{key}']=name
             elif field=='hit_applications':
                 for index, fields in value.items():
                     values.setdefault(field,{}).setdefault(index,{}).update(fields)
@@ -62,6 +62,13 @@ def split_action(action):
             raise ValueError(f'Duplicate action parameter {item.group(1)!r} in {action}')
         params[item.group(1)] = int(item.group(2))
     return match.group(1), params
+
+
+def shift_snapshot(timing, frames):
+    """把锁面板帧（``snapshot_frame`` / ``hit_snapshot_frames``）随前摇变化整体平移，不早于第 0 帧。"""
+    if timing.snapshot_frame is not None:
+        timing.snapshot_frame = max(0.0, timing.snapshot_frame + frames)
+    timing.hit_snapshot_frames = {i: max(0.0, f + frames) for i, f in timing.hit_snapshot_frames.items()}
 
 
 def walk_frames(action):
@@ -134,9 +141,9 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
         raise ValueError(f'Missing timing for {char}.{key}: maintain duration_frames and hit_frames in gi_simulator/data/battle_timings.json, or supply an advanced timing override')
     if any(index >= len(result.hit_frames) for index in result.hit_applications):
         raise ValueError(f'{char}.{key}: hit_applications index must be within hit_frames (zero-based)')
+    if any(index >= len(result.hit_frames) for index in result.hit_snapshot_frames):
+        raise ValueError(f'{char}.{key}: hit_snapshot_frames index must be within hit_frames (zero-based)')
     if result.effect_frame is None: result.effect_frame=0
     if result.effect_frame>result.duration_frames and not background:
         raise ValueError(f'{char}.{key}: effect_frame exceeds duration_frames')
-    if result.snapshot:
-        raise ValueError('Snapshot timings require an explicit registered snapshot adapter; current actions use dynamic attributes')
     return result,origins

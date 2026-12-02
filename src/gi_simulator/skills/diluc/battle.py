@@ -1,8 +1,8 @@
-"""迪卢克的时间相关特例：逆焰之刃按段解析与连续施放、产球与四命计时、黎明锁面板、二命与六命攻速、状态到期。"""
+"""迪卢克的时间相关特例：逆焰之刃按段解析与连续施放、产球与四命计时、二命与六命攻速、状态到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import StateEvent
-from .definition import (BURST_PARAMS, BURST_SLASH_FRAME, BURST_DOT_INTERVAL, BURST_EXPLOSION_FRAME, SKILL_STAGE_KEYS, SKILL_PARTICLE_GATE_FRAMES, SKILL_DOUBLE_PARTICLE_CHANCE, BURST_SNAPSHOT_FRAME,
+from .definition import (BURST_PARAMS, BURST_SLASH_FRAME, BURST_DOT_INTERVAL, BURST_EXPLOSION_FRAME, SKILL_STAGE_KEYS, SKILL_PARTICLE_GATE_FRAMES, SKILL_DOUBLE_PARTICLE_CHANCE,
                          C2_ATTACK_SPEED, C4_DELAY_FRAMES, C4_DURATION, C6_ATTACK_SPEED)
 from .mechanics import ID, NORMAL_ATTACKS, EXPIRY_KEYS, activate_c4_in_place, burst_hits, expire_in_place, record_rule
 
@@ -40,12 +40,6 @@ def prepare_inputs(ctx, execution):
 def before_switch(ctx):
     if ctx.state is not None:
         ctx.state.last_normal = False
-
-
-def sample_cast(ctx, execution):
-    if getattr(execution.action, 'key', '') == 'burst':
-        # gcsim 在第 100 帧（火之鸟出手）为斩击、持续伤害与爆裂锁定面板。
-        ctx.schedule(execution.start + BURST_SNAPSHOT_FRAME, lambda: ctx.freeze_stats(execution))
 
 
 def resolved(ctx, execution, skill):
@@ -88,5 +82,5 @@ def battle_adapter():
     return BattleAdapter(normal_count=4, resolve_action=resolve_action, keep_combo=keep_combo, adjust_timing=adjust_timing,
                          action_params={'burst': BURST_PARAMS},
                          cooldown_keys={'skill_2': 'skill_followup', 'skill_3': 'skill_followup'},
-                         prepare_inputs=prepare_inputs, before_switch=before_switch, sample_cast=sample_cast,
+                         prepare_inputs=prepare_inputs, before_switch=before_switch,
                          resolved=resolved, attack_speed=attack_speed, expire_state=expire_state)

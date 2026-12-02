@@ -349,7 +349,7 @@ register_equipment(EquipmentRegistration(
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
 
-命中晚于 gcsim 快照的攻击（如射击时锁定面板、飞行后命中的投射物，gcsim `QueueAttackWithSnap` 或快照延迟早于命中延迟）在适配器中调用 `ctx.freeze_stats(execution)`，锁定此后各段命中的施法者面板（参考娜维娅）。
+命中晚于 gcsim 快照的攻击（gcsim `QueueAttack` 的快照延迟早于命中延迟，或 `QueueAttackWithSnap` 复用较早的快照；如射击时锁定面板、飞行后命中的投射物）在帧表写 `snapshot_frame`（全部段）或 `hit_snapshot_frames`（逐段），引擎在该帧冻结面板（参考迪卢克爆发、娜维娅普攻第三段）。gcsim 弓箭 / 法器弹体的快照为出手帧（`hitmark`），命中为 `hitmark + travel`，帧表写出手帧，`travel` 参数只推迟命中；适配器若因前摇等原因整体平移命中帧，用 `battle.timing.shift_snapshot(timing, frames)` 一并平移锁面板帧（参考恰斯卡普攻、甘雨六命）。追加攻击（`followup`）的 `snapshot_frame` 自触发时刻起算（参考纳西妲灭净三业、白术灵气脉）。锁面板时还要改动快照（如可莉重击消耗爆裂火花加入增伤）、复制其他动作的面板或供后台攻击沿用时，才在适配器中调用 `ctx.freeze_stats(execution)`；沿用本动作已锁定的面板用 `execution.frozen()`（参考基尼奇六命）。
 
 使用 [BattleContext](src/gi_simulator/battle/context.py) 的 `ready/gate`、`schedule`、`version/current`、状态和周期接口。门控已按所有者与扩展隔离；不要另建全局计时器，也不要在适配器重新计算同一伤害或重复执行战斗 Hook。
 
@@ -362,9 +362,9 @@ register_equipment(EquipmentRegistration(
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
 5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
-6. 锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `<角色键>.<形态>` 下，并由适配器的 `coordinated_variant(state)` 返回形态名。
+6. 按 gcsim 的快照延迟设置 `snapshot_frame` / `hit_snapshot_frames`（见上文）；锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `<角色键>.<形态>` 下，并由适配器的 `coordinated_variant(state)` 返回形态名。
 
-实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。当前 `resolve_timing()` 对 `snapshot=true` 直接报错。锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
+实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。动作的锁面板用 `snapshot_frame`；锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
 
 ### 生命之契与角色自身附着
 

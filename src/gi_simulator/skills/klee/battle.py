@@ -93,6 +93,9 @@ def battle_adapter():
                 else:
                     release = NORMAL_BASE_HITMARKS[key] + (NORMAL_LAG_FRAMES if lag else 0)
                 timing.hit_frames = [float(release + travel)]
+                if origins.get('snapshot_frame') is None:
+                    # 出手（命中前 travel 帧）时锁面板。
+                    timing.snapshot_frame = float(release)
         elif key == 'charged_attack':
             windup = CHARGE_WINDUP_FRAMES if prev in ('normal_attack_1', 'normal_attack_2', 'skill') else 0
             charge_windup = windup
@@ -134,10 +137,7 @@ def battle_adapter():
             travel = parse_travel(execution.action.params)
             release = max(0, round(execution.timing.hit_frames[0] - travel))
 
-            def perform():
-                ctx.freeze_stats(execution)
-                roll_c1(ctx, travel)
-            ctx.schedule(execution.start + release, perform, priority=0)
+            ctx.schedule(execution.start + release, lambda: roll_c1(ctx, travel), priority=0)
         elif key == 'charged_attack':
             windup = charge_windup
             snap_frame = min(CHARGE_SNAPSHOT_FRAME - windup, execution.timing.hit_frames[0])
@@ -157,7 +157,6 @@ def battle_adapter():
         elif key == 'skill':
             _, _, _, release = parse_skill_params(execution.action.params)
             if release == 1:
-                ctx.freeze_stats(execution)
                 ctx.schedule(execution.start + SKILL_COOLDOWN_DELAY,
                              lambda: roll_c1(ctx, SKILL_BOUNCE_HITMARKS[0] - SKILL_COOLDOWN_DELAY))
         elif key == 'burst':

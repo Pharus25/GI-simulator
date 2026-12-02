@@ -6,6 +6,7 @@
 结束后才命中时不造成伤害。限制：加持结束不会重置普攻段数（gcsim 会），加持结束时处于空闲状态的 37 帧切人冷却不模拟。
 """
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.timing import shift_snapshot
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
@@ -57,6 +58,7 @@ def coordinated_variant(state):
 
 def _shift(timing, frames):
     timing.hit_frames = [f + frames for f in timing.hit_frames]
+    shift_snapshot(timing, frames)
     timing.duration_frames += frames
     timing.transition_frames = {k: v + frames for k, v in timing.transition_frames.items()}
 
