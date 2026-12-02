@@ -300,3 +300,12 @@ def test_battle_c6_keeps_combo_and_attack_speed():
     speed = battle(6, [act('skill'), act('normal'), act('normal'), act('normal'), Wait(frames=60)])
     frames = [f for f, _ in starts(speed, 'normal')]
     assert frames[1] - frames[0] == 32 and frames[2] - frames[1] == 46 - int(46 * .2)
+
+
+def test_battle_charged_attack_uses_provisional_timing():
+    out = battle(0, [act('burst'), act('charged_attack'), Wait(frames=30)])
+    assert out.completed, out.error
+    start = starts(out, 'charged')[0][0]
+    hit = damages(out, '重击终结')[0]
+    assert hit.frame - start == 40 and hit.details['element'] == 'pyro'
+    assert any('diluc.charged_attack: provisional timing' in a for a in out.assumptions)

@@ -11,8 +11,8 @@ DEFINITION = CharacterDefinition.for_character(DILUC, {
     'normal_attack_2': DamageComponent('combat1', 'param2', 'none', 'attack', 'normal'),
     'normal_attack_3': DamageComponent('combat1', 'param3', 'none', 'attack', 'normal'),
     'normal_attack_4': DamageComponent('combat1', 'param4', 'none', 'attack', 'normal'),
-    # 重击：charged_attack 只结算终结挥砍，旋转循环 charged_spin 只提供单段计算（不模拟体力与旋转次数；gcsim 未实现
-    # 迪卢克的重击，按帧战斗无帧数据）。突破一（重击体力消耗与持续时间）因此不模拟。
+    # 重击：charged_attack 只结算终结挥砍，旋转循环 charged_spin 只提供单段计算（不模拟体力与旋转次数）。gcsim 未实现
+    # 迪卢克的重击，未查到帧数据：按帧战斗使用暂定默认值（第 40 帧命中、60 帧，同爱诺）。突破一（体力）因此不模拟。
     'charged_attack': DamageComponent('combat1', 'param6', 'none', 'attack', 'charged'),
     'charged_spin': DamageComponent('combat1', 'param5', 'none', 'attack', 'charged'),
     'plunge_collision': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
