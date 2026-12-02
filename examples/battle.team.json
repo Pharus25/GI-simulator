@@ -1,7 +1,7 @@
 {
   "party": [
     {
-      "constellation": 6,
+      "constellation": 2,
       "character": {
         "id": "furina",
         "level": 90,
@@ -18,7 +18,7 @@
           "hp_percent": 29.73,
           "crit_rate": 26.44,
           "crit_damage": 52.84,
-          "energy_recharge": 44.04
+          "energy_recharge": 74.04
         },
         "sets": {
           "scrolloftheheroofcindercity": 4
@@ -41,13 +41,13 @@
       "constellation": 6,
       "character": {
         "id": "escoffier",
-        "level": 100,
+        "level": 90,
         "ascension": 6
       },
       "artifacts": {
         "mode": "manual",
         "main_stats": {
-          "sands": "attack_percent",
+          "sands": "energy_recharge",
           "goblet": "cryo_damage_bonus",
           "circlet": "crit_damage"
         },
@@ -55,7 +55,7 @@
           "attack_percent": 9.91,
           "crit_rate": 26.44,
           "crit_damage": 33.025,
-          "energy_recharge": 121.1
+          "energy_recharge": 90
         },
         "sets": {
           "goldentroupe": 4
@@ -75,7 +75,7 @@
       }
     },
     {
-      "constellation": 6,
+      "constellation": 0,
       "character": {
         "id": "vodyanitsa",
         "level": 90,
@@ -97,10 +97,10 @@
         }
       },
       "weapon": {
-        "key": "thrillingtalesofdragonslayers",
+        "key": "hymnofthemaelstrom",
         "level": 90,
         "ascension": 6,
-        "refinement": 5
+        "refinement": 1
       },
       "buffs": [],
       "talents": {
@@ -110,7 +110,7 @@
       }
     },
     {
-      "constellation": 6,
+      "constellation": 0,
       "character": {
         "id": "skirk",
         "level": 90,
@@ -125,7 +125,7 @@
         },
         "substats": {
           "attack_percent": 39.64,
-          "crit_rate": 33.05,
+          "crit_rate": 53.05,
           "crit_damage": 79.26
         },
         "sets": {
@@ -136,7 +136,7 @@
         "key": "azurelight",
         "level": 90,
         "ascension": 6,
-        "refinement": 5
+        "refinement": 1
       },
       "buffs": [],
       "talents": {

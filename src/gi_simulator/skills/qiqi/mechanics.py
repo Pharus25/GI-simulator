@@ -253,7 +253,7 @@ def apply_c6(request, resolution, own, member) -> None:
     addition = C6_REV_FLAT_ATTACK / 100 * resolve_member_stats(request, own)['attack']
     name = f'{C6_NAME}·{REVELATION_NAME}'
     resolution.buffs.append(_buff('c6_revelation', name=name, reaction_modifiers=[ReactionModifier(
-        name=name, reactions=set(STELLAR_DIRECT), origins={'direct'}, flat_damage=addition)]))
+        name=name, reactions=set(STELLAR_DIRECT), origins={'direct'}, additive_base_damage=addition)]))
     record_rule('c6_revelation', True, f'{name}：消耗 1 层，伤害增加', addition=addition, remaining=state.c6_stacks)
 
 

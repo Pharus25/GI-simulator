@@ -117,8 +117,7 @@ def crystallize_shield(level, mastery):
 
 
 def modifier_totals(modifiers, reaction, origin, element):
-    names = ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'flat_damage', 'crit_rate', 'crit_damage',
-             'elevation')
+    names = ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'crit_rate', 'crit_damage', 'elevation')
     matching = [m for m in modifiers if m.matches(reaction, origin, element)]
     fixed_rates = [m.fixed_crit_rate for m in matching if m.fixed_crit_rate is not None]
     fixed_damage = [m.fixed_crit_damage for m in matching if m.fixed_crit_damage is not None]
@@ -153,12 +152,10 @@ def calculate_reaction_damage(request):
         mods = modifier_totals(c.modifiers, request.reaction, request.origin, request.element)
         mastery = (6 if special else 16) * c.mastery / (2000 + c.mastery)
         base = c.base_damage if request.origin == 'direct' else level_multiplier(c.level)
-        outside = rule.family == 'stellar'
-        raw = (base * (1 if outside else coefficient) * max(0, 1 + mods['base_damage_bonus'])
+        # 附加基础伤害在反应倍率（含星极场倍率、星扩散叠层/引爆系数）之后加算，不随倍率放大
+        # （KQM 星耀反应公式；gcsim calcDirectReaction 的 FlatDmg 同）。
+        raw = (base * coefficient * max(0, 1 + mods['base_damage_bonus'])
                * max(0, 1 + mastery + mods['damage_bonus']) + mods['additive_base_damage'])
-        if outside:
-            raw *= coefficient
-        raw += mods['flat_damage']
         res = resistance_multiplier(c.resistance)
         noncrit = raw * max(0, 1 + mods['elevation']) * res * request.amplifying_multiplier * c.amplifying_multiplier
         can_crit = special or mods['allow_crit']

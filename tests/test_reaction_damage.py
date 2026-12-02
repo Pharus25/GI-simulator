@@ -101,11 +101,12 @@ def test_missing_contributors_not_renormalized_and_seed_stable():
     assert roll_reaction_damage(result, random.Random(4)) == roll_reaction_damage(result, random.Random(4))
 
 
-def test_indirect_stellar_coefficient_multiplies_flat_addition():
+def test_indirect_stellar_flat_addition_after_coefficient():
+    # 附加基础伤害在星扩散系数之后加算（KQM）：0.6 × (3 × 等级系数 + 100)，旧实现为 0.6 × 3 × (等级系数 + 100)。
     request = ReactionDamageRequest(reaction=R.STELLAR_SWIRL, element='cryo', coefficient=3,
         contributors=[ReactionContributor(source_id=A, resistance=0,
             modifiers=[ReactionModifier(additive_base_damage=100)])])
-    assert calculate_reaction_damage(request).non_critical == pytest.approx(2784.3363)
+    assert calculate_reaction_damage(request).non_critical == pytest.approx(2664.3363)
 
 
 def test_modifier_scope_and_transformative_crit_opt_in():

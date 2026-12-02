@@ -192,7 +192,7 @@ VALUE_LABELS = {
     'reaction_bonus': '增幅反应加成', 'talent_multiplier': '天赋倍率修正',
     'additive_base_damage': '附加基础伤害', 'resource_multiplier': '资源附加倍率',
     'reaction.damage_bonus': '反应伤害加成', 'reaction.base_damage_bonus': '反应基础提升',
-    'reaction.additive_base_damage': '反应附加基础伤害', 'reaction.flat_damage': '反应固定附加伤害', 'reaction.crit_rate': '反应暴击率',
+    'reaction.additive_base_damage': '反应附加基础伤害', 'reaction.crit_rate': '反应暴击率',
     'reaction.crit_damage': '反应暴击伤害', 'reaction.elevation': '擢升',
     'reaction.fixed_crit_rate': '固定反应暴击率', 'reaction.fixed_crit_damage': '固定反应暴击伤害',
     'reaction.allow_crit': '允许反应暴击',
@@ -224,7 +224,7 @@ def format_buff_usage(usage, names=None):
             amount = f'×{value:g}'
         elif key == 'reaction.allow_crit':
             amount = '是' if value else '否'
-        elif key in FLAT_FIELDS or key in ('additive_base_damage', 'reaction.additive_base_damage', 'reaction.flat_damage'):
+        elif key in FLAT_FIELDS or key in ('additive_base_damage', 'reaction.additive_base_damage'):
             amount = f'{value:+g}'
         else:
             amount = f'{value * 100:+g}%'

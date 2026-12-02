@@ -1,8 +1,8 @@
 {
   "rotations": [
     {
-      "name": "两轮队伍循环",
-      "repeat": 2,
+      "name": "三轮队伍循环",
+      "repeat": 3,
       "steps": [
         {
           "actor": "furina",
@@ -30,31 +30,54 @@
             "skill",
             "normal",
             "normal",
+            "dash",
             "normal",
+            "normal",
+            "dash",
             "normal",
             "normal",
             "burst",
             "normal",
             "normal",
-            "normal",
-            "normal",
-            "normal",
-            "charged_attack",
-            "normal",
-            "normal",
-            "normal",
+            "dash",
             "normal",
             "normal",
             "dash",
             "normal",
             "normal",
             "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "charged_attack",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
             "normal",
             "normal"
           ]
         },
         {
-          "wait_seconds": 4
+          "wait_seconds": 2.5
         }
       ]
     }
