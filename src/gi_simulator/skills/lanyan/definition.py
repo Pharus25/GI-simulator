@@ -72,6 +72,9 @@ LEAP_BACK_FRAMES = 66
 SHIELD_AFTER_DETECT_FRAMES = 11
 SKILL_PARTICLES = 3
 C1_RING_HIT_FRAMES = (38, 64, 90)
+# gcsim ``skill[hold=N]``：长按 N 帧（至多 610）后才突进，接触、护盾、冷却开始与衔接帧整体推迟 N 帧。
+SKILL_PARAMS = frozenset({'hold'})
+SKILL_MAX_HOLD_FRAMES = 610
 
 MECHANISMS = (
     {

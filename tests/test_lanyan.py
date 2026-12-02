@@ -253,3 +253,16 @@ def test_c4_mastery_and_c6_two_charges():
     assert [a for _, a in starts(out)] == ['skill', 'skill']
     with pytest.raises(AssertionError, match='cooldown'):
         battle([act('skill'), Wait(frames=80), act('skill'), Wait(frames=80)], cons=5)
+
+
+def test_skill_hold_delays_dash_contact_cooldown_and_recovery():
+    # gcsim skill[hold=N]：接触、护盾、冷却开始与衔接帧整体推迟 N 帧（至多 610）。
+    out = battle([act('skill[hold=30]'), act('normal'), Wait(frames=200)])
+    assert starts(out) == [(0, 'skill'), (63, 'ring')]
+    shield, = logs(out, 'shield', ID)
+    assert shield.frame == 18 + 30
+    cooldown = next(e for e in logs(out, 'cooldown', ID) if e.details['action'] == 'skill')
+    assert cooldown.details['ready_frame'] == 4 + 30 + 960
+    out = battle([act('skill[hold=9999]'), Wait(frames=700)])
+    shield, = logs(out, 'shield', ID)
+    assert shield.frame == 18 + 610

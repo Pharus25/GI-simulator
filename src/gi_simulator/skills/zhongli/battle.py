@@ -2,17 +2,17 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
-from .definition import (CHARACTER_ID, DEFINITION, HOLD_FRAME, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
+from .definition import (CHARACTER_ID, DEFINITION, HOLD_FRAME, HOLD_PARAMS, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
                          PARTICLE_CHANCE)
 from .mechanics import STELE_EFFECTS, jade_shield, owner, stele_expired
 
 
 def adjust_timing(ctx, key, previous, timing, origins):
-    """长按：长按伤害（1U）与新岩脊（2U）同帧；岩脊已达上限时只有长按伤害。"""
+    """长按：长按伤害（1U）与新岩脊（2U）同帧；岩脊已达上限或 ``nostele`` 时只有长按伤害。"""
     if key != 'skill_hold' or origins.get('hit_frames') != 'builtin':
         return
-    from .mechanics import max_steles
-    if ctx.state is not None and ctx.state.steles >= max_steles(ctx.member):
+    from .mechanics import creates_stele
+    if ctx.state is not None and not creates_stele(ctx.action_params, ctx.state, ctx.member):
         timing.hit_frames = timing.hit_frames[:1]
         timing.hit_applications = {}
     else:
@@ -112,6 +112,6 @@ def on_event(ctx, event, created):
 def battle_adapter():
     created = {}  # 每场战斗一份：最近一面玉璋护盾的生成帧
     return BattleAdapter(shield_damaged=shield_damaged, on_event=lambda ctx, event: on_event(ctx, event, created),
-                         normal_count=6, adjust_timing=adjust_timing, configure_period=configure_period,
+                         normal_count=6, action_params={'skill_hold': HOLD_PARAMS}, adjust_timing=adjust_timing, configure_period=configure_period,
                          initialize=initialize, sample_cast=sample_cast, resolved=resolved,
                          expire_period=expire_period)

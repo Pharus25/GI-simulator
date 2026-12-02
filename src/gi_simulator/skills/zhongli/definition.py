@@ -63,6 +63,8 @@ FORTIFY_NAME = '坚璧'
 # 最后一次施加的减抗保留 60 帧后结束。
 PRESS_STELE_FRAME = 24
 HOLD_FRAME = 48
+# gcsim ``skill[hold_nostele=1]``：长按但不创造新岩脊（只有长按伤害与玉璋护盾），写作 ``skill_hold[nostele=1]``。
+HOLD_PARAMS = frozenset({'nostele'})
 RESONANCE_INTERVAL = 120
 RESONANCE_TICKS = 15
 SHRED_FRAMES = 1248

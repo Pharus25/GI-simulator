@@ -12,7 +12,7 @@ from gi_simulator.models.events import ShieldEvent
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, STELE_NAME, SHIELD_NAME, A4_NAME, SHIELD_SHRED, A4_ATTACKS, A4_SKILL,
                          A4_BURST, C1_STELES, PRESS_STELE_FRAME, HOLD_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS,
-                         SHRED_FRAMES, A1_FORTIFY, FORTIFY_NAME)
+                         SHRED_FRAMES, A1_FORTIFY, FORTIFY_NAME, HOLD_PARAMS)
 from .models import ZhongliState
 
 ID = CHARACTER_ID
@@ -128,6 +128,14 @@ def collect_buffs(request, index):
                                  SOURCE, f'{SOURCE}.a1', owner_id=ID)]
 
 
+def creates_stele(params, state, member):
+    """长按是否创造新岩脊：岩脊未达上限，且未指定 ``nostele``（gcsim ``hold_nostele``）。"""
+    unknown = set(params) - HOLD_PARAMS
+    if unknown:
+        raise ValueError(f'Zhongli skill_hold does not accept parameters: {", ".join(sorted(unknown))}')
+    return state.steles < max_steles(member) and not params.get('nostele', 0)
+
+
 def build_effects(request: ActionRequest) -> ActionEffects:
     key = request.action.key
     member = request.party[request.caster_index]
@@ -141,7 +149,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     elif key == 'skill_hold':
         level = DEFINITION.action_level(request, 'combat2')
         effects.damages.append(DEFINITION.damage('hold', level, 'final'))
-        if state.steles < max_steles(member):
+        if creates_stele(request.action.params, state, member):
             new_stele(request, effects, state, member, level, HOLD_FRAME)
         if not state.defer_shield:
             jade_shield(request, effects, level, request.caster_index)

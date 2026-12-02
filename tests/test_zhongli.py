@@ -164,3 +164,18 @@ def test_battle_hold_shield_after_same_frame_hits():
     assert shields == [48]
     assert out.logs.index(next(e for e in out.logs if e.kind == 'reaction_event'
                                and e.details['event'].get('kind') == 'shield')) > out.logs.index(hits[1])
+
+
+def test_hold_without_stele():
+    # gcsim skill[hold_nostele=1]：只有长按伤害与玉璋护盾，不创造岩脊。
+    r, hold = step(request(hp=40000), zl.cast_skill_hold(nostele=True))
+    assert len(hold.damages) == 1 and not hold.periodic_effects
+    assert state(r).steles == 0
+    out = battle([ActionCommand(action='skill_hold[nostele=1]'), Wait(frames=200)])
+    assert out.completed, out.error
+    hits = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'].startswith('地心')]
+    assert hits == [48]
+    assert out.final_state['characters'][str(ID)]['steles'] == 0
+    assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'zhongli.shield']
+    with pytest.raises(ValueError, match='does not accept'):
+        step(request(), zl.cast_skill_hold().model_copy(update={'params': {'hold': 1}}))

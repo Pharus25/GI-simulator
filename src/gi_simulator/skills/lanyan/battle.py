@@ -1,9 +1,10 @@
-"""蓝砚的时间相关特例：突进接触与腾跃、护盾唤出、翦月环（普攻或战技键位）与一命帧、产球、二命恢复护盾与六命次数。"""
+"""蓝砚的时间相关特例：长按、突进接触与腾跃、护盾唤出、翦月环（普攻或战技键位）与一命帧、产球、二命恢复护盾与六命次数。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
 from .definition import (C1_RING_HIT_FRAMES, C2_INTERVAL, C2_NAME, C6_CHARGES, DETECT_FRAME, LEAP_BACK_FRAMES,
-                         SHIELD_AFTER_DETECT_FRAMES, SHIELD_NAME, SKILL_PARTICLES)
+                         SHIELD_AFTER_DETECT_FRAMES, SHIELD_NAME, SKILL_MAX_HOLD_FRAMES, SKILL_PARAMS,
+                         SKILL_PARTICLES)
 from .mechanics import RING_KEYS, SHIELD_KEY, cons_of, dash_contact, restore_shield, shield_event
 from .models import LanyanInputs
 
@@ -17,7 +18,32 @@ def resolve_action(state, key):
     return key
 
 
+def hold_frames(params):
+    """长按帧数（gcsim ``skill[hold=N]``，负数按 0、至多 610 帧）；0 为点按。"""
+    return min(max(params.get('hold', 0), 0), SKILL_MAX_HOLD_FRAMES)
+
+
+def _shift_hold(timing, origins, frames):
+    """长按：时长、冷却开始与衔接帧整体推迟（gcsim 在各帧上加长按帧数）。"""
+    if origins.get('duration_frames') == 'builtin':
+        timing.duration_frames += frames
+    if timing.cooldown_start_frame is not None:
+        timing.cooldown_start_frame += frames
+    for transition, value in list(timing.transition_frames.items()):
+        if origins.get(f'transition_frames.{transition}') == 'builtin':
+            timing.transition_frames[transition] = value + frames
+
+
 def adjust_timing(ctx, key, previous, timing, origins):
+    if key == 'skill':
+        hold = hold_frames(ctx.action_params)
+        if hold:
+            _shift_hold(timing, origins, hold)
+        return
+    adjust_ring(ctx, key, timing, origins)
+
+
+def adjust_ring(ctx, key, timing, origins):
     """翦月环的命中段：突破一转化后每段追加转化元素伤害（独立附着冷却组），一命转化后再加一枚（38/64/90 帧）。
     按段排列，与 ``mechanics.ring_damages`` 的顺序一致（一命每段的帧不晚于本体下一段，因此命中帧单调不减）。"""
     state = ctx.state
@@ -76,7 +102,8 @@ def battle_adapter():
             timers['leap'] += 1
             timers['particles'] = False
             token = timers['leap']
-            ctx.schedule(ctx.frame + DETECT_FRAME, lambda: contact(ctx, token))
+            hold = hold_frames(getattr(execution.action, 'params', {}))
+            ctx.schedule(ctx.frame + DETECT_FRAME + hold, lambda: contact(ctx, token))
         elif key == 'ring':
             timers['leap'] += 1
 
@@ -105,6 +132,7 @@ def battle_adapter():
         return C6_CHARGES if key == 'skill' and cons_of(ctx.member) >= 6 else 1
 
     return BattleAdapter(normal_count=4, resolve_action=resolve_action, adjust_timing=adjust_timing,
+                         action_params={'skill': SKILL_PARAMS},
                          uncounted_keys=frozenset({'ring'}), talent_categories={'ring': 'skill'},
                          prepare_inputs=prepare_inputs, sample_cast=sample_cast, resolved=resolved,
                          observe_hit=observe_hit, charges=charges)
