@@ -16238,6 +16238,267 @@
       "energy_frame": 36.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "eula.normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0,
+        "dash": 30.0,
+        "jump": 30.0,
+        "swap": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "icd_group": "eula.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.normal_attack_2": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "skill": 19.0,
+        "burst": 19.0,
+        "dash": 19.0,
+        "jump": 19.0,
+        "swap": 19.0
+      },
+      "hit_frames": [
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "icd_group": "eula.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.normal_attack_3": {
+      "duration_frames": 56.0,
+      "transition_frames": {
+        "skill": 42.0,
+        "burst": 42.0,
+        "dash": 42.0,
+        "jump": 42.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        25.0,
+        42.0
+      ],
+      "effect_frame": 0.0,
+      "icd_group": "eula.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.normal_attack_4": {
+      "duration_frames": 44.0,
+      "transition_frames": {
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "icd_group": "eula.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.normal_attack_5": {
+      "duration_frames": 105.0,
+      "transition_frames": {
+        "skill": 56.0,
+        "burst": 56.0,
+        "dash": 56.0,
+        "jump": 56.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        29.0,
+        56.0
+      ],
+      "effect_frame": 0.0,
+      "icd_group": "eula.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "eula.plunge_collision": {
+      "duration_frames": 31.0,
+      "transition_frames": {},
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.low_plunge": {
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "skill": 51.0,
+        "burst": 50.0,
+        "dash": 37.0,
+        "walk": 79.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.high_plunge": {
+      "duration_frames": 84.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "skill": 54.0,
+        "burst": 52.0,
+        "dash": 41.0,
+        "walk": 82.0,
+        "swap": 64.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.skill": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "burst": 31.0,
+        "dash": 29.0,
+        "jump": 30.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 240.0,
+      "cooldown_start_frame": 16.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.skill_hold": {
+      "duration_frames": 100.0,
+      "transition_frames": {
+        "normal": 77.0,
+        "burst": 77.0,
+        "dash": 75.0,
+        "jump": 75.0,
+        "walk": 75.0
+      },
+      "hit_frames": [
+        49.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 46.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.icewhirl_brand": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "eula.skill",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.shattered_lightfall_sword": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.burst": {
+      "duration_frames": 123.0,
+      "transition_frames": {
+        "normal": 120.0,
+        "dash": 122.0,
+        "jump": 121.0,
+        "walk": 117.0,
+        "swap": 120.0
+      },
+      "hit_frames": [
+        100.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 97.0,
+      "energy_cost": 80.0,
+      "energy_frame": 107.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "eula.lightfall_sword": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -16570,6 +16831,9 @@
     },
     "albedo": {
       "xingqiu": 9.0
+    },
+    "eula": {
+      "xingqiu": 22.0
     }
   }
 }
