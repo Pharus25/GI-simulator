@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1540,4 +1540,25 @@ def install():
         state_model='gi_simulator.skills.diluc.models:DilucState',
         skill_casts=('skill_2', 'skill_3'),
         battle_adapter_loader='gi_simulator.skills.diluc.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='thundersoother', identity=14002,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.thundersoother.mechanics:Thundersoother',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.thundersoother.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.thundersoother.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.thundersoother.definition:MECHANISMS',
+    ))
+    register_character(CharacterRegistration.for_character(
+        KEQING,
+        action_loader='gi_simulator.skills.keqing.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.keqing.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.keqing.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.keqing.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.keqing.definition:MECHANISMS',
+        constellation_id=4201,
+        energy_max=40,
+        state_model='gi_simulator.skills.keqing.models:KeqingState',
+        skill_casts=('skill_recast',),
+        battle_adapter_loader='gi_simulator.skills.keqing.battle:battle_adapter',
     ))
