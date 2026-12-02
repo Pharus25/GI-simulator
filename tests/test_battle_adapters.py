@@ -146,3 +146,35 @@ def test_adjust_timing_receives_next_category(monkeypatch):
         rotations=[Rotation(steps=[ActionCommand(action='normal'), ActionCommand(action='jump')])]))
     assert out.completed, out.error
     assert seen == [('normal_attack_1', 'jump'), ('jump', '')]
+
+
+def test_context_exposes_enemy_auras_and_frozen_until(monkeypatch):
+    import dataclasses
+    from gi_simulator.battle import context
+    observed = []
+    original = context.load_adapter
+
+    def wrap(registration):
+        adapter = original(registration)
+        prev_after = adapter.after_hit
+
+        def after_hit(ctx, execution):
+            observed.append((ctx.frame, ctx.enemy_auras, ctx.frozen_until))
+            if prev_after is not None:
+                prev_after(ctx, execution)
+        return dataclasses.replace(adapter, after_hit=after_hit)
+
+    monkeypatch.setattr(context, 'load_adapter', wrap)
+    steps = [
+        ActionCommand(action=Skill(name='hydro_hit', multiplier=10, element='hydro'),
+                      start_frame=0, timing=ActionTiming(duration_frames=0, hit_frames=[0])),
+        ActionCommand(action=Skill(name='cryo_hit', multiplier=10, element='cryo'),
+                      start_frame=10, timing=ActionTiming(duration_frames=0, hit_frames=[0])),
+        ActionCommand(action=Skill(name='check_hit', multiplier=10, element='none'),
+                      start_frame=20, timing=ActionTiming(duration_frames=0, hit_frames=[0])),
+    ]
+    out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
+    assert out.completed, out.error
+    assert observed[0] == (0, (), 0)
+    assert observed[1] == (10, ('hydro',), 0)
+    assert observed[2][0] == 20 and 'frozen' in observed[2][1] and observed[2][2] > 20

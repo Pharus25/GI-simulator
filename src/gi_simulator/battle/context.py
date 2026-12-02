@@ -55,6 +55,14 @@ class BattleContext:
         """Elements currently attached to the enemy (e.g. for absorption checks); read-only."""
         from copy import deepcopy
         return deepcopy(self.__battle.elements.values)
+    @property
+    def enemy_auras(self):
+        """Current enemy aura names including ``frozen``, ``quicken`` and ``burning``; read-only."""
+        return tuple(self.__battle.elements.aura_names())
+    @property
+    def frozen_until(self):
+        """Frame the enemy's current Frozen aura expires, or 0 when not Frozen."""
+        return self.__battle.elements.frozen_until
     def coordinated_delay(self, trigger):
         """Frames the active member's normal attack delays ``trigger``'s coordinated attack (gcsim start delay)."""
         from gi_simulator.extensions.registry import character_registration
