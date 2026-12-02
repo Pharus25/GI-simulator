@@ -1,6 +1,6 @@
 """Time a configured battle per log mode and list profiler hot spots.
 
-Usage: python scripts/benchmark_battle.py [--config examples/battle.run.json] [--runs 3] [--top 30]
+Usage: python scripts/benchmark_battle.py [--config configs/battle/run.json] [--runs 3] [--top 30]
 """
 import argparse
 import cProfile
@@ -41,7 +41,7 @@ def profile(callable_, top):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', default=str(ROOT / 'examples' / 'battle.run.json'))
+    parser.add_argument('--config', default=str(ROOT / 'configs' / 'battle' / 'run.json'))
     parser.add_argument('--runs', type=int, default=3)
     parser.add_argument('--top', type=int, default=30)
     args = parser.parse_args()

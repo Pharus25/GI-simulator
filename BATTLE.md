@@ -4,13 +4,13 @@
 
 ## 直接运行与配置文件
 
-在 IDE 中选择已安装项目依赖的 Python 3.12 或更高版本解释器，打开 `scripts/run_battle.py` 并点击运行。脚本根据自身位置定位仓库，自动读取 `examples/battle.run.json`，支持从任意工作目录启动。
+在 IDE 中选择已安装项目依赖的 Python 3.12 或更高版本解释器，打开 `scripts/run_battle.py` 并点击运行。脚本根据自身位置定位仓库，自动读取 `configs/battle/run.json`，支持从任意工作目录启动。
 
 | 文件 | 用户填写的内容 |
 | --- | --- |
-| `examples/battle.run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、文本文件 `text`、`seed`、`damage_mode`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
-| `examples/battle.team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
-| `examples/battle.json` | 角色动作顺序、重复次数和主动等待秒数 |
+| `configs/battle/run.json` | 队伍文件 `team`、手法文件 `sequence`、结果文件 `output`、文本文件 `text`、`seed`、`damage_mode`、`log_mode`、兼容开关 `detailed_log`、`validate_only` |
+| `configs/battle/team.json` | `party` 中的角色、命座、武器、圣遗物、`talents`，以及敌人、开场前台和初始状态 |
+| `configs/battle/sequence.json` | 角色动作顺序、重复次数和主动等待秒数 |
 
 运行配置里的相对路径以运行配置文件所在目录为基准。示例默认输出 `.cache/battle/result.json` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，所有输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
 
@@ -35,7 +35,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 只列经过类型、元素、反应范围和互斥筛选后实际进入公式的输入，不估算某个 Buff 单独增加的伤害。角色基础面板、武器基础属性和圣遗物主副词条不重复列为增益；装备被动和套装效果仍列出。敌方减抗、减防包含在本击记录中。附加基础伤害、天赋倍率和资源倍率标记为“本击修正”。命中后获得的增益仅影响下一次结算；感电/燃烧的进攻来源标记“锁定快照”，实际动态读取的抗性仍来自伤害发生时。
 
-多人反应只输出一次总伤害，随后按实际归属列出贡献者及各自 Buff；贡献金额合计等于该次总伤害。运行 `python -m examples.battle` 会按运行配置写出完整结果和攻击文本。
+多人反应只输出一次总伤害，随后按实际归属列出贡献者及各自 Buff；贡献金额合计等于该次总伤害。运行 `scripts/run_battle.py` 会按运行配置写出完整结果和攻击文本。
 
 ```text
 [0.000s / 0帧] 爱可菲 · demo.cryo · 第1段 · 冰伤 · 未暴击 · 伤害 187.276672
@@ -81,7 +81,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 动作帧、冷却、产球、后台周期和默认切人耗时由维护者在 `src/gi_simulator/data/battle_timings.json` 中管理。JSON 的 `actions` 按 `角色键.动作键` 保存时序，`periods` 保存后台效果的首次延迟和间隔，`default_swap_frames` 保存切人耗时，`fps` 固定为60。每条时序保留 `provisional` 暂定值标记。通用冲刺、跳跃不在帧表中，按角色体型（上游 `bodyType`，与 gcsim 目录一致）取 gcsim 的帧数（`internal/template/character/stam.go`）：冲刺少年/萝莉 21、成男 19、成女 22、少女 20 帧，冲刺接跳跃少女/萝莉 4、少年 2、其余 3 帧；跳跃少年/少女 31、成男 28、成女 32、萝莉 29 帧，紧接冲刺（全队上一个动作是冲刺，中间切人不算）时少年/少女 34、其余 37 帧（同 gcsim 的 `Player.LastAction`）。帧表中的 `角色键.dash` / `角色键.jump`（如 `skirk.dash`、`tartaglia.dash`）优先于体型帧数；`furina.skill_pneuma` 等提供其他专属时序。数据随 Python 包发布。`battle/timing.py` 统一负责按需加载、模型校验、缓存、选择时序和合并覆盖值；导入包时不读取帧表，首次实际使用时才加载。修改数据后建议重启模拟进程；开发和测试中也可调用 `load_battle_timings.cache_clear()`，让后续查询重新加载，但不会修改已构造的命令或已排定的事件。相关状态适配沿用角色机制。新手法文件只接受编排字段。示例两次普攻加冲刺的时长由实际动作衔接决定。
 
-`examples/battle.json` 使用下列队伍与两轮手法，`examples/battle.py` 通过 `run_battle_config()` 读取这三份配置并写入结果文件。命座统一在 `examples/battle.team.json` 的 `party[].constellation` 中配置，代码不再提供覆盖参数。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。圣遗物使用简洁手动格式：`main_stats` 指定沙杯冠主词条，`substats` 填写五件副词条合计，`sets` 指定套装。加载时自动补齐五星满级花、羽和其他主词条，不再保存 `roll_counts`。
+`configs/battle/sequence.json` 使用下列队伍与手法，`scripts/run_battle.py` 通过 `run_battle_config()` 读取这三份配置并写入结果文件。命座统一在 `configs/battle/team.json` 的 `party[].constellation` 中配置，代码不再提供覆盖参数。所有武器均为90级，天赋基础等级均为10，命座及队伍天赋加成由机制计算。圣遗物使用简洁手动格式：`main_stats` 指定沙杯冠主词条，`substats` 填写五件副词条合计，`sets` 指定套装。加载时自动补齐五星满级花、羽和其他主词条，不再保存 `roll_counts`。
 
 | 角色 | 等级／命座 | 武器 | 四件套 | 沙／杯／冠 | 副词条合计 |
 |---|---|---|---|---|---|
@@ -147,7 +147,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 ## 底层 Python 接口
 
-底层接口支持直接构造 `BattleRequest`，或通过 `BattleRequest.model_validate_json()` 加载完整战斗请求后传给 `simulate_battle()`。当前 `examples/battle.json` 使用简洁手法格式，由新配置入口加载。日常运行入口为 `scripts/run_battle.py`。
+底层接口支持直接构造 `BattleRequest`，或通过 `BattleRequest.model_validate_json()` 加载完整战斗请求后传给 `simulate_battle()`。当前 `configs/battle/sequence.json` 使用简洁手法格式，由新配置入口加载。日常运行入口为 `scripts/run_battle.py`。
 
 ```python
 from gi_simulator import (

@@ -9,7 +9,7 @@ from gi_simulator.battle.config import _compile, _read_run
 from gi_simulator.engine.reactions import expected_reaction_attribution
 
 A, B = 10000089, 10000112
-RUN = Path(__file__).resolve().parents[1] / 'examples' / 'battle.run.json'
+RUN = Path(__file__).resolve().parent / 'fixtures' / 'battle' / 'run.json'
 
 
 def ranked_request(crit_rate=.5):

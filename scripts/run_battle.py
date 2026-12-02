@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 from gi_simulator import run_battle_config
 
-CONFIG_PATH = ROOT / 'examples' / 'battle.run.json'
+CONFIG_PATH = ROOT / 'configs' / 'battle' / 'run.json'
 
 
 def main():
