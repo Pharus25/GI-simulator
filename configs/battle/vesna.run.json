@@ -1,0 +1,11 @@
+{
+  "team": "vesna.team.json",
+  "sequence": "vesna.sequence.json",
+  "output": "../../.cache/battle/vesna_result.json",
+  "text": "../../.cache/battle/vesna_attacks.txt",
+  "seed": 3,
+  "damage_mode": "expected",
+  "detailed_log": true,
+  "log_mode": "attacks",
+  "validate_only": false
+}
