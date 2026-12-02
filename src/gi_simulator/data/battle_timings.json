@@ -7209,6 +7209,33 @@
       "persist_hits": true,
       "provisional": false
     },
+    "xilonen.blessing_plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "xilonen.blessing_high_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "skill": 56.0,
+        "burst": 55.0,
+        "dash": 39.0,
+        "walk": 66.0,
+        "swap": 57.0
+      },
+      "hit_frames": [
+        50.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
     "xilonen.skill": {
       "duration_frames": 20.0,
       "transition_frames": {

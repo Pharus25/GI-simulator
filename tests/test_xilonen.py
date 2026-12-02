@@ -162,3 +162,24 @@ def test_battle_blessing_drains_and_cooldown_starts_at_exit():
     # 45 点夜魂值每 6 帧消耗 0.5 点，第 540 帧耗尽；战技冷却从结束时起算 7 秒。
     assert not out.completed and out.error == 'xilonen.skill cooldown: ready at frame 960'
     assert not out.final_state['characters'][str(ID)]['blessing']
+
+
+def test_battle_blessing_high_plunge():
+    # gcsim：夜魂加持中的高空下落为夜魂性质的岩元素伤害（命中第 50 帧，接普攻 55 帧），下坠期间伤害第 33 帧；
+    # 加持中不能低空下落。
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='plunge_collision'),
+                  ActionCommand(action='high_plunge'), ActionCommand(action='normal'), Wait(frames=60)])
+    assert out.completed, out.error
+    starts = {e.details['action']: e.frame for e in out.logs if e.kind == 'action_start' and e.actor == ID}
+    plunge = starts['high_plunge']
+    # 两次命中把夜魂值充到 90 点（突破一），清空后加持结束，之后是普通的第一段普攻。
+    assert starts['normal_attack_1'] == plunge + 55
+    hits = [(e.frame - plunge, e.details['element']) for e in out.logs if e.kind == 'damage' and e.actor == ID
+            and e.details.get('action') in ('plunge_collision', 'high_plunge')]
+    assert hits == [(33, 'geo'), (50, 'geo')]
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='low_plunge')])
+    assert not out.completed and 'low_plunge' in out.error
+    out = battle([ActionCommand(action='high_plunge'), Wait(frames=80)])
+    assert out.completed, out.error
+    hit, = [e for e in out.logs if e.kind == 'damage' and e.actor == ID]
+    assert hit.frame == 50 and hit.details['element'] == 'none'

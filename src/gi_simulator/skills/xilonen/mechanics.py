@@ -214,7 +214,10 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in BASIC_ATTACKS:
         damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
         if key in PLUNGES and state.blessing:
-            damages = [d.model_copy(update={'element': Element.GEO}) for d in damages]
+            # gcsim：夜魂加持中不能低空下落；高空下落与下坠期间伤害转为具有夜魂性质的岩元素伤害。
+            if key == 'low_plunge':
+                raise ValueError('Xilonen cannot low_plunge during Nightsoul\'s Blessing')
+            damages = [d.model_copy(update={'element': Element.GEO, 'nightsoul': True}) for d in damages]
         elif key.startswith('normal_attack_') and state.blessing:
             raise ValueError('Xilonen uses roller_attack_N during Nightsoul\'s Blessing')
         effects.damages = damages

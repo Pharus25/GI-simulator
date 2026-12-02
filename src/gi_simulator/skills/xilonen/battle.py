@@ -24,6 +24,16 @@ def resolve_action(state, key):
     return key
 
 
+BLESSING_TIMINGS = ('plunge_collision', 'high_plunge')
+
+
+def timing_key(state, key):
+    """夜魂加持中的高空下落使用 gcsim 的 skillHighPlungeFrames（命中帧不变，下坠期间伤害提前到第 33 帧）。"""
+    if state is not None and state.blessing and key in BLESSING_TIMINGS:
+        return f'blessing_{key}'
+    return key
+
+
 def adjust_timing(ctx, key, previous, timing, origins):
     """转化采样至少两枚时爆发只有一次伤害（「欢兴」）。"""
     if key == 'burst' and origins.get('hit_frames') == 'builtin' and samplers(ctx.world)[0] >= 2:
@@ -151,7 +161,7 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=4, resolve_action=resolve_action, adjust_timing=adjust_timing,
+    return BattleAdapter(normal_count=4, resolve_action=resolve_action, adjust_timing=adjust_timing, timing_key=timing_key,
                          state_event=state_event, configure_period=configure_period, resolved=resolved,
                          initialize=initialize, before_switch=before_switch, expire_state=expire_state,
                          cooldown_keys={'skill_exit': 'skill_exit'},
