@@ -316,3 +316,20 @@ def test_battle_a4_and_burst_expiry_and_c6():
           and e.details['after']['a4_seconds'] != e.details['before']['a4_seconds']]
     assert max(a4) == 14
     assert Counter(e.details['key'] for e in out.logs if e.kind == 'state_expire')['yelan.mastermind'] == 1
+
+
+def test_battle_skill_hold_delays_detonation():
+    # 长按（skill[hold=N]，至多 3 秒）：引爆、产球、冷却开始与衔接帧推迟 N 帧；gcsim 未实现，帧数据为暂定。
+    def run(action):
+        out = battle(0, [ActionCommand(action=action), Wait(frames=400)])
+        assert out.completed, out.error
+        hit = [e.frame for e in out.logs if e.kind == 'damage' and e.details.get('action') == 'skill']
+        cd = next(e for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill')
+        return hit, cd.details['ready_frame'], out.assumptions
+    hit, ready, assumptions = run('skill')
+    assert hit == [36] and ready == 33 + 600
+    hit, ready, assumptions = run('skill[hold=90]')
+    assert hit == [36 + 90] and ready == 33 + 90 + 600
+    assert any('yelan.skill: provisional timing' in a for a in assumptions)
+    hit, ready, _ = run('skill[hold=999]')
+    assert hit == [36 + 180]

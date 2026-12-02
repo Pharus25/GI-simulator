@@ -33,7 +33,37 @@ def resolve_action(state, key):
     return key
 
 
+SKILL_PARAMS = frozenset({'hold'})
+
+
+def hold_frames(params):
+    """长按战技持续的帧数（``skill[hold=N]``，负数按 0，至多上游的长按持续时间 3 秒）。"""
+    limit = round(DEFINITION.named_parameter('skill_hold_duration', 10) * 60)
+    return min(max(params.get('hold', 0), 0), limit)
+
+
+def _shift_hold(timing, origins, frames):
+    """长按：络命丝在快速移动结束时引爆，命中、产球、冷却开始（快速移动结束时起算）、时长与衔接帧整体推迟。
+    gcsim 未实现长按（只有 TODO），资料未查到长按的帧数据：按点按帧加长按帧数近似，并标为暂定。"""
+    for field in ('duration_frames', 'particle_frame'):
+        if origins.get(field) == 'builtin' and getattr(timing, field) is not None:
+            setattr(timing, field, getattr(timing, field) + frames)
+    if origins.get('hit_frames') == 'builtin':
+        timing.hit_frames = [f + frames for f in timing.hit_frames]
+    if timing.cooldown_start_frame is not None:
+        timing.cooldown_start_frame += frames
+    for transition, value in list(timing.transition_frames.items()):
+        if origins.get(f'transition_frames.{transition}') == 'builtin':
+            timing.transition_frames[transition] = value + frames
+    timing.provisional = True
+
+
 def adjust_timing(ctx, key, previous, timing, origins):
+    if key == 'skill':
+        hold = hold_frames(ctx.action_params)
+        if hold:
+            _shift_hold(timing, origins, hold)
+        return
     # 二命水箭与三支协同水箭同属一次动作，命中帧在前，且不受协同攻击的附着冷却影响。
     if key == 'exquisite_throw' and _cons(ctx) >= 2 and ctx.state.c2_ready:
         timing.hit_frames = [C2_ARROW_FRAME, *timing.hit_frames]
@@ -90,4 +120,4 @@ def battle_adapter():
     return BattleAdapter(normal_count=4, charges=charges, resolve_action=resolve_action,
                          adjust_timing=adjust_timing, prepare_inputs=prepare_inputs, observe_hit=observe_hit,
                          state_event=state_event, expire_state=expire_state,
-                         talent_categories={'aimed_shot': 'normal'})
+                         talent_categories={'aimed_shot': 'normal'}, action_params={'skill': SKILL_PARAMS})

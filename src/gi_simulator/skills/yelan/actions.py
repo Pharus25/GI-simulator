@@ -55,9 +55,10 @@ def cast_high_plunge(*, level: int = 10, level_mode: LevelMode = 'base') -> Skil
     return _action('high_plunge', level, level_mode)
 
 
-def cast_skill(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    """萦络纵命索（点按）：标记并引爆络命丝；四命提高全队生命值上限。"""
-    return _action('skill', level, level_mode)
+def cast_skill(*, level: int = 10, level_mode: LevelMode = 'base', hold: int = 0) -> SkillAction:
+    """萦络纵命索：标记并引爆络命丝；四命提高全队生命值上限。``hold`` 为长按帧数（按帧战斗中推迟引爆，伤害不变）。"""
+    action = _action('skill', level, level_mode)
+    return action.model_copy(update={'params': {'hold': hold}}) if hold else action
 
 
 def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
