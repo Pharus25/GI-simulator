@@ -385,11 +385,11 @@ class Battle:
         execution.finished=True
         self.log('action_resolved',execution.actor,action=getattr(execution.action,'key',execution.action.name if isinstance(execution.action,Skill) else ''))
 
-    def side_effects(self,owner,effects,name):
+    def side_effects(self,owner,effects,name,snapshot=None):
         """Settle a hit-free effect bundle (healing, energy, state) with ``owner`` as caster, like an action finish."""
         action=Skill(name=name,multiplier=0,element='none')
         execution=Execution(ActionCommand(actor=owner,action=action),action,owner,ActionTiming(),self.frame,self.path,
-                            background=True)
+                            background=True,snapshot=snapshot)
         execution.effects=effects
         self.finish(execution)
 

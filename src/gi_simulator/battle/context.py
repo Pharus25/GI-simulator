@@ -217,6 +217,7 @@ class BattleContext:
         execution.snapshot = capture_stat_snapshot(b.world, b.ids.index(execution.actor))
         b.log('stat_snapshot', execution.actor, action=getattr(execution.action, 'key', ''),
               buffs=[entry.buff.name for entry in execution.snapshot.buffs])
+        return execution.snapshot
 
     def state_event(self, event): self.__battle.timeline.state_event(event)
     @property
@@ -231,9 +232,9 @@ class BattleContext:
             normal.pop(self.owner, None)
         else:
             normal[self.owner] = (step, normal[self.owner][1])
-    def run_effects(self, effects, name):
-        """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster."""
-        self.__battle.side_effects(self.owner, effects, name)
+    def run_effects(self, effects, name, *, snapshot=None):
+        """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster (optionally snapshotted)."""
+        self.__battle.side_effects(self.owner, effects, name, snapshot=snapshot)
 
     def get_period(self, key): return self.__battle.periods.get(('periodic', self.owner, key))
     def cancel_period(self, key): self.__battle.version(('periodic', self.owner, key))

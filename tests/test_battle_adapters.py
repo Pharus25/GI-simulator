@@ -178,3 +178,37 @@ def test_context_exposes_enemy_auras_and_frozen_until(monkeypatch):
     assert observed[0] == (0, (), 0)
     assert observed[1] == (10, ('hydro',), 0)
     assert observed[2][0] == 20 and 'frozen' in observed[2][1] and observed[2][2] > 20
+
+
+def test_run_effects_honors_caster_snapshot(monkeypatch):
+    import dataclasses
+    from gi_simulator import Buff, Healing
+    from gi_simulator.battle import context
+    from gi_simulator.models.actions import ActionEffects, AppliedEffect, HealingEffect
+    original = context.load_adapter
+
+    def wrap(registration):
+        adapter = original(registration)
+        captured = {}
+
+        def sample_cast(ctx, execution):
+            if execution.action.key == 'normal_attack_1':
+                ctx.run_effects(ActionEffects(applied_effects=[AppliedEffect(
+                    effect_id='test.temp_atk', source_id=ctx.owner, target='member', target_index=0,
+                    buff=Buff(name='temp_atk', flat_attack=2000), duration=0.5)]), 'temp_atk')
+                captured['snap'] = ctx.freeze_stats(execution)
+                heal = HealingEffect(target='active', healing=Healing(name='snap_heal', multiplier=100))
+                ctx.schedule(100, lambda: ctx.run_effects(ActionEffects(healings=[heal]), 'snap', snapshot=captured['snap']))
+                ctx.schedule(100, lambda: ctx.run_effects(ActionEffects(healings=[heal]), 'live'))
+            if adapter.sample_cast is not None:
+                adapter.sample_cast(ctx, execution)
+        return dataclasses.replace(adapter, sample_cast=sample_cast)
+
+    monkeypatch.setattr(context, 'load_adapter', wrap)
+    out = simulate_battle(BattleRequest(
+        party=[dict(character='escoffier')],
+        rotations=[Rotation(steps=[ActionCommand(action='normal'), Wait(frames=120)])],
+    ))
+    assert out.completed, out.error
+    heals = [e.details['amount'] for e in out.logs if e.kind == 'healing' and e.frame == 100]
+    assert len(heals) == 2 and heals[0] > heals[1] + 1500
