@@ -15325,6 +15325,278 @@
       "provisional": false,
       "aura_units": 2.0,
       "icd_group": "qiqi.burst"
+    },
+    "venti.normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "charged": 30.0,
+        "skill": 27.0,
+        "burst": 27.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        27.0,
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.normal_attack_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 38.0,
+        "charged": 38.0,
+        "skill": 19.0,
+        "burst": 19.0,
+        "dash": 19.0,
+        "jump": 19.0,
+        "swap": 19.0
+      },
+      "hit_frames": [
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.normal_attack_3": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 33.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.normal_attack_4": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 31.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        25.0,
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.normal_attack_5": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 22.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.normal_attack_6": {
+      "duration_frames": 98.0,
+      "transition_frames": {
+        "normal": 98.0,
+        "charged": 98.0,
+        "skill": 49.0,
+        "burst": 49.0,
+        "dash": 49.0,
+        "jump": 49.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        59.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.aimed_shot": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "venti.aim",
+      "icd_frames": 60.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.charged_attack": {
+      "duration_frames": 94.0,
+      "transition_frames": {
+        "dash": 86.0,
+        "jump": 86.0
+      },
+      "hit_frames": [
+        96.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "venti.aim",
+      "icd_frames": 60.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.plunge_collision": {
+      "duration_frames": 52.0,
+      "hit_frames": [
+        52.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "venti.low_plunge": {
+      "duration_frames": 58.0,
+      "hit_frames": [
+        58.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "venti.high_plunge": {
+      "duration_frames": 58.0,
+      "hit_frames": [
+        58.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.skill": {
+      "duration_frames": 98.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 22.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 98.0
+      },
+      "hit_frames": [
+        51.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 360.0,
+      "cooldown_start_frame": 21.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.skill_hold": {
+      "duration_frames": 289.0,
+      "transition_frames": {
+        "plunge": 116.0
+      },
+      "hit_frames": [
+        74.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 34.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.burst": {
+      "duration_frames": 95.0,
+      "transition_frames": {
+        "normal": 95.0,
+        "charged": 95.0,
+        "skill": 95.0,
+        "dash": 95.0,
+        "jump": 94.0,
+        "swap": 93.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 81.0,
+      "energy_cost": 60.0,
+      "energy_frame": 84.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.burst_dot": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "venti.burst_anemo",
+      "icd_frames": 60.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "venti.burst_absorb": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "venti.burst_absorb",
+      "icd_frames": 60.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {
@@ -15651,6 +15923,9 @@
     },
     "qiqi": {
       "xingqiu": 7.0
+    },
+    "venti": {
+      "xingqiu": 9.0
     }
   }
 }
