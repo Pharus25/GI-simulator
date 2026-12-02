@@ -44,6 +44,9 @@ class CharacterRegistration:
     # Action keys, besides 'skill' / 'skill_hold', that cast the Elemental Skill (for example a recast form
     # such as Vesna's Windborne Sword). Equipment reads them through equipment.common.cast_kind.
     skill_casts: tuple[str, ...] = ()
+    # The character implements its "Revelation" variant (gcsim ``revelation``); members opt in with
+    # ``PartyMember.revelation``. Mechanics read the flag from the party member, never from a global.
+    revelation: bool = False
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):

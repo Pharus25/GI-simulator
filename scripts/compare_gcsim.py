@@ -8,7 +8,7 @@ gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 
 运行目录保存在 .cache/gcsim/ 下，可用 gcsim -c config.txt -sample sample.json 查看逐帧日志。
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
-                 "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45}],
+                 "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45, "revelation": true}],
        "rotation": [[actor, action, ...], ["wait", frames], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
@@ -90,7 +90,9 @@ def ours(spec, work):
                       'artifacts': {'mode': 'manual', 'main_stats': m['main'], 'substats': m.get('subs', {}),
                                     'sets': m.get('sets', {})},
                       'weapon': {'key': m['weapon'][0], 'level': 90, 'ascension': 6, 'refinement': m['weapon'][1]},
-                      'talents': {'normal': n, 'skill': s, 'burst': b}})
+                      'talents': {'normal': n, 'skill': s, 'burst': b},
+                      # 启示版（gcsim 默认 revelation=1；原版对照在 gcsim_char 写 +params=[revelation=0]）。
+                      'revelation': m.get('revelation', False)})
     team = {'party': party, **spec.get('team', {})}
     steps = []
     for step in spec['rotation']:

@@ -15597,6 +15597,27 @@
       "icd_hits": 3,
       "persist_hits": true,
       "provisional": false
+    },
+    "yaemiko.a1_strike": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 0.0
+    },
+    "yaemiko.a1_stellar": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
     }
   },
   "periods": {

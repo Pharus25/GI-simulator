@@ -198,12 +198,16 @@ register_character(CharacterRegistration.for_character(
     event_models=('gi_simulator.skills.newrole.models:NewRoleEvent',),
     # 可选：爆发不消耗元素能量时设为 'none'（如丝柯克的蛇之狡谋），energy_max 须为 0 或 None
     energy_resource='energy',
+    # 可选：已实现上游数据未收录的「启示」变体时设为 True，成员才能写 "revelation": true
+    revelation=False,
 ))
 ```
 
 `energy_max` 按真实能量机制填写；`0` 与 `None` 不等价。若适配器也设置能量上限，核对两处语义一致。注册键和同类 ID 不能重复。
 
 `energy_resource='none'` 表示角色没有元素能量：`equipment.common.current_energy()` 对其恒返回 0，传入非零能量会报错。依赖能量的装备（如苍耀、深廊终曲）读这个声明，不再按角色 ID 判断。
+
+`revelation=True` 表示角色实现了 gcsim 的「启示」（星超导加强）变体：`PartyMember.revelation` 默认 `False`（按本地数据的原版技能），设为 `True` 时成员校验要求角色已注册该变体，机制内用 `member.revelation` 分支（参考八重神子）。变体数值本地数据没有，按 gcsim 写在 `definition.py` 并注释。
 
 `event_models` 用于角色专属的外部事件（如沃雅妮莎的 `VortexEvent`、`StellarDamageEvent`）。每个模型继承 `StrictModel`，并声明 `kind: Literal[...]`；通用的 `CombatEvent` 按 `kind` 在核心事件与所有已注册模型中查找，`kind` 全局不能重复。模型留在角色自己的 `models.py`，不要加进 `models/events.py`。
 

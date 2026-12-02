@@ -1,0 +1,25 @@
+{
+ "name": "yae revelation stellar-conduct team (yaemiko / odette / sandrone / citlali)",
+ "party": [
+  {"key": "yaemiko", "cons": 0, "weapon": ["kagurasverity", 1], "sets": {"goldentroupe": 4}, "revelation": true,
+   "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 30, "crit_damage": 40, "elemental_mastery": 40}},
+  {"key": "odette", "cons": 0, "weapon": ["beyondthechrysalis", 1], "sets": {"disenchantmentindeepshadow": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 10}},
+  {"key": "sandrone", "cons": 0, "weapon": ["ateaspoonoftranscendence", 1], "sets": {"celestialgift": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}},
+  {"key": "citlali", "cons": 0, "weapon": ["thrillingtalesofdragonslayers", 5], "sets": {"tenacityofthemillelith": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+   "subs": {"elemental_mastery": 80, "energy_recharge": 30}}
+ ],
+ "rotation": [
+  ["yaemiko", "skill", "skill", "skill"],
+  ["citlali", "skill", "burst"],
+  ["odette", "skill", "burst", "skill"],
+  ["sandrone", "skill", "charged_attack", "burst"],
+  ["yaemiko", "burst", "skill", "normal", "normal", "normal", "normal", "normal", "normal"],
+  ["wait", 300]
+ ]
+}

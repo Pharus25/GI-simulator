@@ -57,8 +57,11 @@ def state_event(effects, key, operation, duration=None):
                                            duration=duration))
 
 
-def mastery(request):
+def mastery(request, live=False):
+    """万叶的元素精通；``live`` 时忽略锁定的面板（突破四在扩散时实时读取，gcsim NonExtraStat）。"""
     index, _ = owner(request)
+    if live:
+        request = request.model_copy(update={'stat_snapshot': None})
     return resolve_member_stats(request, index)['elemental_mastery']
 
 
@@ -115,7 +118,7 @@ def on_swirl(request, event, effects):
         record_rule('a4_bonus', False, '未解锁突破四天赋')
         return
     elements = [e.name.lower() for e in event.elements if e.name.lower() in ABSORB_ELEMENTS]
-    em = mastery(request)
+    em = mastery(request, live=True)
     for element in elements:
         percent = A4_BONUS_PER_EM * em
         record_rule('a4_bonus', True, '扩散使全队对应元素伤害加成提高', element=element, bonus=percent)

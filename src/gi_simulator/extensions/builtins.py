@@ -1285,7 +1285,9 @@ def install():
         constellation_id=5801,
         energy_max=90,
         state_model='gi_simulator.skills.yaemiko.models:YaeMikoState',
+        input_model='gi_simulator.skills.yaemiko.models:YaeMikoInputs',
         battle_adapter_loader='gi_simulator.skills.yaemiko.battle:battle_adapter',
+        revelation=True,
     ))
     register_character(CharacterRegistration.for_character(
         CHASCA,

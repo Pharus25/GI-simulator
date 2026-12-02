@@ -94,19 +94,31 @@ class Talents(StrictModel):
 
 class PartyMember(StrictModel):
     """``talents`` 给出时，按基础等级（``level_mode='base'``）结算的招式一律按伤害所属天赋取等级，
-    不再看动作自带的 ``level``：普攻键位打出的战技倍率（如七相一闪、鲨鲨撕咬）与后台追加动作都依此取等级。"""
+    不再看动作自带的 ``level``：普攻键位打出的战技倍率（如七相一闪、鲨鲨撕咬）与后台追加动作都依此取等级。
+
+    ``revelation``：使用该角色的「启示」强化版技能（gcsim ``revelation=1``，如八重神子、七七、莱欧斯利的星超导强化）；
+    只有注册时声明 ``revelation=True`` 的角色可以开启，默认使用本地数据对应的原版技能。"""
     constellation: ConstellationLevel | None = None
     character: Character
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     talents: Talents | None = None
+    revelation: bool = False
 
     @model_validator(mode='after')
     def check_equipment(self):
         constellation_level(self.character, self.constellation)
         validate_artifact_target(self.character, self.artifacts)
         validate_weapon_target(self.character, self.weapon)
+        if self.revelation:
+            from gi_simulator.extensions.registry import character_registration
+            try:
+                supported = character_registration(self.character.id).revelation
+            except ValueError:
+                supported = False
+            if not supported:
+                raise ValueError(f'Character {self.character.id} has no implemented Revelation variant')
         return self
 
 

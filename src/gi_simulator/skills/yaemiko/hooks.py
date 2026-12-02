@@ -18,6 +18,11 @@ def after_hit(request, resolution, context, effects, health_events):
     return mechanics.after_hit(request, resolution, context, effects, health_events)
 
 
+def on_event(request, event, effects):
+    return mechanics.on_event(request, event, effects)
+
+
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
-    return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, after_hit=after_hit)
+    return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, after_hit=after_hit,
+                          on_event=on_event, on_reaction_damage=mechanics.on_reaction_damage)
