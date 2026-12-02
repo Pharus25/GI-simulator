@@ -3,10 +3,7 @@ from gi_simulator.data.upstream import read_json, validate_character_names, vali
 from .definition import (DEFINITION, TALENT_NAMES, CONSTELLATION_NAMES, TERMS,
                          HERALD_DURATION, SKILL_COOLDOWN, TALISMAN_DURATION, BURST_COOLDOWN, ENERGY_MAX,
                          A1_INCOMING_HEALING, A1_DURATION, A4_CHANCE, A4_DURATION, A4_COOLDOWN,
-                         C1_ENERGY, C2_BONUS)
-
-# 7.2 启示变体新增的倍率表列（本地中文描述仍为原版技能）：战技协同攻击伤害/冷却/缩短后冷却、爆发星超导伤害。
-_UNUSED_REVELATION_PARAMS = {'combat2': ('param9', 'param10', 'param11'), 'combat3': ('param7',)}
+                         C1_ENERGY, C2_BONUS, COORDINATED_INTERVAL, REVELATION_SKILL_COOLDOWN)
 
 
 def _constant(values, name, expected):
@@ -25,12 +22,12 @@ def _mentions(record, part, phrases):
 def validate_data(directory) -> None:
     DEFINITION.validate_components(directory)
     values = read_json('stats/talents.json', directory)['qiqi']
-    validate_skill_arrays({
-        f'{c}.{k}': v for c in ('combat1', 'combat2', 'combat3')
-        for k, v in values[c].items() if k not in _UNUSED_REVELATION_PARAMS.get(c, ())
-    })
+    validate_skill_arrays({f'{c}.{k}': v for c in ('combat1', 'combat2', 'combat3') for k, v in values[c].items()})
     _constant(values['combat2']['param6'], 'skill duration', HERALD_DURATION)
     _constant(values['combat2']['param7'], 'skill cooldown', SKILL_COOLDOWN)
+    # 启示版数值表列（本地中文描述仍为原版技能）：协同攻击间隔与缩短后的战技冷却。
+    _constant(values['combat2']['param10'], 'coordinated attack interval', COORDINATED_INTERVAL)
+    _constant(values['combat2']['param11'], 'revelation skill cooldown', REVELATION_SKILL_COOLDOWN)
     _constant(values['combat3']['param4'], 'burst duration', TALISMAN_DURATION)
     _constant(values['combat3']['param5'], 'burst cooldown', BURST_COOLDOWN)
     _constant(values['combat3']['param6'], 'burst energy', ENERGY_MAX)

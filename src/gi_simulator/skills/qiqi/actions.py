@@ -38,6 +38,11 @@ def herald_tick(level: int, mode: str = 'base') -> SkillAction:
     return DEFINITION.action('herald_tick', level, mode)
 
 
+def coordinated(level: int, mode: str = 'base') -> SkillAction:
+    """启示版寒病鬼差协同攻击（需要成员开启 ``revelation``）。"""
+    return DEFINITION.action('coordinated', level, mode)
+
+
 def herald_heal(level: int, mode: str = 'base') -> SkillAction:
     return DEFINITION.action('herald_heal', level, mode)
 

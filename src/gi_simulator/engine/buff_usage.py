@@ -29,7 +29,7 @@ def modifier_usages(modifiers, reaction, origin, element, recipient, totals, *, 
     """Use the formula's resolved selectors/overrides, without re-running any hook."""
     matching = [m for m in modifiers if m.matches(reaction, origin, element)]
     allowed = set(fields) if fields is not None else {
-        'damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'crit_rate',
+        'damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'flat_damage', 'crit_rate',
         'crit_damage', 'elevation', 'allow_crit', 'fixed_crit_rate', 'fixed_crit_damage'}
     fixed_winner = next((i for i, m in enumerate(matching)
                         if m.fixed_crit_damage is not None
@@ -37,7 +37,7 @@ def modifier_usages(modifiers, reaction, origin, element, recipient, totals, *, 
     result = []
     for index, modifier in enumerate(matching):
         values = {}
-        for name in ('damage_bonus', 'base_damage_bonus', 'additive_base_damage',
+        for name in ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'flat_damage',
                      'crit_rate', 'crit_damage', 'elevation', 'allow_crit',
                      'fixed_crit_rate', 'fixed_crit_damage'):
             value = getattr(modifier, name)
@@ -64,7 +64,7 @@ def reaction_usages(contributor, request, totals, *, can_crit):
     if can_crit and totals['fixed_crit_damage'] is None:
         fields.update(CRIT_DAMAGE_FIELDS)
     usages = select_usages(contributor.buff_usages, fields)
-    modifier_fields = {'damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'elevation'}
+    modifier_fields = {'damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'flat_damage', 'elevation'}
     if can_crit:
         modifier_fields.update({'crit_rate', 'crit_damage', 'allow_crit', 'fixed_crit_rate', 'fixed_crit_damage'})
     return usages + modifier_usages(contributor.modifiers, request.reaction, request.origin,

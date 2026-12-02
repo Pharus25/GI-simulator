@@ -117,7 +117,8 @@ def crystallize_shield(level, mastery):
 
 
 def modifier_totals(modifiers, reaction, origin, element):
-    names = ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'crit_rate', 'crit_damage', 'elevation')
+    names = ('damage_bonus', 'base_damage_bonus', 'additive_base_damage', 'flat_damage', 'crit_rate', 'crit_damage',
+             'elevation')
     matching = [m for m in modifiers if m.matches(reaction, origin, element)]
     fixed_rates = [m.fixed_crit_rate for m in matching if m.fixed_crit_rate is not None]
     fixed_damage = [m.fixed_crit_damage for m in matching if m.fixed_crit_damage is not None]
@@ -157,6 +158,7 @@ def calculate_reaction_damage(request):
                * max(0, 1 + mastery + mods['damage_bonus']) + mods['additive_base_damage'])
         if outside:
             raw *= coefficient
+        raw += mods['flat_damage']
         res = resistance_multiplier(c.resistance)
         noncrit = raw * max(0, 1 + mods['elevation']) * res * request.amplifying_multiplier * c.amplifying_multiplier
         can_crit = special or mods['allow_crit']

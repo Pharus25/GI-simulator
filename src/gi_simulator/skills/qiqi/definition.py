@@ -21,6 +21,10 @@ DEFINITION = CharacterDefinition.for_character(QIQI, {
     'skill': DamageComponent('combat2', 'param8', 'cryo', 'attack', 'skill'),
     'herald_tick': DamageComponent('combat2', 'param5', 'cryo', 'attack', 'skill'),
     'burst': DamageComponent('combat3', 'param3', 'cryo', 'attack', 'burst'),
+    # 启示版（gcsim revelation=1；本地数值表已有这些列，中文描述仍为原版）：寒病鬼差协同攻击、爆发星超导伤害（直接，
+    # gcsim AttackTagDirectStellarConduct，不属于爆发伤害）。
+    'coordinated': DamageComponent('combat2', 'param9', 'cryo', 'attack', 'skill', name='寒病鬼差·协同攻击'),
+    'burst_stellar': DamageComponent('combat3', 'param7', 'cryo', 'attack', None, name='仙法·救苦度厄·星超导伤害'),
 }, talent_upgrades={'combat3': 3, 'combat2': 5}, extra_parameters={
     'charged_stamina': ('combat1', 'param7'),
     'skill_hit_heal_percent': ('combat2', 'param1'),
@@ -29,6 +33,8 @@ DEFINITION = CharacterDefinition.for_character(QIQI, {
     'skill_cont_heal_flat': ('combat2', 'param4'),
     'skill_duration': ('combat2', 'param6'),
     'skill_cooldown': ('combat2', 'param7'),
+    'coordinated_interval': ('combat2', 'param10'),
+    'revelation_skill_cooldown': ('combat2', 'param11'),
     'burst_heal_percent': ('combat3', 'param1'),
     'burst_heal_flat': ('combat3', 'param2'),
     'burst_duration': ('combat3', 'param4'),
@@ -65,6 +71,36 @@ A4_DURATION = 6
 A4_COOLDOWN = 30
 C1_ENERGY = 2
 C2_BONUS = 15
+
+# 「启示」版（gcsim ``revelation=1``）：成员以 ``PartyMember.revelation`` 开启，默认按本地描述的原版。协同攻击倍率、
+# 协同间隔与缩短后的冷却取本地数值表（combat2 param9/10/11、combat3 param7），其余数值与时序取自 gcsim：
+# 战技冷却 15 秒；寒病鬼差存在时当前场上角色的攻击命中后 1 帧协同攻击（每名角色 2.2 秒一次，gcsim 状态到期当帧仍有效，
+# 即 133 帧），与寒病鬼差共用附着冷却；寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次，361 帧）；
+# 辉映·星耀：寒病鬼差存在且七七处于辉映·星超导时全队超导与星超导伤害 +50%（反应加成），处于辉映·星扩散时
+# 全队冰扩散与星扩散伤害 +50%；施放爆发时处于辉映·星超导则同帧追加星超导伤害（直接）；
+# 突破四处于辉映时必定触发、冷却 15 秒；一命处于辉映时寒病鬼差周期伤害与协同攻击命中回 6 点能量（6 秒一次）；
+# 二命处于辉映时攻击力 +50%；四命度厄真符治疗时另为生命值百分比最低的角色恢复攻击力 180% 的生命值；
+# 六命施放爆发后 12 秒内 4 层，七七以外的当前场上角色造成星超导 / 星扩散伤害（直接）时消耗 1 层，
+# 伤害增加七七攻击力的 600%（gcsim FlatDmg，在星超导倍率之后加算）。
+REVELATION_NAME = '启示'
+RADIANCE_NAME = '辉映·星耀'
+REVELATION_SKILL_COOLDOWN = 15
+COORDINATED_INTERVAL = 2.2
+COORDINATED_DELAY = 1
+COORDINATED_GATE_FRAMES = 133
+PARTICLE_COUNT = 2
+PARTICLE_GATE_FRAMES = 361
+RADIANCE_REACTION_BONUS = 50
+A4_REV_CHANCE = 1.0
+A4_REV_ICD_FRAMES = 900
+C1_REV_ENERGY = 6
+C1_REV_GATE_FRAMES = 361
+C2_REV_ATTACK = 50
+C4_REV_HEAL_ATTACK = 180
+C6_REV_STACKS = 4
+C6_REV_DURATION = 12
+C6_REV_FRAMES = 721
+C6_REV_FLAT_ATTACK = 600
 
 # 按帧战斗（gcsim，标准非启示版 revelation=0）：
 # 寒病鬼差第 0 帧激活并持续 901 帧（15s+1f），第 3 帧进 30 秒冷却，第 32 帧锁定面板并造成初始伤害与首跳持续治疗；
@@ -111,11 +147,47 @@ MECHANISMS = (
      'effect': '为敌人施加持续 6 秒的度厄真符（不覆盖剩余时间不少于 6 秒的度厄真符）',
      'implementation': 'gi_simulator.skills.qiqi.mechanics:after_hit'},
     {'id': 'character:qiqi.c1', 'name': C1_NAME, 'phase': 'after_hit',
-     'condition': '一命，寒病鬼差周期伤害命中被度厄真符标记的敌人',
+     'condition': '一命，寒病鬼差周期伤害（启示版另含协同攻击）命中被度厄真符标记的敌人',
      'effect': '为七七恢复 2 点元素能量',
      'implementation': 'gi_simulator.skills.qiqi.mechanics:after_hit'},
     {'id': 'character:qiqi.c2', 'name': C2_NAME, 'phase': 'before_hit', 'snapshot': 'live',
      'condition': '二命，七七的普通攻击或重击命中受冰元素或冻结影响的敌人',
      'effect': '造成的伤害提升 15%（命中时判定）',
+     'implementation': 'gi_simulator.skills.qiqi.mechanics:before_hit'},
+    {'id': 'character:qiqi.revelation_skill', 'name': f'{SKILL_NAME}·{REVELATION_NAME}', 'phase': 'battle adapter',
+     'condition': '启示版（revelation），施放元素战技',
+     'effect': '冷却缩短为 15 秒；寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次）',
+     'implementation': 'gi_simulator.skills.qiqi.battle:battle_adapter'},
+    {'id': 'character:qiqi.coordinated', 'name': f'{HERALD_NAME}·协同攻击', 'phase': 'battle adapter',
+     'condition': '启示版，寒病鬼差存在期间当前场上角色的攻击命中敌人（每名角色 2.2 秒一次）',
+     'effect': '1 帧后造成一次寒病鬼差冰元素伤害（与寒病鬼差共用附着冷却）',
+     'implementation': 'gi_simulator.skills.qiqi.battle:battle_adapter'},
+    {'id': 'character:qiqi.radiance', 'name': RADIANCE_NAME, 'phase': 'buffs', 'snapshot': 'live',
+     'condition': '启示版，寒病鬼差存在且七七处于辉映·星超导 / 辉映·星扩散',
+     'effect': '全队超导与星超导伤害 / 冰扩散与星扩散伤害提升 50%',
+     'implementation': 'gi_simulator.skills.qiqi.mechanics:collect_buffs'},
+    {'id': 'character:qiqi.burst_stellar', 'name': f'{BURST_NAME}·星超导', 'phase': 'action',
+     'condition': '启示版，施放元素爆发时处于辉映·星超导',
+     'effect': '与爆发伤害同帧追加一次冰元素星超导伤害（直接）',
+     'implementation': 'gi_simulator.skills.qiqi.mechanics:build_effects'},
+    {'id': 'character:qiqi.a4_revelation', 'name': f'{A4_NAME}·{REVELATION_NAME}', 'phase': 'battle adapter',
+     'condition': '启示版、突破四，命中时处于辉映',
+     'effect': '必定施加度厄真符，冷却缩短为 15 秒',
+     'implementation': 'gi_simulator.skills.qiqi.battle:battle_adapter'},
+    {'id': 'character:qiqi.c1_revelation', 'name': f'{C1_NAME}·{REVELATION_NAME}', 'phase': 'battle adapter',
+     'condition': '启示版、一命，处于辉映时寒病鬼差周期伤害或协同攻击命中敌人（6 秒一次）',
+     'effect': '为七七恢复 6 点元素能量',
+     'implementation': 'gi_simulator.skills.qiqi.battle:battle_adapter'},
+    {'id': 'character:qiqi.c2_revelation', 'name': f'{C2_NAME}·{REVELATION_NAME}', 'phase': 'buffs',
+     'condition': '启示版、二命，七七处于辉映',
+     'effect': '七七攻击力提升 50%',
+     'implementation': 'gi_simulator.skills.qiqi.mechanics:collect_buffs'},
+    {'id': 'character:qiqi.c4_revelation', 'name': f'{C4_NAME}·{REVELATION_NAME}', 'phase': 'battle adapter',
+     'condition': '启示版、四命，度厄真符的治疗触发',
+     'effect': '另为生命值百分比最低的角色恢复七七攻击力 180% 的生命值',
+     'implementation': 'gi_simulator.skills.qiqi.mechanics:c4_heal_effect'},
+    {'id': 'character:qiqi.c6_revelation', 'name': f'{C6_NAME}·{REVELATION_NAME}', 'phase': 'before_hit',
+     'condition': '启示版、六命，施放爆发后 12 秒内（4 层），七七以外的当前场上角色造成星超导 / 星扩散伤害（直接）',
+     'effect': '消耗 1 层，本次伤害增加七七攻击力的 600%',
      'implementation': 'gi_simulator.skills.qiqi.mechanics:before_hit'},
 )

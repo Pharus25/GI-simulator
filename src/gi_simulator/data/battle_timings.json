@@ -15304,6 +15304,17 @@
       "aura_units": 1.0,
       "icd_group": "qiqi.skill"
     },
+    "qiqi.coordinated": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_group": "qiqi.skill"
+    },
     "qiqi.burst": {
       "duration_frames": 115.0,
       "transition_frames": {

@@ -24,6 +24,8 @@ class ReactionModifier(StrictModel):
     damage_bonus: Finite = 0
     base_damage_bonus: Finite = 0
     additive_base_damage: Nonnegative = 0
+    # 最后加算的固定伤害（gcsim FlatDmg）：在擢升、抗性之前，但在星反应倍率之后加算，不随反应倍率放大。
+    flat_damage: Nonnegative = 0
     crit_rate: Finite = 0
     crit_damage: Finite = 0
     elevation: Finite = 0

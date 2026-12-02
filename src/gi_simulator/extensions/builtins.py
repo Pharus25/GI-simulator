@@ -1599,8 +1599,10 @@ def install():
         constellation_id=3501,
         energy_max=80,
         state_model='gi_simulator.skills.qiqi.models:QiqiState',
+        input_model='gi_simulator.skills.qiqi.models:QiqiInputs',
         hit_input_model='gi_simulator.skills.qiqi.models:QiqiHitInputs',
         battle_adapter_loader='gi_simulator.skills.qiqi.battle:battle_adapter',
+        revelation=True,
     ))
     register_character(CharacterRegistration.for_character(
         VENTI,

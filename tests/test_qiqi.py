@@ -244,3 +244,95 @@ def test_battle_plunge_collision_param():
     assert out.completed, out.error
     hits = [(e.frame, e.details.get('action')) for e in out.logs if e.kind == 'damage']
     assert hits == [(40, 'low_plunge'), (46, 'low_plunge')]
+
+
+# ---- 启示版（revelation） -------------------------------------------------------------------
+
+def _rev_member(constellation=0):
+    return PartyMember(character=load_character('qiqi'), constellation=constellation, revelation=True)
+
+
+def test_revelation_registration_and_explicit_burst_stellar():
+    assert character_registration('qiqi').revelation
+    state = QiqiState(radiance='stellar_conduct')
+    res = calculate_action(_request(burst(10), party=[_rev_member()], state=state))
+    assert len(res.damages) == 2
+    stellar = res.damages[1]
+    assert stellar.breakdown.reaction.value == 'stellar_conduct'
+    # 非辉映或原版：只有爆发伤害。
+    assert len(calculate_action(_request(burst(10), party=[_rev_member()], state=QiqiState())).damages) == 1
+    assert len(calculate_action(_request(burst(10), state=QiqiState(radiance='stellar_conduct'))).damages) == 1
+    # 星超导伤害倍率取本地数值表 combat3 param7（三命 +3 级）。
+    assert DEFINITION.damage('burst_stellar', 10, 'final').multiplier == pytest.approx(5.352005)
+    assert DEFINITION.damage('burst_stellar', 10, 'final').damage_type is None
+
+
+def test_revelation_buffs_follow_radiance():
+    from gi_simulator.skills.qiqi.mechanics import collect_buffs
+    teammate = PartyMember(character=load_character('alyosha'))
+    req = _request(skill(10), party=[_rev_member(2), teammate],
+                   state=QiqiState(herald_active=True, radiance='stellar_conduct'))
+    own = {b.name: b for b in collect_buffs(req, 0)}
+    [modifier] = own['辉映·星耀'].reaction_modifiers
+    assert {r.value for r in modifier.reactions} == {'superconduct', 'stellar_conduct'}
+    assert modifier.damage_bonus == pytest.approx(.5)
+    assert own['冰寒蚀骨·启示'].attack_percent == pytest.approx(.5)
+    mate = {b.name for b in collect_buffs(req, 1)}
+    assert mate == {'辉映·星耀'}
+    # 辉映·星扩散：冰扩散与星扩散。
+    req.character_states[CHARACTER_ID].radiance = 'stellar_swirl'
+    swirl = next(b for b in collect_buffs(req, 1) if b.name == '辉映·星耀').reaction_modifiers
+    assert sorted(r.value for m in swirl for r in m.reactions) == ['stellar_swirl', 'swirl']
+    # 寒病鬼差不存在时没有反应增伤，二命攻击力仍在；不处于辉映或原版时没有任何加成。
+    req.character_states[CHARACTER_ID].herald_active = False
+    assert {b.name for b in collect_buffs(req, 0)} == {'冰寒蚀骨·启示'}
+    req.character_states[CHARACTER_ID].radiance = 'none'
+    assert not collect_buffs(req, 0)
+    plain = _request(skill(10), constellation=2, state=QiqiState(herald_active=True, radiance='stellar_conduct'))
+    assert not collect_buffs(plain, 0)
+
+
+def test_revelation_c6_flat_damage_on_teammate_direct_stellar():
+    teammate = PartyMember(character=load_character('alyosha'))
+    stellar = Skill(name='星超导', multiplier=100, element='electro', reaction_damage='stellar_conduct')
+
+    def hit(stacks):
+        req = _request(stellar, party=[_rev_member(6), teammate], caster_index=1, active_index=1,
+                       state=QiqiState(c6_stacks=stacks))
+        return calculate_action(req)
+    with_stack, without = hit(2), hit(0)
+    assert with_stack.character_states[CHARACTER_ID].c6_stacks == 1
+    assert with_stack.damages[0].expected > without.damages[0].expected
+    # 爆发给予 4 层并刷新 12 秒。
+    res = calculate_action(_request(burst(10), party=[_rev_member(6)], state=QiqiState()))
+    assert res.character_states[CHARACTER_ID].c6_stacks == 4
+    assert any(e.key == 'qiqi.c6' and e.duration == 12 for e in res.state_events)
+
+
+def _rev_battle(steps, cons=0):
+    party = [_rev_member(cons), PartyMember(character=load_character('fischl'))]
+    out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], damage_mode='expected',
+                                        log_mode='full', seed=1, equipment_states={'qiqi': {'energy': 80}}))
+    assert out.completed, out.error
+    return out
+
+
+def test_revelation_battle_cooldown_coordinated_and_particles():
+    out = _rev_battle([ActionCommand(action='skill'), Swap(actor='fischl'),
+                       *[ActionCommand(action='normal') for _ in range(8)], Wait(frames=700),
+                       Swap(actor='qiqi'), ActionCommand(action='skill'), Wait(frames=60)])
+    skills = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill']
+    # 冷却 15 秒（第 3 帧起）：第二次战技在约 16 秒时可以施放。
+    assert len(skills) == 2 and skills[1] - skills[0] < 1800
+    cooldown = next(e for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill')
+    assert cooldown.details['ready_frame'] == skills[0] + 903
+    normals = {e.frame for e in out.logs if e.kind == 'damage' and e.details.get('action', '').startswith('normal')}
+    coordinated = [e.frame for e in out.logs if e.kind == 'damage' and e.details.get('action') == 'coordinated']
+    # 七七自身的战技初始命中（第 32 帧，七七在场）也会引发协同攻击（gcsim 同）；之后由菲谢尔的普攻命中引发，
+    # 都在命中后 1 帧，同一角色 133 帧一次。
+    assert coordinated[0] == skills[0] + 33
+    by_fischl = [f for f in coordinated[1:] if f - 1 in normals]
+    assert len(by_fischl) >= 2 and all(b - a >= 133 for a, b in zip(by_fischl, by_fischl[1:]))
+    particles = [e for e in out.logs if e.kind == 'particles_spawn' and e.details.get('element') == 'cryo']
+    assert particles and all(e.details['count'] == 2 for e in particles)
+    assert all(b.frame - a.frame >= 361 for a, b in zip(particles, particles[1:]))

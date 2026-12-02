@@ -6,6 +6,10 @@ def initialize(request):
     return mechanics.initialize_state(request)
 
 
+def buffs(request, index):
+    return mechanics.collect_buffs(request, index)
+
+
 def before_hit(request, resolution, context, effects):
     return mechanics.before_hit(request, resolution, context, effects)
 
@@ -20,4 +24,4 @@ def on_event(request, event, effects):
 
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
-    return CharacterHooks(initialize=initialize, before_hit=before_hit, after_hit=after_hit, on_event=on_event)
+    return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, after_hit=after_hit, on_event=on_event)
