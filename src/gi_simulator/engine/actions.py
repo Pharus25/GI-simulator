@@ -136,6 +136,7 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 damages.append(damage)
                 damage_logs.append(damage_buff_line(skill, damage, index, None, []))
                 observe_reaction_damage(request, caster.character.id, damage, effects)
+                _dispatch_hook(request, 'after_direct_hit', resolution, context, effects, health_events)
                 continue
             from .snapshots import member_inputs
             caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)

@@ -295,7 +295,7 @@ register_equipment(EquipmentRegistration(
 | 队伍天赋等级加成 | 角色 `skill_level_bonuses`（元素战技，如丝柯克）/ `normal_level_bonuses`（普通攻击，如达达利亚「诸武精通」），返回加级列表；`DEFINITION.action_level()` 自动计入 |
 | 施放触发 | 角色 `prepare_action`；施法者装备 `on_cast` |
 | 修改本次命中 | 角色 `before_hit`，通过 `HitResolution` 修改倍率、附加基础、Buff 等 |
-| 命中后触发 | 角色 `after_hit`；施法者装备 `on_hit` / `after_damage` |
+| 命中后触发 | 角色 `after_hit`（直接月/星伤害改为 `after_direct_hit`，按需实现）；施法者装备 `on_hit` / `after_damage` |
 | 监听队伍伤害/治疗 | `on_party_damage` / `on_party_healing`，包含符合条件的后台观察者 |
 | 施法者装备的治疗触发 | `after_healing`，不要误当成每个受治疗者的武器都触发 |
 | 实际生命变化 | `on_health_events`，接收结算后的批量事件；生命之契变化同样产生事件（`reason='bond'`，`bond_before` / `bond_after`） |

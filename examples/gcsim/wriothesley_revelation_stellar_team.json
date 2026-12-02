@@ -1,0 +1,26 @@
+{
+ "name": "wriothesley revelation stellar-conduct team (wriothesley / alyosha / odette / sandrone)",
+ "party": [
+  {"key": "wriothesley", "cons": 0, "weapon": ["cashflowsupervision", 1], "sets": {"marechausseehunter": 4}, "revelation": true,
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 30, "crit_damage": 40, "energy_recharge": 10}},
+  {"key": "alyosha", "cons": 0, "weapon": ["favoniuslance", 5], "sets": {"thunderingfury": 4},
+   "main": {"sands": "energy_recharge", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "energy_recharge": 30, "crit_damage": 40}},
+  {"key": "odette", "cons": 0, "weapon": ["beyondthechrysalis", 1], "sets": {"disenchantmentindeepshadow": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 10}},
+  {"key": "sandrone", "cons": 0, "weapon": ["ateaspoonoftranscendence", 1], "sets": {"celestialgift": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}}
+ ],
+ "rotation": [
+  ["odette", "skill", "burst", "skill"],
+  ["alyosha", "skill", "burst"],
+  ["sandrone", "skill", "charged_attack", "burst"],
+  ["wriothesley", "skill", "normal", "normal", "normal", "normal", "normal", "charged_attack",
+   "normal", "normal", "normal", "normal", "normal", "charged_attack", "normal", "normal", "normal", "normal", "normal",
+   "charged_attack", "burst"],
+  ["wait", 120]
+ ]
+}

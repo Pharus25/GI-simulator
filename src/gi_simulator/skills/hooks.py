@@ -28,6 +28,9 @@ class CharacterHooks:
     validate_request: Callable[[ActionRequest], None] | None = None
     before_hit: Callable[[ActionRequest, HitResolution, HitContext, ActionEffects], None] | None = None
     after_hit: Callable[[ActionRequest, HitResolution, HitContext, ActionEffects, list[HealthEvent]], None] | None = None
+    # 直接月/星伤害（Skill.reaction_damage）不调用 after_hit；需要在这类命中后结算的角色（如启示版莱欧斯利的星超导
+    # 斥逐拳仍会扣血）实现此钩子，参数同 after_hit（gcsim 的攻击回调对直接反应伤害照常触发）。
+    after_direct_hit: Callable[[ActionRequest, HitResolution, HitContext, ActionEffects, list[HealthEvent]], None] | None = None
     after_damage_phase: Callable[[ActionRequest, ActionEffects], None] | None = None
     prepare_healing: Callable[[ActionRequest, HealingPhase, ActionEffects], None] | None = None
     modify_healing: Callable[[ActionRequest, HealingPhase, HealingResult, int, ActionEffects], None] | None = None

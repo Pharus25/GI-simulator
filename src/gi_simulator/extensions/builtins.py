@@ -1261,6 +1261,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.wriothesley.models:WriothesleyState',
         battle_adapter_loader='gi_simulator.skills.wriothesley.battle:battle_adapter',
+        revelation=True,
     ))
     register_character(CharacterRegistration.for_character(
         CLORINDE,
