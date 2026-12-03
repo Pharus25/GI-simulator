@@ -6,13 +6,13 @@
 #   scripts/agy_task.sh resume <任务名> <对话ID> <说明文件> [模型]  续上原对话返工
 #   scripts/agy_task.sh clean  <任务名>                      删除 worktree 和分支
 #
-# 默认模型 claude-sonnet-5-5-medium；交叉核对用 gemini-4-hydrogen-medium，效果不好再换 gemini-4-hydrogen-high。
+# 默认模型 gemini-4-hydrogen-medium，效果不好再换 gemini-4-hydrogen-high；Claude 模型额度小，只用于小任务。
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PY="$HOME/miniconda3/envs/py312/bin/python"
 AGY="$HOME/.local/bin/agy"
-DEFAULT_MODEL="claude-sonnet-5-5-medium"
+DEFAULT_MODEL="gemini-4-hydrogen-medium"
 GCSIM="$(cd "$REPO/.." && pwd)/gcsim"
 
 worktree() { echo "$(cd "$REPO/.." && pwd)/$(basename "$REPO")-agy-$1"; }
@@ -35,6 +35,8 @@ agy_once() {  # <提示> <模型> [额外参数...]；只把 JSON 写到 stdout
   local prompt="$1" model="$2"; shift 2
   local add_dir=()
   [[ -d "$GCSIM" ]] && add_dir=(--add-dir "$GCSIM")
+  # worktree 里的 assets 是指向主仓库的软链接，不加入工作区的话 agy 读不了。
+  [[ -d "$REPO/assets" ]] && add_dir+=(--add-dir "$REPO/assets")
   "$AGY" -p "$prompt" --model "$model" --mode accept-edits \
     --settings "$(settings)" "${add_dir[@]}" "$@" \
     --output-format json --print-timeout 45m
@@ -46,17 +48,19 @@ json_field() { "$PY" -c 'import json,sys; d=json.loads(sys.stdin.read()); v=d.ge
 run_agy() {  # <worktree> <说明文件> <模型> [额外参数...]
   local wt="$1" brief="$2" model="$3"; shift 3
   cd "$wt"
-  local out conv denied i=0
-  out="$(agy_once "$(cat "$brief")" "$model" "$@")"
-  while :; do
+  local out conv denied i=0 rc=0
+  # agy 出错（如额度用尽，exit 3）时错误信息在 stderr，这里原样返回退出码。
+  out="$(agy_once "$(cat "$brief")" "$model" "$@")" || rc=$?
+  while [[ $rc -eq 0 ]]; do
     denied="$(json_field denied_actions <<<"$out")"
     [[ -z "$denied" || "$denied" == 0 || $i -ge $MAX_RETRY ]] && break
     conv="$(json_field conversation_id <<<"$out")"
     i=$((i + 1))
     echo "agy_task: 第 $i 次因命令被拒而续跑（对话 $conv）" >&2
-    out="$(agy_once "$RETRY_PROMPT" "$model" -r "$conv")"
+    out="$(agy_once "$RETRY_PROMPT" "$model" -r "$conv")" || rc=$?
   done
   echo "$out"
+  return $rc
 }
 
 cmd="${1:-}"; shift || true

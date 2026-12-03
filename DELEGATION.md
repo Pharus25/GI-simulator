@@ -14,10 +14,11 @@ Claude Code 把任务派给 agy CLI（`~/.local/bin/agy`）时的流程：Claude
 
 | 用途 | 模型 |
 |---|---|
-| 实现任务（默认） | `claude-sonnet-5-5-medium`；机制复杂时用 `claude-sonnet-5-5-high` |
+| 实现任务（默认） | `gemini-4-hydrogen-medium`；效果不好再用 `gemini-4-hydrogen-high`；小任务可用 `claude-sonnet-5-5-medium` |
 | 独立核对、第二意见 | `gemini-4-hydrogen-medium`；效果不好再用 `gemini-4-hydrogen-high` |
 
 - 不用 xhigh 档，也不用 Orchestrator 系列（规划由 Claude 负责）。
+- 实测（2026-12-04，赛诺）：agy 里 Claude 模型的额度很小，`claude-sonnet-5-5-high` 只生成了骨架，就耗尽了 5 小时窗口，还用掉了一半的周额度；`gemini-4-hydrogen-medium` 完成整个角色外加一轮返工，只用了约 2% 的 Gemini 周额度，质量也能通过验收。所以完整角色这类大任务默认用 `gemini-4-hydrogen-medium`，Claude 模型只留给小任务。
 - Gemini 和 Claude/GPT 是两个独立的额度池，派发前可以用 `~/.local/bin/agy usage` 看剩余。Gemini 额度紧张时，核对任务改用 Claude 模型，并在汇报里告诉用户。
 
 ## 流程
