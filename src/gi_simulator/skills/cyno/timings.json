@@ -1,0 +1,334 @@
+{
+  "character": "cyno",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 15.0,
+        "charged": 28.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [14.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 23.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [17.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "charged": 26.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [13.0, 22.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "charged": 58.0,
+        "skill": 27.0,
+        "burst": 27.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0
+      },
+      "hit_frames": [27.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 63.0,
+      "transition_frames": {
+        "burst": 62.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 61.0
+      },
+      "hit_frames": [24.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 72.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 59.0,
+        "jump": 59.0,
+        "swap": 61.0
+      },
+      "hit_frames": [44.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 59.0,
+        "jump": 59.0,
+        "swap": 63.0
+      },
+      "hit_frames": [46.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_normal_1": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 16.0,
+        "charged": 28.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [12.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_normal_2": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 35.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [14.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_normal_3": {
+      "duration_frames": 41.0,
+      "transition_frames": {
+        "normal": 41.0,
+        "charged": 39.0,
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [18.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_normal_4": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "charged": 36.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [5.0, 14.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_normal_5": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 62.0,
+        "skill": 40.0,
+        "burst": 40.0,
+        "dash": 40.0,
+        "jump": 40.0,
+        "swap": 40.0
+      },
+      "hit_frames": [40.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_charged": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "skill": 63.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 63.0
+      },
+      "hit_frames": [27.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.charged",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_low_plunge": {
+      "duration_frames": 74.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 57.0,
+        "burst": 57.0,
+        "dash": 59.0,
+        "jump": 58.0,
+        "swap": 62.0
+      },
+      "hit_frames": [47.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_high_plunge": {
+      "duration_frames": 74.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "dash": 61.0,
+        "jump": 61.0,
+        "swap": 63.0
+      },
+      "hit_frames": [48.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "dash": 31.0,
+        "jump": 32.0,
+        "swap": 42.0
+      },
+      "hit_frames": [21.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "mortuary_rite": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "dash": 30.0,
+        "jump": 31.0,
+        "swap": 33.0
+      },
+      "hit_frames": [28.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 86.0,
+      "transition_frames": {
+        "normal": 84.0,
+        "skill": 84.0,
+        "dash": 84.0,
+        "swap": 83.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "energy_cost": 80.0,
+      "energy_frame": 3.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c6_duststalker_bolt": {
+      "duration_frames": 0.0,
+      "hit_frames": [0.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "cyno.c6_bolt",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c6_duststalker_bolt_stellar": {
+      "duration_frames": 0.0,
+      "hit_frames": [0.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 10
+  },
+  "coordinated_variants": {
+    "pactsworn": {
+      "xingqiu": 12
+    }
+  }
+}
