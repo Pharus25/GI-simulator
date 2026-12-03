@@ -1,0 +1,222 @@
+{
+  "character": "aratakiitto",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 23.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "charged": 27.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 43.0,
+        "charged": 21.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 83.0,
+      "transition_frames": {
+        "normal": 83.0,
+        "charged": 52.0,
+        "skill": 48.0,
+        "burst": 48.0,
+        "dash": 48.0,
+        "jump": 48.0,
+        "swap": 48.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 131.0,
+      "transition_frames": {
+        "dash": 89.0,
+        "jump": 89.0,
+        "swap": 130.0
+      },
+      "hit_frames": [
+        89.0
+      ],
+      "snapshot_frame": 0.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 31.0,
+      "transition_frames": {},
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 83.0,
+      "transition_frames": {
+        "normal": 49.0,
+        "charged": 49.0,
+        "skill": 48.0,
+        "burst": 49.0,
+        "dash": 37.0,
+        "swap": 60.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 87.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "charged": 53.0,
+        "skill": 51.0,
+        "burst": 51.0,
+        "dash": 40.0,
+        "walk": 85.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "charged": 28.0,
+        "skill": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 41.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "snapshot_frame": 14.0,
+      "effect_frame": 0.0,
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 14.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_hold": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "charged": 28.0,
+        "skill": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 41.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "snapshot_frame": 14.0,
+      "effect_frame": 0.0,
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 14.0,
+      "aura_units": 1.0,
+      "icd_group": "aratakiitto.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 91.0,
+      "transition_frames": {
+        "dash": 84.0,
+        "jump": 85.0,
+        "swap": 90.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "energy_cost": 70.0,
+      "energy_frame": 1.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 27
+  }
+}

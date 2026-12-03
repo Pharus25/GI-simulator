@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1654,4 +1654,57 @@ def install():
         state_model='gi_simulator.skills.eula.models:EulaState',
         hit_input_model='gi_simulator.skills.eula.models:EulaHitInputs',
         battle_adapter_loader='gi_simulator.skills.eula.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        YOIMIYA,
+        action_loader='gi_simulator.skills.yoimiya.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.yoimiya.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.yoimiya.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.yoimiya.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.yoimiya.definition:MECHANISMS',
+        constellation_id=4901,
+        energy_max=60,
+        state_model='gi_simulator.skills.yoimiya.models:YoimiyaState',
+        input_model='gi_simulator.skills.yoimiya.models:YoimiyaInputs',
+        hit_input_model='gi_simulator.skills.yoimiya.models:YoimiyaHitInputs',
+        battle_adapter_loader='gi_simulator.skills.yoimiya.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ALOY,
+        action_loader='gi_simulator.skills.aloy.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.aloy.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.aloy.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.aloy.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.aloy.definition:MECHANISMS',
+        constellation_id=6201,
+        energy_max=40,
+        state_model='gi_simulator.skills.aloy.models:AloyState',
+        hit_input_model='gi_simulator.skills.aloy.models:AloyHitInputs',
+        battle_adapter_loader='gi_simulator.skills.aloy.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        ARATAKIITTO,
+        action_loader='gi_simulator.skills.aratakiitto.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.aratakiitto.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.aratakiitto.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.aratakiitto.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.aratakiitto.definition:MECHANISMS',
+        constellation_id=5701,
+        energy_max=70,
+        state_model='gi_simulator.skills.aratakiitto.models:AratakiittoState',
+        input_model='gi_simulator.skills.aratakiitto.models:AratakiittoInputs',
+        battle_adapter_loader='gi_simulator.skills.aratakiitto.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        KAMISATOAYATO,
+        action_loader='gi_simulator.skills.kamisatoayato.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.kamisatoayato.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.kamisatoayato.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.kamisatoayato.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.kamisatoayato.definition:MECHANISMS',
+        constellation_id=6601,
+        energy_max=80,
+        state_model='gi_simulator.skills.kamisatoayato.models:KamisatoayatoState',
+        hit_input_model='gi_simulator.skills.kamisatoayato.models:KamisatoayatoHitInputs',
+        battle_adapter_loader='gi_simulator.skills.kamisatoayato.battle:battle_adapter',
     ))

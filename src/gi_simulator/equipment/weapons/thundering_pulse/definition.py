@@ -21,7 +21,7 @@ MECHANISMS = (
     {'id': 'weapon:thunderingpulse.attack', 'name': '攻击力提升', 'phase': 'collect',
      'condition': '装备即生效', 'effect': '攻击力按精炼提升',
      'implementation': 'gi_simulator.equipment.weapons.thundering_pulse.mechanics:collect_passive_buffs'},
-    {'id': 'weapon:thunderingpulse.emblem', 'name': EMBLEM_NAME, 'phase': 'collect',
+    {'id': 'weapon:thunderingpulse.emblem', 'name': EMBLEM_NAME, 'phase': 'collect', 'snapshot': 'live',
      'condition': '普通攻击造成伤害后 5 秒（不含重击；物理伤害同样计入，伤害为 0 不计，gcsim）、在场施放元素战技后 10 秒、'
                   '元素能量未满（需提供当前能量；无元素能量的角色常驻此层）各计一层',
      'effect': '按层数提高普通攻击造成的伤害',
