@@ -23,6 +23,7 @@ class ReactionResolution:
     core_hits: list[int] = field(default_factory=list)
     resource_cost: int = 0
     before: dict = field(default_factory=dict)
+    damage_type: str | None = None
 
     @property
     def reaction(self):
@@ -140,7 +141,8 @@ class ElementalSystem:
             units = override.aura_units if override is not None and override.aura_units is not None else 0
         else:
             units = 1 if config.aura_units is None else config.aura_units
-        result = ReactionResolution(index, element, units, resource_cost=skill.verdant_dew_cost)
+        result = ReactionResolution(index, element, units, resource_cost=skill.verdant_dew_cost,
+                                    damage_type=skill.damage_type)
         if skill.reaction_damage and skill.reaction_damage not in self.effects.context.enabled_variants:
             raise ValueError(f'{skill.reaction_damage.value} requires a registered or explicit reaction capability')
         if result.resource_cost > self.effects.context.dew:
@@ -194,7 +196,8 @@ class ElementalSystem:
             self.effects.record_application(result.element, result.units, execution.actor)
         self.effects.transform_cores(result.core_hits, result.element, execution.actor, execution.start)
         for occurrence in result.reactions:
-            self.publish(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element)
+            self.publish(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element,
+                         damage_type=result.damage_type)
         if result.gauge is not None:
             self.effects.reconcile()
             if result.element not in ('none', 'physical'):
@@ -203,7 +206,8 @@ class ElementalSystem:
                       reaction_multiplier=reaction_multiplier, before=result.before,
                       **self.gauge.snapshot(), rules_version=RULES_VERSION)
 
-    def publish(self, occurrence, owner, cast_frame, hit=None, reaction_multiplier=1, element=None):
+    def publish(self, occurrence, owner, cast_frame, hit=None, reaction_multiplier=1, element=None, *,
+                damage_type=None):
         b = self.battle
         from gi_simulator.skills.runtime import collect_party_values
         # Characters report Nightsoul's Blessing through the generic `statuses` hook.
@@ -211,7 +215,7 @@ class ElementalSystem:
                        for s in collect_party_values(b.world, 'statuses'))
         b.external(ReactionEvent(source_id=owner, reaction=occurrence.reaction,
             elements=event_elements(occurrence.reaction, occurrence.aura_element),
-            nightsoul_blessing=blessing, ongoing=occurrence.ongoing), assumed=False)
+            nightsoul_blessing=blessing, ongoing=occurrence.ongoing, damage_type=damage_type), assumed=False)
         b.log('reaction', owner, reaction=occurrence.reaction.value, hit=hit, element=element,
               aura_element=occurrence.aura_element, consumed=occurrence.consumed,
               reaction_multiplier=reaction_multiplier, contributors=sorted(occurrence.contributors),

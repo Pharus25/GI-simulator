@@ -5,6 +5,7 @@ from pydantic import BeforeValidator, ConfigDict, Field, SerializeAsAny, field_v
 from .base import StrictModel, parse_element
 from gi_simulator.catalog.references import CharacterId
 from .enums import Reaction
+from .artifacts import DamageType
 from .damage import DamageResult
 from .reactions import ReactionDamageResult
 from .healing import TargetHealingResult
@@ -21,6 +22,8 @@ class ReactionEvent(StrictModel):
     # 燃烧已在进行中时的再次附着（含燃烧自身的火元素附着）也会产生燃烧反应；gcsim 只在燃烧开始时发出 OnBurning，
     # 需要「触发燃烧」语义的效果据此忽略这类事件。
     ongoing: bool = False
+    # 触发本次反应的攻击伤害类型（如提纳里四命只监听元素爆发触发的反应）；剧变/绽放等非命中来源为 None。
+    damage_type: DamageType | None = None
 
     @field_validator('elements', mode='before')
     @classmethod
