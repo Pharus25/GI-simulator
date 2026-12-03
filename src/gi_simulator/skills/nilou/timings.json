@@ -1,0 +1,287 @@
+{
+  "character": "nilou",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 24.0,
+      "transition_frames": {
+        "normal": 20.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "skill": 9.0,
+        "burst": 9.0,
+        "dash": 9.0,
+        "jump": 9.0,
+        "swap": 9.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 42.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        26.0,
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 19.0,
+        "skill": 19.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 21.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "nilou.skill"
+    },
+    "dance_1": {
+      "duration_frames": 20.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dance_2": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dance_3": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 35.0,
+        "jump": 35.0,
+        "swap": 35.0
+      },
+      "hit_frames": [
+        35.0
+      ],
+      "effect_frame": 30.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "whirl_1": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "skill": 27.0,
+        "dash": 26.0,
+        "jump": 27.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "whirl_2": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "skill": 32.0,
+        "burst": 40.0,
+        "dash": 36.0,
+        "jump": 37.0
+      },
+      "hit_frames": [
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "whirl_3": {
+      "duration_frames": 63.0,
+      "transition_frames": {
+        "dash": 57.0,
+        "jump": 57.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 40.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "aura_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "nilou.aura",
+      "icd_frames": 114.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 110.0,
+      "transition_frames": {
+        "normal": 108.0,
+        "skill": 108.0,
+        "jump": 109.0,
+        "swap": 107.0
+      },
+      "hit_frames": [
+        91.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 4.0,
+      "energy_cost": 70.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "periods": {
+    "nilou.aura": [
+      0,
+      30
+    ]
+  },
+  "coordinated_delays": {
+    "xingqiu": 11.0
+  }
+}

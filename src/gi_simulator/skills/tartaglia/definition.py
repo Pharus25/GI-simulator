@@ -86,7 +86,7 @@ C4_INTERVAL = 4
 RIPTIDE_HIT_DELAY = 1
 PARTICLE_GATE_FRAMES = 180
 C4_FRAMES = 234
-# 远程状态的魔弹一闪在施放后第 4 帧返还元素能量（第 3 帧扣除），见 battle_timings 的 effect_frame。
+# 远程状态的魔弹一闪在施放后第 4 帧返还元素能量（第 3 帧扣除），见 timings.json 的 effect_frame。
 COOLDOWN_TABLE = ((120, 420, 0), (240, 480, 0), (300, 540, 0), (480, 300, 1), (1800, 360, 1))
 TIMEOUT_COOLDOWN_FRAMES = 2700
 

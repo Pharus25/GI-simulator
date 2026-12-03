@@ -133,7 +133,7 @@ def battle_adapter():
 
     def configure_period(ctx, execution, effect, period):
         if effect.effect_id == 'mualani.missile':
-            period.count = 1  # 首跳帧见 battle_timings.json periods
+            period.count = 1  # 首跳帧见 timings.json periods
 
     def before_switch(ctx):
         if ctx.state is not None and ctx.state.blessing and ctx.active_id == ctx.owner:

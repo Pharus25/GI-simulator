@@ -76,11 +76,11 @@ C6_INTERVAL = 12
 C6_RATIO = 300  # 普攻 / 重击提升值：攻击力的 300%
 
 # ---- 按帧战斗（gcsim internal/characters/emilie）----
-CASE_SPAWN_FRAMES = 16            # 战技第 16 帧创造柔灯之匣（battle_timings 的 effect_frame）
+CASE_SPAWN_FRAMES = 16            # 战技第 16 帧创造柔灯之匣（timings.json 的 effect_frame）
 CASE_ATTACK_INTERVAL = 90         # 一阶 / 二阶每 1.5 秒攻击一次
 CASE_CHECK_INTERVAL = 30          # 每 0.5 秒检查燃烧产生香韵、萃集香韵
 SPIRITBREATH_HIT_FRAMES = 62      # 灵息之刺在战技施放后 62 帧命中
-BURST_SPAWN_FRAMES = 96           # 爆发第 96 帧创造三阶（battle_timings 的 effect_frame）
+BURST_SPAWN_FRAMES = 96           # 爆发第 96 帧创造三阶（timings.json 的 effect_frame）
 BURST_RETURN_FRAMES = 306         # 爆发施放后 306 帧（四命再加 120 帧）放回柔灯之匣
 PARTICLE_GATE_FRAMES = 150        # 产球限频 2.5 秒
 PARTICLE_COUNT = 1

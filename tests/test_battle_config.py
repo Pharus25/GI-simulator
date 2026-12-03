@@ -229,7 +229,7 @@ def test_missing_timing_points_to_maintained_data(tmp_path, monkeypatch):
     run = config_files(tmp_path, [{'actor': 'escoffier', 'actions': ['skill']}])
     result = simulate_battle(load_battle_config(run))
     assert not result.completed
-    assert 'escoffier.skill' in result.error and 'data/battle_timings.json' in result.error
+    assert 'escoffier.skill' in result.error and 'gi_simulator/skills/escoffier/timings.json' in result.error
     assert result.error_path.endswith('/steps/0/actions/0')
 
 

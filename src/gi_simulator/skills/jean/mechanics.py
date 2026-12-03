@@ -214,7 +214,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='jean.field', source_id=ID, name=FIELD_NAME, target='party', duration=duration,
             action=DEFINITION.action('field_tick', request.action.level, request.action.level_mode),
-            # 判定的首跳、间隔与次数见 battle_timings.json periods；治疗与离开领域的伤害锁定面板（gcsim 同）。
+            # 判定的首跳、间隔与次数见 timings.json periods；治疗与离开领域的伤害锁定面板（gcsim 同）。
             interval=None, snapshot=True))
         if cons >= 4:
             # 领域展开时即生效，覆盖同帧的进入领域伤害（gcsim 在展开前一帧施加）。

@@ -1,0 +1,299 @@
+{
+  "character": "yelan",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 15.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 13.0
+    },
+    "mastermind_normal_attack_1": {
+      "duration_frames": 15.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yelan.mastermind",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 13.0
+    },
+    "normal_attack_2": {
+      "duration_frames": 21.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 13.0
+    },
+    "mastermind_normal_attack_2": {
+      "duration_frames": 21.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yelan.mastermind",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 13.0
+    },
+    "normal_attack_3": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 18.0
+    },
+    "mastermind_normal_attack_3": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yelan.mastermind",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 18.0
+    },
+    "normal_attack_4": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "skill": 29.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        25.0,
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 29.0
+      }
+    },
+    "mastermind_normal_attack_4": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "skill": 29.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        25.0,
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yelan.mastermind",
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 29.0
+      }
+    },
+    "aimed_shot": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 15.0
+    },
+    "charged_attack": {
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "dash": 86.0,
+        "jump": 86.0
+      },
+      "hit_frames": [
+        96.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 86.0
+    },
+    "charged_breakthrough_barb": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "dash": 32.0,
+        "jump": 32.0
+      },
+      "hit_frames": [
+        42.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 18.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 32.0
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "skill": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "burst": 41.0,
+        "dash": 41.0,
+        "jump": 41.0,
+        "swap": 40.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 600.0,
+      "cooldown_start_frame": 33.0,
+      "particle_frame": 36.0,
+      "particle_count": 4.0,
+      "particle_delay_frames": 100.0,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 93.0,
+      "transition_frames": {
+        "skill": 92.0,
+        "jump": 91.0,
+        "swap": 90.0
+      },
+      "hit_frames": [
+        76.0
+      ],
+      "effect_frame": 76.0,
+      "cooldown_frames": 1080.0,
+      "energy_frame": 6.0,
+      "energy_cost": 70.0,
+      "icd_frames": 0.0,
+      "aura_units": 2.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "exquisite_throw": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        20.0,
+        26.0,
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 120.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 9.0,
+    "yelan": 6.0
+  }
+}

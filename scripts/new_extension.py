@@ -278,7 +278,8 @@ def battle_adapter():
     if args.battle:
         keys = [*[f'normal_attack_{n}' for n in range(1, normal_count + 1)], 'charged_attack',
                 'plunge_collision', 'low_plunge', 'high_plunge', 'skill', 'burst']
-        notes.append('按帧战斗还需在 data/battle_timings.json 补充：' + ', '.join(f'{key}.{a}' for a in keys))
+        notes.append(f'按帧战斗还需新建 skills/{args.package}/timings.json（"character": "{key}"），'
+                     f'在 actions 下补充：' + ', '.join(keys))
     return PACKAGE / 'skills' / args.package, files, '\n'.join(registration), \
         dict(constant=constant, key=key, identity=identity), notes
 

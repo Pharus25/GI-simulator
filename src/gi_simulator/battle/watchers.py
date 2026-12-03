@@ -29,7 +29,7 @@ def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, i
     Every normal attack start triggers when ``key``'s gate is ready. Each trigger then re-checks
     every ``interval`` frames and triggers again while the active member is still in a normal
     attack animation and ``active()`` holds; a newer trigger replaces the older ticker.
-    ``delay_key`` names the trigger in ``battle_timings.json`` ``coordinated_delays``: the start check
+    ``delay_key`` names the trigger in each character's ``timings.json`` ``coordinated_delays``: the start check
     then runs that many frames after the attack starts (gcsim's per-character start delay).
     """
     if not normal_attack_started(ctx, execution):

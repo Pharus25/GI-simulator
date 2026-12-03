@@ -74,7 +74,7 @@ DASH_NIGHTSOUL = 10
 JUMP_NIGHTSOUL = 2
 DASH_JUMP_NIGHTSOUL = 14
 PUFFER_DELAY = 20
-# 爆瀑飞弹：第 108 帧生成导弹并锁定面板（battle_timings periodic_snapshot_frame），飞行 70 帧后命中（gcsim 默认 travel）。
+# 爆瀑飞弹：第 108 帧生成导弹并锁定面板（timings.json 的 periodic_snapshot_frame），飞行 70 帧后命中（gcsim 默认 travel）。
 MISSILE_FRAME = 178
 C2_TICK = 10
 PARTICLE_COUNTS = (4, 5)

@@ -1,0 +1,222 @@
+{
+  "character": "wriothesley",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0,
+        "normal": 14.0,
+        "charged": 23.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0,
+        "normal": 13.0,
+        "charged": 20.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 41.0,
+      "transition_frames": {
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0,
+        "normal": 24.0,
+        "charged": 19.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 56.0,
+      "transition_frames": {
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 35.0,
+        "jump": 35.0,
+        "swap": 35.0,
+        "normal": 41.0,
+        "charged": 41.0
+      },
+      "hit_frames": [
+        25.0,
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0,
+        "charged": 39.0,
+        "walk": 57.0
+      },
+      "hit_frames": [
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "dash": 19.0,
+        "jump": 19.0,
+        "walk": 51.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "blunt": true,
+      "snapshot_frame": 0.0
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "provisional": false,
+      "persist_hits": true
+    },
+    "low_plunge": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "skill": 63.0,
+        "burst": 64.0,
+        "dash": 44.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "provisional": false,
+      "persist_hits": true
+    },
+    "high_plunge": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 65.0,
+        "skill": 64.0,
+        "burst": 63.0,
+        "dash": 47.0,
+        "swap": 51.0
+      },
+      "hit_frames": [
+        47.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.normal",
+      "provisional": false,
+      "persist_hits": true
+    },
+    "skill": {
+      "duration_frames": 29.0,
+      "transition_frames": {
+        "normal": 15.0,
+        "burst": 5.0,
+        "dash": 21.0,
+        "jump": 20.0,
+        "swap": 19.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 960.0,
+      "cooldown_start_frame": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 133.0,
+      "transition_frames": {
+        "swap": 94.0
+      },
+      "hit_frames": [
+        99.0,
+        104.0,
+        109.0,
+        114.0,
+        119.0,
+        160.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 5.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_group": "wriothesley.burst",
+      "hit_applications": {
+        "5": {
+          "aura_units": 0
+        }
+      },
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 12.0,
+    "yelan": 4.0
+  }
+}

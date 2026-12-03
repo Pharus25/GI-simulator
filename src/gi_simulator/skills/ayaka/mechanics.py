@@ -130,7 +130,7 @@ def open_frostflake(request, effects, state, level, base_level):
     record_rule('frostflake', True, '放出霜见雪关扉：持续切割，结束时绽放', duration=duration, level=level)
     state_event(effects, 'frostflake', 'refresh', duration)
     mode = request.action.level_mode
-    # 首跳与间隔见 battle_timings.json periods；两者都在开始切割时锁定面板（gcsim 同）。
+    # 首跳与间隔见 timings.json periods；两者都在开始切割时锁定面板（gcsim 同）。
     for effect_id, action in (('ayaka.frostflake_cut', cast_frostflake_cut(level=base_level, level_mode=mode)),
                               ('ayaka.frostflake_bloom', cast_frostflake_bloom(level=base_level, level_mode=mode))):
         effects.periodic_effects.append(PeriodicEffect(

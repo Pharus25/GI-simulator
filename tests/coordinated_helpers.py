@@ -32,6 +32,6 @@ def expected_triggers(spans, *, active_from, gate=60, interval=60, delay=0):
 
 
 def start_delay(active, trigger):
-    """gcsim start delay of ``active``'s normal attacks for ``trigger`` (battle_timings coordinated_delays)."""
+    """gcsim start delay of ``active``'s normal attacks for ``trigger`` (timings.json coordinated_delays)."""
     from gi_simulator.battle.timing import load_battle_timings
     return load_battle_timings().coordinated_delays.get(active, {}).get(trigger, 0)

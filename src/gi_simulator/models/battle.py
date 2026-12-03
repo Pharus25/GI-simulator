@@ -69,13 +69,38 @@ class ActionTiming(AttachmentConfig):
             raise ValueError('hit_frames must be nondecreasing')
         return self
 
+# 后台周期效果的（首次延迟帧, 间隔帧）。
+PeriodTiming = tuple[Frame, Annotated[float, Field(gt=0, allow_inf_nan=False)]]
+
+
+class BattleTimingGlobals(StrictModel):
+    """``data/battle_timings.json``：与角色无关的全局帧参数。"""
+    fps: Literal[60]
+    default_swap_frames: Frame
+
+
+class CharacterTimingData(StrictModel):
+    """一个角色的 ``skills/<目录>/timings.json``；动作键与协同延迟不带角色前缀，加载时补上 ``character``。"""
+    character: str = Field(min_length=1, pattern=r'^[a-z0-9]+$')
+    actions: dict[str, ActionTiming] = Field(default_factory=dict)
+    # 键为完整的周期效果 ID（``PeriodicEffect.effect_id``，如 ``kazuha.field``），不补前缀。
+    periods: dict[str, PeriodTiming] = Field(default_factory=dict)
+    # 本角色在场普攻时协同攻击的触发延迟：{触发者键: 帧数}（gcsim AnimationStartDelay）。
+    coordinated_delays: dict[str, Frame] = Field(default_factory=dict)
+    # 随形态变化的触发延迟：{形态名: {触发者键: 帧数}}，形态名由适配器的 ``coordinated_variant(state)`` 返回。
+    coordinated_variants: dict[str, dict[str, Frame]] = Field(default_factory=dict)
+
+
 class BattleTimingData(StrictModel):
+    """全局参数与全部角色帧表合并后的视图；键为 ``角色键.动作键``。"""
     fps: Literal[60]
     default_swap_frames: Frame
     actions: dict[str, ActionTiming]
-    periods: dict[str, tuple[Frame, Annotated[float, Field(gt=0, allow_inf_nan=False)]]]
-    # 普攻协同攻击（行秋、夜兰等）的触发延迟：{场上角色键: {触发者键: 帧数}}，对应 gcsim 的 AnimationStartDelay。
+    periods: dict[str, PeriodTiming]
+    # 普攻协同攻击（行秋、夜兰等）的触发延迟：{场上角色键[.形态]: {触发者键: 帧数}}，对应 gcsim 的 AnimationStartDelay。
     coordinated_delays: dict[str, dict[str, Frame]] = Field(default_factory=dict)
+    # 角色键 → 其帧表文件（包内相对路径），用于报错提示。
+    sources: dict[str, str] = Field(default_factory=dict)
 
 
 class ActionCommand(StrictModel):

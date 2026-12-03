@@ -1,0 +1,238 @@
+{
+  "character": "qiqi",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 21.0,
+      "transition_frames": {
+        "normal": 14.0,
+        "charged": 21.0,
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "normal_attack_2": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 22.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "normal_attack_3": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 33.0,
+        "skill": 20.0,
+        "burst": 20.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 20.0
+      },
+      "hit_frames": [
+        9.0,
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "normal_attack_4": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 28.0,
+        "charged": 26.0,
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0
+      },
+      "hit_frames": [
+        8.0,
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "normal_attack_5": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "charged": 53.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "charged_attack": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 76.0,
+        "charged": 76.0,
+        "skill": 67.0,
+        "burst": 67.0,
+        "dash": 32.0,
+        "jump": 30.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        15.0,
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "qiqi.normal"
+    },
+    "plunge_collision": {
+      "duration_frames": 40.0,
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 0.0,
+      "icd_frames": 0.0
+    },
+    "low_plunge": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 46.0,
+        "walk": 75.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "high_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 60.0,
+        "burst": 61.0,
+        "dash": 46.0,
+        "jump": 76.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_frames": 0.0
+    },
+    "skill": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "burst": 58.0,
+        "dash": 6.0,
+        "jump": 5.0,
+        "swap": 57.0
+      },
+      "hit_frames": [
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1800.0,
+      "cooldown_start_frame": 3.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_group": "qiqi.skill"
+    },
+    "herald_tick": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_group": "qiqi.skill"
+    },
+    "coordinated": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 1.0,
+      "icd_group": "qiqi.skill"
+    },
+    "burst": {
+      "duration_frames": 115.0,
+      "transition_frames": {
+        "normal": 113.0,
+        "skill": 113.0,
+        "dash": 115.0,
+        "jump": 114.0,
+        "swap": 112.0
+      },
+      "hit_frames": [
+        82.0
+      ],
+      "effect_frame": 40.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 80.0,
+      "energy_frame": 8.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 2.0,
+      "icd_group": "qiqi.burst"
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 7.0
+  }
+}

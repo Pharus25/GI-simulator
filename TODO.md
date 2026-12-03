@@ -2,7 +2,7 @@
 
 以现有队伍（丝柯克 / 爱可菲 / 芙宁娜 / 沃雅妮莎）为核心挑选，按优先级排列。每完成一项，把 `[ ]` 改成 `[x]`，并在行尾写上完成日期；条目只保留名称、键与日期，不写实现说明（实现见代码与提交记录，与 gcsim 的对照结论写进 [GCSIM.md](GCSIM.md)）。
 
-**“完成”的标准**（按 [EXTENDING.md](EXTENDING.md) 的验收清单）：已在 `extensions/builtins.py` 注册，`validation.py` 不再有 TODO，测试通过，机制文档已重新生成（`scripts/generate_mechanism_docs.py`）；角色还要补齐 `battle_timings.json` 里的帧数据，能用于按帧战斗。
+**“完成”的标准**（按 [EXTENDING.md](EXTENDING.md) 的验收清单）：已在 `extensions/builtins.py` 注册，`validation.py` 不再有 TODO，测试通过，机制文档已重新生成（`scripts/generate_mechanism_docs.py`）；角色还要在自己包的 `timings.json` 补齐帧数据，能用于按帧战斗。
 
 P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余角色、武器和圣遗物（P10、P11 与远期里已列出的不再重复）。
 

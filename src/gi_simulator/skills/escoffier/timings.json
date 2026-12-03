@@ -1,0 +1,245 @@
+{
+  "character": "escoffier",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 22.0,
+      "transition_frames": {
+        "normal": 17.0,
+        "dash": 7.0,
+        "jump": 7.0,
+        "swap": 7.0,
+        "skill": 7.0,
+        "burst": 7.0
+      },
+      "hit_frames": [
+        7.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0,
+        "skill": 16.0,
+        "burst": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "dash": 40.0,
+        "jump": 40.0,
+        "swap": 40.0,
+        "skill": 40.0,
+        "burst": 40.0
+      },
+      "hit_frames": [
+        27.0,
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "burst": 32.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 22.0,
+      "particle_frame": 23.0,
+      "particle_count": 4.0,
+      "persist_hits": true,
+      "icd_frames": 90.0,
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "burst": {
+      "duration_frames": 110.0,
+      "transition_frames": {
+        "skill": 109.0,
+        "swap": 108.0
+      },
+      "hit_frames": [
+        92.0
+      ],
+      "effect_frame": 0.0,
+      "healing_frame": 97.0,
+      "cooldown_frames": 900.0,
+      "energy_frame": 5.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": false,
+      "aura_units": 2.0
+    },
+    "charged_attack": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "skill": 52.0,
+        "burst": 52.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 52.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 75.0,
+        "walk": 74.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 61.0,
+        "burst": 60.0,
+        "jump": 76.0,
+        "walk": 76.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        5.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_frames": 90.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "snapshot_frame": 0.0
+    },
+    "c6_followup": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "escoffier.skill",
+      "icd_frames": 90.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "arkhe": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "aura_units": 0.0
+    },
+    "recovery_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "periods": {
+    "escoffier.cold_storage": [
+      148,
+      58.5
+    ],
+    "escoffier.recovery": [
+      157,
+      58.5
+    ]
+  },
+  "coordinated_delays": {
+    "xingqiu": 11.0
+  }
+}

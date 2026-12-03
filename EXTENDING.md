@@ -35,7 +35,7 @@
 | [data/](src/gi_simulator/data/) | 上游数据读取、资源路径、校验和缓存；不负责具体角色的战斗流程 |
 | [engine/](src/gi_simulator/engine/) | 通用面板、伤害、治疗、状态提交、事件及日志 |
 | [battle/](src/gi_simulator/battle/) | 通用战斗调度、配置和元素系统 |
-| [data/battle_timings.json](src/gi_simulator/data/battle_timings.json) | 内置动作帧、附着和周期参数，键为 `character_key.action_key` |
+| [data/battle_timings.json](src/gi_simulator/data/battle_timings.json) | 全局帧参数（`fps`、`default_swap_frames`）；角色帧表在各自包的 `timings.json` |
 | [src/gi_simulator/__init__.py](src/gi_simulator/__init__.py) | 顶层公开 API；需要公开新模型/辅助函数时添加导入和 `__all__` |
 | [tests/](tests/) / [examples/](examples/) | 机制验收与可执行用法 |
 
@@ -52,6 +52,7 @@
   buffs.py       可选。Buff 构造较多时拆出；构造 Buff 并登记来源，不在查询时触发或消耗机制
   models.py      可选。有持久状态、显式输入或报告时才建；无状态的实现不要虚构状态模型
   battle.py      可选。有冷却、随机、到期或帧相关特例时提供 battle_adapter()
+  timings.json   角色按帧战斗时必需。动作帧、附着、周期和协同延迟（见第 8 节“帧数据”）
 ```
 
 已有内置包保持原有拆分即可，不需要为符合新约定而合并文件。
@@ -69,7 +70,7 @@ python scripts/new_extension.py weapon favoniussword --package fav2 --dry-run   
 
 | 类型 | 自动预填 | 必须人工完成 |
 | --- | --- | --- |
-| 角色 | 角色 ID、命座记录 ID、爆发能量、命座加级方向（C3 描述中的天赋）、天赋名称常量与校验；按天赋文字草拟伤害分量（参数位置、元素、倍率属性、伤害类型）；标准普攻/重击/下落动作；普攻段数 | 核对并重命名分量，补 extra_parameters；战技/爆发、特殊攻击、命座与天赋规则；MECHANISMS；帧数据（`--battle` 时会列出需要的 `battle_timings.json` 键） |
+| 角色 | 角色 ID、命座记录 ID、爆发能量、命座加级方向（C3 描述中的天赋）、天赋名称常量与校验；按天赋文字草拟伤害分量（参数位置、元素、倍率属性、伤害类型）；标准普攻/重击/下落动作；普攻段数 | 核对并重命名分量，补 extra_parameters；战技/爆发、特殊攻击、命座与天赋规则；MECHANISMS；帧数据（`--battle` 时会列出 `timings.json` 需要的动作键） |
 | 武器 | 元数据（名称、类型、副属性、星级）、注册信息、从 r1～r5 反推的描述模板校验与参数解析 | 参数语义命名、被动规则、MECHANISMS |
 | 套装 | 套装 ID、两件套/四件套描述校验 | ARTIFACT_RULES、动态效果、MECHANISMS |
 
@@ -338,7 +339,7 @@ register_equipment(EquipmentRegistration(
 - `uncounted_keys`：`resolve_action` 把普攻改成的这些动作既不推进也不重置普攻段数，段数保持该指令之前的状态（gcsim 同；如蓝砚腾跃时普攻抛出的翦月环 `ring`）。
 - 直接月/星伤害（`Skill.reaction_damage`）命中后同样调用施法者适配器的 `resolved`（gcsim 的攻击回调，如兹白灵驹飞踏第二段的产球与浮光），但不调用 `roll_hit` 与全队的 `observe_hit`。
 - `party_switch(ctx, previous, current)`：任意切人后对全队适配器调用（`before_switch` / `after_switch` 只通知退场与登场的角色本身），如尼可突破一观测登场角色。
-- 视为由其他队员造成的追加攻击（如尼可的奥迹造影）：`FollowupAction.source_id` 写该队员，伤害按其面板结算并记在其名下；技能来源（`skill.source`）仍是声明它的角色，帧数据与附着按来源角色的 `battle_timings.json` 键查找（如 `nicole.projection`），追加延迟先问 `source_id` 的适配器、再问其他队员的适配器。
+- 视为由其他队员造成的追加攻击（如尼可的奥迹造影）：`FollowupAction.source_id` 写该队员，伤害按其面板结算并记在其名下；技能来源（`skill.source`）仍是声明它的角色，帧数据与附着按来源角色的帧表查找（如尼可 `timings.json` 的 `projection`），追加延迟先问 `source_id` 的适配器、再问其他队员的适配器。
 - `on_particles(ctx, count, element)`：队伍拾取元素微粒或晶球后对全队适配器调用（如雷电将军突破一）。`ctx.reduce_cooldown(key, frames, member=...)` 可缩短其他队员的冷却（如雷电将军六命）。
 - `charges(ctx, key)`：返回冷却键（`'skill'` 覆盖点按与长按，`'burst'`）的可使用次数；多于一次时冷却依次恢复，参考申鹤一命（`skills/shenhe/battle.py`）。不提供时按一次处理。
 - 动作键约定：只有**施放元素爆发**的动作以 `burst` 开头（如 `burst`、`burst_ruin`），领域跳伤等后续动作不要用该前缀（申鹤用 `field_tick`）；调度器和装备（如昔日宗室之仪）据此识别施放。同理战技施放为 `skill` / `skill_hold`；角色另有以其他键施放的战技（如薇斯纳的 `windborne`、法尔伽的 `four_winds`）时，在注册中写 `skill_casts=(...)`，装备通过 `equipment.common.cast_kind` 统一识别。
@@ -355,14 +356,30 @@ register_equipment(EquipmentRegistration(
 
 ### 帧数据
 
-在 `data/battle_timings.json` 为用户动作和后台动作补充必要配置：
+在角色包的 `timings.json`（如 `skills/eula/timings.json`）为用户动作和后台动作补充必要配置。文件结构：
+
+```json
+{
+  "character": "kamisatoayaka",
+  "actions": {"normal_attack_1": {"duration_frames": 22, "hit_frames": [8]}},
+  "periods": {"ayaka.frostflake_cut": [104, 15]},
+  "coordinated_delays": {"xingqiu": 7},
+  "coordinated_variants": {"<形态名>": {"xingqiu": 12}}
+}
+```
+
+- `character` 是角色键（可能与目录名不同，如 `ayaka` 目录的 `kamisatoayaka`）；`actions` 和协同延迟的键不带角色前缀，加载时补成 `角色键.动作键`。
+- `periods` 的键是完整的周期效果 ID（`PeriodicEffect.effect_id`），不补前缀；同一 ID 只能出现在一个文件里。
+- 没有内容的段可以省略。`battle/timing.py` 首次使用时读取 `data/battle_timings.json` 的全局参数和全部 `skills/*/timings.json`，校验后合并；文件随包发布（`pyproject.toml` 的 package-data）。
+
+各项要求：
 
 1. 必需的 `duration_frames`、`hit_frames`；无伤害动作使用空命中列表，不用缺省值掩盖缺失数据。
 2. 按机制设置施放效果、治疗、能量消耗、冷却、产球、动作衔接和可保留命中的时机。
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
 5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
-6. 按 gcsim 的快照延迟设置 `snapshot_frame` / `hit_snapshot_frames`（见上文）；锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在顶层 `coordinated_delays`（场上角色键 → 触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `<角色键>.<形态>` 下，并由适配器的 `coordinated_variant(state)` 返回形态名。
+6. 按 gcsim 的快照延迟设置 `snapshot_frame` / `hit_snapshot_frames`（见上文）；锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在本角色的 `coordinated_delays`（触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `coordinated_variants` 的形态名下，并由适配器的 `coordinated_variant(state)` 返回形态名。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。动作的锁面板用 `snapshot_frame`；锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
 

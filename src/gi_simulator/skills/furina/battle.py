@@ -20,7 +20,7 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 # gcsim：沙龙成员在发动攻击时扣血并确定增伤人数，攻击飞行这些帧后才命中。
-# periods 的首跳已按发动时刻填写，battle_timings.json 中各成员动作的 hit_frames 即飞行帧数。
+# periods 的首跳已按发动时刻填写，timings.json 中各成员动作的 hit_frames 即飞行帧数。
 SALON_KEYS = ('chevalmarin', 'usher', 'crabaletta')
 
 

@@ -1,0 +1,334 @@
+{
+  "character": "arlecchino",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 24.0,
+      "transition_frames": {
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0,
+        "normal": 11.0,
+        "charged": 17.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0,
+        "normal": 21.0,
+        "charged": 26.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 39.0,
+      "transition_frames": {
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "normal": 31.0,
+        "charged": 33.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 35.0,
+        "jump": 35.0,
+        "swap": 35.0,
+        "normal": 49.0,
+        "charged": 49.0
+      },
+      "hit_frames": [
+        24.0,
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0,
+        "normal": 30.0,
+        "charged": 33.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_6": {
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "skill": 44.0,
+        "burst": 44.0,
+        "dash": 44.0,
+        "jump": 44.0,
+        "swap": 44.0,
+        "normal": 58.0,
+        "charged": 55.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 42.0,
+        "charged": 53.0,
+        "skill": 42.0,
+        "burst": 42.0,
+        "dash": 37.0,
+        "jump": 37.0,
+        "swap": 58.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 12.0,
+      "icd_group": "arlecchino.charged",
+      "icd_frames": 30.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 79.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 69.0,
+        "skill": 60.0,
+        "burst": 61.0,
+        "jump": 78.0,
+        "walk": 75.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        47.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 81.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 73.0,
+        "skill": 64.0,
+        "burst": 63.0,
+        "jump": 80.0,
+        "walk": 78.0,
+        "swap": 66.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 70.0,
+        "charged": 65.0,
+        "burst": 70.0,
+        "dash": 72.0,
+        "jump": 73.0,
+        "swap": 60.0
+      },
+      "hit_frames": [
+        17.0,
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1800.0,
+      "cooldown_start_frame": 16.0,
+      "aura_units": 1.0,
+      "icd_group": "arlecchino.skill",
+      "icd_frames": 600.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hit_applications": {
+        "1": {
+          "icd_group": "arlecchino.cleave",
+          "icd_frames": 0.0
+        }
+      },
+      "persist_hits": true,
+      "provisional": false
+    },
+    "directive_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "arlecchino.skill",
+      "icd_frames": 600.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 146.0,
+      "transition_frames": {
+        "normal": 113.0,
+        "charged": 124.0,
+        "dash": 111.0,
+        "jump": 113.0,
+        "swap": 145.0
+      },
+      "hit_frames": [
+        110.0
+      ],
+      "effect_frame": 22.0,
+      "healing_frame": 123.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 12.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c2_bloodfire": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 15.0,
+    "yelan": 7.0
+  }
+}

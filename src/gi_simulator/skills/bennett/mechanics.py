@@ -105,7 +105,7 @@ def open_field(request, effects, state, member, level, cons):
     effects.periodic_effects.append(PeriodicEffect(
         effect_id='bennett.field', source_id=ID, name=FIELD_NAME, target='active', duration=duration,
         action=cast_field_tick(level=request.action.level, level_mode=request.action.level_mode),
-        # 判定的首跳、间隔与次数见 battle_timings.json periods；治疗加成锁定施放时的面板。
+        # 判定的首跳、间隔与次数见 timings.json periods；治疗加成锁定施放时的面板。
         interval=None, snapshot=True))
 
 

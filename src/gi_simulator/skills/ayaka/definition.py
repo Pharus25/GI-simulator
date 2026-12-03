@@ -74,7 +74,7 @@ C6_INTERVAL = 10
 C6_CLEAR_DELAY = 0.5
 
 # 按帧战斗（gcsim）：爆发在第 104 帧锁定面板并开始切割，共 19 次、每 15 帧一次；
-# 绽放在第 404 帧（104 + 300）。首跳与间隔见 battle_timings.json periods。
+# 绽放在第 404 帧（104 + 300）。首跳与间隔见 timings.json periods。
 BURST_CUTS = 19
 
 MECHANISMS = (

@@ -95,7 +95,7 @@ def jellyfish_effect(request, level):
         effect_id='kokomi.jellyfish', source_id=ID, name=JELLYFISH_NAME, target='enemy',
         duration=DEFINITION.named_parameter('jellyfish_duration', level),
         action=cast_jellyfish_tick(level=request.action.level, level_mode=request.action.level_mode),
-        # 首跳与间隔见 battle_timings.json periods；伤害与治疗锁定召唤时的面板（gcsim 同）。
+        # 首跳与间隔见 timings.json periods；伤害与治疗锁定召唤时的面板（gcsim 同）。
         interval=None, snapshot=True)
 
 

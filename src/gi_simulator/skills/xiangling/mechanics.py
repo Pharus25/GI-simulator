@@ -75,7 +75,7 @@ def summon_guoba(request, effects, state, level):
         effect_id='xiangling.guoba', source_id=ID, name=GUOBA_NAME, target='enemy',
         duration=GUOBA_LIFETIME_FRAMES / 60,
         action=cast_guoba_tick(level=request.action.level, level_mode=request.action.level_mode),
-        # 喷火首跳、间隔与次数见 battle_timings.json periods 与 battle.configure_period。
+        # 喷火首跳、间隔与次数见 timings.json periods 与 battle.configure_period。
         interval=None, snapshot=True))
 
 

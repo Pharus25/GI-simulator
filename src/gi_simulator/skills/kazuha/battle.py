@@ -10,7 +10,7 @@ from .definition import (ABSORB_ELEMENTS, C1_COOLDOWN_REDUCTION, FIELD_TICKS, SK
                          SKILL_PARAMS)
 from .mechanics import EXPIRY_KEYS, absorb_in_place, expire_in_place, glide_cancel, record_rule
 
-# gcsim：长按千早振后的乱岚拨止在 41 帧命中，其余衔接帧见下；点按版本使用 battle_timings.json。
+# gcsim：长按千早振后的乱岚拨止在 41 帧命中，其余衔接帧见下；点按版本使用 timings.json。
 MIDARE_HOLD_HIT = 41
 MIDARE_HOLD_DURATION = 61
 MIDARE_HOLD_TRANSITIONS = {'skill': 60, 'burst': 60, 'dash': 48, 'jump': 55, 'swap': 54}

@@ -66,7 +66,7 @@ C6_CHARGES = 2                  # 六命：凤缕随翦舞可使用次数增加 
 
 # 按帧战斗（gcsim）：突进第 7 帧接触敌人（单目标视为总能接触），向后腾跃 66 帧，其间点按普攻或战技抛出翦月环；
 # 接触 11 帧后按突破一的转化结果唤出护盾。翦月环本次战技首次命中产生 3 个风元素微粒。
-# 一命的额外翦月环在第 38、64、90 帧命中（本体见 battle_timings.json 的 lanyan.ring）。
+# 一命的额外翦月环在第 38、64、90 帧命中（本体见 timings.json 的 lanyan.ring）。
 DETECT_FRAME = 7
 LEAP_BACK_FRAMES = 66
 SHIELD_AFTER_DETECT_FRAMES = 11

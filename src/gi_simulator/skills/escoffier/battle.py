@@ -43,7 +43,7 @@ def configure_period(ctx, execution, effect, period):
         if period.count is None: period.count = COLD_STORAGE_TICKS
     if effect.effect_id == 'escoffier.recovery':
         from gi_simulator.models.constellations import constellation_level
-        # 首次延迟与间隔来自 battle_timings.json 的 periods['escoffier.recovery']。
+        # 首次延迟与间隔来自 timings.json 的 periods['escoffier.recovery']。
         if period.count is None:
             extension = C4_RECOVERY_EXTENSION if constellation_level(ctx.member.character, ctx.member.constellation) >= 4 else 0
             period.count = int((RECOVERY_DURATION + extension) / RECOVERY_INTERVAL)

@@ -1,22 +1,55 @@
-"""Lazily load built-in timings, select actions and merge field-wise overrides."""
+"""Lazily load built-in timings (global settings plus each character's timings.json), select actions and merge
+field-wise overrides."""
 import re
 from functools import cache
 from importlib.resources import files
 
-from gi_simulator.models.battle import ActionTiming, BattleTimingData
+from gi_simulator.models.battle import ActionTiming, BattleTimingData, BattleTimingGlobals, CharacterTimingData
 
 # 元素微粒从产生到拾取的默认帧数，动作未填 particle_delay_frames 时使用（gcsim 角色默认 ParticleDelay 同为 100）。
 DEFAULT_PARTICLE_DELAY_FRAMES = 100
 
+# 全局帧参数在 data/ 下；每个角色的帧表放在自己的目录 skills/<目录>/timings.json。
+GLOBAL_TIMINGS = 'gi_simulator/data/battle_timings.json'
+CHARACTER_TIMINGS = 'timings.json'
+
+
+def _read(resource, label, model):
+    try:
+        return model.model_validate_json(resource.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise ValueError(f'Cannot load {label}: {error}') from error
+
+
+def character_timing_files():
+    """按目录名排序的 (包内路径, 资源)，只含带 ``timings.json`` 的角色目录。"""
+    for folder in sorted(files('gi_simulator.skills').iterdir(), key=lambda entry: entry.name):
+        resource = folder.joinpath(CHARACTER_TIMINGS) if folder.is_dir() else None
+        if resource is not None and resource.is_file():
+            yield f'gi_simulator/skills/{folder.name}/{CHARACTER_TIMINGS}', resource
+
 
 @cache
 def load_battle_timings() -> BattleTimingData:
-    """Validate packaged data on first use; clear the cache to reload on next use."""
-    resource = files('gi_simulator.data').joinpath('battle_timings.json')
-    try:
-        return BattleTimingData.model_validate_json(resource.read_text(encoding='utf-8'))
-    except (OSError, ValueError) as error:
-        raise ValueError(f'Cannot load gi_simulator/data/battle_timings.json: {error}') from error
+    """首次使用时读取并校验全局参数与全部角色帧表，合并为 ``角色键.动作键``；清除缓存后下次使用重新读取。"""
+    settings = _read(files('gi_simulator.data').joinpath('battle_timings.json'), GLOBAL_TIMINGS, BattleTimingGlobals)
+    actions, periods, delays, sources = {}, {}, {}, {}
+    for label, resource in character_timing_files():
+        data = _read(resource, label, CharacterTimingData)
+        char = data.character
+        if char in sources:
+            raise ValueError(f'Cannot load {label}: character {char} already has timings in {sources[char]}')
+        sources[char] = label
+        actions.update({f'{char}.{key}': timing for key, timing in data.actions.items()})
+        for key, period in data.periods.items():
+            if key in periods:
+                raise ValueError(f'Cannot load {label}: period {key} is defined twice')
+            periods[key] = period
+        if data.coordinated_delays:
+            delays[char] = data.coordinated_delays
+        delays.update({f'{char}.{variant}': values for variant, values in data.coordinated_variants.items()})
+    return BattleTimingData(fps=settings.fps, default_swap_frames=settings.default_swap_frames, actions=actions,
+                            periods=periods, coordinated_delays=delays, sources=sources)
 
 
 def merge_timings(*layers):
@@ -138,7 +171,8 @@ def resolve_timing(char, key, profile, template=None, instance=None, *, state=No
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),
                                ('template',template),('instance',instance))
     if result.duration_frames is None or result.hit_frames is None:
-        raise ValueError(f'Missing timing for {char}.{key}: maintain duration_frames and hit_frames in gi_simulator/data/battle_timings.json, or supply an advanced timing override')
+        source=load_battle_timings().sources.get(char, f'the character package\'s {CHARACTER_TIMINGS} ("character": "{char}")')
+        raise ValueError(f'Missing timing for {char}.{key}: maintain duration_frames and hit_frames in {source}, or supply an advanced timing override')
     if any(index >= len(result.hit_frames) for index in result.hit_applications):
         raise ValueError(f'{char}.{key}: hit_applications index must be within hit_frames (zero-based)')
     if any(index >= len(result.hit_frames) for index in result.hit_snapshot_frames):

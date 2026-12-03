@@ -1,0 +1,306 @@
+{
+  "character": "clorinde",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 24.0,
+      "transition_frames": {
+        "skill": 18.0,
+        "burst": 18.0,
+        "dash": 18.0,
+        "jump": 18.0,
+        "swap": 18.0,
+        "normal": 19.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0,
+        "normal": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 42.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 32.0,
+        "jump": 32.0,
+        "swap": 32.0,
+        "normal": 40.0
+      },
+      "hit_frames": [
+        23.0,
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0,
+        "normal": 32.0
+      },
+      "hit_frames": [
+        12.0,
+        18.0,
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0
+      },
+      "hit_frames": [
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 66.0,
+        "jump": 38.0,
+        "dash": 38.0,
+        "swap": 45.0
+      },
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "skill": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "skill": 32.0,
+        "dash": 6.0,
+        "jump": 25.0,
+        "swap": 25.0,
+        "walk": 32.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 960.0,
+      "cooldown_start_frame": 6.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "impale": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 24.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "surging_blade": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c1_shade": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.shade",
+      "icd_frames": 60.0,
+      "icd_sequence": [
+        1.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c6_glimbright": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.shade",
+      "icd_frames": 60.0,
+      "icd_sequence": [
+        1.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 128.0,
+      "transition_frames": {
+        "dash": 127.0,
+        "swap": 127.0
+      },
+      "hit_frames": [
+        97.0,
+        103.0,
+        109.0,
+        115.0,
+        121.0
+      ],
+      "effect_frame": 13.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 14.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.burst",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "vigil_normal_attack_1": {
+      "duration_frames": 18.0,
+      "transition_frames": {
+        "skill": 11.0,
+        "burst": 10.0,
+        "dash": 8.0,
+        "jump": 8.0,
+        "swap": 8.0,
+        "charged": 8.0
+      },
+      "hit_frames": [
+        8.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "vigil_normal_attack_2": {
+      "duration_frames": 17.0,
+      "transition_frames": {
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 8.0,
+        "jump": 8.0,
+        "swap": 8.0,
+        "charged": 8.0
+      },
+      "hit_frames": [
+        8.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "vigil_normal_attack_3": {
+      "duration_frames": 20.0,
+      "transition_frames": {
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 9.0,
+        "jump": 9.0,
+        "swap": 9.0,
+        "charged": 9.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "clorinde.normal",
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 14.0,
+    "yelan": 4.0
+  },
+  "coordinated_variants": {
+    "vigil": {
+      "xingqiu": 10.0,
+      "yelan": 5.0
+    }
+  }
+}
