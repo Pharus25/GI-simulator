@@ -18,20 +18,45 @@ GCSIM="$(cd "$REPO/.." && pwd)/gcsim"
 worktree() { echo "$(cd "$REPO/.." && pwd)/$(basename "$REPO")-agy-$1"; }
 
 # headless 模式无法弹窗确认，命令只能靠放行列表；文件编辑由 accept-edits 放行。
+# 组合命令（; && |）按每一段分别匹配，每段都要在列表里。改动时同步 AGENTS.md 里的说明。
+ALLOWED=("$PY" pwd cd echo ls cat head tail wc grep rg sed sort uniq cut tr diff file stat which
+  "git status" "git diff" "git log" "git show" "git ls-files" "git grep" "git branch" "git rev-parse")
 settings() {
-  cat <<JSON
-{"permissions":{"allow":["command($PY)","command(git status)","command(git diff)","command(git log)","command(git show)","command(grep)","command(rg)","command(ls)","command(cat)","command(head)","command(tail)","command(wc)"]}}
-JSON
+  local rules=() c
+  for c in "${ALLOWED[@]}"; do rules+=("\"command($c)\""); done
+  local IFS=,
+  echo "{\"permissions\":{\"allow\":[${rules[*]}]}}"
 }
 
-run_agy() {  # <worktree> <说明文件> <模型> [额外参数...]
-  local wt="$1" brief="$2" model="$3"; shift 3
+RETRY_PROMPT='上一步你执行的命令被拒绝了（非交互运行无法确认，只放行 AGENTS.md 列出的命令；组合命令里每一段都必须在放行列表中）。不要停下：读文件、找文件改用你自带的工具，或者换成放行的命令，继续完成原任务。'
+MAX_RETRY=5
+
+agy_once() {  # <提示> <模型> [额外参数...]；只把 JSON 写到 stdout
+  local prompt="$1" model="$2"; shift 2
   local add_dir=()
   [[ -d "$GCSIM" ]] && add_dir=(--add-dir "$GCSIM")
-  cd "$wt"
-  "$AGY" -p "$(cat "$brief")" --model "$model" --mode accept-edits \
+  "$AGY" -p "$prompt" --model "$model" --mode accept-edits \
     --settings "$(settings)" "${add_dir[@]}" "$@" \
     --output-format json --print-timeout 45m
+}
+
+json_field() { "$PY" -c 'import json,sys; d=json.loads(sys.stdin.read()); v=d.get(sys.argv[1]); print(len(v) if isinstance(v,list) else (v or ""))' "$1"; }
+
+# 命令被拒绝时 agy 会直接结束本轮，所以自动续上原对话重试，最多 MAX_RETRY 次。打印最后一次的 JSON。
+run_agy() {  # <worktree> <说明文件> <模型> [额外参数...]
+  local wt="$1" brief="$2" model="$3"; shift 3
+  cd "$wt"
+  local out conv denied i=0
+  out="$(agy_once "$(cat "$brief")" "$model" "$@")"
+  while :; do
+    denied="$(json_field denied_actions <<<"$out")"
+    [[ -z "$denied" || "$denied" == 0 || $i -ge $MAX_RETRY ]] && break
+    conv="$(json_field conversation_id <<<"$out")"
+    i=$((i + 1))
+    echo "agy_task: 第 $i 次因命令被拒而续跑（对话 $conv）" >&2
+    out="$(agy_once "$RETRY_PROMPT" "$model" -r "$conv")"
+  done
+  echo "$out"
 }
 
 cmd="${1:-}"; shift || true

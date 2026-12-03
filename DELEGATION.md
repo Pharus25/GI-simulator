@@ -36,9 +36,9 @@ Claude Code 把任务派给 agy CLI（`~/.local/bin/agy`）时的流程：Claude
 
 ### 权限
 
-agy 以 `--mode accept-edits` 运行，可以改 worktree 里的文件。headless 模式无法弹窗确认，所以命令只放行三类：py312 的 python（跑 pytest 和 `examples/`），只读的 git 命令（status/diff/log/show），以及 grep、rg、ls、cat、head、tail、wc。`find` 不放行，因为它能 `-exec`、`-delete`。gcsim 目录通过 `--add-dir ../gcsim` 加入，供它查阅。
+agy 以 `--mode accept-edits` 运行，可以改 worktree 里的文件。headless 模式无法弹窗确认，所以命令只放行脚本里 `ALLOWED` 列出的几类：py312 的 python（跑 pytest、`scripts/`、`examples/`），常用只读命令（pwd、ls、cat、grep、sed 等），以及只读的 git 子命令。`find` 不放行，因为它能 `-exec`、`-delete`。组合命令按每一段分别匹配，每段都必须在列表里。gcsim 目录通过 `--add-dir ../gcsim` 加入，供它查阅。
 
-命令被拒绝时，agy 可能直接结束，返回空的 `response`。这时用 `resume` 让它换一种做法继续。如果确实需要放行新命令，改 `scripts/agy_task.sh` 里的 `settings()` 和 AGENTS.md 里对应的说明。
+命令被拒绝时，agy 会直接结束本轮。脚本发现 `denied_actions` 时会自动续上原对话，提示它换一种做法，最多重试 5 次；每次重试都在 stderr 打一行提示。确实需要放行新命令时，改 `ALLOWED`，并同步 AGENTS.md 里的列表。
 
 - **AGENTS.md 必须先提交**：worktree 从 HEAD 建出，AGENTS.md 有未提交的修改时，agy 读到的是旧版本。
 

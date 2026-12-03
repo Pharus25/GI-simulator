@@ -18,7 +18,12 @@
 - 不要改 `AGENTS.md`、`CLAUDE.md`、`DELEGATION.md`、`TODO.md`，除非任务明确要求。
 - 不要为了让测试通过而修改或删除与任务无关的测试。
 - 你可能在 git worktree 里工作，路径不是主仓库目录。运行 `examples/` 脚本时加 `PYTHONPATH=src`，否则会导入主仓库的代码：`PYTHONPATH=src ~/miniconda3/envs/py312/bin/python -m examples.<名字>`（pytest 已在 pyproject 里配置了 `pythonpath`，不需要加）。
-- 非交互运行时，只有部分命令被放行：py312 的 python（请用绝对路径 `/Users/zhuze/miniconda3/envs/py312/bin/python`）、只读 git 命令（status/diff/log/show），以及 grep、rg、ls、cat、head、tail、wc。找文件和读文件优先用你自带的工具。某个命令被拒绝时，不要停下，换一种做法继续，并在汇报里说明。
+- 非交互运行时只有部分命令被放行：
+  - py312 的 python，请用绝对路径 `/Users/zhuze/miniconda3/envs/py312/bin/python`；
+  - `pwd cd echo ls cat head tail wc grep rg sed sort uniq cut tr diff file stat which`；
+  - 只读 git 命令：`status diff log show ls-files grep branch rev-parse`。
+
+  组合命令（`;`、`&&`、`|`）里每一段都必须在列表中，否则整条被拒。`find` 不放行。找文件和读文件优先用你自带的工具。命令被拒绝时，不要停下，换一种做法继续，并在汇报里说明。
 - 结束时按以下格式汇报：
   1. 改了哪些文件，各做了什么；
   2. 跑了哪些测试和脚本，结果如何（失败就贴输出）；
