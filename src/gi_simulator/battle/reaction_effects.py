@@ -1,4 +1,5 @@
 """Reaction lifecycles on Battle's queue, independent of character actions."""
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from gi_simulator.data.reaction_rules import (
@@ -20,6 +21,20 @@ from gi_simulator.engine.reaction_runtime import (
 from gi_simulator.engine.reactions import (roll_reaction_damage, expected_reaction_attribution,
     amplifying_multiplier, crystallize_shield_parts)
 from .gauges import Occurrence
+
+
+@contextmanager
+def live_stats(world):
+    """剧变类反应按触发者当时的实时属性结算（gcsim ``char.Stat``）：暂时移除动作锁定的面板。"""
+    frozen = getattr(world, 'stat_snapshot', None)
+    if frozen is None:
+        yield
+        return
+    object.__setattr__(world, 'stat_snapshot', None)
+    try:
+        yield
+    finally:
+        object.__setattr__(world, 'stat_snapshot', frozen)
 
 
 @dataclass
@@ -132,6 +147,12 @@ class ReactionEffects:
 
     def damage(self, reaction, element, owner, cast_frame, *, owners=None, coefficient=None,
                snapshot=None, amplifying=None, variant=None):
+        with live_stats(self.battle.world):
+            return self._damage(reaction, element, owner, cast_frame, owners=owners, coefficient=coefficient,
+                                snapshot=snapshot, amplifying=amplifying, variant=variant)
+
+    def _damage(self, reaction, element, owner, cast_frame, *, owners=None, coefficient=None,
+                snapshot=None, amplifying=None, variant=None):
         b = self.battle
         if not self.allowed_damage(reaction, element, owner):
             return None
@@ -196,14 +217,16 @@ class ReactionEffects:
             delay = HYPERBLOOM_DELAY if reaction == R.HYPERBLOOM else BURGEON_DELAY
             b.schedule(b.frame + delay, lambda: self.damage(reaction, 'dendro', owner, cast_frame))
         elif reaction == R.ELECTRO_CHARGED:
-            snapshot = build_reaction_request(self.battle.world, reaction, 'electro', {owner})
+            with live_stats(self.battle.world):
+                snapshot = build_reaction_request(self.battle.world, reaction, 'electro', {owner})
             if self.ec is None:
                 self.ec = dict(owner=owner, snapshot=snapshot, cast=cast_frame, last=-1000)
                 self.ec_tick(self.ec)
             else:
                 self.ec.update(owner=owner, snapshot=snapshot, cast=cast_frame)
         elif reaction == R.BURNING:
-            snapshot = build_reaction_request(self.battle.world, reaction, 'pyro', {owner})
+            with live_stats(self.battle.world):
+                snapshot = build_reaction_request(self.battle.world, reaction, 'pyro', {owner})
             # 燃料耗尽后同帧重新触发的燃烧（未在进行中）重新计时，跳伤节奏与第 9 跳的跳过从新起点算（gcsim burningTickSrc）。
             if self.burning is None or not occurrence.ongoing:
                 self.burning = dict(owner=owner, cast=cast_frame, snapshot=snapshot, ticks=0, application=-1000)

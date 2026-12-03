@@ -1,0 +1,79 @@
+{
+  "character": "yumemizukimizuki",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {"normal": 18.0, "charged": 20.0, "skill": 10.0, "burst": 9.0, "dash": 10.0, "jump": 7.0, "swap": 13.0},
+      "hit_frames": [17.0], "snapshot_frame": 7.0, "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_group": "yumemizukimizuki.normal", "persist_hits": true, "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {"normal": 37.0, "charged": 36.0, "skill": 21.0, "burst": 20.0, "dash": 21.0, "jump": 21.0, "swap": 21.0},
+      "hit_frames": [29.0], "snapshot_frame": 19.0, "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_group": "yumemizukimizuki.normal", "persist_hits": true, "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 98.0,
+      "transition_frames": {"normal": 73.0, "skill": 41.0, "burst": 40.0, "dash": 41.0, "jump": 41.0, "walk": 72.0, "swap": 41.0},
+      "hit_frames": [47.0], "snapshot_frame": 37.0, "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_group": "yumemizukimizuki.normal", "persist_hits": true, "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 81.0,
+      "transition_frames": {"normal": 62.0, "charged": 62.0, "skill": 62.0, "burst": 60.0, "dash": 37.0, "jump": 37.0, "swap": 64.0},
+      "hit_frames": [39.0], "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_frames": 0.0, "persist_hits": true, "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0, "transition_frames": {}, "hit_frames": [39.0], "effect_frame": 0.0,
+      "aura_units": 0.0, "persist_hits": true, "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 66.0,
+      "transition_frames": {"normal": 56.0, "charged": 47.0, "skill": 45.0, "burst": 45.0, "dash": 45.0, "swap": 49.0},
+      "hit_frames": [45.0], "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_frames": 0.0, "persist_hits": true, "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 68.0,
+      "transition_frames": {"normal": 59.0, "charged": 49.0, "skill": 46.0, "burst": 46.0, "dash": 46.0, "swap": 51.0},
+      "hit_frames": [46.0], "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_frames": 0.0, "persist_hits": true, "provisional": true
+    },
+    "skill": {
+      "duration_frames": 50.0,
+      "transition_frames": {"burst": 34.0, "swap": 30.0},
+      "hit_frames": [2.0], "snapshot_frame": 0.0, "effect_frame": 0.0,
+      "cooldown_frames": 900.0, "cooldown_start_frame": 23.0,
+      "aura_units": 1.0, "icd_frames": 0.0, "persist_hits": true, "provisional": false
+    },
+    "skill_cancel": {
+      "duration_frames": 50.0,
+      "transition_frames": {"burst": 34.0, "swap": 30.0},
+      "hit_frames": [], "effect_frame": 0.0, "persist_hits": true, "provisional": false
+    },
+    "cloud": {
+      "duration_frames": 0.0, "transition_frames": {}, "hit_frames": [30.0], "effect_frame": 0.0,
+      "aura_units": 1.0, "icd_group": "yumemizukimizuki.cloud", "icd_frames": 72.0, "icd_sequence": [1.0, 0.0, 0.0, 0.0],
+      "persist_hits": true, "provisional": false
+    },
+    "burst": {
+      "duration_frames": 94.0,
+      "transition_frames": {"normal": 93.0, "charged": 92.0, "skill": 93.0, "dash": 91.0, "jump": 93.0, "walk": 92.0},
+      "hit_frames": [93.0], "effect_frame": 0.0,
+      "cooldown_frames": 900.0, "cooldown_start_frame": 1.0, "energy_frame": 4.0, "energy_cost": 60.0,
+      "periodic_count": 8,
+      "aura_units": 2.0, "icd_frames": 0.0, "persist_hits": true, "provisional": false
+    },
+    "snack": {
+      "duration_frames": 0.0, "transition_frames": {}, "hit_frames": [18.0], "snapshot_frame": 0.0,
+      "effect_frame": 18.0, "healing_frame": 18.0,
+      "aura_units": 1.0, "icd_group": "yumemizukimizuki.snack", "persist_hits": true, "provisional": false
+    }
+  },
+  "periods": {
+    "yumemizukimizuki.cloud": [18, 44],
+    "yumemizukimizuki.snack": [183, 90]
+  }
+}

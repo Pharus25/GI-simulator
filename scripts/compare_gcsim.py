@@ -9,7 +9,7 @@ gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
                  "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45, "revelation": true}],
-       "rotation": [[actor, action, ...], ["wait", frames], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
+       "rotation": [[actor, action, ...], ["wait", frames(, gcsim_frames)], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
 from pathlib import Path
@@ -69,7 +69,8 @@ def gcsim_config(spec, duration, iterations):
     # 下一句，与本项目在前一动作可衔接时拾取一致。挪到下一动作之后会推迟到那个动作的衔接点，晚于它的命中。
     for step in spec['rotation']:
         if step[0] == 'wait':
-            lines.append(f'wait({step[1]});')
+            # ["wait", 本项目帧数, gcsim 帧数]：gcsim 的 wait 从上一动作最早可取消帧起算，可另给帧数对齐。
+            lines.append(f'wait({step[2] if len(step) > 2 else step[1]});')
         elif step[0] == 'pick_up_crystallize':
             lines.append(f'pick_up_crystallize("{step[1]}");')
         else:
