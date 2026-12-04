@@ -1,0 +1,28 @@
+{
+ "name": "durin white+black team (durin / sucrose / xingqiu / bennett)",
+ "party": [
+  {"key": "durin", "cons": 0, "weapon": ["absolution", 1], "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 25, "crit_rate": 30, "crit_damage": 60, "energy_recharge": 155}},
+  {"key": "sucrose", "cons": 6, "weapon": ["kagurasverity", 1], "sets": {"viridescentvenerer": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+   "subs": {"elemental_mastery": 100, "energy_recharge": 40}},
+  {"key": "xingqiu", "cons": 6, "weapon": ["mistsplitterreforged", 1], "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 20, "crit_rate": 25, "crit_damage": 50, "energy_recharge": 60}},
+  {"key": "bennett", "cons": 5, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+   "subs": {"hp_percent": 30, "energy_recharge": 170}}
+ ],
+ "rotation": [
+  ["bennett", "skill", "burst"],
+  ["durin", "skill", "skill", "burst"],
+  ["sucrose", "skill", "normal", "normal", "normal", "normal"],
+  ["wait", 1320, 1357],
+  ["durin", "skill", "normal", "normal", "normal", "normal"],
+  ["bennett", "skill", "normal"],
+  ["xingqiu", "skill", "burst"],
+  ["durin", "burst", "normal", "normal", "charged_attack"],
+  ["wait", 1320]
+ ]
+}
