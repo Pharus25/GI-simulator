@@ -1883,3 +1883,12 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.archaicpetra.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.archaicpetra.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='bloodstainedchivalry', identity=15008,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.bloodstainedchivalry.mechanics:Bloodstainedchivalry',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.bloodstainedchivalry.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.bloodstainedchivalry.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.bloodstainedchivalry.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.bloodstainedchivalry.models:BloodstainedChivalryState',
+    ))
