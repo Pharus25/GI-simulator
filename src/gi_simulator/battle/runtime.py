@@ -247,6 +247,7 @@ class Battle:
         self.starting_params=dict(getattr(action,'params',{}))
         self.starting_next='' if background else next_category
         self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
+        if not background: self.bindings.party('adjust_party_timing',actor,key,previous,timing,origins)
         if not background:self.last_kind[actor]=category(key)
         if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')
         cooldown_key=self.bindings.adapter(actor).cooldown_keys.get(key) or (

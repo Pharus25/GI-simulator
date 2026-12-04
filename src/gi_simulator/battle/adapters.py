@@ -84,7 +84,10 @@ class Timeline:
         if interval is None or first is None: raise ValueError(f'Missing periodic timing for {key}')
         interval *= effect.interval_multiplier
         if interval <= 0: raise ValueError(f'Invalid periodic interval for {key}')
-        anchor = execution.start if getattr(execution.action, 'key', '') in ('skill', 'burst') else b.frame
+        # 自身战技 / 爆发开启的周期效果从施放起计时；其他角色在该动作中被动开启的（如芙宁娜停不了的圆舞因闲云爆发治疗溢出）
+        # 从开启的这一帧起计时。
+        own_cast = execution.actor == owner and getattr(execution.action, 'key', '') in ('skill', 'burst')
+        anchor = execution.start if own_cast else b.frame
         params = PeriodTiming(first, interval, timing.periodic_count)
         b.bindings.call(owner, 'configure_period', execution, effect, params)
         first, interval, count = params.first, params.interval, params.count

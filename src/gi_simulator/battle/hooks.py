@@ -53,6 +53,9 @@ class BattleAdapter:
     coordinated_variant: Callable[[BaseModel | None], str | None] | None = None
     timing_key: Callable[[BaseModel | None, str], str] | None = None
     adjust_timing: Callable[[BattleContext, str, str, ActionTiming, dict[str, str]], None] | None = None
+    # Called for every adapter after the actor's own adjust_timing (foreground actions only):
+    # (ctx, actor id, key, previous category, timing, origins), e.g. 闲云仙力助推让其他角色的跳跃改为可短接下落攻击.
+    adjust_party_timing: Callable[[BattleContext, int, str, str, ActionTiming, dict[str, str]], None] | None = None
     prepare_inputs: Callable[[BattleContext, Execution], None] | None = None
     prepare_hit: Callable[[BattleContext, Execution, HitContext], None] | None = None
     sample_cast: Callable[[BattleContext, Execution], None] | None = None

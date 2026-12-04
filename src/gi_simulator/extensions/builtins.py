@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1782,4 +1782,18 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.lyney.models:LyneyState',
         battle_adapter_loader='gi_simulator.skills.lyney.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        XIANYUN,
+        action_loader='gi_simulator.skills.xianyun.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.xianyun.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.xianyun.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.xianyun.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.xianyun.definition:MECHANISMS',
+        constellation_id=9301,
+        energy_max=70,
+        state_model='gi_simulator.skills.xianyun.models:XianyunState',
+        input_model='gi_simulator.skills.xianyun.models:XianyunInputs',
+        skill_casts=('skill_2', 'skill_3'),
+        battle_adapter_loader='gi_simulator.skills.xianyun.battle:battle_adapter',
     ))
