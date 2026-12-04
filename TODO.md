@@ -673,7 +673,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [x] 悠古的磐岩 `archaicpetra`（2026-12-04）
 - [x] 染血的骑士道 `bloodstainedchivalry`（2026-12-04）
-- [ ] 渡过烈火的贤人 `lavawalker`
+- [x] 渡过烈火的贤人 `lavawalker`（2026-12-04）
 - [ ] 被怜爱的少女 `maidenbeloved`
 - [ ] 逆飞的流星 `retracingbolide`
 - [x] 平息鸣雷的尊者 `thundersoother`（2026-12-02）

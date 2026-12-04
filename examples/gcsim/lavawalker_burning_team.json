@@ -1,0 +1,120 @@
+{
+ "name": "kinich burning (emilie lavawalker)",
+ "party": [
+  {
+   "key": "kinich",
+   "cons": 0,
+   "weapon": [
+    "fangofthemountainking",
+    1
+   ],
+   "sets": {
+    "obsidiancodex": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "dendro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "emilie",
+   "cons": 0,
+   "weapon": [
+    "lumidouceelegy",
+    1
+   ],
+   "sets": {
+    "lavawalker": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "dendro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "xilonen",
+   "cons": 0,
+   "weapon": [
+    "peakpatrolsong",
+    1
+   ],
+   "sets": {
+    "scrolloftheheroofcindercity": 4
+   },
+   "main": {
+    "sands": "defense_percent",
+    "goblet": "defense_percent",
+    "circlet": "defense_percent"
+   },
+   "subs": {
+    "defense_percent": 30,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 5,
+   "weapon": [
+    "skywardblade",
+    1
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "hp_percent": 20
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "xilonen",
+   "skill",
+   "normal",
+   "normal"
+  ],
+  [
+   "bennett",
+   "burst",
+   "skill"
+  ],
+  [
+   "emilie",
+   "skill",
+   "burst"
+  ],
+  [
+   "kinich",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "burst"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}

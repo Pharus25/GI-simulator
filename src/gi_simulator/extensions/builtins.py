@@ -1892,3 +1892,11 @@ def install():
         mechanisms_loader='gi_simulator.equipment.artifacts.bloodstainedchivalry.definition:MECHANISMS',
         state_model='gi_simulator.equipment.artifacts.bloodstainedchivalry.models:BloodstainedChivalryState',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='lavawalker', identity=14003,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.lavawalker.mechanics:Lavawalker',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.lavawalker.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.lavawalker.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.lavawalker.definition:MECHANISMS',
+    ))
