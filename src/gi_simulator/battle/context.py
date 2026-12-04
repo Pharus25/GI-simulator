@@ -232,6 +232,10 @@ class BattleContext:
             normal.pop(self.owner, None)
         else:
             normal[self.owner] = (step, normal[self.owner][1])
+    def clear_swap_cooldown(self):
+        """Let the next swap start without waiting for the swap cooldown (a forced swap, e.g. 千织织锦切到下一名队友;
+        gcsim executes it directly, bypassing the cooldown). The swap itself still starts a new cooldown."""
+        self.__battle.swap_ready_frame = min(self.__battle.swap_ready_frame, self.frame)
     def run_effects(self, effects, name, *, snapshot=None):
         """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster (optionally snapshotted)."""
         self.__battle.side_effects(self.owner, effects, name, snapshot=snapshot)
