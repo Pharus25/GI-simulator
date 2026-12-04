@@ -19,6 +19,9 @@ from gi_simulator.engine.effects import apply_effects_in_place, apply_equipment_
 from gi_simulator.engine.health import sync_health
 
 SWAP_COOLDOWN_FRAMES=60  # gcsim SwapCDFrames
+# activate() 写入 world 的动作上下文字段
+ACTIVATION_FIELDS=('action','caster_index','hit','hit_contexts','followup','cast_type','incoming_damage','combat_events',
+                   'character_inputs','equipment_inputs','stat_snapshot')
 
 
 @dataclass
@@ -439,6 +442,13 @@ class Battle:
             resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
             if resolution.skill.reaction_damage is not None:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
+        def reacted(i,resolution,context):
+            # gcsim enemy.attack：React（附着与 OnSwirl 等反应事件）在攻击快照之后、calc 读取抗性之前。
+            # 事件订阅者可能同步开始其他动作（改写 world 的动作上下文），发布后恢复本命中的上下文。
+            saved={key:getattr(self.world,key) for key in ACTIVATION_FIELDS}
+            self.elements.commit(execution,prepared)
+            for key,value in saved.items(): object.__setattr__(self.world,key,value)
+            return bool(prepared.reactions or prepared.core_hits)
         def resolved(i,skill,damage,context):
             # Only landed hits reach here (_resolve_damage_phase skips misses).
             self.timeline.resolved(execution,i,skill,damage,context)
@@ -449,7 +459,7 @@ class Battle:
                 if shred is not None: self.apply_effect(shred)
             self.attack_energy.observe(execution.actor,skill)
         damages,_,_=_resolve_damage_phase(self.world,execution.effects,contexts,execution.health_events,indices={index},
-            on_prepared=prepare,on_resolved=resolved)
+            on_prepared=prepare,on_reacted=reacted,on_resolved=resolved)
         if not contexts[index].hit: self.log('miss',execution.actor,hit=index)
         self.bindings.party('after_hit',execution)
         self.drain(execution)
@@ -457,7 +467,7 @@ class Battle:
         if execution.remaining==0: _dispatch_hook(self.world,'after_damage_phase',execution.effects)
         self.drain(execution)
         if prepared is not None:
-            self.elements.commit(execution,prepared,damages[0].breakdown.reaction_multiplier)
+            self.elements.settle(execution,prepared,damages[0].breakdown.reaction_multiplier)
 
     def finish(self,execution):
         if execution.cancelled: return

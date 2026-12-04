@@ -175,8 +175,9 @@ def test_context_exposes_enemy_auras_and_frozen_until(monkeypatch):
     ]
     out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
     assert out.completed, out.error
-    assert observed[0] == (0, (), 0)
-    assert observed[1] == (10, ('hydro',), 0)
+    # after_hit 在本命中的附着提交之后（gcsim 的伤害回调在 React 之后）。
+    assert observed[0] == (0, ('hydro',), 0)
+    assert observed[1][0] == 10 and 'frozen' in observed[1][1] and observed[1][2] > 10
     assert observed[2][0] == 20 and 'frozen' in observed[2][1] and observed[2][2] > 20
 
 

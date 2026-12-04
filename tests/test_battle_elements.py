@@ -250,7 +250,7 @@ def test_all_element_inputs_and_transient_anemo_geo(element):
 
 
 def test_prepare_and_failed_damage_do_not_commit_state(monkeypatch):
-    import gi_simulator.engine.actions as engine_actions
+    import gi_simulator.equipment.runtime as equipment_runtime
     battle = Battle(BattleRequest(party=[dict(character='escoffier')],
                                   rotations=[Rotation(steps=[elemental_hit('pyro')])]))
     battle.elements.gauge.apply('hydro', 1, False)
@@ -262,7 +262,8 @@ def test_prepare_and_failed_damage_do_not_commit_state(monkeypatch):
     assert battle.elements.gauge.__dict__ == before and not battle.elements.icd
     def fail(*args, **kwargs):
         raise ValueError('damage failed')
-    monkeypatch.setattr(engine_actions, 'calculate_damage', fail)
+    # 施法者侧输入取定之前失败：附着与反应事件尚未提交（之后的失败发生在反应事件发布之后）。
+    monkeypatch.setattr(equipment_runtime, 'collect_hit_buffs', fail)
     out = battle.run()
     assert not out.completed and out.total_damage == 0
     assert battle.elements.gauge.__dict__ == before and not battle.elements.icd
@@ -281,11 +282,37 @@ def test_reaction_equipment_buff_affects_next_same_frame_hit_only():
     damage = [e for e in out.logs if e.kind == 'damage']
     assert damage[2].details['expected'] > damage[1].details['expected']
     first_event = next(e for e in out.logs if e.kind == 'reaction_event')
-    assert damage[1].sequence < first_event.sequence < damage[2].sequence
-    # The event-granted buff must not exist during the triggering hit.
+    # gcsim：反应事件在触发命中的伤害计算之前发布，但这一击的攻击属性已在事件前取定。
+    assert first_event.sequence < damage[1].sequence
     buffs = [e for e in out.logs if e.kind == 'buff' and 'scroll.' in str(e.details)]
-    assert buffs and all(e.sequence > damage[1].sequence for e in buffs)
+    assert buffs and buffs[0].sequence < damage[1].sequence
+    assert not damage[1].details['buff_usages'] and damage[2].details['buff_usages']
     quiet = request.model_copy(deep=True)
     quiet.detailed_log = False
     other = simulate_battle(quiet)
     assert other.total_damage == out.total_damage and other.final_state == out.final_state
+
+
+def test_reaction_event_shred_applies_to_triggering_hit(install_hooks):
+    """gcsim enemy.attack：React 发出的反应事件先于 calc，减抗作用于触发反应的这一击；进攻属性增益从下一击起。"""
+    from gi_simulator.models import AppliedEffect
+    from gi_simulator.models.events import ReactionEvent
+
+    def on_event(request, event, effects):
+        if not isinstance(event, ReactionEvent):
+            return
+        effects.applied_effects.append(AppliedEffect(effect_id='test.shred', source_id=event.source_id,
+            target='enemy', duration=10, buff=Buff(name='test shred', elemental_resistance_shred={'cryo': 50})))
+        effects.applied_effects.append(AppliedEffect(effect_id='test.attack', source_id=event.source_id,
+            target='member', target_index=0, duration=10, buff=Buff(name='test attack', flat_attack=1000)))
+    install_hooks(on_event=on_event)
+    steps = [elemental_hit('pyro', aura_units=4), elemental_hit('cryo', name='first'),
+             elemental_hit('cryo', name='second')]
+    out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)]))
+    assert out.completed, out.error
+    damage = [e for e in out.logs if e.kind == 'damage']
+    first, second = damage[1].details, damage[2].details
+    assert first['reaction'] == 'melt'
+    # 10% 抗性减 50% → −40%，抗性区按半值计为 1.2。
+    assert first['breakdown']['resistance_multiplier'] == pytest.approx(1.2)
+    assert 'test attack' not in str(first['buff_usages']) and 'test attack' in str(second['buff_usages'])

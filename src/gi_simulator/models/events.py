@@ -24,6 +24,8 @@ class ReactionEvent(StrictModel):
     ongoing: bool = False
     # 触发本次反应的攻击伤害类型（如提纳里四命只监听元素爆发触发的反应）；剧变/绽放等非命中来源为 None。
     damage_type: DamageType | None = None
+    # 触发本次反应的技能段来源键（``SkillSource.key``，如布伦妮据此区分战技与诱巫饵铃触发的扩散）；非命中来源为 None。
+    skill_key: str | None = None
 
     @field_validator('elements', mode='before')
     @classmethod

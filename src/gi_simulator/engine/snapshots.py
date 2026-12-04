@@ -47,6 +47,33 @@ def _target_only(buff):
     return copy_buff_source(buff, type(buff).model_construct(name=buff.name, **values))
 
 
+def _target_totals(buffs):
+    totals = {'resistance_shred': 0, 'defense_shred': 0}
+    for buff in buffs:
+        totals['resistance_shred'] += buff.resistance_shred
+        totals['defense_shred'] += buff.defense_shred
+        for element, value in buff.elemental_resistance_shred.items():
+            totals[element] = totals.get(element, 0) + value
+    return {key: value for key, value in totals.items() if value}
+
+
+def refresh_target_fields(request, index, buffs):
+    """``buffs`` 是第 ``index`` 名队员先前取得的实时施法者侧输入：保留其中的进攻字段，减抗、减防字段改按此刻实时读取。
+
+    用于命中触发的反应事件之后（gcsim 的攻击快照先于 ``React``，反应事件加的减抗减防在 ``calc`` 时才读取）。
+    减抗减防未变时原样返回。"""
+    live = [buff for buff in map(_target_only, _live_buffs(request, index)) if buff is not None]
+    if _target_totals(live) == _target_totals(buffs):
+        return buffs
+    kept = []
+    for buff in buffs:
+        if _target_only(buff) is not None:
+            buff = copy_buff_source(buff, buff.model_copy(update={**TARGET_FIELDS, 'elemental_resistance_shred': {}},
+                                                          deep=True))
+        kept.append(buff)
+    return [*kept, *live]
+
+
 def member_inputs(request, index):
     """施法者侧属性输入：``(buffs, equipment_state, off_field, snapshotted)``。
 

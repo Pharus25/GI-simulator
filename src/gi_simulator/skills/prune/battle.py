@@ -20,9 +20,9 @@ def resolve_action(state, key):
 
 
 def battle_adapter():
-    # 每场战斗独立：爆发与六命窗口的版本、六命窗口的结束帧，以及布伦妮最近一次命中（帧、分量），用于把随后发布的
-    # 扩散事件对应到触发它的攻击（gcsim 的反应事件携带攻击信息）。
-    timers = {'burst': 0, 'c6': 0, 'c6_end': -1, 'last_hit': None}
+    # 每场战斗独立：爆发与六命窗口的版本、六命窗口的结束帧。扩散事件按其 skill_key 对应到触发它的攻击
+    # （gcsim 的反应事件携带攻击信息）。
+    timers = {'burst': 0, 'c6': 0, 'c6_end': -1}
 
     def begin_hunt(ctx, token, level):
         if token != timers['burst']:
@@ -59,7 +59,6 @@ def battle_adapter():
         source = skill.source
         if source is None or source.character_id != ctx.owner:
             return
-        timers['last_hit'] = (ctx.frame, source.key)
         if source.key == 'skill_press' and ctx.ready('particles'):
             ctx.gate('particles', PARTICLE_GATE_FRAMES)
             ctx.particles(SKILL_PARTICLES, 'anemo')
@@ -102,16 +101,15 @@ def battle_adapter():
             timers['c6'] += 1
             timers['c6_end'] = ctx.frame + C6_WINDOW_FRAMES
             c6_tick(ctx, timers['c6'])
-        last = timers['last_hit']
         element = convert_element(event)
-        if event.source_id != ctx.owner or element is None or last is None or last[0] != ctx.frame:
+        if event.source_id != ctx.owner or element is None:
             return
-        if last[1] == 'skill_press' and ctx.ready('skill_swirl'):
+        if event.skill_key == 'skill_press' and ctx.ready('skill_swirl'):
             ctx.gate('skill_swirl', SKILL_SWIRL_GATE_FRAMES)
             effects = ActionEffects()
             open_recast(state, effects, element, f'{SKILL_NAME}触发{event.reaction.value}')
             ctx.run_effects(effects, SKILL_NAME)
-        elif last[1] == 'bell' and ctx.member.character.ascension >= 1 and ctx.ready('a1'):
+        elif event.skill_key == 'bell' and ctx.member.character.ascension >= 1 and ctx.ready('a1'):
             ctx.gate('a1', A1_GATE_FRAMES)
             record_rule('a1', True, '诱巫饵铃触发扩散，狩灾誓锤砸下', element=element, reaction=event.reaction.value)
             ctx.schedule(ctx.frame + A1_DELAY_FRAMES, lambda: ctx.start_action(

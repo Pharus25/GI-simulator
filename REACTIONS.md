@@ -32,7 +32,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 | `data/reaction_rules.py` | 反应类别、事件元素校验、替代关系、优先级、消耗系数、伤害与生成限频、生命周期常量 |
 | `battle/timing.py::merge_timings/resolve_timing` | 复用分层及逐段配置，`None` 继承、显式零覆盖 |
 | `battle/gauges.py::Aura` | 纯状态转移；普通附着、冻结层、原激化、燃烧层与燃料；来源各自的剩余元素量 |
-| `battle/aura.py::ElementalSystem` | 附着 ICD、`prepare/commit`、有序反应链、草原核独立命中 ICD、二次附着 |
+| `battle/aura.py::ElementalSystem` | 附着 ICD、`prepare/commit/settle`、有序反应链、草原核独立命中 ICD、二次附着 |
 | `battle/reaction_effects.py::ReactionEffects` | 复用 `Battle.schedule/version/ready/gate` 管理持续反应、造物、资源和辉映 |
 | `engine/reactions.py` | 增幅、加算、剧变、月/星、结晶护盾公式；等级基数的唯一来源；多人排序与抽样 |
 | `engine/reaction_runtime.py` | 复用 `resolve_member_snapshot` 读取属性；结算前 Hook 在副本执行，成功后只提交一次 |
@@ -47,7 +47,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - 冻结层独立于底层水冰。冻结只保留原附着的剩余量：触发元素超出消耗的部分不留作附着（KQM Evidence「Simultaneous Hydro/Frozen Application」，gcsim 同），例如 1U 冰上施加 2U 水只得到冻结，2U 水上施加 1U 冰则冻结并保留水。钝击先碎冰，再按剩余底层附着解析元素反应；零附着或被 ICD 阻止的钝击仍可碎冰。火对冻结的融化同时消耗冰与冻结层；雷对冻结按冰层、冻结层处理。
 - 原激化单独衰减，雷/草命中可产生加算反应；水与火按草性质作用于它。水同时碰到原激化和草只产生一次绽放；草攻击水雷共存状态可由新原激化再次触发绽放。
 - 反应顺序读取显式表，与元素字典插入顺序无关。一次输入可以产生多项反应，例如超载后蒸发、冻结后绽放。
-- `prepare()` 使用副本，不消耗实时元素量或 ICD。技能伤害成功结算后 `commit()` 提交，随后发送有序通知；同帧下一次命中读取最新状态。
+- `prepare()` 使用副本，不消耗实时元素量或 ICD。`commit()` 在施法者侧输入取定之后、读取敌人减抗减防计算伤害之前提交附着/ICD并按序发布反应事件（gcsim 先 `React` 再 `calc`，事件施加的减抗减防作用于触发的这一击，进攻属性增益从下一击起）；伤害之后 `settle()` 记录反应并结算剧变伤害等后果。同帧下一次命中读取最新状态。
 - 反应后置增益不回溯修改已入账伤害。二次冰附着、燃烧火附着仍经同一个解析器。
 
 附着输入继续使用 `ActionTiming` / `AttachmentConfig`。`icd_sequence` 是一个计时窗口内的**有限附着量乘数序列**，如 `[1, 0, 0, 2]`；序列结束后等待时间窗口重置。默认标准序列是 `[1,0,0] × 8`，150 帧重置。指定 `icd_hits` 则使用对应的循环命中间隔。直接月/星伤害默认零附着，不继承动作级 `aura_units`，只有逐段配置写明的元素量才生效。

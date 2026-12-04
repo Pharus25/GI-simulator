@@ -24,6 +24,8 @@ class ReactionResolution:
     resource_cost: int = 0
     before: dict = field(default_factory=dict)
     damage_type: str | None = None
+    skill_key: str | None = None
+    committed: bool = False
 
     @property
     def reaction(self):
@@ -142,7 +144,8 @@ class ElementalSystem:
         else:
             units = 1 if config.aura_units is None else config.aura_units
         result = ReactionResolution(index, element, units, resource_cost=skill.verdant_dew_cost,
-                                    damage_type=skill.damage_type)
+                                    damage_type=skill.damage_type,
+                                    skill_key=skill.source.key if skill.source is not None else None)
         if skill.reaction_damage and skill.reaction_damage not in self.effects.context.enabled_variants:
             raise ValueError(f'{skill.reaction_damage.value} requires a registered or explicit reaction capability')
         if result.resource_cost > self.effects.context.dew:
@@ -184,8 +187,12 @@ class ElementalSystem:
         if gauge.burning: names.append('burning')
         return names
 
-    def commit(self, execution, result, reaction_multiplier):
-        b = self.battle
+    def commit(self, execution, result):
+        """命中在伤害计算之前的一半（gcsim ``enemy.attack`` 先 ``React`` 再 ``calc``）：提交附着冷却、资源与附着，
+        转化草原核，并发布本次命中触发的反应事件，使订阅者施加的减抗、减防作用于这一击本身。重复调用无效。"""
+        if result.committed:
+            return
+        result.committed = True
         if result.icd_identity is not None:
             self.icd[result.icd_identity] = result.icd_update
         self.icd.update(result.core_updates)
@@ -197,8 +204,15 @@ class ElementalSystem:
         self.effects.transform_cores(result.core_hits, result.element, execution.actor, execution.start,
                                      result.damage_type)
         for occurrence in result.reactions:
-            self.publish(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element,
-                         damage_type=result.damage_type)
+            self.announce(occurrence, execution.actor, damage_type=result.damage_type, skill_key=result.skill_key)
+
+    def settle(self, execution, result, reaction_multiplier):
+        """命中伤害之后的一半：记录反应并结算其后果（剧变伤害、结晶晶片、感电/燃烧状态等，gcsim 同样排在触发命中之后），
+        再记录附着。``reaction_multiplier`` 为本命中的增幅倍率，仅用于日志。"""
+        b = self.battle
+        self.commit(execution, result)
+        for occurrence in result.reactions:
+            self.record(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element)
         if result.gauge is not None:
             self.effects.reconcile()
             if result.element not in ('none', 'physical'):
@@ -209,6 +223,11 @@ class ElementalSystem:
 
     def publish(self, occurrence, owner, cast_frame, hit=None, reaction_multiplier=1, element=None, *,
                 damage_type=None):
+        self.announce(occurrence, owner, damage_type=damage_type)
+        self.record(occurrence, owner, cast_frame, hit, reaction_multiplier, element)
+
+    def announce(self, occurrence, owner, *, damage_type=None, skill_key=None):
+        """发布反应事件（队伍与装备的 on_event 在此生效）。"""
         b = self.battle
         from gi_simulator.skills.runtime import collect_party_values
         # Characters report Nightsoul's Blessing through the generic `statuses` hook.
@@ -216,7 +235,11 @@ class ElementalSystem:
                        for s in collect_party_values(b.world, 'statuses'))
         b.external(ReactionEvent(source_id=owner, reaction=occurrence.reaction,
             elements=event_elements(occurrence.reaction, occurrence.aura_element),
-            nightsoul_blessing=blessing, ongoing=occurrence.ongoing, damage_type=damage_type), assumed=False)
+            nightsoul_blessing=blessing, ongoing=occurrence.ongoing, damage_type=damage_type, skill_key=skill_key),
+            assumed=False)
+
+    def record(self, occurrence, owner, cast_frame, hit=None, reaction_multiplier=1, element=None):
+        b = self.battle
         b.log('reaction', owner, reaction=occurrence.reaction.value, hit=hit, element=element,
               aura_element=occurrence.aura_element, consumed=occurrence.consumed,
               reaction_multiplier=reaction_multiplier, contributors=sorted(occurrence.contributors),

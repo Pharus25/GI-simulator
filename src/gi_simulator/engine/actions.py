@@ -88,7 +88,11 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     return result
 
 
-def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_prepared=None, on_resolved=None):
+def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_prepared=None, on_reacted=None,
+                          on_resolved=None):
+    """``on_reacted(index, resolution, context)`` 在施法者侧输入（属性、命中级增益）取定之后、读取敌人减抗减防并计算伤害
+    之前调用，供按帧战斗提交附着并发布反应事件（gcsim ``enemy.attack``：快照与攻击修正在前，``React`` 触发的
+    OnSwirl 等事件随后，``calc`` 读取抗性在最后）；返回真值表示其间可能改变了减抗减防，施法者侧的这两类字段改按此刻实时读取。"""
     from gi_simulator.skills.runtime import observe_party, HitResolution
     from gi_simulator.skills import collect_character_buffs
     from gi_simulator.equipment import after_damage
@@ -118,6 +122,8 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                     apply_equipment_changes(request, modifier.effects, effects)
             buff_trace = []
             if skill.reaction_damage is not None:
+                if on_reacted is not None:
+                    on_reacted(index, resolution, context)
                 from .reaction_runtime import build_reaction_request, prepare_reaction_damage, observe_reaction_damage
                 from gi_simulator.skills import resolve_damage_skill
                 direct_skill = resolve_damage_skill(skill, caster.character, caster.constellation)
@@ -138,8 +144,16 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 observe_reaction_damage(request, caster.character.id, damage, effects)
                 _dispatch_hook(request, 'after_direct_hit', resolution, context, effects, health_events)
                 continue
-            from .snapshots import member_inputs
+            from .snapshots import member_inputs, refresh_target_fields
             caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)
+            if on_reacted is not None:
+                if caster_state is not None:
+                    caster_state = caster_state.model_copy(deep=True)
+                if on_reacted(index, resolution, context):
+                    if snapshotted:
+                        caster_buffs = member_inputs(request, request.caster_index)[0]
+                    else:
+                        caster_buffs = refresh_target_fields(request, request.caster_index, caster_buffs)
             damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
             reaction_mastery, live_state, live_off_field = None, None, None
             if snapshotted:
