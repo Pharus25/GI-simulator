@@ -1908,3 +1908,11 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.maidenbeloved.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.maidenbeloved.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='retracingbolide', identity=15015,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.retracingbolide.mechanics:Retracingbolide',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.retracingbolide.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.retracingbolide.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.retracingbolide.definition:MECHANISMS',
+    ))

@@ -675,7 +675,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 染血的骑士道 `bloodstainedchivalry`（2026-12-04）
 - [x] 渡过烈火的贤人 `lavawalker`（2026-12-04）
 - [x] 被怜爱的少女 `maidenbeloved`（2026-12-04）
-- [ ] 逆飞的流星 `retracingbolide`
+- [x] 逆飞的流星 `retracingbolide`（2026-12-04）
 - [x] 平息鸣雷的尊者 `thundersoother`（2026-12-02）
 - [ ] 流浪大地的乐团 `wandererstroupe`
 - [ ] 苍白之火 `paleflame`

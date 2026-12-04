@@ -86,6 +86,7 @@ python scripts/compare_gcsim.py examples/gcsim/skirk_team.json --detail
 | 雷电将军 / 申鹤 / 钟离 / 优菈（染血的骑士道 4）（超导） | +0.86%（原版 +0.84%） | `examples/gcsim/bloodstainedchivalry_eula_team.json`：优菈逐段一致（二件套物理 +25%）；四件套需要装备者击败敌人，两边都不模拟敌人死亡，默认不触发（本项目由 `enemy_defeated` 显式声明）；雷电将军 +3.7% 同原版优菈队 |
 | 可莉（渡过烈火的贤人 4） / 香菱 / 班尼特 / 万叶；基尼奇 / 艾梅莉埃（渡过烈火的贤人 4） / 希诺宁 / 班尼特（燃烧） | +0.59%（原版 +0.65%）；−0.02%（原版 −0.48%） | `examples/gcsim/lavawalker_klee_team.json`、`lavawalker_burning_team.json`：两边按命中时敌人是否有火元素判定（燃烧期间火元素仍在，同 gcsim 的 `AuraContains(Pyro)`），可莉、艾梅莉埃对上的命中逐段一致，剩余偏差与原版队伍的段数 / 时序差异相同（可莉 +1.21%，原版 +1.34%；艾梅莉埃 −0.23%，原版 −0.99%） |
 | 丝柯克 / 爱可菲（被怜爱的少女 4） / 芙宁娜 / 茜特菈莉 | −0.07%（原版 −0.06%） | `examples/gcsim/maidenbeloved_skirk_team.json`：全队受治疗加成提高爱可菲的治疗量，经芙宁娜气氛值反映到伤害上：换套后丝柯克伤害本项目 +871、gcsim +898，芙宁娜 +602 / +640，结束能量一致 |
+| 娜维娅（裁断、逆飞的流星 4） / 香菱（6 命） / 班尼特（6 命） / 钟离 | +0.01% | `examples/gcsim/retracingbolide_navia_team.json`：钟离护盾全程在场，娜维娅普攻四段逐段一致（命中时判定装备者在场且受护盾保护，同 gcsim AttackMod），`--shields` 护盾生成与吸收量一致（第三面护盾差 51 帧为原版 `wait` 起算差异）；二件套护盾强效本项目按受保护角色读取，gcsim 为全队全局加成，不影响伤害 |
 
 已知的其余差异：
 
