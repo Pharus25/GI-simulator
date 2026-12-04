@@ -1900,3 +1900,11 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.lavawalker.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.lavawalker.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='maidenbeloved', identity=14004,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.maidenbeloved.mechanics:Maidenbeloved',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.maidenbeloved.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.maidenbeloved.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.maidenbeloved.definition:MECHANISMS',
+    ))

@@ -1,0 +1,123 @@
+{
+ "name": "skirk team (escoffier maidenbeloved)",
+ "party": [
+  {
+   "key": "skirk",
+   "cons": 0,
+   "weapon": [
+    "azurelight",
+    1
+   ],
+   "sets": {
+    "finaleofthedeepgalleries": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "escoffier",
+   "cons": 0,
+   "weapon": [
+    "symphonistofscents",
+    1
+   ],
+   "sets": {
+    "maidenbeloved": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "furina",
+   "cons": 0,
+   "weapon": [
+    "favoniussword",
+    5
+   ],
+   "sets": {
+    "goldentroupe": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "citlali",
+   "cons": 0,
+   "weapon": [
+    "starcallerswatch",
+    1
+   ],
+   "sets": {
+    "scrolloftheheroofcindercity": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "furina",
+   "skill",
+   "burst"
+  ],
+  [
+   "citlali",
+   "skill",
+   "burst"
+  ],
+  [
+   "escoffier",
+   "skill",
+   "burst"
+  ],
+  [
+   "skirk",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "burst"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}
