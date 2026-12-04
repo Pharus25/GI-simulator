@@ -1875,3 +1875,11 @@ def install():
         state_model='gi_simulator.skills.amber.models:AmberState',
         battle_adapter_loader='gi_simulator.skills.amber.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='archaicpetra', identity=15014,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.archaicpetra.mechanics:Archaicpetra',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.archaicpetra.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.archaicpetra.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.archaicpetra.definition:MECHANISMS',
+    ))

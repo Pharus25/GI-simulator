@@ -671,7 +671,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ## P16：其余圣遗物（四、五星套装，gcsim 均已实现）
 
-- [ ] 悠古的磐岩 `archaicpetra`（依赖 P10 的结晶晶片拾取）
+- [x] 悠古的磐岩 `archaicpetra`（2026-12-04）
 - [ ] 染血的骑士道 `bloodstainedchivalry`
 - [ ] 渡过烈火的贤人 `lavawalker`
 - [ ] 被怜爱的少女 `maidenbeloved`
