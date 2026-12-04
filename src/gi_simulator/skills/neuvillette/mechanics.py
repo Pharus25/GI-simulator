@@ -14,6 +14,7 @@ from gi_simulator.models.enums import Reaction, ScalingStat
 from gi_simulator.models.events import ReactionEvent, StateEvent
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.health import HealthChange
+from gi_simulator.skills.sourcewater import take_droplets
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, DROPLET_NAME, A1_NAME, A4_NAME, C2_NAME, LOW_HP, A1_MULTIPLIERS,
                          A1_DURATION, A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE, JUDGMENT_TICKS, MAX_PICKUP, judgment_ticks,
@@ -147,8 +148,9 @@ def on_event(request, event, effects):
 
 # ---- 动作 ------------------------------------------------------------------------------------
 
-def droplets_to_pickup(state):
-    return min(MAX_PICKUP, state.droplets)
+def pickup_droplets(request):
+    """吸收至多 3 枚场上的源水之滴（含希格雯生成的），返回吸收数。"""
+    return take_droplets(request.character_states, ID, MAX_PICKUP)
 
 
 def droplet_heal(request):
@@ -164,8 +166,7 @@ def judgment(request, effects, state, member):
     if isinstance(inputs, NeuvilletteInputs):
         picked = inputs.picked  # 按帧战斗：吸收、扣减与治疗在吸收帧另行结算
     else:
-        picked = droplets_to_pickup(state)
-        state.droplets -= picked
+        picked = pickup_droplets(request)
         effects.healings = [droplet_heal(request) for _ in range(picked)]
     effects.damages = [DEFINITION.damage('judgment', level, 'final') for _ in judgment_ticks(request.action.params)]
     record_rule('judgment', True, '施放衡平推裁', droplets=picked)
@@ -192,7 +193,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
         if key == 'charged_attack_short':
-            state.droplets -= droplets_to_pickup(state)
+            pickup_droplets(request)
     elif key == 'charged_attack':
         judgment(request, effects, state, member)
     elif key == 'judgment_drain':

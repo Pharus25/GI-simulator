@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -1822,4 +1822,17 @@ def install():
         skill_casts=('fiery_skill', 'fiery_skill_free'),
         state_model='gi_simulator.skills.varesa.models:VaresaState',
         battle_adapter_loader='gi_simulator.skills.varesa.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        SIGEWINNE,
+        action_loader='gi_simulator.skills.sigewinne.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.sigewinne.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.sigewinne.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.sigewinne.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.sigewinne.definition:MECHANISMS',
+        constellation_id=9501,
+        energy_max=70,
+        state_model='gi_simulator.skills.sigewinne.models:SigewinneState',
+        input_model='gi_simulator.skills.sigewinne.models:SigewinneInputs',
+        battle_adapter_loader='gi_simulator.skills.sigewinne.battle:battle_adapter',
     ))

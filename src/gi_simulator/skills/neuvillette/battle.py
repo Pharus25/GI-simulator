@@ -3,6 +3,7 @@ from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import category
 from .definition import (WINDUP, PICKUP_FRAME, EVAL_FRAMES, JUDGMENT_FRAMES, JUDGMENT_TICKS, DRAIN_START, MAX_PICKUP,
                          PARTICLE_GATE_FRAMES, PARTICLES, JUDGMENT_PARAMS, judgment_ticks)
+from gi_simulator.skills.sourcewater import available_droplets, take_droplets
 from .mechanics import expire_in_place
 
 HEAL_DELAY = 5
@@ -34,7 +35,8 @@ def pending_droplets(ctx, window):
 
 
 def picked_droplets(ctx, windup):
-    available = (ctx.state.droplets if ctx.state is not None else 0) + pending_droplets(ctx, windup + PICKUP_FRAME)
+    # 场上已有的（含希格雯生成的，见 skills/sourcewater.py）加吸收前会落地的本角色源水之滴
+    available = available_droplets(ctx.world.character_states, ctx.owner) + pending_droplets(ctx, windup + PICKUP_FRAME)
     return min(MAX_PICKUP, available)
 
 
@@ -86,7 +88,7 @@ def sample_cast(ctx, execution):
     execution.inputs[ctx.owner] = ctx.world.character_inputs[ctx.owner] = NeuvilletteInputs(picked=picked)
 
     def pickup():
-        ctx.state.droplets -= min(picked, ctx.state.droplets)
+        take_droplets(ctx.world.character_states, ctx.owner, picked)
     # gcsim：生命值消耗持续到 173 帧（提前结束也不停），施放下一次衡平推裁时停止上一次的消耗。
     version = ctx.version('judgment')
 
