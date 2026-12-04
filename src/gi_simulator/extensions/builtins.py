@@ -1916,3 +1916,11 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.retracingbolide.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.retracingbolide.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='wandererstroupe', identity=15003,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.wandererstroupe.mechanics:Wandererstroupe',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.wandererstroupe.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.wandererstroupe.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.wandererstroupe.definition:MECHANISMS',
+    ))
