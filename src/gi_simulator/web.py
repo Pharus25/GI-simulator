@@ -1,0 +1,169 @@
+"""Entry points for the browser frontend (web/), called through Pyodide.
+
+Every function takes and returns JSON strings, so the JavaScript side never handles Python objects.
+Configuration errors come back as ``{"ok": false, "error": ...}`` instead of exceptions.
+"""
+import json
+from functools import lru_cache
+
+from pydantic import ValidationError
+
+from gi_simulator.battle.config import compile_battle
+from gi_simulator.battle.hooks import load_adapter
+from gi_simulator.battle.runtime import simulate_battle
+from gi_simulator.battle.timing import load_battle_timings
+from gi_simulator.data.paths import genshindb_directory
+from gi_simulator.data.upstream import read_character_data
+from gi_simulator.engine.action_log import ELEMENT_LABELS, REACTION_LABELS, format_buff_usage
+from gi_simulator.extensions.registry import characters, equipment
+from gi_simulator.models.artifacts import MAIN_STATS, SUBSTATS, TOTAL_STATS
+from gi_simulator.models.battle_config import RunConfig, SequenceConfig, TeamConfig
+
+ELEMENTS = {'Fire': 'pyro', 'Water': 'hydro', 'Wind': 'anemo', 'Electric': 'electro',
+            'Grass': 'dendro', 'Ice': 'cryo', 'Rock': 'geo'}
+WEAPON_TYPES = {'WEAPON_SWORD_ONE_HAND': 'sword', 'WEAPON_CLAYMORE': 'claymore', 'WEAPON_POLE': 'polearm',
+                'WEAPON_BOW': 'bow', 'WEAPON_CATALYST': 'catalyst'}
+# Actions every character accepts; the block editor offers these first.
+COMMON_ACTIONS = ('skill', 'burst', 'normal', 'charged_attack', 'dash', 'jump')
+# Accepted only when the character's timings.json defines them.
+OPTIONAL_ACTIONS = ('skill_hold', 'plunge_collision', 'low_plunge', 'high_plunge')
+RUN_OPTIONS = ('seed', 'damage_mode', 'max_frames', 'max_events')
+
+
+def _ok(**payload):
+    return json.dumps({'ok': True, **payload}, ensure_ascii=False)
+
+
+def _fail(error):
+    if isinstance(error, ValidationError):
+        message = '；'.join(f"{'/'.join(map(str, item['loc']))}: {item['msg']}" for item in error.errors())
+    else:
+        message = str(error)
+    return json.dumps({'ok': False, 'error': message}, ensure_ascii=False)
+
+
+def _set_name(key):
+    path = genshindb_directory() / 'ChineseSimplified' / 'artifacts' / f'{key}.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))['name']
+    except (OSError, KeyError, ValueError):
+        return key
+
+
+@lru_cache(maxsize=1)
+def _catalog():
+    data = read_character_data()['characters']
+    timings = load_battle_timings().actions
+    roster = []
+    for registration in characters().values():
+        record = data.get(str(registration.character_id))
+        if record is None:
+            continue  # Multi-element forms (Traveler) have no single record.
+        defined = {key.split('.', 1)[1] for key in timings if key.startswith(f'{registration.key}.')}
+        extra = [action for action in OPTIONAL_ACTIONS if action in defined]
+        try:
+            # Adapters also declare internal actions (stances, ticks); only extra skill forms such as
+            # Keqing's skill_recast are offered as blocks. Text mode accepts every action.
+            declared = load_adapter(registration).talent_categories
+        except (ValueError, ImportError):
+            declared = {}
+        extra += [action for action in declared if action.startswith('skill_') and action not in extra]
+        roster.append({
+            'key': registration.key, 'id': registration.character_id, 'name': record['name'],
+            'element': ELEMENTS.get(record['element'], record['element']),
+            'weapon': WEAPON_TYPES.get(record['weapon_type'], record['weapon_type']),
+            'actions': list(COMMON_ACTIONS) + extra,
+        })
+    weapons, sets = [], []
+    for registration in equipment().values():
+        if registration.kind == 'weapon':
+            meta = registration.metadata
+            weapons.append({'key': registration.key, 'name': meta.name, 'rarity': meta.rarity,
+                            'weapon': WEAPON_TYPES.get(meta.weapon_type, meta.weapon_type), 'main_stat': meta.main_stat})
+        else:
+            rules = registration.rules()
+            pieces = sorted({rule['pieces'] for group in ('automatic', 'manual') for rule in rules.get(group, ())}
+                            or {registration.min_pieces})
+            sets.append({'key': registration.key, 'name': _set_name(registration.key), 'pieces': pieces})
+    order = lambda item: item['name']
+    return {
+        'characters': sorted(roster, key=order), 'weapons': sorted(weapons, key=order),
+        'artifact_sets': sorted(sets, key=order),
+        'stats': {'substats': list(SUBSTATS), 'totals': sorted(TOTAL_STATS),
+                  'main': {slot: sorted(values) for slot, values in MAIN_STATS.items() if slot in ('sands', 'goblet', 'circlet')}},
+    }
+
+
+def catalog() -> str:
+    """Implemented characters (with the actions the editor may offer), weapons, artifact sets and stat keys."""
+    try:
+        return _ok(**_catalog())
+    except Exception as error:  # noqa: BLE001 - surfaced to the page as a message
+        return _fail(error)
+
+
+def _request(team_json, sequence_json, options):
+    team = TeamConfig.model_validate_json(team_json)
+    sequence = SequenceConfig.model_validate_json(sequence_json)
+    settings = RunConfig(team='team', sequence='sequence', log_mode='attacks',
+                         **{key: options[key] for key in RUN_OPTIONS if key in options})
+    return compile_battle(team, sequence, settings, source='sequence')
+
+
+def _summary(result):
+    names = {int(key): value for key, value in result.character_names.items()}
+    total = result.total_damage or 0
+    logs, skill_actor = [], {}
+    for entry in result.logs:
+        if entry.kind != 'damage':
+            continue
+        details = entry.details
+        skill = details.get('skill', '未知攻击')
+        skill_actor.setdefault(skill, entry.actor)
+        reaction = details.get('reaction')
+        usages = details.get('buff_usages') or ()
+        logs.append({
+            'frame': entry.frame, 'actor': entry.actor, 'skill': REACTION_LABELS.get(skill, skill),
+            'hit': details.get('hit'), 'amount': details.get('amount', 0),
+            'element': ELEMENT_LABELS.get(details.get('element'), details.get('element')),
+            'reaction': REACTION_LABELS.get(reaction, reaction) if reaction and reaction != skill else None,
+            'critical': details.get('critical'),
+            'buffs': [format_buff_usage(usage, names) for usage in usages],
+        })
+    share = lambda amount: amount / total if total else 0
+    return {
+        'completed': result.completed, 'error': result.error, 'error_path': result.error_path,
+        'damage_mode': result.damage_mode, 'duration_frames': result.duration_frames,
+        'total_damage': total, 'dps': result.dps, 'names': {str(k): v for k, v in names.items()},
+        'characters': [{'id': int(key), 'name': names.get(int(key), key), 'damage': amount, 'share': share(amount)}
+                       for key, amount in sorted(result.damage_by_character.items(), key=lambda item: -item[1])],
+        'skills': [{'name': REACTION_LABELS.get(name, name), 'actor': skill_actor.get(name), 'damage': amount,
+                    'share': share(amount)}
+                   for name, amount in sorted(result.damage_by_skill.items(), key=lambda item: -item[1])],
+        'rotations': [rotation if isinstance(rotation, dict) else rotation.model_dump(mode='json')
+                      for rotation in result.rotations],
+        'panels': {str(key): value for key, value in result.panels.items()},
+        'assumptions': list(result.assumptions), 'logs': logs,
+    }
+
+
+def simulate(team_json: str, sequence_json: str, options_json: str = '{}') -> str:
+    """Run one battle from team/sequence configs (the same JSON as configs/battle)."""
+    try:
+        request = _request(team_json, sequence_json, json.loads(options_json))
+    except (ValidationError, ValueError, KeyError, TypeError) as error:
+        return _fail(error)
+    return _ok(result=_summary(simulate_battle(request)))
+
+
+def panels(team_json: str) -> str:
+    """Opening panels for a team without running a rotation (live preview while editing gear)."""
+    try:
+        team = TeamConfig.model_validate_json(team_json)
+        sequence = SequenceConfig.model_validate({'rotations': [{'steps': [{'wait_seconds': 0}]}]})
+        settings = RunConfig(team='team', sequence='sequence', log_mode='none')
+        result = simulate_battle(compile_battle(team, sequence, settings))
+    except (ValidationError, ValueError, KeyError, TypeError, IndexError) as error:
+        return _fail(error)
+    return _ok(panels={str(key): value for key, value in result.panels.items()},
+               names={str(key): value for key, value in result.character_names.items()})

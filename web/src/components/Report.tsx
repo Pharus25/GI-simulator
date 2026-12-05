@@ -1,0 +1,212 @@
+import { useMemo, useState } from 'react';
+import { ELEMENT_NAMES, formatNumber, formatPercent, formatSeconds, PANEL_FIELDS } from '../model/labels';
+import type { BattleSummary, Catalog, Element } from '../model/types';
+import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
+import type { RunOptions, Team } from '../model/types';
+import { Icon } from './ui';
+
+interface Props {
+  result: BattleSummary;
+  stale: boolean;
+  title: string;
+  team: Team;
+  options: RunOptions;
+  catalog: Catalog | null;
+  onBack: () => void;
+}
+
+type Tab = 'overview' | 'log' | 'panels';
+const PAGE = 60;
+
+export function Report({ result, stale, title, team, options, catalog, onBack }: Props) {
+  const [tab, setTab] = useState<Tab>('overview');
+  const [who, setWho] = useState<number | 'all'>('all');
+  const [openRow, setOpenRow] = useState<number | null>(null);
+  const [shown, setShown] = useState(PAGE);
+  const logs = useMemo(() => result.logs.filter((l) => who === 'all' || l.actor === who), [result, who]);
+  const colorById = useMemo(() => new Map(result.characters.map((c, i) => [c.id, shareColor(c.id, catalog, i)])), [result, catalog]);
+  const top = result.skills.slice(0, 12);
+  const topShare = top.reduce((sum, s) => sum + s.share, 0);
+  const maxSkill = top[0]?.damage || 1;
+  const nameOf = (id: number | null) => (id === null ? '' : result.names[String(id)] ?? String(id));
+
+  const download = () => {
+    const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'battle-result.json' });
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="wrap report">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+        <button type="button" className="btn btn-ghost" onClick={onBack} style={{ paddingLeft: 4 }}>
+          <Icon name="left" size={16} />返回工作台
+        </button>
+        <span style={{ flex: 1 }} />
+        <button type="button" className="btn" onClick={download}>下载结果 JSON</button>
+      </div>
+
+      <div>
+        <div className="over">L'ADDITION · 模拟报告</div>
+        <h1 className="serif" style={{ margin: '4px 0 6px', fontSize: 32, fontWeight: 700 }}>{title}</h1>
+        <div className="muted" style={{ fontSize: 14 }}>
+          {settingsSummary(team, options)}
+          {stale && <span className="badge badge-stale" style={{ marginLeft: 10 }}>配置改过了，这份报告已过期</span>}
+        </div>
+      </div>
+
+      {!result.completed && <div className="alert">{describeEngineError(result.error, result.names, catalog)}。下面的数字只统计到停下的位置。</div>}
+
+      <div className="card stats-strip">
+        <div><div className="stat-k">每秒伤害 DPS</div><div className="stat-v" style={{ fontSize: 40 }}>{formatNumber(result.dps)}</div></div>
+        <div><div className="stat-k">总伤害</div><div className="stat-v">{formatNumber(result.total_damage)}</div></div>
+        <div>
+          <div className="stat-k">战斗时长</div>
+          <div className="stat-v">{formatSeconds(result.duration_frames)}</div>
+          <div className="stat-k">{formatNumber(result.duration_frames)} 帧 · {result.rotations.length} 轮</div>
+        </div>
+        <div>
+          <div className="stat-k">记录的伤害段数</div>
+          <div className="stat-v">{formatNumber(result.logs.length)}</div>
+          <div className="stat-k">{result.completed ? '全部动作顺利完成' : '中途停下'}</div>
+        </div>
+      </div>
+
+      <div className="tabs" role="tablist" aria-label="报告内容">
+        {([['overview', '概览'], ['log', '逐段伤害'], ['panels', '开场面板']] as [Tab, string][]).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </div>
+
+      {tab === 'overview' && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
+          <section className="card card-pad" style={{ flex: '1 1 380px', minWidth: 0 }}>
+            <h2 className="serif" style={{ margin: '0 0 4px', fontSize: 19, fontWeight: 600 }}>谁打了多少</h2>
+            <div className="small muted" style={{ marginBottom: 18 }}>按角色汇总，含后台和反应伤害</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {result.characters.map((c) => (
+                <div key={c.id}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 6, fontSize: 14 }}>
+                    <b>{c.name}</b>
+                    <span className="small muted" style={{ flex: 1 }}>{formatNumber(c.damage)}</span>
+                    <b>{formatPercent(c.share)}</b>
+                  </div>
+                  <div className="bar-track"><div style={{ width: `${c.share * 100}%`, background: colorById.get(c.id) }} /></div>
+                </div>
+              ))}
+            </div>
+            {result.rotations.length > 1 && (
+              <>
+                <h3 style={{ margin: '24px 0 10px', fontSize: 15 }}>每一轮</h3>
+                {result.rotations.map((r) => (
+                  <div key={r.index} className="share-row" style={{ padding: '4px 0' }}>
+                    <span className="grow">第 {r.index + 1} 轮{r.name ? ` · ${r.name}` : ''}</span>
+                    <span className="small muted">{formatSeconds(r.end_frame - r.start_frame)}</span>
+                    <b>{formatNumber(r.dps)}/秒</b>
+                  </div>
+                ))}
+              </>
+            )}
+          </section>
+          <section className="card card-pad" style={{ flex: '1.4 1 480px', minWidth: 0 }}>
+            <h2 className="serif" style={{ margin: '0 0 4px', fontSize: 19, fontWeight: 600 }}>伤害来自哪些招式</h2>
+            <div className="small muted" style={{ marginBottom: 18 }}>前 {top.length} 项，占总伤害 {formatPercent(topShare, 0)}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {top.map((s) => (
+                <div key={s.name} className="skill-row">
+                  <div className="name" title={s.name}>
+                    {s.name}
+                    <span className="small muted"> · {nameOf(s.actor)}</span>
+                  </div>
+                  <div className="bar-track" style={{ height: 8 }}>
+                    <div style={{ width: `${(s.damage / maxSkill) * 100}%`, background: s.actor !== null ? colorById.get(s.actor) : '#8A8F9C' }} />
+                  </div>
+                  <b style={{ textAlign: 'right' }}>{formatPercent(s.share)}</b>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {tab === 'log' && (
+        <section className="card" style={{ padding: '8px 0' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '10px 20px', alignItems: 'center' }}>
+            <span className="small muted" style={{ flex: 1 }}>每一行是一次对敌伤害，点开看这一击吃到了哪些 Buff。</span>
+            <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); }}>
+              <option value="all">全部角色</option>
+              {result.characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          {logs.slice(0, shown).map((log, i) => {
+            const open = openRow === i;
+            return (
+              <div key={i}>
+                <button type="button" className="log-row" aria-expanded={open} onClick={() => setOpenRow(open ? null : i)}>
+                  <span className="muted">{(log.frame / 60).toFixed(2)} 秒</span>
+                  <span className="muted small hide-sm">{log.frame} 帧</span>
+                  <b>{nameOf(log.actor)}</b>
+                  <span>
+                    {log.skill}
+                    {log.reaction && <span className="small" style={{ color: 'var(--gold-ink)' }}> · {log.reaction}</span>}
+                    {log.element && <span className="small muted"> · {log.element}</span>}
+                    {result.damage_mode === 'sampled' && log.critical && <span className="small" style={{ color: 'var(--danger)' }}> · 暴击</span>}
+                  </span>
+                  <span className="serif" style={{ textAlign: 'right', fontWeight: 600 }}>{formatNumber(log.amount)}</span>
+                  <span style={{ color: 'var(--ice)' }} aria-hidden="true">{open ? '−' : '+'}</span>
+                </button>
+                {open && (
+                  <div className="log-buffs">
+                    {log.buffs.length ? log.buffs.map((b, j) => <div key={j}>{b}</div>) : <div className="muted">这一击没有额外 Buff。</div>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <div style={{ padding: '14px 20px', borderTop: '1px solid var(--paper-3)', fontSize: 13 }} className="muted">
+            显示 {Math.min(shown, logs.length)} / {logs.length} 段
+            {shown < logs.length && (
+              <> · <button type="button" className="link-btn" onClick={() => setShown(shown + PAGE)}>再显示 {Math.min(PAGE, logs.length - shown)} 段</button></>
+            )}
+          </div>
+        </section>
+      )}
+
+      {tab === 'panels' && (
+        <section className="card" style={{ padding: '8px 0' }}>
+          <div className="small muted" style={{ padding: '12px 20px' }}>
+            第一个动作之前的面板，口径与游戏属性界面相同：含元素共鸣、套装与武器被动，不含战斗中获得的 Buff。
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="panels">
+              <thead>
+                <tr>
+                  <th>角色</th>
+                  {PANEL_FIELDS.map(([, label]) => <th key={label}>{label}</th>)}
+                  <th>本元素伤害</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(result.panels).map(([id, panel]) => {
+                  const element = catalog?.characters.find((c) => c.id === Number(id))?.element;
+                  return (
+                    <tr key={id}>
+                      <td><b>{result.names[id] ?? id}</b></td>
+                      {PANEL_FIELDS.map(([key, , kind]) => <td key={key}>{kind === 'flat' ? formatNumber(panel[key] ?? 0) : formatPercent(panel[key] ?? 0)}</td>)}
+                      <td>{element ? `${ELEMENT_NAMES[element as Element]} ${formatPercent(panel[`${element}_damage_bonus`] ?? 0)}` : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="small muted" style={{ padding: '14px 20px' }}>
+            模拟假设：{result.assumptions.join(' ')}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

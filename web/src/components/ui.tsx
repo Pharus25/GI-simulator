@@ -1,0 +1,136 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ELEMENT_COLORS } from '../model/labels';
+import type { Element } from '../model/types';
+
+export function Avatar({ name, element, size = 48 }: { name: string; element?: Element; size?: number }) {
+  const colors = ELEMENT_COLORS[element ?? 'geo'];
+  return (
+    <div
+      className="avatar"
+      aria-hidden="true"
+      style={{ width: size, height: size, fontSize: size * 0.42, background: colors.tint, color: colors.ink, boxShadow: `inset 0 0 0 2px ${colors.ring}` }}
+    >
+      {name.slice(0, 1)}
+    </div>
+  );
+}
+
+export function Logo({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="16" fill="#1C2740" />
+      <circle cx="17" cy="17" r="13" fill="none" stroke="#B08A3E" strokeWidth="0.8" />
+      <g stroke="#BFE3EC" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M17 9v16M10 13l14 8M10 21l14-8" />
+      </g>
+    </svg>
+  );
+}
+
+const PATHS = {
+  close: 'M4 4l10 10M14 4L4 14',
+  chevron: 'M6 7.5l3 3 3-3',
+  right: 'M7 4.5l4.5 4.5L7 13.5',
+  left: 'M11 4.5L6.5 9l4.5 4.5',
+  up: 'M5 11l4-4 4 4',
+  down: 'M5 7l4 4 4-4',
+  plus: 'M9 4v10M4 9h10',
+  minus: 'M4 9h10',
+  trash: 'M4 5.5h10M7.5 5.5V4h3v1.5M5.5 5.5l.6 8.5h5.8l.6-8.5',
+  info: 'M9 8v5M9 5.2v.1',
+  search: 'M8 13A5 5 0 1 0 8 3a5 5 0 0 0 0 10zM11.6 11.6L15 15',
+  copy: 'M6 6h8v8H6zM4 12V4h8',
+} as const;
+
+export function Icon({ name, size = 18, label }: { name: keyof typeof PATHS; size?: number; label?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {name === 'info' && <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.3" />}
+      <path d={PATHS[name]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 点外面或按 Esc 关闭的浮层菜单。 */
+export function Popover({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      // 浮层和打开它的按钮放在同一个外层元素里；点按钮本身由按钮负责开关。
+      const anchor = ref.current?.parentElement ?? ref.current;
+      if (anchor && !anchor.contains(event.target as Node)) onClose();
+    };
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    document.addEventListener('pointerdown', onDown, true);
+    ref.current?.addEventListener('keydown', onKey);
+    const node = ref.current;
+    (node?.querySelector('button, input, select') as HTMLElement | null)?.focus();
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      node?.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+  return (
+    <div ref={ref} className="popover" role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * 数字输入框：输入过程中保留原文（例如「43.」），能解析成数字时才提交，失焦后显示规范值。
+ * 不用 type="number"，避免浏览器在受控输入里吞掉小数点。
+ */
+export function NumberInput({ value, onChange, min, max, integer, className = 'input', style, label, placeholder }: {
+  value: number | null;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  label?: string;
+  placeholder?: string;
+}) {
+  const [text, setText] = useState(value === null ? '' : String(value));
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    if (!focused) setText(value === null ? '' : String(value));
+  }, [value, focused]);
+  return (
+    <input
+      className={className}
+      style={style}
+      aria-label={label}
+      placeholder={placeholder}
+      inputMode={integer ? 'numeric' : 'decimal'}
+      value={text}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setText(raw);
+        let number = Number(raw);
+        if (raw.trim() === '' || !Number.isFinite(number)) return;
+        if (integer) number = Math.round(number);
+        if (min !== undefined) number = Math.max(min, number);
+        if (max !== undefined) number = Math.min(max, number);
+        onChange(number);
+      }}
+    />
+  );
+}
+
+export function Stepper({ value, min = 1, max = 99, onChange, label }: { value: number; min?: number; max?: number; onChange: (v: number) => void; label: string }) {
+  return (
+    <span className="stepper" role="group" aria-label={label}>
+      <button type="button" aria-label="减一" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
+        <Icon name="minus" size={14} />
+      </button>
+      <span aria-live="polite">× {value}</span>
+      <button type="button" aria-label="加一" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
+        <Icon name="plus" size={14} />
+      </button>
+    </span>
+  );
+}

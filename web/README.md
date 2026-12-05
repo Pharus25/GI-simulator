@@ -1,0 +1,30 @@
+# 爱可菲的实验厨房
+
+模拟器的网页界面。模拟在用户自己的浏览器里进行：Pyodide 在 Web Worker 中运行本仓库的 Python 代码，不需要后端。
+
+## 开发
+
+```bash
+npm install
+PYTHON=~/miniconda3/envs/py312/bin/python npm run py   # 打包 wheel、游戏数据和角色目录到 public/py/
+npm run dev
+```
+
+改了 `src/gi_simulator/` 下的 Python 代码或 genshindb 数据后，重新运行 `npm run py` 再刷新页面。
+
+## 测试与构建
+
+```bash
+npm test          # 手法文本解析等前端单元测试
+npm run build     # 类型检查并输出到 dist/
+npm run preview   # 本地预览 dist/
+```
+
+`dist/` 是纯静态文件（含 `py/` 下的 wheel 和数据，约 3.5 MB），可以放到任意静态托管上，子路径也可以。Pyodide 运行时（约 10 MB）从 jsdelivr CDN 加载，Python 依赖 `enka` 由 micropip 从 PyPI 安装。
+
+## 目录
+
+- `src/engine/`：Worker 与主线程通信；Python 入口是 `gi_simulator.web`（`catalog`、`simulate`、`panels`）。
+- `src/model/`：队伍、手法的数据结构；`script.ts` 是手法的文本写法（接近 gcsim）。
+- `src/components/`：队伍、手法、模拟、报告四块界面。
+- `../scripts/build_web.py`：生成 `public/py/` 下的文件。

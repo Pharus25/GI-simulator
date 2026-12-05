@@ -1,0 +1,107 @@
+"""Package the engine for the browser frontend into web/public/py/: a wheel, the game-data archive and catalog.json.
+
+Run before `npm run dev` / `npm run build` in web/ (the npm scripts call it):
+    ~/miniconda3/envs/py312/bin/python scripts/build_web.py
+
+The wheel is written directly (no setuptools build), so nothing is left behind in the checkout. It contains the
+same files as the setuptools package data in pyproject.toml and declares the same dependencies, so micropip
+installs enka and pydantic from PyPI / the Pyodide index.
+"""
+import base64
+import hashlib
+import json
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = ROOT / 'src' / 'gi_simulator'
+GENSHINDB = ROOT / 'assets' / 'genshindb'
+OUT = ROOT / 'web' / 'public' / 'py'
+# Images are not read by the engine.
+SKIPPED_ASSET_DIRS = {'image'}
+
+
+def _package_files():
+    for path in sorted(PACKAGE.rglob('*')):
+        if not path.is_file() or '__pycache__' in path.parts:
+            continue
+        relative = path.relative_to(PACKAGE)
+        if (path.suffix == '.py' or relative.as_posix() == 'py.typed'
+                or (relative.parts[0] == 'data' and len(relative.parts) == 2 and path.suffix == '.json')
+                or (relative.parts[0] == 'skills' and len(relative.parts) == 3 and path.name == 'timings.json')):
+            yield path, 'gi_simulator/' + relative.as_posix()
+
+
+def _record_line(name, data):
+    digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b'=').decode()
+    return f'{name},sha256={digest},{len(data)}'
+
+
+def build_wheel():
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']
+    name, version = project['name'].replace('-', '_'), project['version']
+    dist_info = f'{name}-{version}.dist-info'
+    metadata = '\n'.join(['Metadata-Version: 2.1', f'Name: {project["name"]}', f'Version: {version}',
+                          f'Requires-Python: {project["requires-python"]}',
+                          *(f'Requires-Dist: {dependency}' for dependency in project['dependencies'])]) + '\n'
+    wheel_meta = 'Wheel-Version: 1.0\nGenerator: scripts/build_web.py\nRoot-Is-Purelib: true\nTag: py3-none-any\n'
+    target = OUT / f'{name}-{version}-py3-none-any.whl'
+    records = []
+    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
+        entries = [(arcname, path.read_bytes()) for path, arcname in _package_files()]
+        entries += [(f'{dist_info}/METADATA', metadata.encode()), (f'{dist_info}/WHEEL', wheel_meta.encode())]
+        for arcname, data in entries:
+            info = zipfile.ZipInfo(arcname, date_time=(2020, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, data)
+            records.append(_record_line(arcname, data))
+        records.append(f'{dist_info}/RECORD,,')
+        archive.writestr(zipfile.ZipInfo(f'{dist_info}/RECORD', date_time=(2020, 1, 1, 0, 0, 0)),
+                         '\n'.join(records) + '\n')
+    return target
+
+
+def build_assets():
+    if not (GENSHINDB / 'manifest.json').is_file():
+        raise SystemExit(f'Missing {GENSHINDB}; run python scripts/update_game_data.py --skip-enka first')
+    target = OUT / 'assets.zip'
+    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(GENSHINDB.rglob('*')):
+            relative = path.relative_to(GENSHINDB)
+            if path.is_file() and relative.parts[0] not in SKIPPED_ASSET_DIRS and path.name != '.DS_Store':
+                info = zipfile.ZipInfo('genshindb/' + relative.as_posix(), date_time=(2020, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(info, path.read_bytes())
+    return target
+
+
+def build_catalog():
+    """Character/weapon/set lists for the page, so the editor works before the engine finishes loading."""
+    import sys
+    sys.path.insert(0, str(ROOT / 'src'))
+    from gi_simulator import web
+    data = json.loads(web.catalog())
+    if not data.pop('ok'):
+        raise SystemExit(f'catalog failed: {data["error"]}')
+    target = OUT / 'catalog.json'
+    target.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    return target
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for stale in OUT.glob('*.whl'):
+        stale.unlink()
+    files = [build_wheel(), build_assets()]
+    catalog = build_catalog()
+    manifest = {'wheel': files[0].name, 'assets': files[1].name,
+                'version': hashlib.sha256(b''.join(path.read_bytes() for path in files)).hexdigest()[:12]}
+    (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    for path in [*files, catalog]:
+        print(f'{path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KiB')
+    print(f'version {manifest["version"]}')
+
+
+if __name__ == '__main__':
+    main()

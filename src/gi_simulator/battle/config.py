@@ -54,9 +54,14 @@ def _talent_category(action, adapter=None):
 
 
 def _compile(settings):
-    fps = load_battle_timings().fps
     team = _read_config(settings.team, TeamConfig)
     sequence = _read_config(settings.sequence, SequenceConfig)
+    return compile_battle(team, sequence, settings, source=settings.sequence)
+
+
+def compile_battle(team: TeamConfig, sequence: SequenceConfig, settings: RunConfig, *, source='sequence') -> BattleRequest:
+    """Compile validated team/sequence models; ``source`` prefixes error paths (a file path or a label)."""
+    fps = load_battle_timings().fps
     # Pass model instances through so percentage inputs are converted only once.
     team_values = {name: getattr(team, name) for name in TeamConfig.model_fields if name != 'party'}
     party = [PartyMember(**{name: getattr(member, name) for name in PartyMember.model_fields})
@@ -112,7 +117,7 @@ def _compile(settings):
 
     for index, rotation in enumerate(sequence.rotations):
         for repetition in range(rotation.repeat):
-            location = f'{settings.sequence}#/rotations/{index}/repeat[{repetition}]'
+            location = f'{source}#/rotations/{index}/repeat[{repetition}]'
             instruction_count += 2  # Round begin/end markers also count toward the expansion limit.
             paths[f'rotations/{len(rotations)}[0]'] = location
             commands = []

@@ -1,0 +1,88 @@
+import type { Element } from './types';
+
+export const ELEMENT_NAMES: Record<Element, string> = {
+  pyro: '火', hydro: '水', anemo: '风', electro: '雷', dendro: '草', cryo: '冰', geo: '岩',
+};
+
+/** 每个元素：浅底、深字、描边、实色（条形图与小圆点）。深字在浅底上对比度均 ≥ 4.5。 */
+export const ELEMENT_COLORS: Record<Element, { tint: string; ink: string; ring: string; solid: string }> = {
+  pyro: { tint: '#FBE5DC', ink: '#9A3B1B', ring: '#EDA48A', solid: '#E0703F' },
+  hydro: { tint: '#E1EEFA', ink: '#1F5F99', ring: '#7FB0E0', solid: '#2D6FAE' },
+  anemo: { tint: '#DDF3EA', ink: '#1F6B52', ring: '#86CDB2', solid: '#3FAF8B' },
+  electro: { tint: '#EEE3F8', ink: '#5E3A8A', ring: '#BFA0E0', solid: '#9467C7' },
+  dendro: { tint: '#E7F1D8', ink: '#476A1E', ring: '#A9CB7C', solid: '#7AAE3C' },
+  cryo: { tint: '#DDF1F6', ink: '#1B5F73', ring: '#8ECBDA', solid: '#3E9AB4' },
+  geo: { tint: '#F6ECD3', ink: '#7A5A14', ring: '#DDBF77', solid: '#C99A2E' },
+};
+
+export const WEAPON_NAMES: Record<string, string> = {
+  sword: '单手剑', claymore: '双手剑', polearm: '长柄武器', bow: '弓', catalyst: '法器',
+};
+
+export const STAT_NAMES: Record<string, string> = {
+  flat_hp: '生命值', flat_attack: '攻击力', flat_defense: '防御力',
+  hp_percent: '生命值 %', attack_percent: '攻击力 %', defense_percent: '防御力 %',
+  crit_rate: '暴击率 %', crit_damage: '暴击伤害 %', elemental_mastery: '元素精通', energy_recharge: '元素充能效率 %',
+  healing_bonus: '治疗加成 %', physical_damage_bonus: '物理伤害 %',
+  pyro_damage_bonus: '火元素伤害 %', hydro_damage_bonus: '水元素伤害 %', anemo_damage_bonus: '风元素伤害 %',
+  electro_damage_bonus: '雷元素伤害 %', dendro_damage_bonus: '草元素伤害 %', cryo_damage_bonus: '冰元素伤害 %',
+  geo_damage_bonus: '岩元素伤害 %',
+};
+
+/** 主词条下拉框里的短名。 */
+export const MAIN_STAT_NAMES: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(STAT_NAMES).map(([k, v]) => [k, v.replace(' %', '')])),
+  hp_percent: '生命值%', attack_percent: '攻击力%', defense_percent: '防御力%',
+};
+
+/** 五星副词条单次提升的平均值，用来把合计换算成「约几条」。 */
+export const AVERAGE_ROLL: Record<string, number> = {
+  flat_hp: 253.94, flat_attack: 16.54, flat_defense: 19.68, hp_percent: 4.96, attack_percent: 4.96,
+  defense_percent: 6.2, crit_rate: 3.31, crit_damage: 6.62, elemental_mastery: 19.82, energy_recharge: 5.51,
+};
+
+export const WEAPON_MAIN_STATS: Record<string, string> = {
+  FIGHT_PROP_CRITICAL: '暴击率', FIGHT_PROP_CRITICAL_HURT: '暴击伤害', FIGHT_PROP_ATTACK_PERCENT: '攻击力',
+  FIGHT_PROP_HP_PERCENT: '生命值', FIGHT_PROP_DEFENSE_PERCENT: '防御力', FIGHT_PROP_CHARGE_EFFICIENCY: '元素充能效率',
+  FIGHT_PROP_ELEMENT_MASTERY: '元素精通', FIGHT_PROP_PHYSICAL_ADD_HURT: '物理伤害加成',
+};
+
+export const PANEL_FIELDS: [string, string, 'flat' | 'percent'][] = [
+  ['hp', '生命', 'flat'], ['attack', '攻击', 'flat'], ['defense', '防御', 'flat'], ['elemental_mastery', '精通', 'flat'],
+  ['energy_recharge', '充能', 'percent'], ['crit_rate', '暴击', 'percent'], ['crit_damage', '暴伤', 'percent'],
+];
+
+export type ActionTone = 'skill' | 'burst' | 'move' | 'plain';
+
+const ACTION_LABELS: Record<string, [string, ActionTone]> = {
+  skill: ['战技 E', 'skill'], skill_hold: ['长按 E', 'skill'], skill_recast: ['再按 E', 'skill'],
+  skill_stride: ['战技位移', 'skill'], burst: ['爆发 Q', 'burst'],
+  normal: ['普攻', 'plain'], charged_attack: ['重击', 'plain'],
+  plunge_collision: ['下坠伤害', 'plain'], low_plunge: ['低空下落', 'plain'], high_plunge: ['高空下落', 'plain'],
+  dash: ['闪避', 'move'], jump: ['跳跃', 'move'],
+};
+
+/** 积木上显示的中文名；带参数的动作显示参数，不认识的动作原样显示。 */
+export function actionLabel(name: string): { label: string; tone: ActionTone; detail?: string } {
+  const bracket = name.indexOf('[');
+  const base = bracket >= 0 ? name.slice(0, bracket) : name;
+  const detail = bracket >= 0 ? name.slice(bracket) : undefined;
+  const walk = /^walk_(\d+)$/.exec(base);
+  if (walk) return { label: `走 ${walk[1]} 帧`, tone: 'move', detail };
+  const normal = /^normal_attack_(\d+)$/.exec(base);
+  if (normal) return { label: `普攻第 ${normal[1]} 段`, tone: 'plain', detail };
+  const known = ACTION_LABELS[base];
+  return known ? { label: known[0], tone: known[1], detail } : { label: base, tone: 'plain', detail };
+}
+
+export function formatNumber(value: number, digits = 0): string {
+  return value.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+export function formatPercent(fraction: number, digits = 1): string {
+  return `${(fraction * 100).toFixed(digits)}%`;
+}
+
+export function formatSeconds(frames: number): string {
+  return `${(frames / 60).toFixed(1)} 秒`;
+}
