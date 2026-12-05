@@ -18,6 +18,7 @@ from gi_simulator.engine.action_log import ELEMENT_LABELS, REACTION_LABELS, form
 from gi_simulator.extensions.registry import characters, equipment
 from gi_simulator.models.artifacts import MAIN_STATS, SUBSTATS, TOTAL_STATS
 from gi_simulator.models.battle_config import RunConfig, SequenceConfig, TeamConfig
+from gi_simulator.web_actions import AUTO, MANUAL, action_names
 
 ELEMENTS = {'Fire': 'pyro', 'Water': 'hydro', 'Wind': 'anemo', 'Electric': 'electro',
             'Grass': 'dendro', 'Ice': 'cryo', 'Rock': 'geo'}
@@ -62,17 +63,33 @@ def _catalog():
         defined = {key.split('.', 1)[1] for key in timings if key.startswith(f'{registration.key}.')}
         extra = [action for action in OPTIONAL_ACTIONS if action in defined]
         try:
-            # Adapters also declare internal actions (stances, ticks); only extra skill forms such as
-            # Keqing's skill_recast are offered as blocks. Text mode accepts every action.
-            declared = load_adapter(registration).talent_categories
+            adapter = load_adapter(registration)
         except (ValueError, ImportError):
-            declared = {}
-        extra += [action for action in declared if action.startswith('skill_') and action not in extra]
+            adapter = None
+        # Adapters also declare actions the engine switches to by itself (stance forms, follow-ups);
+        # web_actions marks which ones a rotation writes by hand. Hand-written skill forms such as
+        # Bennett's skill_hold_2 are offered as blocks, the other hand-written ones as more_actions for
+        # the free-text field; text mode accepts every action. Single normal-attack hits
+        # (normal_attack_N) are left out: they jump the combo, and ``normal`` already continues it.
+        names = action_names(registration.key)
+        declared = list(adapter.talent_categories) if adapter else []
+        manual = [action for action in declared if names.get(action, ('', AUTO))[1] == MANUAL]
+        extra += [action for action in manual if action.startswith('skill_') and action not in extra]
+        actions = list(COMMON_ACTIONS) + extra
+        more = [action for action in manual if action not in actions]
+        params = {key: sorted(names) for key, names in (adapter.action_params.items() if adapter else ()) if names}
+        # ``normal`` resolves to the current hit before its parameters are checked, so it accepts the
+        # parameters every hit declares (e.g. Klee's ``normal[travel=20]``).
+        hits = [set(params.get(f'normal_attack_{n}', ())) for n in range(1, (adapter.normal_count if adapter else 0) + 1)]
+        shared = set.intersection(*hits) if hits else set()
+        if shared and 'normal' not in params:
+            params['normal'] = sorted(shared)
         roster.append({
             'key': registration.key, 'id': registration.character_id, 'name': record['name'],
             'element': ELEMENTS.get(record['element'], record['element']),
             'weapon': WEAPON_TYPES.get(record['weapon_type'], record['weapon_type']),
-            'actions': list(COMMON_ACTIONS) + extra,
+            'actions': actions, 'more_actions': more, 'action_params': params,
+            'action_labels': {action: label for action, (label, _) in names.items()},
         })
     weapons, sets = [], []
     for registration in equipment().values():

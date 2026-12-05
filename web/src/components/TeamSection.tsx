@@ -24,13 +24,15 @@ function keyStats(panel: StatMap | undefined): string {
 
 interface Props {
   team: Team;
+  /** 开场在前台的角色下标（手法里第一个出手的角色）。 */
+  lead: number;
   catalog: Catalog | null;
   panels: Record<string, StatMap>;
   onEdit: (index: number) => void;
   onAdd: () => void;
 }
 
-export function TeamSection({ team, catalog, panels, onEdit, onAdd }: Props) {
+export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd }: Props) {
   return (
     <section aria-labelledby="team-title">
       <div className="section-head">
@@ -60,7 +62,7 @@ export function TeamSection({ team, catalog, panels, onEdit, onAdd }: Props) {
                 <div>{setLabel(member, catalog)}</div>
               </div>
               <div className="member-stats">{keyStats(info ? panels[String(info.id)] : undefined)}</div>
-              {(team.active_index ?? 0) === index && <div className="lead-badge">开场在前台</div>}
+              {lead === index && <div className="lead-badge">开场在前台</div>}
             </button>
           );
         })}

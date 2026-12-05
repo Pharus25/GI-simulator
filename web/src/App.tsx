@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { engine, EngineInputError, useEngineStatus } from './engine/client';
+import { leadIndex, runTeam } from './model/team';
 import { formatNumber } from './model/labels';
 import {
   decodeShare, defaultMember, encodeShare, loadWorkspace, PRESETS, saveWorkspace, workspaceFromPreset, type Workspace,
@@ -23,7 +24,7 @@ interface RunState {
   errorLocation: PlanLocation | null;
 }
 
-const workspaceKey = (ws: Workspace) => JSON.stringify([ws.team, planToEngine(ws.plan), ws.options]);
+const workspaceKey = (ws: Workspace) => JSON.stringify([runTeam(ws.team, ws.plan), planToEngine(ws.plan), ws.options]);
 
 export function App() {
   const status = useEngineStatus();
@@ -81,7 +82,7 @@ export function App() {
     const key = currentKey;
     setRun((r) => ({ ...r, running: true, error: null }));
     try {
-      const result = await engine.simulate(ws.team, planToEngine(ws.plan), ws.options);
+      const result = await engine.simulate(runTeam(ws.team, ws.plan), planToEngine(ws.plan), ws.options);
       setRun({ result, key, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
     } catch (error) {
       const message = (error as Error).message;
@@ -162,7 +163,7 @@ export function App() {
       ) : (
         <main className="wrap workbench">
           <div className="col-main">
-            <TeamSection team={ws.team} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} />
+            <TeamSection team={ws.team} lead={leadIndex(ws.team, ws.plan)} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} />
             <RotationSection plan={ws.plan} team={ws.team} catalog={catalog} issues={issues} errorLocation={errorLocation} onChange={(plan) => update({ plan })} />
           </div>
           <aside className="col-side" aria-label="模拟">
@@ -204,7 +205,6 @@ export function App() {
           key={editing.index}
           member={editingMember}
           index={editing.index}
-          isLead={(ws.team.active_index ?? 0) === editing.index}
           partySize={ws.team.party.length}
           catalog={catalog}
           panel={editingInfo ? panels[String(editingInfo.id)] : undefined}
@@ -215,14 +215,9 @@ export function App() {
             if (!window.confirm(`把${names(editingMember.character.id)}移出队伍？手法里这个角色的步骤会标红，需要手动删掉或换人。`)) return;
             const index = editing.index;
             setEditing(null);
-            setWs((current) => {
-              const party = current.team.party.filter((_, i) => i !== index);
-              const lead = current.team.active_index ?? 0;
-              return { ...current, team: { ...current.team, party, active_index: lead === index ? 0 : lead > index ? lead - 1 : lead } };
-            });
+            setWs((current) => ({ ...current, team: { ...current.team, party: current.team.party.filter((_, i) => i !== index) } }));
           }}
           onReplace={() => { setPicker({ replace: editing.index }); setEditing(null); }}
-          onSetLead={() => update({ team: { ...ws.team, active_index: editing.index } })}
         />
       )}
       {picker && catalog && (

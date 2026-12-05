@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { actionSuggestions, checkCustomAction, filterSuggestions, type ActionSuggestion } from '../model/actions';
 import { actionLabel, ELEMENT_COLORS } from '../model/labels';
 import { planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
 import { parseScript, printScript, ScriptError } from '../model/script';
@@ -229,6 +230,7 @@ function StepRow(props: ListProps & { step: Step; index: number; path: Path; cou
               items={step.items}
               prefix={[]}
               actions={member?.info?.actions ?? []}
+              labels={member?.info?.action_labels}
               errorItem={engineHere ? errorLocation?.item : undefined}
               openKey={open}
               keyBase={key}
@@ -241,7 +243,7 @@ function StepRow(props: ListProps & { step: Step; index: number; path: Path; cou
               </button>
               {open === `${key}+` && (
                 <ActionMenu
-                  actions={member?.info?.actions ?? []}
+                  info={member?.info}
                   onClose={() => setOpen(null)}
                   onPick={(name) => {
                     const last = step.items[step.items.length - 1];
@@ -300,6 +302,7 @@ interface ChipProps {
   items: ActionItem[];
   prefix: Path;
   actions: string[];
+  labels?: Record<string, string>;
   errorItem?: Path;
   openKey: string | null;
   keyBase: string;
@@ -307,7 +310,7 @@ interface ChipProps {
   onItems: (fn: (items: ActionItem[]) => ActionItem[]) => void;
 }
 
-function ItemChips({ items, prefix, actions, errorItem, openKey, keyBase, setOpen, onItems }: ChipProps) {
+function ItemChips({ items, prefix, actions, labels, errorItem, openKey, keyBase, setOpen, onItems }: ChipProps) {
   return (
     <>
       {items.map((item, index) => {
@@ -322,7 +325,7 @@ function ItemChips({ items, prefix, actions, errorItem, openKey, keyBase, setOpe
           return (
             <span key={index} className="group">
               <span className="group-mark" aria-hidden="true">[</span>
-              <ItemChips items={item.items} prefix={path} actions={actions} errorItem={errorItem} openKey={openKey} keyBase={keyBase} setOpen={setOpen} onItems={onItems} />
+              <ItemChips items={item.items} prefix={path} actions={actions} labels={labels} errorItem={errorItem} openKey={openKey} keyBase={keyBase} setOpen={setOpen} onItems={onItems} />
               <span className="group-mark" aria-hidden="true">]</span>
               <span style={{ position: 'relative' }}>
                 <button type="button" className="group-times" aria-label={`这一组重复 ${item.times} 次，点开修改`} onClick={toggle}>×{item.times}</button>
@@ -343,7 +346,7 @@ function ItemChips({ items, prefix, actions, errorItem, openKey, keyBase, setOpe
             </span>
           );
         }
-        const { label, tone, detail } = actionLabel(item.name);
+        const { label, tone, detail } = actionLabel(item.name, labels);
         const error = samePath(errorItem, path);
         return (
           <span key={index} style={{ position: 'relative' }}>
@@ -367,7 +370,7 @@ function ItemChips({ items, prefix, actions, errorItem, openKey, keyBase, setOpe
                 </div>
                 <hr />
                 <div className="popover-title">换成</div>
-                <ActionButtons actions={actions} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
+                <ActionButtons actions={actions} labels={labels} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
                 <hr />
                 <button type="button" className="item danger" onClick={() => { change(() => []); setOpen(null); }}>删除</button>
               </Popover>
@@ -379,11 +382,11 @@ function ItemChips({ items, prefix, actions, errorItem, openKey, keyBase, setOpe
   );
 }
 
-function ActionButtons({ actions, onPick }: { actions: string[]; onPick: (name: string) => void }) {
+function ActionButtons({ actions, labels, onPick }: { actions: string[]; labels?: Record<string, string>; onPick: (name: string) => void }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '4px 6px' }}>
       {actions.map((name) => {
-        const { label, tone } = actionLabel(name);
+        const { label, tone } = actionLabel(name, labels);
         return (
           <button key={name} type="button" className={`chip${tone === 'plain' ? '' : ` chip-${tone}`}`} onClick={() => onPick(name)}>{label}</button>
         );
@@ -392,29 +395,87 @@ function ActionButtons({ actions, onPick }: { actions: string[]; onPick: (name: 
   );
 }
 
-function ActionMenu({ actions, onPick, onClose }: { actions: string[]; onPick: (name: string) => void; onClose: () => void }) {
+function ActionMenu({ info, onPick, onClose }: { info?: CatalogCharacter; onPick: (name: string) => void; onClose: () => void }) {
   const [walk, setWalk] = useState(30);
   const [custom, setCustom] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const actions = info?.actions ?? [];
+  const suggestions = useMemo(() => actionSuggestions(info), [info]);
+  const matches = filterSuggestions(suggestions, custom);
+  // 没有匹配时列出全部，方便改正。
+  const shown = matches.length ? matches : suggestions;
+  const typed = suggestions.find((s) => s.name === custom.split('[')[0].trim());
+  const submit = (text: string) => {
+    const check = checkCustomAction(text, info);
+    if (!check.ok) return setError(check.message);
+    onPick(check.name);
+    setCustom('');
+    setError(null);
+  };
+  // 不带参数的直接添加；带参数的填进输入框，补上参数再回车。
+  const choose = (s: ActionSuggestion) => {
+    if (!s.params.length) return submit(s.name);
+    setCustom(`${s.name}[${s.params[0]}=]`);
+    setError(null);
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (input) { input.focus(); input.setSelectionRange(input.value.length - 1, input.value.length - 1); }
+    });
+  };
   return (
-    <Popover label="添加动作" onClose={onClose}>
+    <Popover label="添加动作" className="popover-action-menu" onClose={onClose}>
       <div className="popover-title">添加动作（可以连续点）</div>
-      <ActionButtons actions={actions} onPick={onPick} />
+      <ActionButtons actions={actions} labels={info?.action_labels} onPick={onPick} />
       <hr />
       <div className="popover-row">
         <button type="button" className="chip chip-move" onClick={() => onPick(`walk_${walk}`)}>走</button>
         <NumberInput className="wait-input" label="走多少帧" integer min={1} max={3600} value={walk} onChange={setWalk} />
-        <span className="small muted">帧（60 帧 = 1 秒）</span>
+        <span className="small muted nowrap">帧（60 帧 = 1 秒）</span>
       </div>
-      <form
-        className="popover-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (custom.trim()) onPick(custom.trim());
-          setCustom('');
-        }}
-      >
-        <input className="input" style={{ height: 32 }} placeholder="其他动作名，如 charged_attack[hold=45]" aria-label="其他动作名" value={custom} onChange={(e) => setCustom(e.target.value)} />
-      </form>
+      {/* 没有需要手写的其他动作时不显示输入框；文本模式仍可写任意动作。 */}
+      {suggestions.length > 0 && (
+        <>
+          <form
+            className="popover-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(custom);
+            }}
+          >
+            <input
+              ref={inputRef}
+              className="input"
+              style={{ height: 32 }}
+              placeholder="其他动作：输入筛选，或从下面选"
+              aria-label="其他动作名"
+              aria-invalid={error ? true : undefined}
+              value={custom}
+              onChange={(e) => { setCustom(e.target.value); setError(null); }}
+            />
+            <button type="submit" className="chip" disabled={!custom.trim()}>添加</button>
+          </form>
+          {error ? (
+            <div className="action-help action-error" role="alert">{error}</div>
+          ) : typed?.params.length ? (
+            <div className="action-help">可选参数：{typed.params.join('、')}；写法 {typed.name}[{typed.params[0]}=1]，多个参数用逗号分开，数值为整数。</div>
+          ) : null}
+          {shown.length > 0 && (
+            <ul className="action-suggestions" aria-label="其他可用动作">
+              {shown.map((s) => (
+                <li key={s.name}>
+                  <button type="button" onClick={() => choose(s)}>
+                    <span className="action-suggestion-name">{s.label || s.name}</span>
+                    {s.label && <code>{s.name}</code>}
+                    {s.params.length > 0 && <span className="action-suggestion-params">参数 {s.params.join('、')}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {suggestions.length > 0 && !matches.length && !error && <div className="action-help">没有匹配的动作，下面是全部可用动作。</div>}
+        </>
+      )}
       <button type="button" className="item" onClick={onClose}>完成</button>
     </Popover>
   );

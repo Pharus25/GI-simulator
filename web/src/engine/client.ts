@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { BattleSummary, Catalog, RunOptions, StatMap, Team } from '../model/types';
+import { engineTeam } from '../model/team';
 import type { EngineSequence } from '../model/rotation';
 import type { EngineMethod, WorkerMessage, WorkerRequest } from './worker';
 
@@ -70,12 +71,12 @@ class EngineClient {
   }
 
   async simulate(team: Team, sequence: EngineSequence, options: RunOptions) {
-    const data = await this.call<{ result: BattleSummary }>('simulate', JSON.stringify(team), JSON.stringify(sequence), JSON.stringify(options));
+    const data = await this.call<{ result: BattleSummary }>('simulate', JSON.stringify(engineTeam(team)), JSON.stringify(sequence), JSON.stringify(options));
     return data.result;
   }
 
   async panels(team: Team) {
-    return this.call<{ panels: Record<string, StatMap>; names: Record<string, string> }>('panels', JSON.stringify(team));
+    return this.call<{ panels: Record<string, StatMap>; names: Record<string, string> }>('panels', JSON.stringify(engineTeam(team)));
   }
 }
 

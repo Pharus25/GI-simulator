@@ -136,6 +136,8 @@ a:hover { color: var(--ink); }
 .popover button.item:hover { background: var(--paper-3); }
 .popover .danger { color: var(--danger); }
 .popover-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 14px; }
+.popover-action-menu { width: min(340px, calc(100vw - 16px)); }
+.nowrap { white-space: nowrap; }
 .popover hr { border: none; border-top: 1px solid var(--paper-3); margin: 4px 0; width: 100%; }
 .script { width: 100%; min-height: 320px; resize: vertical; border: none; border-radius: 10px; background: var(--ink); color: #e8eef6; padding: 16px 18px; font-family: var(--mono); font-size: 13px; line-height: 1.75; tab-size: 2; }
 .script:focus { outline: 2px solid var(--ice); }
@@ -171,6 +173,7 @@ a:hover { color: var(--ink); }
 .block { display: flex; flex-direction: column; gap: 10px; }
 .block-title { margin: 0; font-size: 16px; font-weight: 600; }
 .hint { font-size: 13px; color: var(--muted); }
+.level-field { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .stat-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px 36px; gap: 8px; align-items: center; font-size: 14px; }
 .panel-preview { border-radius: 12px; background: var(--ink); color: #e8eef6; padding: 16px 18px; }
@@ -232,3 +235,10 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
   .mobile-runbar { display: flex; position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; gap: 12px; align-items: center; padding: 10px 16px 16px; background: var(--paper-2); border-top: 1px solid var(--line); }
   .mobile-runbar .btn-primary { min-height: 48px; }
 }
+.action-help { padding: 0 8px 4px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.action-error { color: var(--danger); }
+.action-suggestions { list-style: none; margin: 0 4px; padding: 4px 0; max-height: 200px; overflow-y: auto; border-top: 1px solid var(--paper-3); }
+.action-suggestions button { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; width: 100%; padding: 6px 8px; border: none; border-radius: 8px; background: none; text-align: left; font-size: 13px; cursor: pointer; }
+.action-suggestions button:hover { background: var(--paper-3); }
+.action-suggestions code { font-size: 12px; color: var(--muted); }
+.action-suggestion-params { font-size: 12px; color: var(--ice); }

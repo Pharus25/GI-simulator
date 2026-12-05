@@ -60,10 +60,11 @@ const ACTION_LABELS: Record<string, [string, ActionTone]> = {
   normal: ['普攻', 'plain'], charged_attack: ['重击', 'plain'],
   plunge_collision: ['下坠伤害', 'plain'], low_plunge: ['低空下落', 'plain'], high_plunge: ['高空下落', 'plain'],
   dash: ['闪避', 'move'], jump: ['跳跃', 'move'],
+  aimed_shot: ['瞄准射击', 'plain'], skill_exit: ['退出战技状态', 'skill'],
 };
 
-/** 积木上显示的中文名；带参数的动作显示参数，不认识的动作原样显示。 */
-export function actionLabel(name: string): { label: string; tone: ActionTone; detail?: string } {
+/** 积木上显示的中文名；带参数的动作显示参数，不认识的动作原样显示。labels 是角色专属动作的中文名，优先使用。 */
+export function actionLabel(name: string, labels?: Record<string, string>): { label: string; tone: ActionTone; detail?: string } {
   const bracket = name.indexOf('[');
   const base = bracket >= 0 ? name.slice(0, bracket) : name;
   const detail = bracket >= 0 ? name.slice(bracket) : undefined;
@@ -72,6 +73,8 @@ export function actionLabel(name: string): { label: string; tone: ActionTone; de
   const normal = /^normal_attack_(\d+)$/.exec(base);
   if (normal) return { label: `普攻第 ${normal[1]} 段`, tone: 'plain', detail };
   const known = ACTION_LABELS[base];
+  const own = labels?.[base];
+  if (own) return { label: own, tone: known?.[1] ?? (base.startsWith('skill') ? 'skill' : base.startsWith('burst') ? 'burst' : 'plain'), detail };
   return known ? { label: known[0], tone: known[1], detail } : { label: base, tone: 'plain', detail };
 }
 

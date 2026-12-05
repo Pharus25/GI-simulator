@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
 
@@ -52,8 +52,17 @@ export function Icon({ name, size = 18, label }: { name: keyof typeof PATHS; siz
 }
 
 /** 点外面或按 Esc 关闭的浮层菜单。 */
-export function Popover({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
+export function Popover({ onClose, children, label, className }: {
+  onClose: () => void; children: ReactNode; label: string; className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  // 浮层从按钮左边缘向右展开；行尾的按钮靠近窗口右侧时，向左挪到窗口里面。
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const overflow = node.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (overflow > 0) node.style.left = `${-overflow}px`;
+  }, []);
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       // 浮层和打开它的按钮放在同一个外层元素里；点按钮本身由按钮负责开关。
@@ -71,7 +80,7 @@ export function Popover({ onClose, children, label }: { onClose: () => void; chi
     };
   }, [onClose]);
   return (
-    <div ref={ref} className="popover" role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+    <div ref={ref} className={className ? `popover ${className}` : 'popover'} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
       {children}
     </div>
   );

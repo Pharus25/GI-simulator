@@ -198,6 +198,26 @@ export function renameActor(plan: Plan, from: string, to: string): Plan {
 }
 
 /** 按帧估算不了时长，这里只统计动作数，供标题栏显示。 */
+/** 手法里第一个出手的角色（展开重复段后的第一个角色步骤）；没有角色步骤时返回 undefined。 */
+export function firstActor(plan: Plan): string | undefined {
+  const search = (steps: Step[]): string | undefined => {
+    for (const step of steps) {
+      if (step.kind === 'actor') return step.actor;
+      if (step.kind === 'repeat' && step.times > 0) {
+        const found = search(step.steps);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  for (const rotation of plan.rotations) {
+    if (rotation.repeat < 1) continue;
+    const found = search(rotation.steps);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 export function planActionCount(plan: Plan): number {
   const count = (steps: Step[]): number =>
     steps.reduce((sum, step) => {

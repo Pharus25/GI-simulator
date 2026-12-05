@@ -2,17 +2,19 @@ import { useState } from 'react';
 import {
   AVERAGE_ROLL, ELEMENT_NAMES, formatNumber, formatPercent, MAIN_STAT_NAMES, PANEL_FIELDS, STAT_NAMES, WEAPON_MAIN_STATS, WEAPON_NAMES,
 } from '../model/labels';
-import type { Artifacts, Catalog, StatMap, TeamMember } from '../model/types';
+import { switchArtifactMode } from '../model/artifacts';
+import type { ArtifactDrafts, Artifacts, Catalog, StatMap, TeamMember } from '../model/types';
+import {
+  CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
+} from '../model/progression';
 import { Avatar, Icon, NumberInput } from './ui';
 
 type Tab = 'character' | 'weapon' | 'artifacts';
-const LEVELS: [number, number][] = [[80, 5], [90, 6], [95, 6], [100, 6]];
 const SLOTS: ['sands' | 'goblet' | 'circlet', string][] = [['sands', '时之沙'], ['goblet', '空之杯'], ['circlet', '理之冠']];
 
 interface Props {
   member: TeamMember;
   index: number;
-  isLead: boolean;
   partySize: number;
   catalog: Catalog;
   panel: StatMap | undefined;
@@ -21,7 +23,6 @@ interface Props {
   onDone: () => void;
   onRemove: () => void;
   onReplace: () => void;
-  onSetLead: () => void;
 }
 
 export function CharacterDrawer(props: Props) {
@@ -57,9 +58,10 @@ export function CharacterDrawer(props: Props) {
           {tab === 'artifacts' && (
             <ArtifactsTab
               artifacts={member.artifacts}
+              drafts={member.artifact_drafts}
               catalog={catalog}
               element={info?.element}
-              onChange={(artifacts) => update({ artifacts })}
+              onChange={(artifacts, drafts) => update(drafts ? { artifacts, artifact_drafts: drafts } : { artifacts })}
             />
           )}
           <PanelPreview panel={panel} element={info?.element} />
@@ -73,24 +75,23 @@ export function CharacterDrawer(props: Props) {
   );
 }
 
-function CharacterTab({ member, update, isLead, partySize, onRemove, onReplace, onSetLead }: Props & { update: (p: Partial<TeamMember>) => void }) {
+function CharacterTab({ member, update, partySize, onRemove, onReplace }: Props & { update: (p: Partial<TeamMember>) => void }) {
   const talents = member.talents ?? { normal: 10, skill: 10, burst: 10 };
   const level = member.character.level ?? 90;
+  const ascension = validAscension(level, member.character.ascension, CHARACTER_MAX_LEVEL);
+  const locked = lockedPassives(ascension);
   return (
     <>
       <div className="block">
         <h3 className="block-title">等级</h3>
-        <select
-          className="select"
-          aria-label="角色等级"
-          value={level}
-          onChange={(e) => {
-            const [lv, asc] = LEVELS.find(([l]) => l === Number(e.target.value))!;
-            update({ character: { ...member.character, level: lv, ascension: asc } });
-          }}
-        >
-          {LEVELS.map(([lv]) => <option key={lv} value={lv}>{lv} 级</option>)}
-        </select>
+        <LevelField
+          label="角色等级"
+          cap={CHARACTER_MAX_LEVEL}
+          level={level}
+          ascension={ascension}
+          onChange={(lv, asc) => update({ character: { ...member.character, level: lv, ascension: asc } })}
+        />
+        {locked && <div className="hint">{locked}</div>}
       </div>
       <div className="block">
         <h3 className="block-title">命之座</h3>
@@ -116,13 +117,32 @@ function CharacterTab({ member, update, isLead, partySize, onRemove, onReplace, 
       <div className="block">
         <h3 className="block-title">在队伍中</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" className="btn" onClick={onSetLead} disabled={isLead}>{isLead ? '开场在前台' : '设为开场前台'}</button>
           <button type="button" className="btn" onClick={onReplace}>换成其他角色</button>
           <button type="button" className="btn" style={{ color: 'var(--danger)' }} onClick={onRemove} disabled={partySize <= 1}>移出队伍</button>
         </div>
-        <div className="hint">换人时，手法里这个角色的动作会交给新角色。</div>
+        <div className="hint">换人时，手法里这个角色的动作会交给新角色。开场在前台的是手法里第一个出手的角色。</div>
       </div>
     </>
+  );
+}
+
+/** 等级输入（1 到上限）；突破阶段按已突破计算（80 级 = 突破 6 阶）。 */
+function LevelField({ label, cap, level, ascension, onChange }: {
+  label: string; cap: number; level: number; ascension: number; onChange: (level: number, ascension: number) => void;
+}) {
+  return (
+    <div className="level-field">
+      <NumberInput
+        label={label}
+        integer
+        min={1}
+        max={cap}
+        value={level}
+        style={{ width: 96 }}
+        onChange={(lv) => onChange(lv, defaultAscension(lv, cap))}
+      />
+      <span className="small muted">级（1–{cap}） · 突破 {ascension} 阶</span>
+    </div>
   );
 }
 
@@ -165,15 +185,13 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
           </div>
           <div className="block">
             <h3 className="block-title">等级</h3>
-            <select
-              className="select"
-              aria-label="武器等级"
-              value={weapon.level ?? 90}
-              onChange={(e) => update({ weapon: { ...weapon, level: Number(e.target.value), ascension: Number(e.target.value) > 80 ? 6 : 5 } })}
-            >
-              <option value={90}>90 级</option>
-              <option value={80}>80 级</option>
-            </select>
+            <LevelField
+              label="武器等级"
+              cap={WEAPON_MAX_LEVEL}
+              level={weapon.level ?? 90}
+              ascension={validAscension(weapon.level ?? 90, weapon.ascension, WEAPON_MAX_LEVEL)}
+              onChange={(lv, asc) => update({ weapon: { ...weapon, level: lv, ascension: asc } })}
+            />
           </div>
         </>
       )}
@@ -181,7 +199,9 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
   );
 }
 
-function ArtifactsTab({ artifacts, catalog, element, onChange }: { artifacts?: Artifacts; catalog: Catalog; element?: string; onChange: (a: Artifacts) => void }) {
+function ArtifactsTab({ artifacts, drafts, catalog, element, onChange }: {
+  artifacts?: Artifacts; drafts?: ArtifactDrafts; catalog: Catalog; element?: string; onChange: (a: Artifacts, drafts?: ArtifactDrafts) => void;
+}) {
   const [showModes, setShowModes] = useState(false);
   const value: Artifacts = artifacts ?? {
     mode: 'manual',
@@ -191,11 +211,11 @@ function ArtifactsTab({ artifacts, catalog, element, onChange }: { artifacts?: A
   };
   const mains = 'main_stats' in value ? value.main_stats : { sands: 'attack_percent', goblet: 'attack_percent', circlet: 'crit_rate' };
 
+  // 切换填法时，原来那种填法的内容存进草稿，切回来还在。
   const switchMode = (mode: Artifacts['mode']) => {
     if (mode === value.mode) return;
-    if (mode === 'manual') onChange({ mode, main_stats: mains, substats: {}, sets: value.sets });
-    if (mode === 'rolls') onChange({ mode, main_stats: mains, effective_stats: ['crit_rate', 'crit_damage'], total_rolls: 30, sets: value.sets });
-    if (mode === 'totals') onChange({ mode, total_stats: { flat_hp: 4780, flat_attack: 311 }, sets: value.sets });
+    const next = switchArtifactMode(value, drafts, mode);
+    onChange(next.artifacts, next.drafts);
   };
 
   return (

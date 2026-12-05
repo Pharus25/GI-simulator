@@ -9,6 +9,12 @@ export interface CatalogCharacter {
   element: Element;
   weapon: string;
   actions: string[];
+  /** 不做成按钮、但引擎接受的动作（每段普攻、角色专属动作）。 */
+  more_actions?: string[];
+  /** 动作能带的参数名，写法 动作名[参数=整数]。 */
+  action_params?: Record<string, string[]>;
+  /** 角色专属动作的中文名（同名动作在不同角色身上含义不同，如 ring）。 */
+  action_labels?: Record<string, string>;
 }
 
 export interface CatalogWeapon {
@@ -46,11 +52,15 @@ export type Artifacts =
     }
   | { mode: 'totals'; total_stats: StatMap; sets: Record<string, number> };
 
+/** 每种填法上次填的内容，切换填法时取回；只存在网页里，不发给引擎。 */
+export type ArtifactDrafts = Partial<Record<Artifacts['mode'], Artifacts>>;
+
 export interface TeamMember {
   character: { id: string; level?: number; ascension?: number };
   constellation?: number;
   weapon?: { key: string; level?: number; ascension?: number; refinement?: number };
   artifacts?: Artifacts;
+  artifact_drafts?: ArtifactDrafts;
   talents?: { normal: number; skill: number; burst: number };
   buffs?: unknown[];
   [extra: string]: unknown;

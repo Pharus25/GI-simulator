@@ -25,9 +25,28 @@ def test_catalog_lists_editor_data():
     assert furina['actions'][:6] == list(web.COMMON_ACTIONS)
     skirk = next(c for c in data['characters'] if c['key'] == 'skirk')
     assert 'skill_hold' in skirk['actions'] and not any(a.startswith('flash_') for a in skirk['actions'])
+    # 文本框的候选：需要手写的其他动作（不含单独某一段普攻和引擎自动切换的形态）；动作参数按适配器声明列出。
+    assert skirk['more_actions'] == [] and skirk['action_labels']['flash_charged_attack'] == '七相一闪·重击'
+    chasca = next(c for c in data['characters'] if c['key'] == 'chasca')
+    assert chasca['more_actions'][0] == 'aimed_shot' and 'charged_shadowhunt_3' in chasca['more_actions']
+    assert 'multitarget_normal' not in chasca['more_actions'] and 'skill_exit' not in chasca['actions']
+    bennett = next(c for c in data['characters'] if c['key'] == 'bennett')
+    assert 'skill_hold_2' in bennett['actions']
+    assert not any(a.startswith('normal_attack_') for c in data['characters'] for a in c['more_actions'])
+    yoimiya = next(c for c in data['characters'] if c['key'] == 'yoimiya')
+    assert 'aimed_shot' in yoimiya['more_actions'] and yoimiya['action_params']['charged_attack'] == ['hold', 'kindling_travel', 'travel']
+    # 每段普攻都声明的参数也挂在 normal 上。
+    assert yoimiya['action_params']['normal'] == ['travel'] and 'normal' not in skirk['action_params']
     assert any(w['key'] == 'favoniussword' and w['name'] == '西风剑' for w in data['weapons'])
     assert any(s['key'] == 'goldentroupe' and s['name'] == '黄金剧团' and 4 in s['pieces'] for s in data['artifact_sets'])
     assert 'crit_rate' in data['stats']['main']['circlet'] and 'flat_hp' in data['stats']['substats']
+
+
+def test_normal_accepts_parameters_of_every_hit():
+    team = {'party': [{'character': {'id': 'klee'}}]}
+    sequence = {'rotations': [{'steps': [{'actor': 'klee', 'actions': ['normal[travel=20]', 'normal[travel=20]']}]}]}
+    data = json.loads(web.simulate(json.dumps(team), json.dumps(sequence)))
+    assert data['ok'] and data['result']['completed'], data
 
 
 def test_simulate_matches_file_config(tmp_path):
@@ -62,3 +81,23 @@ def test_panels_preview():
     data = json.loads(web.panels(json.dumps(TEAM)))
     assert data['ok'] and data['names']['10000089'] == '芙宁娜'
     assert data['panels']['10000089']['hp'] > 10000
+
+
+def test_every_declared_action_has_a_chinese_name():
+    """新增角色在适配器里声明额外动作时，要在 web_actions 里补上中文名，并标明手写还是自动。"""
+    from gi_simulator.battle.hooks import load_adapter
+    from gi_simulator.extensions.registry import characters
+    from gi_simulator.web_actions import ACTION_NAMES, AUTO, MANUAL
+    known = set(web.COMMON_ACTIONS) | set(web.OPTIONAL_ACTIONS)
+    missing, stale = [], []
+    for registration in characters().values():
+        try:
+            declared = set(load_adapter(registration).talent_categories) - known
+        except (ValueError, ImportError):
+            continue
+        names = ACTION_NAMES.get(registration.key, {})
+        missing += [f'{registration.key}.{a}' for a in sorted(declared - set(names))]
+        stale += [f'{registration.key}.{a}' for a in sorted(set(names) - declared)]
+        assert all(kind in (AUTO, MANUAL) for _, kind in names.values())
+    assert not missing, missing
+    assert not stale, stale
