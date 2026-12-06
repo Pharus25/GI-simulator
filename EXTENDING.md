@@ -381,8 +381,9 @@ register_equipment(EquipmentRegistration(
 2. 按机制设置施放效果、治疗、能量消耗、冷却、产球、动作衔接和可保留命中的时机。
 3. 核对周期次数、首次延迟、间隔、持续时间及中断行为；不要把未知 `interval=None` 当成零间隔。
 4. 为元素命中核对 `aura_units`、`icd_group`、`icd_frames`、`icd_hits` 或 `icd_sequence`、`hit_applications`、钝击和是否命中草原核。不同段需要不同附着时使用逐段配置。
-5. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
-6. 按 gcsim 的快照延迟设置 `snapshot_frame` / `hit_snapshot_frames`（见上文）；锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在本角色的 `coordinated_delays`（触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `coordinated_variants` 的形态名下，并由适配器的 `coordinated_variant(state)` 返回形态名。
+5. 下落攻击的「下坠期间伤害」不是独立动作：用户写 `low_plunge[collision=1]` / `high_plunge[collision=1]`，由引擎统一处理（[skills/plunge.py](src/gi_simulator/skills/plunge.py)），角色不要声明或解析 `collision` 参数。角色只需：伤害分量 `plunge_collision`（形态下落为 `<前缀>plunge_collision`，如 `pactsworn_plunge_collision`）及机制里对应键的伤害；`timings.json` 里同名键的 `hit_frames[0]` 写碰撞相对下落开始的命中帧（gcsim 的 `collisionHitmark`，没有时取低空下落命中帧 − 6 并在代码里注释），`duration_frames` 写 0；随状态变化的碰撞帧在 `adjust_timing` 里按 `plunge_collision` 键调整（如魈在闲云仙力助推下）。碰撞默认不附着元素（gcsim 碰撞元素量均为 0）。构造碰撞伤害时引擎会先按碰撞键调用一次 `build_effects`、只取伤害，所以碰撞键的分支不要改状态；某个状态下没有碰撞时在该分支里报错。
+6. 未充分确认的帧数据设置 `provisional=true`，在示例/说明中写明精度边界。不要凭空声称与游戏逐帧一致。
+7. 按 gcsim 的快照延迟设置 `snapshot_frame` / `hit_snapshot_frames`（见上文）；锁面板的持续效果若不在动作生效帧冻结（例如香菱旋火轮在第 56 帧），设置 `periodic_snapshot_frame`；普攻协同攻击（行秋、夜兰）的起手延迟写在本角色的 `coordinated_delays`（触发者键 → 帧数，取自 gcsim 的 AnimationStartDelay），新角色要补上自己的值；随形态变化的延迟（如达达利亚近战状态）写在 `coordinated_variants` 的形态名下，并由适配器的 `coordinated_variant(state)` 返回形态名。
 
 实际覆盖顺序是内置数据 → profile → combo 模板 → 单次命令；按字段合并，`None` 继承。动作的锁面板用 `snapshot_frame`；锁面板的持续伤害改为在 `PeriodicEffect` 上设置 `snapshot=True`，并把不应锁定的增益机制 ID 放进 `dynamic_mechanisms`（参考申鹤 `open_burst_field`）；引擎负责冻结与读取（`engine/snapshots.py`），角色代码不要自行缓存面板。机制声明可加 `'snapshot': 'live'`，表示该增益总在命中时读取、任何锁面板都不冻结（对应 gcsim 在伤害时结算的攻击修正，例如申鹤突破四、芙宁娜普世欢腾、祭星者之望照夜之镜、黄金剧团后台加成）；持有者自身装备的此类增益按命中时的装备状态与前后台收集。锁面板命中的超激化 / 蔓激化加算总按实时元素精通。适配器用 `ctx.start_action(action, snapshot=ctx.get_period(key)['snapshot'])` 让追加攻击沿用某个持续效果的锁面板（如菲谢尔突破四、六命使用奥兹的面板）。
 
@@ -397,7 +398,7 @@ register_equipment(EquipmentRegistration(
 
 ### 简化 JSON 手法
 
-支持 `ActionCommand` 不一定就支持 `configs/battle/sequence.json` 风格的简化手法。[battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 只识别通用动作名：`normal`、`normal_attack_N`、`charged_attack`、`plunge_collision`、`low_plunge`、`high_plunge`、`dash`、`jump`、`walk_<帧数>`（普攻天赋），`skill`、`skill_hold`（战技），`burst`（爆发）。
+支持 `ActionCommand` 不一定就支持 `configs/battle/sequence.json` 风格的简化手法。[battle/config.py](src/gi_simulator/battle/config.py) 的 `_talent_category()` 只识别通用动作名：`normal`、`normal_attack_N`、`charged_attack`、`low_plunge`、`high_plunge`（可带 `collision=1`）、`dash`、`jump`、`walk_<帧数>`（普攻天赋），`skill`、`skill_hold`（战技），`burst`（爆发）。
 
 角色专属的用户动作名（形态动作、强化动作等）在 `BattleAdapter.talent_categories` 中声明，值为 `'normal'`、`'skill'` 或 `'burst'`，例如丝柯克的 `flash_normal_attack_1`、`burst_extinction`（见 `skills/skirk/battle.py::TALENT_CATEGORIES`）。不要修改配置编译器的通用集合，也不要把伤害公式写进编译器。确需用户直接填写新动作名时，补对应的配置测试；内部周期/追击动作不必全部暴露为用户指令。
 

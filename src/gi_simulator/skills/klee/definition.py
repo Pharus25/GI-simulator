@@ -66,7 +66,6 @@ EARLY_CANCEL_CATEGORIES = frozenset({'skill', 'burst', 'dash', 'jump'})
 CHARGE_HITMARK = 76
 CHARGE_SNAPSHOT_FRAME = 61
 CHARGE_WINDUP_FRAMES = 14
-PLUNGE_COLLISION_HITMARK = 41
 SKILL_BOUNCE_HITMARKS = (71, 111, 140)
 SKILL_COOLDOWN_DELAY = 33
 SKILL_CANCEL_BURST_FRAME = 5
@@ -92,7 +91,6 @@ C1_BASE_CHANCE = 0.1
 C1_FAIL_STEP = 0.08
 
 TRAVEL_PARAMS = frozenset({'travel'})
-PLUNGE_PARAMS = frozenset({'collision'})
 SKILL_PARAMS = frozenset({'bounce', 'mine', 'mine_delay', 'release'})
 
 DEFINITION = CharacterDefinition.for_character(KLEE, {

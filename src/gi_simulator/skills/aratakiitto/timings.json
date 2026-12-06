@@ -104,7 +104,7 @@
       "provisional": false
     },
     "plunge_collision": {
-      "duration_frames": 31.0,
+      "duration_frames": 0.0,
       "transition_frames": {},
       "hit_frames": [
         31.0

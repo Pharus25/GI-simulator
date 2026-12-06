@@ -111,14 +111,12 @@ C6_MAX_CHARGES = 8
 
 NORMAL_TRAVEL_DEFAULT = 10
 CHARGE_WINDUP_FRAMES = 14
-PLUNGE_COLLISION_FRAME = 38
 AIRBORNE_JUMP_DURATION = 60
 AIRBORNE_JUMP_TRANSITIONS = {'low_plunge': 4.0, 'high_plunge': 8.0}
 # 仙力助推期间其他角色跳跃接下落攻击为 5 / 9 帧的武器类型（gcsim 通用 Jump），其余 4 / 8 帧。
 AIRBORNE_LONG_WEAPONS = frozenset(('WEAPON_SWORD_ONE_HAND', 'WEAPON_POLE'))
 
 TRAVEL_PARAMS = frozenset(('travel',))
-PLUNGE_PARAMS = frozenset(('collision',))
 
 MECHANISMS = (
     {

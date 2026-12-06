@@ -87,13 +87,6 @@ def initialize_state(request: ActionRequest) -> None:
         request.character_states[ID] = XiaoState()
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'xiao collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def plunge_targets_param(params) -> int:
     value = params.get('targets', 1)
     if not isinstance(value, int) or isinstance(value, bool) or value < 1:
@@ -163,10 +156,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             damages = [DEFINITION.damage('charged_attack', level, 'final')]
         elif key in ('low_plunge', 'high_plunge'):
             plunge_targets_param(request.action.params)
-            damages = []
-            if plunge_collision_enabled(request.action.params):
-                damages.append(DEFINITION.damage('plunge_collision', level, 'final'))
-            damages.append(DEFINITION.damage(key, level, 'final'))
+            damages = [DEFINITION.damage(key, level, 'final')]
         else:
             damages = [DEFINITION.damage('plunge_collision', level, 'final')]
         if state.burst_active:

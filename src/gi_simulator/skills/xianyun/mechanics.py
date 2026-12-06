@@ -108,13 +108,6 @@ def travel_param(params) -> int:
     return value
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'xianyun collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def collect_buffs(request: ActionRequest, index: int) -> list[Buff]:
     """只读收集：突破一「风翎」全队下落暴击率、二命「鹤唳远人间」自身攻击力提升。"""
     state = state_of(request)
@@ -146,15 +139,15 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in PLUNGES:
         level = DEFINITION.action_level(request, 'combat1')
         if key in ('low_plunge', 'high_plunge'):
-            plunge_collision_enabled(request.action.params)
             if state.skill_state_active and state.skill_counter > 0:
                 skill_level = DEFINITION.action_level(request, 'combat2')
                 effects.damages.append(DEFINITION.damage(f'driftcloud_wave_{state.skill_counter}', skill_level, 'final'))
                 return effects
-            if plunge_collision_enabled(request.action.params):
-                effects.damages.append(DEFINITION.damage('plunge_collision', level, 'final'))
             effects.damages.append(DEFINITION.damage(key, level, 'final'))
             return effects
+        if state.skill_state_active and state.skill_counter > 0:
+            # 鹤云幻化状态下的下落攻击是闲云冲击波，没有下坠期间伤害（gcsim driftcloudWave 同）。
+            raise ValueError('xianyun: Driftcloud Wave has no plunge collision')
         effects.damages.append(DEFINITION.damage('plunge_collision', level, 'final'))
         return effects
 

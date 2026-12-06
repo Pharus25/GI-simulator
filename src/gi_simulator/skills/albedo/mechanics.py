@@ -59,13 +59,6 @@ def initialize_state(request: ActionRequest) -> None:
         request.character_states[ID] = AlbedoState()
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'albedo collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def a4_effects(request: ActionRequest) -> list[AppliedEffect]:
     """突破四：施放诞生式·大地之潮后，队伍中所有角色元素精通 +125，持续 10 秒。"""
     _, member = owner(request)
@@ -149,11 +142,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         return ActionEffects(damages=[DEFINITION.damage(name, level, 'final') for name in CHARGED_KEYS])
     if key in PLUNGES:
         level = DEFINITION.action_level(request, 'combat1')
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(params):
-            return ActionEffects(damages=[
-                DEFINITION.damage('plunge_collision', level, 'final'),
-                DEFINITION.damage(key, level, 'final'),
-            ])
         return ActionEffects(damages=[DEFINITION.damage(key, level, 'final')])
     if key == 'skill':
         level = DEFINITION.action_level(request, 'combat2')

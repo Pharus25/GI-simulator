@@ -87,8 +87,6 @@ FATAL_BLOSSOM_INTERVAL = 5
 FATAL_BLOSSOM_RANDOM_HIT = 11 / 40
 FIELD_BUFF_INTERVAL = 18
 FIELD_BUFF_DURATION = 1.0
-PLUNGE_COLLISION_FRAME = 31
-PLUNGE_PARAMS = frozenset(('collision',))
 
 MECHANISMS = (
     {'id': 'character:albedo.skill', 'name': SKILL_NAME, 'phase': 'action / battle adapter',

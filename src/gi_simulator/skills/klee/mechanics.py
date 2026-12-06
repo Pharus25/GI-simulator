@@ -15,7 +15,7 @@ from .definition import (CHARACTER_ID, DEFINITION, SKILL_NAME, BURST_NAME, A1_NA
                          C6_NAME, SPARK_NAME, A1_CHARGED_BONUS, A4_ENERGY, A4_ICD, C2_DEFENSE_SHRED, C2_DURATION,
                          C6_PYRO_BONUS, C6_DURATION, NORMAL_TRAVEL_DEFAULT, SKILL_BOUNCE_HITMARKS, SKILL_DEFAULT_BOUNCE,
                          SKILL_MAX_BOUNCE, SKILL_DEFAULT_MINE, SKILL_MAX_MINE, SKILL_DEFAULT_MINE_DELAY,
-                         BURST_TOTAL_FRAMES, TRAVEL_PARAMS, PLUNGE_PARAMS, SKILL_PARAMS)
+                         BURST_TOTAL_FRAMES, TRAVEL_PARAMS, SKILL_PARAMS)
 from .models import KleeState
 
 ID = CHARACTER_ID
@@ -72,16 +72,6 @@ def parse_travel(params):
     if type(travel) is not int or travel < 0:
         raise ValueError('Klee travel must be a nonnegative integer')
     return travel
-
-
-def parse_collision(params):
-    unknown = set(params) - PLUNGE_PARAMS
-    if unknown:
-        raise ValueError(f'Klee plunge does not accept parameters: {", ".join(sorted(unknown))}')
-    collision = params.get('collision', 0)
-    if collision not in (0, 1):
-        raise ValueError('Klee plunge collision must be 0 or 1')
-    return collision
 
 
 def parse_skill_params(params):
@@ -204,11 +194,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage('plunge_collision', level, 'final')]
     elif key in ('low_plunge', 'high_plunge'):
-        collision = parse_collision(params)
         level = DEFINITION.action_level(request, 'combat1')
-        damages = [DEFINITION.damage('plunge_collision', level, 'final')] if collision else []
-        damages.append(DEFINITION.damage(key, level, 'final'))
-        effects.damages = damages
+        effects.damages = [DEFINITION.damage(key, level, 'final')]
     elif key == 'skill':
         bounce, mine, mine_delay, release = parse_skill_params(params)
         if release == 0:

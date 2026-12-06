@@ -1,7 +1,6 @@
 """流浪者的时间相关特例：优风倾姿动作映射与空居力消耗、退出下落延迟、A1 元素吸收、A4 倾落抽样、C1 攻速、C6 追加与产球。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import PLAIN_WALK, shift_snapshot
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (
     A1_ELECTRO_ICD_FRAMES,
@@ -19,14 +18,11 @@ from .definition import (
     C6_POINT_THRESHOLD,
     DRAIN_INTERVAL_FRAMES,
     FALL_DELAY_FRAMES,
-    LOW_PLUNGE_HITMARK,
     NORMAL_PARAMS,
     NORMAL_TRAVEL_DEFAULT,
     PARTICLE_ICD_FRAMES,
     PLUNGE_AVAILABLE_FRAMES,
-    PLUNGE_COLLISION_HITMARK,
     PLUNGE_FALL_DELAY_FRAMES,
-    PLUNGE_PARAMS,
     SKILL_COOLDOWN,
 )
 from .mechanics import exit_windfavored_in_place, record_rule
@@ -160,12 +156,6 @@ def battle_adapter() -> BattleAdapter:
             if ctx.frame > plunge['until'] and fall_delay == 0:
                 raise ValueError('wanderer.low_plunge: only available after Windfavored state ends')
             plunge['until'] = -1
-            if ctx.action_params.get('collision', 0) == 1 and origins.get('hit_frames') == 'builtin':
-                timing.hit_frames = [float(PLUNGE_COLLISION_HITMARK), float(LOW_PLUNGE_HITMARK)]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0),
-                }
 
         if key in ('normal_attack_1', 'normal_attack_2', 'normal_attack_3',
                    'windfavored_normal_1', 'windfavored_normal_2', 'windfavored_normal_3'):
@@ -309,7 +299,6 @@ def battle_adapter() -> BattleAdapter:
         cooldown_keys={'skill_exit': 'skill', 'windfavored_burst': 'burst'},
         talent_categories=TALENT_CATEGORIES,
         action_params={
-            'low_plunge': PLUNGE_PARAMS,
             'normal_attack_1': NORMAL_PARAMS,
             'normal_attack_2': NORMAL_PARAMS,
             'normal_attack_3': NORMAL_PARAMS,

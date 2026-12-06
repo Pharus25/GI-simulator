@@ -90,8 +90,12 @@ def battle_adapter():
         if key == 'burst' and origins.get('hit_frames') == 'builtin' and ctx.state is not None:
             hits = int(DEFINITION.named_parameter(f'burst_hits_{ctx.state.mirrors}', 10))
             timing.hit_frames = timing.hit_frames[:hits]
-        elif key == 'low_plunge' and ctx.action_params.get('short', 0) > 0:
-            short_plunge(timing, origins)
+        elif key == 'low_plunge':
+            if ctx.action_params.get('collision', 0):
+                # 长按战技后的低空下落（gcsim lowPlungeAl）没有下坠期间伤害；碰撞只在闲云仙力助推的下落中出现。
+                raise ValueError('alhaitham.low_plunge: the plunge after a held skill has no collision hit')
+            if ctx.action_params.get('short', 0) > 0:
+                short_plunge(timing, origins)
 
     def before_switch(ctx):
         """艾尔海森退场时琢光镜全部消失。"""

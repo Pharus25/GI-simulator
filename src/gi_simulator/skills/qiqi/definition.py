@@ -117,8 +117,6 @@ BURST_TALISMAN_FRAMES = 900
 A4_TALISMAN_FRAMES = 360
 A4_ICD_FRAMES = 1800
 TALISMAN_HEAL_ICD_FRAMES = 61
-COLLISION_OFFSET = 6
-PLUNGE_PARAMS = frozenset(('collision',))
 
 MECHANISMS = (
     {'id': 'character:qiqi.skill', 'name': SKILL_NAME, 'phase': 'action / battle adapter',

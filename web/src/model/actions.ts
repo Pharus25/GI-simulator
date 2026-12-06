@@ -28,6 +28,33 @@ export function filterSuggestions(suggestions: ActionSuggestion[], text: string)
   return suggestions.filter((s) => s.name.includes(query) || s.label.includes(query));
 }
 
+/** 动作名里某个参数的值（``low_plunge[collision=1]`` → 1）；没有这个参数时为 undefined。 */
+export function actionParam(name: string, param: string): number | undefined {
+  const bracket = name.indexOf('[');
+  if (bracket < 0) return undefined;
+  for (const part of name.slice(bracket + 1, -1).split(',')) {
+    const match = PARAM.exec(part);
+    if (match && match[1] === param) return Number(match[2]);
+  }
+  return undefined;
+}
+
+/** 设置或去掉（value 为 undefined）动作名里的一个参数，其他参数保持原样。 */
+export function withActionParam(name: string, param: string, value: number | undefined): string {
+  const bracket = name.indexOf('[');
+  const base = bracket >= 0 ? name.slice(0, bracket) : name;
+  const parts = bracket >= 0 ? name.slice(bracket + 1, -1).split(',').map((p) => p.replace(/\s+/g, '')).filter(Boolean) : [];
+  const kept = parts.filter((p) => PARAM.exec(p)?.[1] !== param);
+  if (value !== undefined) kept.push(`${param}=${value}`);
+  return kept.length ? `${base}[${kept.join(',')}]` : base;
+}
+
+/** 下落动作能否勾选「撞到敌人」（下坠期间伤害，``collision=1``）。 */
+export function acceptsCollision(name: string, info: CatalogCharacter | undefined): boolean {
+  const base = name.split('[')[0];
+  return !!info?.action_params?.[base]?.includes('collision');
+}
+
 export type ActionCheck = { ok: true; name: string } | { ok: false; message: string };
 
 /**

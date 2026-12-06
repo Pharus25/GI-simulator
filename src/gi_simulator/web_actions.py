@@ -17,7 +17,8 @@ def _hits(prefix, label, count, kind=AUTO, first=1):
 
 
 def _plunges(prefix, label, kind=AUTO):
-    return {f'{prefix}plunge_collision': (f'{label}·下坠伤害', kind),
+    # 形态下落的碰撞键由引擎在 ``<前缀>low_plunge[collision=1]`` 中使用，不单独作为动作提供。
+    return {f'{prefix}plunge_collision': (f'{label}·下坠伤害', AUTO),
             f'{prefix}low_plunge': (f'{label}·低空下落', kind),
             f'{prefix}high_plunge': (f'{label}·高空下落', kind)}
 

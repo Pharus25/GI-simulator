@@ -83,6 +83,15 @@
       "persist_hits": true,
       "provisional": false
     },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [38.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
     "low_plunge": {
       "duration_frames": 72.0,
       "transition_frames": {
@@ -221,6 +230,15 @@
       "effect_frame": 0.0,
       "aura_units": 1.0,
       "icd_group": "cyno.charged",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "pactsworn_plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [41.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
       "persist_hits": true,
       "provisional": false
     },

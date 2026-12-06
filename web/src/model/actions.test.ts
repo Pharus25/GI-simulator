@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { actionSuggestions, checkCustomAction, filterSuggestions } from './actions';
+import { acceptsCollision, actionParam, actionSuggestions, checkCustomAction, filterSuggestions, withActionParam } from './actions';
+import { actionLabel } from './labels';
 import type { CatalogCharacter } from './types';
 
 const yoimiya: CatalogCharacter = {
@@ -51,5 +52,32 @@ describe('checkCustomAction', () => {
     expect(checkCustomAction('charged_attack[hold=]', yoimiya)).toMatchObject({ ok: false, message: expect.stringContaining('名字=整数') });
     expect(checkCustomAction('charged_attack[hold=1,hold=2]', yoimiya)).toMatchObject({ ok: false, message: expect.stringContaining('两次') });
     expect(checkCustomAction('Skill', yoimiya).ok).toBe(false);
+  });
+});
+
+describe('plunge collision toggle', () => {
+  const sucrose: CatalogCharacter = { ...yoimiya, key: 'sucrose', actions: [...yoimiya.actions, 'low_plunge', 'high_plunge'],
+    action_params: { low_plunge: ['collision'], high_plunge: ['collision'] } };
+
+  it('reads, sets and clears one parameter, keeping the others', () => {
+    expect(actionParam('low_plunge[collision=1]', 'collision')).toBe(1);
+    expect(actionParam('low_plunge', 'collision')).toBeUndefined();
+    expect(withActionParam('low_plunge', 'collision', 1)).toBe('low_plunge[collision=1]');
+    expect(withActionParam('low_plunge[short=1]', 'collision', 1)).toBe('low_plunge[short=1,collision=1]');
+    expect(withActionParam('low_plunge[short=1,collision=1]', 'collision', undefined)).toBe('low_plunge[short=1]');
+    expect(withActionParam('low_plunge[collision=1]', 'collision', undefined)).toBe('low_plunge');
+  });
+
+  it('is offered only on plunges that declare it', () => {
+    expect(acceptsCollision('high_plunge[collision=1]', sucrose)).toBe(true);
+    expect(acceptsCollision('normal', sucrose)).toBe(false);
+    expect(acceptsCollision('low_plunge', yoimiya)).toBe(false);
+    expect(checkCustomAction('low_plunge[collision=1]', sucrose)).toEqual({ ok: true, name: 'low_plunge[collision=1]' });
+  });
+
+  it('labels the block instead of showing the raw parameter', () => {
+    expect(actionLabel('low_plunge[collision=1]')).toEqual({ label: '低空下落', tone: 'plain', detail: '·撞敌' });
+    expect(actionLabel('low_plunge[short=1,collision=1]').detail).toBe('·撞敌[short=1]');
+    expect(actionLabel('low_plunge[short=1]').detail).toBe('[short=1]');
   });
 });

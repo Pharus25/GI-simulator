@@ -107,15 +107,6 @@ def _buff(rule: str, **values) -> Buff:
     return register_buff_source(Buff(**values), SOURCE, f'{SOURCE}.{rule}', owner_id=CHARACTER_ID)
 
 
-def _plunge_collision_enabled(params: dict | None) -> bool:
-    if not params:
-        return False
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'wanderer.low_plunge: collision must be 0 or 1, got {value}')
-    return value == 1
-
-
 def _absorb_a1_elements(
     candidates: tuple[str, ...],
     *,
@@ -227,14 +218,9 @@ def build_effects(request: ActionRequest, *, rng=None) -> ActionEffects:
     if key == 'low_plunge':
         if not state.plunge_available:
             raise ValueError('wanderer.low_plunge: only available after Windfavored state ends')
-        collision = _plunge_collision_enabled(getattr(request.action, 'params', None))
-        damages = []
-        if collision:
-            damages.append(plunge_collision(level=normal_level, level_mode='final'))
-        damages.append(low_plunge(level=normal_level, level_mode='final'))
         state.plunge_available = False
         return ActionEffects(
-            damages=damages,
+            damages=[low_plunge(level=normal_level, level_mode='final')],
             state_events=[StateEvent(source_id=CHARACTER_ID, key='wanderer.plunge', operation='clear')],
         )
 

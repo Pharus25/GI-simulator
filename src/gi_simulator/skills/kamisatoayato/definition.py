@@ -120,9 +120,7 @@ BURST_RANDOM_HIT = 9 / 44
 A4_INTERVAL_FRAMES = 60
 C6_FIRST_DELAY = 20
 C6_STRIKE_GAP = 2
-PLUNGE_COLLISION_FRAME = 39
 SKILL_PARAMS = frozenset(('illusion_delay',))
-PLUNGE_PARAMS = frozenset(('collision',))
 
 MECHANISMS = (
     {'id': 'character:kamisatoayato.skill', 'name': SKILL_NAME, 'phase': 'action / after_damage_phase / battle adapter',

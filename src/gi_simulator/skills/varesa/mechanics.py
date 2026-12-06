@@ -81,10 +81,10 @@ NORMAL_ATTACKS = {
 }
 
 PLUNGE_IMPACTS = {
-    "low_plunge": (low_plunge, plunge_collision),
-    "high_plunge": (high_plunge, plunge_collision),
-    "fiery_low_plunge": (fiery_low_plunge, fiery_plunge_collision),
-    "fiery_high_plunge": (fiery_high_plunge, fiery_plunge_collision),
+    "low_plunge": low_plunge,
+    "high_plunge": high_plunge,
+    "fiery_low_plunge": fiery_low_plunge,
+    "fiery_high_plunge": fiery_high_plunge,
 }
 
 PLUNGE_HIT_KEYS = frozenset({"low_plunge", "high_plunge", "fiery_low_plunge", "fiery_high_plunge"})
@@ -139,10 +139,6 @@ def _context(request: ActionRequest):
         state = VaresaState()
         request.character_states[ID] = state
     return member, state
-
-
-def plunge_collision_enabled(params: dict[str, int] | None) -> bool:
-    return bool(params and params.get("collision", 0) > 0)
 
 
 def gain_nightsoul(state: VaresaState, amount: float) -> float:
@@ -338,14 +334,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
 
     if key in PLUNGE_IMPACTS:
         level = DEFINITION.action_level(request, "combat1")
-        impact_fn, collision_fn = PLUNGE_IMPACTS[key]
-        if plunge_collision_enabled(getattr(request.action, "params", None)):
-            effects.damages = [
-                collision_fn(level=level, level_mode="final"),
-                impact_fn(level=level, level_mode="final"),
-            ]
-        else:
-            effects.damages = [impact_fn(level=level, level_mode="final")]
+        effects.damages = [PLUNGE_IMPACTS[key](level=level, level_mode="final")]
         if state is not None:
             state.pending_plunge_flat = _compute_plunge_flat(request, member, state, include_c4=True)
             activate_apex_drive(member, state, effects)

@@ -172,7 +172,7 @@
       "snapshot_frame": 86.0
     },
     "plunge_collision": {
-      "duration_frames": 52.0,
+      "duration_frames": 0.0,
       "hit_frames": [
         52.0
       ],

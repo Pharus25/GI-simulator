@@ -12,6 +12,7 @@ DEFINITION = CharacterDefinition.for_character(CHIORI, {
     'normal_attack_4': DamageComponent('combat1', 'param5', 'none', 'attack', 'normal'),
     'charged_attack_1': DamageComponent('combat1', 'param6', 'none', 'attack', 'charged'),
     'charged_attack_2': DamageComponent('combat1', 'param7', 'none', 'attack', 'charged'),
+    # 下坠期间伤害（low/high_plunge[collision=1]）：gcsim 没有碰撞帧，按惯例取低空下落命中前 6 帧（timings.json 第 35 帧）。
     'plunge_collision': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
     'low_plunge': DamageComponent('combat1', 'param10', 'none', 'attack', 'plunge'),
     'high_plunge': DamageComponent('combat1', 'param11', 'none', 'attack', 'plunge'),

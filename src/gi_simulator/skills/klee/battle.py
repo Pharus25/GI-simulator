@@ -10,12 +10,12 @@ from gi_simulator.models.trace import BuffOrigin
 from .definition import (DEFINITION, A1_NAME, C1_NAME, C4_NAME, C6_NAME, SPARK_NAME, SKILL_CHARGES, A1_CHANCE,
                          A1_CHARGED_BONUS, A1_ICD_FRAMES, A1_SPARK_DURATION, C1_BASE_CHANCE, C1_FAIL_STEP, C6_ENERGY,
                          C6_ENERGY_FRAMES, NORMAL_BASE_HITMARKS, NORMAL_LAG_FRAMES, EARLY_CANCEL_CATEGORIES,
-                         CHARGE_HITMARK, CHARGE_SNAPSHOT_FRAME, CHARGE_WINDUP_FRAMES, PLUNGE_COLLISION_HITMARK,
+                         CHARGE_HITMARK, CHARGE_SNAPSHOT_FRAME, CHARGE_WINDUP_FRAMES,
                          SKILL_BOUNCE_HITMARKS, SKILL_COOLDOWN_DELAY, SKILL_CANCEL_BURST_FRAME, SKILL_PARTICLES,
                          BURST_SNAPSHOT_FRAME, BURST_WAVE_HITMARKS, BURST_SUBWAVE_2_DELAY, BURST_SUBWAVE_3_DELAY,
-                         BURST_SUBWAVE_2_EXTRA_CHANCE, BURST_SUBWAVE_3_EXTRA_CHANCE, TRAVEL_PARAMS, PLUNGE_PARAMS,
+                         BURST_SUBWAVE_2_EXTRA_CHANCE, BURST_SUBWAVE_3_EXTRA_CHANCE, TRAVEL_PARAMS,
                          SKILL_PARAMS)
-from .mechanics import (ID, SOURCE, NORMALS, EXPIRY_KEYS, expire_in_place, parse_collision, parse_skill_params,
+from .mechanics import (ID, SOURCE, NORMALS, EXPIRY_KEYS, expire_in_place, parse_skill_params,
                         parse_travel, record_rule, skill_hit_schedule)
 
 A1_COMPONENTS = frozenset((*NORMALS, 'skill_bounce'))
@@ -26,8 +26,6 @@ ACTION_PARAMS = {
     'normal_attack_2': TRAVEL_PARAMS,
     'normal_attack_3': TRAVEL_PARAMS,
     'charged_attack': TRAVEL_PARAMS,
-    'low_plunge': PLUNGE_PARAMS,
-    'high_plunge': PLUNGE_PARAMS,
     'skill': SKILL_PARAMS,
 }
 
@@ -108,13 +106,6 @@ def battle_adapter():
                         timing.transition_frames[t] -= windup
             if origins.get('hit_frames') == 'builtin':
                 timing.hit_frames = [float(CHARGE_HITMARK - windup + travel)]
-        elif key in ('low_plunge', 'high_plunge'):
-            if parse_collision(ctx.action_params) and origins.get('hit_frames') == 'builtin':
-                timing.hit_frames = [float(PLUNGE_COLLISION_HITMARK), *timing.hit_frames]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0.0),
-                }
         elif key == 'skill':
             bounce, mine, mine_delay, release = parse_skill_params(ctx.action_params)
             if release == 0:

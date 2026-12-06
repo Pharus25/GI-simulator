@@ -2,7 +2,6 @@
 突破四重置战技冷却、光降之剑第 117 帧开始充能 / 第 565 帧或退场触发并在 35 帧后引爆、
 六命 50% 额外叠层、下落碰撞参数。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .actions import cast_lightfall_sword
 from .definition import (
@@ -18,8 +17,6 @@ from .definition import (
     LIGHTFALL_PARAMS,
     LIGHTFALL_TERM,
     LIGHTFALL_TRIGGER_FRAME,
-    PLUNGE_COLLISION_FRAME,
-    PLUNGE_PARAMS,
     SKILL_HOLD_EXTRA_PARTICLE_CHANCE,
     SKILL_HOLD_PARTICLE_GATE_FRAMES,
     SKILL_PRESS_COOLDOWN_FRAMES,
@@ -31,14 +28,11 @@ from .mechanics import (
     ID,
     LIGHTFALL_STACK_KEYS,
     expire_in_place,
-    plunge_collision_enabled,
     record_rule,
 )
 from .models import EulaHitInputs
 
 ACTION_PARAMS = {
-    'low_plunge': PLUNGE_PARAMS,
-    'high_plunge': PLUNGE_PARAMS,
     'lightfall_sword': LIGHTFALL_PARAMS,
 }
 TALENT_CATEGORIES = {
@@ -81,14 +75,6 @@ def battle_adapter() -> BattleAdapter:
         if key == 'skill_hold' and _cons(ctx) >= 2 and origins.get('cooldown_frames') == 'builtin':
             timing.cooldown_frames = float(SKILL_PRESS_COOLDOWN_FRAMES)
             record_rule('c2', True, f'{C2_NAME}：长按冷却缩短至与点按相同', cooldown_frames=SKILL_PRESS_COOLDOWN_FRAMES)
-        elif key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(ctx.action_params):
-            if origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1, icd_frames=0, blunt=True),
-                }
 
     def sample_cast(ctx, execution):
         key = _action_key(execution)

@@ -278,10 +278,13 @@ def test_battle_plunge_outside_blessing_uses_default_frames():
     def run(steps):
         return simulate_battle(BattleRequest(party=[PartyMember(character=load_character('kinich'))],
                                              rotations=[Rotation(steps=steps)], log_mode='full'))
-    out = run([ActionCommand(action='plunge_collision'), ActionCommand(action='high_plunge'), Wait(frames=60)])
+    out = run([ActionCommand(action='high_plunge[collision=1]'), Wait(frames=60)])
     assert out.completed, out.error
-    assert [(e.frame, e.details['action']) for e in out.logs if e.kind == 'damage'] == [
-        (24, 'plunge_collision'), (30, 'high_plunge')]
+    hits = [(e.frame, e.details['action']) for e in out.logs if e.kind == 'damage']
+    assert hits == [(24, 'high_plunge'), (30, 'high_plunge')]
+    # 旧写法：plunge_collision 紧跟下落时合并为同一次下落。
+    legacy = run([ActionCommand(action='plunge_collision'), ActionCommand(action='high_plunge'), Wait(frames=60)])
+    assert [(e.frame, e.details['action']) for e in legacy.logs if e.kind == 'damage'] == hits
     assert any('kinich.high_plunge: provisional timing' in a for a in out.assumptions)
     out = run([ActionCommand(action='skill'), ActionCommand(action='low_plunge')])
     assert not out.completed and 'Nightsoul' in out.error

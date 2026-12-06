@@ -58,16 +58,25 @@ const ACTION_LABELS: Record<string, [string, ActionTone]> = {
   skill: ['战技 E', 'skill'], skill_hold: ['长按 E', 'skill'], skill_recast: ['再按 E', 'skill'],
   skill_stride: ['战技位移', 'skill'], burst: ['爆发 Q', 'burst'],
   normal: ['普攻', 'plain'], charged_attack: ['重击', 'plain'],
-  plunge_collision: ['下坠伤害', 'plain'], low_plunge: ['低空下落', 'plain'], high_plunge: ['高空下落', 'plain'],
+  low_plunge: ['低空下落', 'plain'], high_plunge: ['高空下落', 'plain'],
   dash: ['闪避', 'move'], jump: ['跳跃', 'move'],
   aimed_shot: ['瞄准射击', 'plain'], skill_exit: ['退出战技状态', 'skill'],
 };
+
+/** 积木上的参数：下落的 collision=1 显示为「撞敌」，其余参数照原样放在方括号里。 */
+function paramDetail(inner: string): string | undefined {
+  const parts = inner.split(',').map((p) => p.replace(/\s+/g, '')).filter(Boolean);
+  const collision = parts.includes('collision=1');
+  const rest = parts.filter((p) => !p.startsWith('collision='));
+  const text = [collision ? '·撞敌' : '', rest.length ? `[${rest.join(',')}]` : ''].join('');
+  return text || undefined;
+}
 
 /** 积木上显示的中文名；带参数的动作显示参数，不认识的动作原样显示。labels 是角色专属动作的中文名，优先使用。 */
 export function actionLabel(name: string, labels?: Record<string, string>): { label: string; tone: ActionTone; detail?: string } {
   const bracket = name.indexOf('[');
   const base = bracket >= 0 ? name.slice(0, bracket) : name;
-  const detail = bracket >= 0 ? name.slice(bracket) : undefined;
+  const detail = bracket >= 0 ? paramDetail(name.slice(bracket + 1, -1)) : undefined;
   const walk = /^walk_(\d+)$/.exec(base);
   if (walk) return { label: `走 ${walk[1]} 帧`, tone: 'move', detail };
   const normal = /^normal_attack_(\d+)$/.exec(base);

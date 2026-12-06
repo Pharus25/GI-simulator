@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { actionSuggestions, checkCustomAction, filterSuggestions, type ActionSuggestion } from '../model/actions';
+import { acceptsCollision, actionParam, actionSuggestions, checkCustomAction, filterSuggestions, withActionParam, type ActionSuggestion } from '../model/actions';
 import { actionLabel, ELEMENT_COLORS } from '../model/labels';
 import { planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
 import { parseScript, printScript, ScriptError } from '../model/script';
@@ -231,6 +231,7 @@ function StepRow(props: ListProps & { step: Step; index: number; path: Path; cou
               prefix={[]}
               actions={member?.info?.actions ?? []}
               labels={member?.info?.action_labels}
+              info={member?.info}
               errorItem={engineHere ? errorLocation?.item : undefined}
               openKey={open}
               keyBase={key}
@@ -303,6 +304,7 @@ interface ChipProps {
   prefix: Path;
   actions: string[];
   labels?: Record<string, string>;
+  info?: CatalogCharacter;
   errorItem?: Path;
   openKey: string | null;
   keyBase: string;
@@ -310,7 +312,7 @@ interface ChipProps {
   onItems: (fn: (items: ActionItem[]) => ActionItem[]) => void;
 }
 
-function ItemChips({ items, prefix, actions, labels, errorItem, openKey, keyBase, setOpen, onItems }: ChipProps) {
+function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, keyBase, setOpen, onItems }: ChipProps) {
   return (
     <>
       {items.map((item, index) => {
@@ -325,7 +327,7 @@ function ItemChips({ items, prefix, actions, labels, errorItem, openKey, keyBase
           return (
             <span key={index} className="group">
               <span className="group-mark" aria-hidden="true">[</span>
-              <ItemChips items={item.items} prefix={path} actions={actions} labels={labels} errorItem={errorItem} openKey={openKey} keyBase={keyBase} setOpen={setOpen} onItems={onItems} />
+              <ItemChips items={item.items} prefix={path} actions={actions} labels={labels} info={info} errorItem={errorItem} openKey={openKey} keyBase={keyBase} setOpen={setOpen} onItems={onItems} />
               <span className="group-mark" aria-hidden="true">]</span>
               <span style={{ position: 'relative' }}>
                 <button type="button" className="group-times" aria-label={`这一组重复 ${item.times} 次，点开修改`} onClick={toggle}>×{item.times}</button>
@@ -368,6 +370,16 @@ function ItemChips({ items, prefix, actions, labels, errorItem, openKey, keyBase
                 <div className="popover-row">
                   <Stepper value={item.count} max={50} label="次数" onChange={(count) => change(() => [{ ...item, count }])} />
                 </div>
+                {acceptsCollision(item.name, info) && (
+                  <label className="popover-row" style={{ cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={actionParam(item.name, 'collision') === 1}
+                      onChange={(e) => change(() => [{ ...item, name: withActionParam(item.name, 'collision', e.target.checked ? 1 : undefined) }])}
+                    />
+                    撞到敌人（另算下坠期间伤害）
+                  </label>
+                )}
                 <hr />
                 <div className="popover-title">换成</div>
                 <ActionButtons actions={actions} labels={labels} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />

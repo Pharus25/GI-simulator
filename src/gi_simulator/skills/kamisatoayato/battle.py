@@ -2,7 +2,6 @@
 瞬水剑 1.9 秒产球、水花剑周期与单目标命中、突破四后台回能、四命全队攻速、六命追击延迟、退场解除战技。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.battle import AttachmentConfig
 from .definition import (
     A4_INTERVAL_FRAMES,
     A4_NAME,
@@ -17,8 +16,6 @@ from .definition import (
     DEFAULT_ILLUSION_DELAY,
     PARTICLE_EXTRA_CHANCE,
     PARTICLE_ICD_FRAMES,
-    PLUNGE_COLLISION_FRAME,
-    PLUNGE_PARAMS,
     SKILL_NAME,
     SKILL_PARAMS,
     TAKIMEGURI_TERM,
@@ -32,15 +29,12 @@ from .mechanics import (
     exit_skill,
     expire_in_place,
     illusion_delay_frames,
-    plunge_collision_enabled,
     record_rule,
 )
 from .models import KamisatoayatoHitInputs
 
 ACTION_PARAMS = {
     'skill': SKILL_PARAMS,
-    'low_plunge': PLUNGE_PARAMS,
-    'high_plunge': PLUNGE_PARAMS,
 }
 TALENT_CATEGORIES = {
     'shunsuiken_normal_attack_1': 'skill',
@@ -96,15 +90,6 @@ def battle_adapter() -> BattleAdapter:
 
     def initialize(ctx, supplied: bool) -> None:
         schedule_a4(ctx, 0)
-
-    def adjust_timing(ctx, key, previous, timing, origins) -> None:
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(ctx.action_params):
-            if origins.get('hit_frames') == 'builtin':
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), *timing.hit_frames]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0.0, blunt=True),
-                }
 
     def sample_cast(ctx, execution) -> None:
         nonlocal last_illusion_delay
@@ -181,7 +166,6 @@ def battle_adapter() -> BattleAdapter:
         action_params=ACTION_PARAMS,
         talent_categories=TALENT_CATEGORIES,
         initialize=initialize,
-        adjust_timing=adjust_timing,
         sample_cast=sample_cast,
         prepare_hit=prepare_hit,
         configure_period=configure_period,

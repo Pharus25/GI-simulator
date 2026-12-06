@@ -90,7 +90,6 @@ BURST_DRAIN_TICKS = 14
 A1_INTERVAL_FRAMES = A1_INTERVAL * 60
 BURST_JUMP_DURATION = 58
 BURST_JUMP_TRANSITIONS = {'low_plunge': 5.0, 'high_plunge': 6.0}
-PLUNGE_COLLISION_FRAME = 38
 # 闲云仙力助推期间的下落攻击（gcsim xiao/plunge.go）：XY 为只有仙力助推，XYX 为同时处于靖妖傩舞。
 # (动作时长, 衔接帧, 命中帧)；坠地冲击伤害碰撞段在命中前 6 帧（低空命中帧 − 6）。
 XIANYUN_PLUNGE_TIMINGS = {
@@ -100,7 +99,7 @@ XIANYUN_PLUNGE_TIMINGS = {
     ('high_plunge', True): (75, {'normal': 61, 'skill': 62, 'burst': 62, 'dash': 62, 'jump': 62, 'swap': 64}, 47),
 }
 XIANYUN_COLLISION_FRAMES = {False: 39, True: 40}
-PLUNGE_PARAMS = frozenset(('collision', 'targets'))
+PLUNGE_PARAMS = frozenset(('targets',))
 C6_DURATION_FRAMES = 72
 
 MECHANISMS = (

@@ -9,14 +9,13 @@ from gi_simulator.skills.stellar import current_radiance
 from .definition import (DEFINITION, BURST_NAME, A4_NAME, C1_NAME, HERALD_NAME, TALISMAN_NAME, REVELATION_NAME,
                          SKILL_HITMARK, SKILL_DURATION_FRAMES, SKILL_HEAL_INTERVAL, SKILL_FIRST_TICK_DELAY,
                          SKILL_TICK_INTERVALS, A4_CHANCE, A4_TALISMAN_FRAMES, A4_ICD_FRAMES,
-                         TALISMAN_HEAL_ICD_FRAMES, COLLISION_OFFSET, PLUNGE_PARAMS, REVELATION_SKILL_COOLDOWN,
+                         TALISMAN_HEAL_ICD_FRAMES, REVELATION_SKILL_COOLDOWN,
                          COORDINATED_DELAY, COORDINATED_GATE_FRAMES, PARTICLE_COUNT, PARTICLE_GATE_FRAMES,
                          A4_REV_CHANCE, A4_REV_ICD_FRAMES, C1_REV_ENERGY, C1_REV_GATE_FRAMES, C6_REV_FRAMES)
 from .mechanics import (ID, EXPIRY_KEYS, HERALD_HITS, c4_heal_effect, continuous_heal_effect, expire_in_place,
-                        on_hit_heal_effect, plunge_collision_enabled, record_rule, revealed, talisman_heal_effect)
+                        on_hit_heal_effect, record_rule, revealed, talisman_heal_effect)
 from .models import QiqiHitInputs, QiqiInputs
 
-ACTION_PARAMS = {'low_plunge': PLUNGE_PARAMS, 'high_plunge': PLUNGE_PARAMS}
 TALENT_CATEGORIES = {'herald_tick': 'skill', 'herald_heal': 'skill', 'talisman_heal': 'burst', 'coordinated': 'skill'}
 # 爆发效果（度厄真符、六命层数）在第 40 帧结算；gcsim 的六命状态从施放起 12 秒（+1 帧）。
 BURST_EFFECT_FRAME = 40
@@ -68,14 +67,6 @@ def battle_adapter():
 
     def adjust_timing(ctx, key, previous, timing, origins):
         nonlocal burst_stellar
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(ctx.action_params):
-            if origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [plunge_hit - COLLISION_OFFSET, plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1, icd_frames=0),
-                }
         if not revealed(ctx.member):
             return
         if key == 'skill' and origins.get('cooldown_frames') == 'builtin':
@@ -237,7 +228,7 @@ def battle_adapter():
         expire_in_place(ctx.world, name)
         return True
 
-    return BattleAdapter(normal_count=5, action_params=ACTION_PARAMS, talent_categories=TALENT_CATEGORIES,
+    return BattleAdapter(normal_count=5, talent_categories=TALENT_CATEGORIES,
                          adjust_timing=adjust_timing, prepare_inputs=prepare_inputs, sample_cast=sample_cast,
                          prepare_hit=prepare_hit, resolved=resolved, after_hit=after_hit, state_event=state_event,
                          expire_state=expire_state)

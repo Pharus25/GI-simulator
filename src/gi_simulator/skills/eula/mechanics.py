@@ -84,13 +84,6 @@ def initialize_state(request: ActionRequest) -> None:
         request.character_states[ID] = EulaState()
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'eula collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def _gain_grimheart(state: EulaState, effects: ActionEffects, mechanism: str, reason: str) -> None:
     state.grimheart_stacks = min(GRIMHEART_MAX_STACKS, state.grimheart_stacks + 1)
     effects.state_events.append(StateEvent(
@@ -117,11 +110,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         return ActionEffects(damages=[DEFINITION.damage(key, level, 'final')])
     if key in PLUNGES:
         level = DEFINITION.action_level(request, 'combat1')
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(params):
-            return ActionEffects(damages=[
-                DEFINITION.damage('plunge_collision', level, 'final'),
-                DEFINITION.damage(key, level, 'final'),
-            ])
         return ActionEffects(damages=[DEFINITION.damage(key, level, 'final')])
     if key == 'skill':
         level = DEFINITION.action_level(request, 'combat2')

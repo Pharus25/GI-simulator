@@ -119,7 +119,7 @@
       "icd_group": "qiqi.normal"
     },
     "plunge_collision": {
-      "duration_frames": 40.0,
+      "duration_frames": 0.0,
       "hit_frames": [
         40.0
       ],

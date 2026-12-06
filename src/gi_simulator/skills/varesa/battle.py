@@ -1,7 +1,6 @@
 """瓦雷莎的时间相关特例：炽热激情动作映射、夜魂值产耗、逐击快速重击、高/低空下落与仙力助推、大火山崩落与产球。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.events import StateEvent
 from gi_simulator.skills.xianyun.models import adeptal_airborne
 from .definition import (
@@ -12,9 +11,7 @@ from .definition import (
     FAST_CHARGE_PLUNGE_SKIP,
     FAST_FIERY_CHARGE_PLUNGE_SKIP,
     NIGHTSOUL_MAX,
-    PLUNGE_COLLISION_FRAME,
     PLUNGE_CONSUME_DELAY,
-    PLUNGE_PARAMS,
     SKILL_CHARGES,
     SKILL_NIGHTSOUL,
     SKILL_NIGHTSOUL_DELAY,
@@ -30,7 +27,6 @@ from .mechanics import (
     expire_in_place,
     gain_nightsoul,
     generate_plunge_nightsoul,
-    plunge_collision_enabled,
 )
 
 TALENT_CATEGORIES = {
@@ -47,12 +43,6 @@ TALENT_CATEGORIES = {
     "burst_kablam": "burst",
 }
 
-ACTION_PARAMS = {
-    "low_plunge": PLUNGE_PARAMS,
-    "high_plunge": PLUNGE_PARAMS,
-    "fiery_low_plunge": PLUNGE_PARAMS,
-    "fiery_high_plunge": PLUNGE_PARAMS,
-}
 
 COOLDOWN_KEYS = {
     "fiery_skill_free": "fiery_skill_free",
@@ -163,24 +153,10 @@ def battle_adapter() -> BattleAdapter:
                             timing.transition_frames.pop(target, None)
                 if origins.get("hit_frames") == "builtin":
                     timing.hit_frames = [hit]
-            if plunge_collision_enabled(ctx.action_params) and origins.get("hit_frames") == "builtin":
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0, icd_frames=0.0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0.0, blunt=True),
-                }
 
         elif key in ("low_plunge", "fiery_low_plunge"):
             if not adeptal_airborne(ctx.world):
                 raise ValueError("low_plunge can only be used while airborne")
-            if plunge_collision_enabled(ctx.action_params) and origins.get("hit_frames") == "builtin":
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0, icd_frames=0.0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0.0, blunt=True),
-                }
 
     def sample_cast(ctx, execution) -> None:
         nonlocal particles_eligible
@@ -310,7 +286,6 @@ def battle_adapter() -> BattleAdapter:
     return BattleAdapter(
         normal_count=3,
         talent_categories=TALENT_CATEGORIES,
-        action_params=ACTION_PARAMS,
         cooldown_keys=COOLDOWN_KEYS,
         resolve_action=resolve_action,
         coordinated_variant=coordinated_variant,

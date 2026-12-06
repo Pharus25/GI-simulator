@@ -121,7 +121,6 @@ C1_INITIAL_DELAY_FRAMES = 75
 C1_TICK_OFFSETS = (60, 90, 120)
 C2_DELAY_FRAMES = 9
 C2_CD_FRAMES_PER_GEO = int(C2_CD_PER_GEO * 60)
-PLUNGE_COLLISION_FRAME = 31
 
 NORMAL_0_STACK_DURATIONS = {1: 41.0, 2: 51.0, 3: 57.0, 4: 83.0}
 NORMAL_0_STACK_CHARGED = {1: 41.0, 2: 51.0, 3: 57.0, 4: 83.0}
@@ -138,7 +137,6 @@ CHARGE_TO_FINAL_FRAMES = {'left': 60, 'right': 32}
 
 SKILL_PARAMS = frozenset(('travel', 'ushihit'))
 BURST_PARAMS = frozenset(('prestack',))
-PLUNGE_PARAMS = frozenset(('collision',))
 
 MECHANISMS = (
     {'id': 'character:aratakiitto.normal_stacks', 'name': f'{NORMAL_NAME} · {STACK_TERM}', 'phase': 'after_hit / battle adapter',

@@ -3,7 +3,6 @@ from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import shift_snapshot
 from gi_simulator.data.upstream import read_character_weapon_type
 from gi_simulator.engine.member_stats import resolve_member_stats
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (
     A1_DURATION_FRAMES,
@@ -24,8 +23,6 @@ from .definition import (
     CHARGE_WINDUP_FRAMES,
     NORMAL_TRAVEL_DEFAULT,
     PARTICLE_ICD_FRAMES,
-    PLUNGE_COLLISION_FRAME,
-    PLUNGE_PARAMS,
     SKILL_CANCEL_CD_REDUCTION_FRAMES,
     SKILL_MAX_LEAPS,
     SKILL_PARTICLES,
@@ -37,7 +34,6 @@ from .mechanics import (
     EXPIRY_KEYS,
     ID,
     expire_in_place,
-    plunge_collision_enabled,
     record_rule,
     travel_param,
 )
@@ -58,8 +54,6 @@ ACTION_PARAMS = {
     'normal_attack_3': TRAVEL_PARAMS,
     'normal_attack_4': TRAVEL_PARAMS,
     'charged_attack': TRAVEL_PARAMS,
-    'low_plunge': PLUNGE_PARAMS,
-    'high_plunge': PLUNGE_PARAMS,
 }
 
 
@@ -108,14 +102,6 @@ def battle_adapter() -> BattleAdapter:
                 for target, value in list(timing.transition_frames.items()):
                     if origins.get(f'transition_frames.{target}') == 'builtin':
                         timing.transition_frames[target] = max(0.0, value - CHARGE_WINDUP_FRAMES)
-        elif key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(ctx.action_params):
-            if origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1, icd_frames=0, blunt=True),
-                }
         elif key == 'jump' and state is not None and state.burst_active and state.adeptal_assist_stacks > 0:
             if origins.get('duration_frames') == 'builtin':
                 timing.duration_frames = float(AIRBORNE_JUMP_DURATION)

@@ -86,6 +86,7 @@ DEFINITION = CharacterDefinition.for_character(MONA, {
     'normal_attack_3': DamageComponent('combat1', 'param3', 'hydro', 'attack', 'normal'),
     'normal_attack_4': DamageComponent('combat1', 'param4', 'hydro', 'attack', 'normal'),
     'charged_attack': DamageComponent('combat1', 'param5', 'hydro', 'attack', 'charged'),
+    # 下坠期间伤害（low/high_plunge[collision=1]）：gcsim 没有碰撞帧，按惯例取低空下落命中前 6 帧（timings.json 第 24 帧）。
     'plunge_collision': DamageComponent('combat1', 'param7', 'hydro', 'attack', 'plunge'),
     'low_plunge': DamageComponent('combat1', 'param8', 'hydro', 'attack', 'plunge'),
     'high_plunge': DamageComponent('combat1', 'param9', 'hydro', 'attack', 'plunge'),

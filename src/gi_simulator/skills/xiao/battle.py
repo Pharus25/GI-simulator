@@ -3,7 +3,6 @@
 爆发期间跳跃帧与重击共用普攻附着冷却、下落碰撞参数、六命充能恢复与无冷却窗口。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.skills.xianyun.models import adeptal_airborne
 from .definition import (
@@ -22,7 +21,6 @@ from .definition import (
     BURST_NAME,
     C1_SKILL_CHARGES,
     C6_DURATION_FRAMES,
-    PLUNGE_COLLISION_FRAME,
     XIANYUN_COLLISION_FRAMES,
     XIANYUN_PLUNGE_TIMINGS,
     PLUNGE_PARAMS,
@@ -36,7 +34,6 @@ from .mechanics import (
     apply_burst_drain,
     expire_in_place,
     gain_a4_stack,
-    plunge_collision_enabled,
     record_rule,
 )
 
@@ -73,12 +70,14 @@ def battle_adapter() -> BattleAdapter:
             for target, frames in BURST_JUMP_TRANSITIONS.items():
                 if origins.get(f'transition_frames.{target}') in (None, 'builtin'):
                     timing.transition_frames[target] = frames
+        elif key == 'plunge_collision' and adeptal_airborne(ctx.world):
+            # 下坠期间伤害（low/high_plunge[collision=1]，由引擎插入）：仙力助推期间用 gcsim 的 XY / XYX 碰撞帧。
+            if origins.get('hit_frames') == 'builtin':
+                timing.hit_frames = [float(XIANYUN_COLLISION_FRAMES[burst_active])]
         elif key in ('low_plunge', 'high_plunge'):
-            collision_frame = PLUNGE_COLLISION_FRAME
             if adeptal_airborne(ctx.world):
                 # 闲云仙力助推期间改用 gcsim 的 XY / XYX 下落帧（跳跃本身由闲云的 adjust_party_timing 处理）。
                 duration, transitions, hit = XIANYUN_PLUNGE_TIMINGS[key, burst_active]
-                collision_frame = XIANYUN_COLLISION_FRAMES[burst_active]
                 if origins.get('duration_frames') == 'builtin':
                     timing.duration_frames = float(duration)
                 for target in set(timing.transition_frames) | set(transitions):
@@ -89,13 +88,6 @@ def battle_adapter() -> BattleAdapter:
                             timing.transition_frames.pop(target, None)
                 if origins.get('hit_frames') == 'builtin':
                     timing.hit_frames = [float(hit)]
-            if plunge_collision_enabled(ctx.action_params) and origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(collision_frame), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1, icd_frames=0, blunt=True),
-                }
         elif key == 'charged_attack' and burst_active:
             if origins.get('icd_group') in (None, 'builtin'):
                 timing.icd_group = 'xiao.normal'

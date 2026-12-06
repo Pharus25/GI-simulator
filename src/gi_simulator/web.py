@@ -18,6 +18,7 @@ from gi_simulator.engine.action_log import ELEMENT_LABELS, REACTION_LABELS, form
 from gi_simulator.extensions.registry import characters, equipment
 from gi_simulator.models.artifacts import MAIN_STATS, SUBSTATS, TOTAL_STATS
 from gi_simulator.models.battle_config import RunConfig, SequenceConfig, TeamConfig
+from gi_simulator.skills.plunge import PARAM as COLLISION_PARAM, collision_key
 from gi_simulator.web_actions import AUTO, MANUAL, action_names
 
 ELEMENTS = {'Fire': 'pyro', 'Water': 'hydro', 'Wind': 'anemo', 'Electric': 'electro',
@@ -26,8 +27,9 @@ WEAPON_TYPES = {'WEAPON_SWORD_ONE_HAND': 'sword', 'WEAPON_CLAYMORE': 'claymore',
                 'WEAPON_BOW': 'bow', 'WEAPON_CATALYST': 'catalyst'}
 # Actions every character accepts; the block editor offers these first.
 COMMON_ACTIONS = ('skill', 'burst', 'normal', 'charged_attack', 'dash', 'jump')
-# Accepted only when the character's timings.json defines them.
-OPTIONAL_ACTIONS = ('skill_hold', 'plunge_collision', 'low_plunge', 'high_plunge')
+# Accepted only when the character's timings.json defines them. The plunge collision is not an action of its own:
+# plunges whose character has a ``plunge_collision`` timing accept ``collision`` (``low_plunge[collision=1]``).
+OPTIONAL_ACTIONS = ('skill_hold', 'low_plunge', 'high_plunge')
 RUN_OPTIONS = ('seed', 'damage_mode', 'max_frames', 'max_events')
 
 
@@ -78,6 +80,9 @@ def _catalog():
         actions = list(COMMON_ACTIONS) + extra
         more = [action for action in manual if action not in actions]
         params = {key: sorted(names) for key, names in (adapter.action_params.items() if adapter else ()) if names}
+        for plunge in ('low_plunge', 'high_plunge'):
+            if plunge in extra and collision_key(plunge) in defined:
+                params[plunge] = sorted({*params.get(plunge, ()), COLLISION_PARAM})
         # ``normal`` resolves to the current hit before its parameters are checked, so it accepts the
         # parameters every hit declares (e.g. Klee's ``normal[travel=20]``).
         hits = [set(params.get(f'normal_attack_{n}', ())) for n in range(1, (adapter.normal_count if adapter else 0) + 1)]

@@ -5,10 +5,11 @@ import math
 import random
 from dataclasses import dataclass, field
 from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming,
-                                       PickUpCrystallize)
+                                       PickUpCrystallize, AttachmentConfig)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
 from .timing import resolve_timing, category, PLAIN_WALK, split_action
+from gi_simulator.skills.plunge import PARAM as PLUNGE_PARAM, collision_enabled, collision_key
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
 from gi_simulator.equipment.models import EquipmentState
@@ -205,7 +206,8 @@ class Battle:
                 if prior is None: self.normal.pop(actor,None)
                 else: self.normal[actor]=prior
             key=resolved
-        unknown=set(params)-set(adapter.action_params.get(key,()))
+        # 下落动作的 collision（下坠期间伤害）由引擎统一处理（skills/plunge.py），不需要角色声明。
+        unknown=set(params)-set(adapter.action_params.get(key,()))-({PLUNGE_PARAM} if collision_key(key) else set())
         if unknown:
             raise ValueError(f'{registration.key}.{key} does not accept parameters: {", ".join(sorted(unknown))}')
         return SkillAction(character_key=registration.key,character_id=actor,key=key,level=command.level,params=params)
@@ -248,6 +250,8 @@ class Battle:
         self.starting_next='' if background else next_category
         self.bindings.call(actor,'adjust_timing',key,previous,timing,origins)
         if not background: self.bindings.party('adjust_party_timing',actor,key,previous,timing,origins)
+        if isinstance(action,SkillAction) and collision_enabled(key,action.params):
+            self.add_collision(actor,timing_char,timing_owner,collision_key(key),previous,timing,background)
         if not background:self.last_kind[actor]=category(key)
         if timing.provisional: self.assume(f'{char}.{key}: provisional timing; override with timing_profile if needed.')
         cooldown_key=self.bindings.adapter(actor).cooldown_keys.get(key) or (
@@ -286,6 +290,28 @@ class Battle:
                 self.world.party[self.ids.index(actor)].character.element.name.lower(),
                 timing.particle_delay_frames if timing.particle_delay_frames is not None else DEFAULT_PARTICLE_DELAY_FRAMES))
         return execution
+
+    def add_collision(self,actor,char,owner,key,previous,timing,background):
+        """把下坠期间伤害（碰撞）作为第 0 段插到下落动作之前：命中帧取碰撞键的帧表（同样经过适配器调整），
+        不附着元素（gcsim 碰撞的元素量均为 0）；原有逐段配置顺延一位。"""
+        collision,origins=resolve_timing(char,key,self.config.timing_profile,state=self.world.character_states.get(owner),
+            background=background,adapter=self.bindings.adapter(owner))
+        self.bindings.call(actor,'adjust_timing',key,previous,collision,origins)
+        if not background: self.bindings.party('adjust_party_timing',actor,key,previous,collision,origins)
+        if not collision.hit_frames:
+            raise ValueError(f'{char}.{key}: needs a hit frame for the plunge collision')
+        frame=collision.hit_frames[0]
+        if timing.hit_frames and frame>timing.hit_frames[0]:
+            raise ValueError(f'{char}.{key}: collision hit (frame {frame:g}) lands after the plunge impact '
+                             f'(frame {timing.hit_frames[0]:g})')
+        attach={name:getattr(collision,name) for name in AttachmentConfig.model_fields}
+        if attach['aura_units'] is None: attach['aura_units']=0.0
+        if attach['icd_frames'] is None: attach['icd_frames']=0.0
+        applications={0:AttachmentConfig(**attach),**{i+1:v for i,v in timing.hit_applications.items()}}
+        snapshots={i+1:v for i,v in timing.hit_snapshot_frames.items()}
+        timing.hit_frames=[frame,*timing.hit_frames]
+        timing.hit_applications=applications
+        timing.hit_snapshot_frames=snapshots
 
     def start_cooldown(self,actor,key,timing):
         """Single-use keys keep one ready frame; extra charges recover one after another."""

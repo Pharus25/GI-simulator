@@ -97,13 +97,6 @@ def initialize_state(request: ActionRequest) -> None:
         request.character_states[ID] = AratakiittoState()
 
 
-def parse_plunge_collision(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'aratakiitto collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def parse_skill_params(params) -> tuple[int, int]:
     travel = params.get('travel', DEFAULT_SKILL_TRAVEL)
     if not isinstance(travel, int) or isinstance(travel, bool) or travel < 0:
@@ -289,13 +282,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
     if key in PLUNGES:
         reset_charge_state(state)
         level = DEFINITION.action_level(request, 'combat1')
-        if key in ('low_plunge', 'high_plunge') and parse_plunge_collision(params):
-            damages = [
-                DEFINITION.damage('plunge_collision', level, 'final'),
-                DEFINITION.damage(key, level, 'final'),
-            ]
-        else:
-            damages = [DEFINITION.damage(key, level, 'final')]
+        damages = [DEFINITION.damage(key, level, 'final')]
         effects.damages = _apply_geo_infusion(state, damages)
         return effects
 

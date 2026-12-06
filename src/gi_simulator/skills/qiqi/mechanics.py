@@ -150,13 +150,6 @@ def c4_heal_effect(request) -> HealingEffect | None:
         name=f'{C4_NAME}·{REVELATION_NAME}', scaling_stat=ScalingStat.ATTACK, multiplier=C4_REV_HEAL_ATTACK))
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'qiqi plunge collision must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def build_effects(request: ActionRequest) -> ActionEffects:
     action = request.action
     key, level, mode = action.key, action.level, action.level_mode
@@ -171,8 +164,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         return ActionEffects(damages=[DEFINITION.damage(name, level, mode) for name in CHARGED_KEYS])
     if key in PLUNGES:
         damages = []
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(params):
-            damages.append(DEFINITION.damage('plunge_collision', level, mode))
         damages.append(DEFINITION.damage(key, level, mode))
         return ActionEffects(damages=damages)
     if key == 'skill':

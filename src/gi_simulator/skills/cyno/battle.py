@@ -197,7 +197,6 @@ def battle_adapter():
         resolve_action=resolve_action,
         cooldown_keys={'mortuary_rite': 'mortuary_rite'},
         talent_categories=TALENT_CATEGORIES,
-        action_params={'low_plunge': frozenset({'collision'}), 'high_plunge': frozenset({'collision'})},
         coordinated_variant=coordinated_variant,
         prepare_inputs=prepare_inputs,
         adjust_timing=adjust_timing,

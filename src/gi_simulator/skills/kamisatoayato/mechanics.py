@@ -99,13 +99,6 @@ def illusion_delay_frames(params) -> int:
     return min(MAX_ILLUSION_DELAY, max(DEFAULT_ILLUSION_DELAY, raw))
 
 
-def plunge_collision_enabled(params) -> bool:
-    value = params.get('collision', 0)
-    if value not in (0, 1):
-        raise ValueError(f'kamisatoayato collision param must be 0 or 1, got {value!r}')
-    return bool(value)
-
-
 def initialize_state(request: ActionRequest) -> None:
     _, member = owner(request)
     if member is None:
@@ -190,11 +183,6 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if state.skill_active:
             raise ValueError(f'Cannot use {key} during {TAKIMEGURI_TERM}')
         level = DEFINITION.action_level(request, 'combat1')
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(params):
-            return ActionEffects(damages=[
-                DEFINITION.damage('plunge_collision', level, 'final'),
-                DEFINITION.damage(key, level, 'final'),
-            ])
         return ActionEffects(damages=[DEFINITION.damage(key, level, 'final')])
 
     if key == 'skill':

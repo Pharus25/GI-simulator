@@ -4,18 +4,15 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (DEFINITION, A4_NAME, C4_NAME, C6_NAME, C2_DEF_RATIO,
                          SKILL_HITMARK, SKILL_DURATION_FRAMES, BLOSSOM_DELAY_FRAMES,
                          PARTICLE_CHANCE, PARTICLE_GATE_FRAMES, BURST_HITMARK,
                          FATAL_BLOSSOM_COUNT, FATAL_BLOSSOM_FIRST_FRAME, FATAL_BLOSSOM_INTERVAL,
-                         FATAL_BLOSSOM_RANDOM_HIT, FIELD_BUFF_INTERVAL, FIELD_BUFF_DURATION,
-                         PLUNGE_COLLISION_FRAME, PLUNGE_PARAMS)
+                         FATAL_BLOSSOM_RANDOM_HIT, FIELD_BUFF_INTERVAL, FIELD_BUFF_DURATION)
 from .mechanics import (ID, EXPIRY_KEYS, a4_effects, c4_effect, c6_effect,
-                        expire_in_place, plunge_collision_enabled)
+                        expire_in_place)
 
-ACTION_PARAMS = {'low_plunge': PLUNGE_PARAMS, 'high_plunge': PLUNGE_PARAMS}
 TALENT_CATEGORIES = {'transient_blossom': 'skill', 'fatal_blossom': 'burst'}
 
 
@@ -43,16 +40,6 @@ def battle_adapter():
     def initialize(ctx, supplied):
         if ctx.state is not None:
             ctx.state.battle_managed = True
-
-    def adjust_timing(ctx, key, previous, timing, origins):
-        if key in ('low_plunge', 'high_plunge') and plunge_collision_enabled(ctx.action_params):
-            if origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0, icd_frames=0),
-                    1: AttachmentConfig(aura_units=1, icd_frames=0, blunt=True),
-                }
 
     def sample_cast(ctx, execution):
         nonlocal skill_snap, prior_isotoma, prior_blossom_ready, cast_start
@@ -181,10 +168,8 @@ def battle_adapter():
 
     return BattleAdapter(
         normal_count=5,
-        action_params=ACTION_PARAMS,
         talent_categories=TALENT_CATEGORIES,
         initialize=initialize,
-        adjust_timing=adjust_timing,
         sample_cast=sample_cast,
         state_event=state_event,
         followup_delay=followup_delay,

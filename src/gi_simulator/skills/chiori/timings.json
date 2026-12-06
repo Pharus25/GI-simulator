@@ -87,7 +87,7 @@
     },
     "plunge_collision": {
       "duration_frames": 0,
-      "hit_frames": [0],
+      "hit_frames": [35],
       "aura_units": 0,
       "icd_frames": 0,
       "provisional": true

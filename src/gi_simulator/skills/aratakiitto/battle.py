@@ -8,7 +8,6 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import category
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import EnergyEvent
 from .definition import (
@@ -34,8 +33,6 @@ from .definition import (
     DEFAULT_SKILL_TRAVEL,
     NORMAL_0_STACK_CHARGED,
     NORMAL_0_STACK_DURATIONS,
-    PLUNGE_COLLISION_FRAME,
-    PLUNGE_PARAMS,
     SKILL_PARAMS,
     SKILL_PARTICLE_BONUS_CHANCE,
     SKILL_PARTICLE_ICD_FRAMES,
@@ -58,7 +55,6 @@ from .mechanics import (
     geo_party_count,
     next_slash,
     parse_burst_prestack,
-    parse_plunge_collision,
     parse_skill_params,
     record_rule,
     reset_charge_state,
@@ -69,8 +65,6 @@ ACTION_PARAMS = {
     'skill': SKILL_PARAMS,
     'skill_hold': SKILL_PARAMS,
     'burst': BURST_PARAMS,
-    'low_plunge': PLUNGE_PARAMS,
-    'high_plunge': PLUNGE_PARAMS,
 }
 STACKS_DURATION_FRAMES = int(STACKS_DURATION * 60)
 
@@ -261,14 +255,6 @@ def battle_adapter() -> BattleAdapter:
             prestack = parse_burst_prestack(params)
             pending_prestack = bool(prestack and prev_state == 'normal' and prev_normal_step == 1)
 
-        elif key in ('low_plunge', 'high_plunge') and parse_plunge_collision(params):
-            if origins.get('hit_frames') == 'builtin':
-                plunge_hit = timing.hit_frames[-1]
-                timing.hit_frames = [float(PLUNGE_COLLISION_FRAME), plunge_hit]
-                timing.hit_applications = {
-                    0: AttachmentConfig(aura_units=0.0, icd_frames=0.0),
-                    1: AttachmentConfig(aura_units=1.0, icd_frames=0.0, blunt=True),
-                }
 
         last_fg_kind = category(key)
 
