@@ -46,7 +46,7 @@ def test_registration_record_and_mechanisms():
 
 @pytest.mark.parametrize('pieces,bonus', [(0, 0), (1, 0), (2, 15), (4, 15)])
 def test_two_piece_healing_bonus(pieces, bonus):
-    found = [b.healing_bonus for b in collect_member_buffs(request(pieces), 0) if b.name == 'maidenbeloved 2件套']
+    found = [b.healing_bonus for b in collect_member_buffs(request(pieces), 0) if b.name == '被怜爱的少女·2件套']
     assert sum(found) == pytest.approx(bonus / 100)
 
 

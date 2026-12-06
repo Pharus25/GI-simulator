@@ -46,7 +46,7 @@ def test_registration_records_and_mechanisms(key):
 def test_marechaussee_two_piece_normal_and_charged():
     r = request('marechausseehunter', 2).model_copy(update={'action': ht.cast_normal(1), 'caster_index': 0})
     usages = calculate_action(r).damages[0].buff_usages
-    assert any('marechausseehunter' in u.name and u.values.get('damage_bonus') == pytest.approx(.15) for u in usages)
+    assert any(u.name == '逐影猎人·2件套' and u.values.get('damage_bonus') == pytest.approx(.15) for u in usages)
 
 
 def test_marechaussee_stacks_on_hp_change():

@@ -26,7 +26,7 @@ def party(pieces=4):
 
 
 def bonus(r):
-    return [b.damage_bonus for b in collect_member_buffs(r, 0) if b.name.startswith('未竟的遐思')]
+    return [b.damage_bonus for b in collect_member_buffs(r, 0) if b.name.startswith('未竟的遐思') and not b.name.endswith('件套')]
 
 
 def test_registration_description_and_mechanisms():

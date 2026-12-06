@@ -42,7 +42,7 @@ def test_registration_record_and_mechanisms():
 @pytest.mark.parametrize('pieces,bonus', [(0, 0), (2, .15), (4, .15)])
 def test_two_piece_cryo_bonus(pieces, bonus):
     r = request(pieces)
-    found = [b for b in collect_member_buffs(r, 0) if b.name.startswith('blizzardstrayer')]
+    found = [b for b in collect_member_buffs(r, 0) if b.name == '冰风迷途的勇士·2件套']
     assert sum(b.elemental_damage_bonus.get(Element.CRYO, 0) for b in found) == pytest.approx(bonus)
 
 
@@ -78,4 +78,4 @@ def test_battle_freeze_hit_gets_frozen_bonus():
     assert '冰风迷途的勇士·冻结' in names
     plain = battle(2)
     hit2 = next(e for e in plain.logs if e.kind == 'damage' and e.actor == 10000063)
-    assert not [u for u in hit2.details['buff_usages'] if u['name'].startswith('冰风迷途的勇士·')]
+    assert not [u for u in hit2.details['buff_usages'] if u['name'].startswith('冰风迷途的勇士·') and not u['name'].endswith('件套')]

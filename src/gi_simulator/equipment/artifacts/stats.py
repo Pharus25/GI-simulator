@@ -38,8 +38,9 @@ def artifact_buffs(build: ArtifactBuild | None, character: Character) -> list[Bu
     buffs = [collected(Buff(name='圣遗物主副词条', elemental_damage_bonus=elements, **values),
                        'artifact:stats', 'main_substats', owner_id=character.id)]
     for key, count in build.sets.items():
-        for rule in set_effects(key, count)['automatic']:
-            buffs.append(collected(Buff(name=f"{key} {rule['pieces']}件套",
+        effects = set_effects(key, count)
+        for rule in effects['automatic']:
+            buffs.append(collected(Buff(name=f"{effects['name']}·{rule['pieces']}件套",
                               damage_types=rule['damage_types'], **rule['stats']),
                 f'artifact:{key}', f"static_{rule['pieces']}pc", owner_id=character.id))
     return buffs

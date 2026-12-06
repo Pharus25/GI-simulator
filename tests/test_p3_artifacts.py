@@ -38,7 +38,7 @@ def step(r, action, **update):
 
 
 def buffs(r, prefix, damage_type=None, index=0):
-    return [b for b in resolve_member_snapshot(r, index, damage_type=damage_type).buffs if b.name.startswith(prefix)]
+    return [b for b in resolve_member_snapshot(r, index, damage_type=damage_type).buffs if b.name.startswith(prefix) and not (prefix and b.name.endswith('件套'))]
 
 
 @pytest.mark.parametrize('key,identity,module', [('gladiatorsfinale', 15001, 'gladiators_finale'),
@@ -75,7 +75,7 @@ def test_fixed_damage_only_uses_resistance():
 def test_gladiator_pieces(pieces, attack, normal):
     r = request('bennett', 'gladiatorsfinale', pieces, bennett.cast_skill())
     found = buffs(r, '', 'normal')
-    assert sum(b.attack_percent for b in found if 'gladiatorsfinale' in b.name or '角斗士' in b.name) == pytest.approx(attack)
+    assert sum(b.attack_percent for b in found if '角斗士' in b.name) == pytest.approx(attack)
     assert sum(b.damage_bonus for b in found if b.name == '角斗士的终幕礼·普攻增伤') == pytest.approx(normal)
     assert not [b for b in buffs(r, '角斗士的终幕礼·普攻增伤', 'skill')]
 

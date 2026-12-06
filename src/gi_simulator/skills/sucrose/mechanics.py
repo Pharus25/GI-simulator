@@ -4,7 +4,7 @@
 吸收检查与产球参考 gcsim。元素转化在显式接口由调用方用 ``absorb_element`` 确认；按帧战斗按敌人当前附着检查。
 """
 from enka.enums.gi import Element
-from gi_simulator.engine.action_log import emit_trace, register_buff_source
+from gi_simulator.engine.action_log import ELEMENT_LABELS, emit_trace, register_buff_source
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEffect, PeriodicEffect
 from gi_simulator.models.buffs import Buff
@@ -127,7 +127,7 @@ def collect_buffs(request, index):
         return []
     element = Element[state.field_absorb.upper()]
     bonus = C6_BONUS + (RITE_C6_BONUS if secret_rite(request.party) and is_hexerei(request.party[index].character) else 0)
-    return [buff('c6', name=f'{C6_NAME}·{state.field_absorb}', elemental_damage_bonus={element: bonus})]
+    return [buff('c6', name=f'{C6_NAME}·{ELEMENT_LABELS[state.field_absorb.lower()]}', elemental_damage_bonus={element: bonus})]
 
 
 def rite_effects(request, effects, key):

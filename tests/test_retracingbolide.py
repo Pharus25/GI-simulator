@@ -44,7 +44,7 @@ def test_registration_record_and_mechanisms():
 @pytest.mark.parametrize('pieces,strength', [(0, 0), (1, 0), (2, .35), (4, .35)])
 def test_two_piece_shield_strength(pieces, strength):
     found = [b.shield_strength for b in collect_member_buffs(request(keqing.cast_skill(), pieces), 0)
-             if b.name == 'retracingbolide 2件套']
+             if b.name == '逆飞的流星·2件套']
     assert sum(found) == pytest.approx(strength)
 
 

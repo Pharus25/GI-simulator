@@ -5,7 +5,7 @@
 由按帧战斗推进；显式接口用 sampler_effects 取得采样减抗。燃素、夜魂传递、四命荣花之赐、六命永夜的祝福不模拟。
 """
 from enka.enums.gi import Element
-from gi_simulator.engine.action_log import emit_trace, register_buff_source
+from gi_simulator.engine.action_log import ELEMENT_LABELS, emit_trace, register_buff_source
 from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEffect, HealingEffect, PeriodicEffect
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
@@ -105,7 +105,7 @@ def sampler_effects(request, elements, duration):
     shred = DEFINITION.named_parameter('sampler_shred', state.skill_level) * 100
     return [AppliedEffect(effect_id=f'xilonen.sampler_{element}', exclusive_group=f'xilonen.sampler_{element}',
                           strength=shred, source_id=ID, target='enemy', duration=duration, origin=origin('samplers'),
-                          buff=_buff('samplers', name=f'{SAMPLER_NAME}·{element}',
+                          buff=_buff('samplers', name=f'{SAMPLER_NAME}·{ELEMENT_LABELS[element]}',
                                      elemental_resistance_shred={Element[element.upper()]: shred}))
             for element in sorted(elements)]
 

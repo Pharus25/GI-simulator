@@ -7,7 +7,7 @@ from typing import Literal
 
 from enka.enums.gi import Element
 from gi_simulator.catalog.affiliations import secret_rite
-from gi_simulator.engine.action_log import emit_trace, register_buff_source
+from gi_simulator.engine.action_log import ELEMENT_LABELS, emit_trace, register_buff_source
 from gi_simulator.engine.effects import active_buffs
 from gi_simulator.engine.stats import resolve_combat_stats
 from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEffect
@@ -279,7 +279,7 @@ def on_swirl(request, event, effects):
                 effects.applied_effects.append(AppliedEffect(
                     effect_id=f'varka.c4.{name}', source_id=ID, target='member', target_index=target,
                     duration=C4_DURATION, origin=origin('c4'),
-                    buff=register_buff_source(Buff(name=f'四命·{name}', elemental_damage_bonus={element: C4_BONUS}),
+                    buff=register_buff_source(Buff(name=f'四命·{ELEMENT_LABELS[name]}', elemental_damage_bonus={element: C4_BONUS}),
                                               SOURCE, f'{SOURCE}.c4', owner_id=ID)))
         record_rule('c4', True, '法尔伽触发扩散，全队获得元素伤害加成', elements=[e.name.lower() for e in elements])
 

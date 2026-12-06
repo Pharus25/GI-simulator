@@ -1,4 +1,5 @@
 """翠绿之影：扩散/星扩散反应加成与按扩散元素的减抗；二件套由 ARTIFACT_RULES 收集。"""
+from gi_simulator.engine.action_log import ELEMENT_LABELS
 from gi_simulator.models import AppliedEffect, Buff
 from gi_simulator.models.enums import Reaction
 from gi_simulator.models.events import ReactionEvent
@@ -60,7 +61,7 @@ def shred(context, elements):
         effects.applied_effects.append(AppliedEffect(
             effect_id=f'viridescent.{element}', exclusive_group=f'viridescent.{element}', strength=RESISTANCE_SHRED,
             source_id=identity, target='enemy', duration=SHRED_DURATION,
-            buff=collected(Buff(name=f'翠绿之影·{element}减抗', elemental_resistance_shred={element: RESISTANCE_SHRED}),
+            buff=collected(Buff(name=f'翠绿之影·{ELEMENT_LABELS[element]}减抗', elemental_resistance_shred={element: RESISTANCE_SHRED}),
                            SOURCE, 'shred', owner_id=identity),
             origin=effect_origin(SOURCE, 'shred', identity)))
     return effects

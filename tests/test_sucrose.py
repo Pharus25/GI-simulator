@@ -170,7 +170,7 @@ def test_c6_party_bonus_while_absorbed():
     assert not c6_buffs(r, 1)
     r = absorb_element(r, 'hydro')
     for index in range(4):
-        bonus = {b.name: b for b in collect_character_buffs(r, index)}['混元熵增论·hydro']
+        bonus = {b.name: b for b in collect_character_buffs(r, index)}['混元熵增论·水']
         assert bonus.elemental_damage_bonus == {Element.HYDRO: pytest.approx(.2)}
     assert not c6_buffs(expire_sucrose(r, 'field'), 1)
     r5, _ = step(request(5), s.cast_burst())

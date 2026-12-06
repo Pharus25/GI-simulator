@@ -46,7 +46,7 @@ def test_registration_record_and_mechanisms():
 @pytest.mark.parametrize('pieces', [0, 2, 4])
 def test_two_piece_anemo_and_four_piece_reaction_modifiers(pieces):
     buffs = collect_member_buffs(request(pieces), 0)
-    anemo = sum(b.elemental_damage_bonus.get(Element.ANEMO, 0) for b in buffs if b.name.startswith('viridescent'))
+    anemo = sum(b.elemental_damage_bonus.get(Element.ANEMO, 0) for b in buffs if b.name == '翠绿之影·2件套')
     assert anemo == pytest.approx(.15 if pieces >= 2 else 0)
     modifiers = {m.name: m for b in buffs for m in b.reaction_modifiers}
     if pieces < 4:

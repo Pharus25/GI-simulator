@@ -51,7 +51,7 @@ def test_registration_record_and_mechanisms():
 
 @pytest.mark.parametrize('pieces,expected', [(0, 0), (2, .15), (4, .15)])
 def test_two_piece_hydro_bonus(pieces, expected):
-    buffs = [b for b in collect_member_buffs(request(pieces), 0) if b.name.startswith('heartofdepth')]
+    buffs = [b for b in collect_member_buffs(request(pieces), 0) if b.name == '沉沦之心·2件套']
     assert sum(b.elemental_damage_bonus.get(Element.HYDRO, 0) for b in buffs) == pytest.approx(expected)
 
 

@@ -252,7 +252,7 @@ class ReactionEffects:
         self.battle.apply_effect(AppliedEffect(effect_id='reaction.superconduct',
             exclusive_group='reaction.physical_shred', strength=40, source_id=owner,
             target='enemy', duration=duration,
-            buff=Buff(name='Superconduct', elemental_resistance_shred={'none': 40})))
+            buff=Buff(name='超导', elemental_resistance_shred={'none': 40})))
 
     def crystal(self, owner, element):
         """生成结晶晶片：护盾量按生成时的等级与元素精通锁定（gcsim）；超过上限时最早的晶片消失。"""
@@ -672,7 +672,7 @@ class ReactionEffects:
         for i in range(len(b.ids)):
             b.apply_effect(AppliedEffect(effect_id='reaction.moonsign', source_id=b.ids[0],
                 target='member', target_index=i, duration=frames / 60,
-                buff=Buff(name='Moonsign Team Bonus', reaction_modifiers=[ReactionModifier(
+                buff=Buff(name='月兆·满辉', reaction_modifiers=[ReactionModifier(
                     reactions={R.LUNAR_CHARGED, R.LUNAR_BLOOM, R.LUNAR_CRYSTALLIZE}, damage_bonus=bonus * 100)])))
 
     def snapshot(self):

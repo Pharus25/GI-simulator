@@ -45,7 +45,7 @@ def state(r):
 
 def nymph(r):
     return next(((b.attack_percent, b.elemental_damage_bonus[Element.HYDRO]) for b in collect_member_buffs(r, 0)
-                 if b.name.startswith('水仙之梦·')), (0, 0))
+                 if b.name.startswith('水仙之梦·') and not b.name.endswith('件套')), (0, 0))
 
 
 def test_registration_record_and_mechanisms():

@@ -1,7 +1,7 @@
 """天之美赐：魔女会装备者施放战技后的天光之引与凡世颂歌；二件套由 ARTIFACT_RULES 收集。"""
 from gi_simulator.catalog.affiliations import is_hexerei, secret_rite
 from gi_simulator.equipment.models import EquipmentState
-from gi_simulator.engine.action_log import trace_scope
+from gi_simulator.engine.action_log import ELEMENT_LABELS, trace_scope
 from gi_simulator.models import AppliedEffect, Buff
 from gi_simulator.models.events import StateEvent
 from ...common import cast_kind
@@ -34,7 +34,7 @@ def grant_guidance(context, request):
         effects.applied_effects.append(AppliedEffect(
             effect_id=f'celestialgift.{element}', exclusive_group=f'celestialgift.{element}', strength=bonus,
             source_id=identity, target='member', target_index=index, duration=DURATION,
-            buff=collected(Buff(name=f'天之美赐·{name}·{element}', elemental_damage_bonus={element: bonus}),
+            buff=collected(Buff(name=f'天之美赐·{name}·{ELEMENT_LABELS[element]}', elemental_damage_bonus={element: bonus}),
                            SOURCE, 'guidance', owner_id=identity),
             origin=effect_origin(SOURCE, 'guidance', identity)))
     return effects
@@ -51,7 +51,7 @@ def active_element_buffs(context, request, index):
     element = element_name(request.party[request.active_index].character)
     if element in {element_name(m.character) for m in holders}:
         return []
-    return [collected(Buff(name=f'天之美赐·{HYMN_NAME}·当前场上{element}', elemental_damage_bonus={element: RITE_BONUS}),
+    return [collected(Buff(name=f'天之美赐·{HYMN_NAME}·当前场上{ELEMENT_LABELS[element]}', elemental_damage_bonus={element: RITE_BONUS}),
                       SOURCE, 'hymn', owner_id=context.character.id)]
 
 

@@ -5,7 +5,7 @@
 瞄准（第 19 帧命中）。冲刺体力消耗降低不模拟。
 """
 from enka.enums.gi import Element
-from gi_simulator.engine.action_log import emit_trace, register_buff_source
+from gi_simulator.engine.action_log import ELEMENT_LABELS, emit_trace, register_buff_source
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import (ActionEffects, ActionRequest, AppliedEffect, HealingEffect, PeriodicEffect)
 from gi_simulator.models.buffs import Buff
@@ -115,7 +115,7 @@ def on_reaction_damage(request, event, effects):
         name = element.name.lower()
         effects.applied_effects.append(AppliedEffect(
             effect_id=f'chevreuse.a1_{name}', source_id=ID, target='enemy', duration=A1_DURATION, origin=origin('a1'),
-            buff=_buff('a1', name=f'{TACTICS_NAME}·{name}', elemental_resistance_shred={element: A1_SHRED})))
+            buff=_buff('a1', name=f'{TACTICS_NAME}·{ELEMENT_LABELS[name]}', elemental_resistance_shred={element: A1_SHRED})))
 
 
 # ---- 战技 ------------------------------------------------------------------------------------

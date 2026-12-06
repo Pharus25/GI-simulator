@@ -46,7 +46,7 @@ def cast(r, action, active=0):
 
 
 def geo(r):
-    return [b.elemental_damage_bonus[Element.GEO] for b in collect_member_buffs(r, 0) if b.name.startswith('回声之林夜话')]
+    return [b.elemental_damage_bonus[Element.GEO] for b in collect_member_buffs(r, 0) if b.name.startswith('回声之林夜话') and not b.name.endswith('件套')]
 
 
 def shield():

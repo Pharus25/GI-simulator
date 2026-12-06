@@ -42,7 +42,7 @@ def test_registration_record_and_mechanisms():
 @pytest.mark.parametrize('pieces,mastery', [(0, 0), (1, 0), (2, 80), (4, 80)])
 def test_two_piece_elemental_mastery(pieces, mastery):
     found = [b.elemental_mastery for b in collect_member_buffs(request('mona', mona.cast_charged_attack(), pieces), 0)
-             if b.name == 'wandererstroupe 2件套']
+             if b.name == '流浪大地的乐团·2件套']
     assert sum(found) == mastery
 
 

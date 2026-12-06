@@ -41,10 +41,13 @@ def song_burst_bonus(damage_bonus: float) -> Buff:
                                 damage_types=['burst']), 'character:vodyanitsa', 'character:vodyanitsa.song_burst', owner_id=VODYANITSA.character_id)
 
 
+SHRED_NAMES = {'water_ice_shred': '水冰减抗', 'anemo_shred': '风减抗'}
+
+
 def elemental_shred(amount, key, elements) -> Buff:
     """构造元素效果，不读写战斗状态。"""
     return register_buff_source(
-        Buff(name=f'沃雅妮莎·{key}', elemental_resistance_shred={e: amount for e in elements}),
+        Buff(name=f'沃雅妮莎·{SHRED_NAMES.get(key, key)}', elemental_resistance_shred={e: amount for e in elements}),
         'character:vodyanitsa',
         'character:vodyanitsa.resistance_shred',
         owner_id=VODYANITSA.character_id

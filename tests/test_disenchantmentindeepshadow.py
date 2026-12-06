@@ -18,7 +18,7 @@ SANDRONE = 10000133
 SOURCE = 'artifact:disenchantmentindeepshadow'
 SHRED = AppliedEffect(effect_id='reaction.superconduct', exclusive_group='reaction.physical_shred', strength=40,
                       source_id=SANDRONE, target='enemy', duration=12,
-                      buff=Buff(name='Superconduct', elemental_resistance_shred={'none': 40}))
+                      buff=Buff(name='超导', elemental_resistance_shred={'none': 40}))
 
 
 def build(pieces):

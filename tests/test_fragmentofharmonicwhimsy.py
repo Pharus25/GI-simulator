@@ -50,7 +50,7 @@ def test_four_pieces_stack_on_bond_changes():
     r = bond(r, .2)
     r = bond(r, .2)
     assert stacks(r) == 3
-    whimsy = [b for b in resolve_member_snapshot(r, 0).buffs if b.name.startswith('谐律异想断章')]
+    whimsy = [b for b in resolve_member_snapshot(r, 0).buffs if b.name.startswith('谐律异想断章') and not b.name.endswith('件套')]
     assert [b.damage_bonus for b in whimsy] == [pytest.approx(.54)]
     # 生命之契为零时的治疗与普通扣血不叠层。
     r = bond(request(), -.1)
