@@ -1,6 +1,6 @@
 """Package the engine for the browser frontend into web/public/py/: a wheel, the game-data archive and catalog.json.
-Also downloads icons of the supported characters, weapons and artifact sets, and the run panel's Escoffier
-stickers, into web/public/icons/ (only the missing ones; needs Pillow).
+Also downloads icons of the supported characters, weapons and artifact sets, the run panel's Escoffier
+stickers and her namecard into web/public/icons/ (only the missing ones; needs Pillow).
 
 Run before `npm run dev` / `npm run build` in web/ (the npm scripts call it):
     ~/miniconda3/envs/py312/bin/python scripts/build_web.py
@@ -38,6 +38,13 @@ STICKERS = {
     'puzzled': 'https://bbs-static.miyoushe.com/static/2025/05/14/e8a46f1c5bec3b1e894f115878ec05d1_9059659655475951589.png',  # 错了吧
     'cooking': 'https://bbs-static.miyoushe.com/static/2025/05/14/feaa113638ab6718254300ee2d82377f_4260886150667123269.png',  # “恶魔”主厨
     'relaxed': 'https://bbs-static.miyoushe.com/static/2025/05/14/0dcea10cf577cee5e99e62f57a927963_5622205962187096787.png',  # 享受
+}
+# Escoffier's namecard, in two shapes: the full card (an ice swan with ice knives) behind the run panel's header,
+# and the strip (_Alpha, which fades out to the left; its rounded right end is cropped off) beside the report title.
+# Name -> (in-game file name, crop the rounded right end, width to scale to or None to keep the size).
+BANNERS = {
+    'escoffier-card': ('UI_NameCardPic_Escoffier_P', False, 680),
+    'escoffier-strip': ('UI_NameCardPic_Escoffier_Alpha', True, None),
 }
 # Images are not read by the engine.
 SKIPPED_ASSET_DIRS = {'image'}
@@ -174,6 +181,34 @@ def build_stickers():
     print(f'{directory.relative_to(ROOT)}/  {count} stickers ({fetched} new)')
 
 
+def build_banners():
+    """Save the namecard images as icons/banner/<name>.webp; the page stays plain where one is missing."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print('Pillow not installed; skipping banners')
+        return
+    directory = ICONS / 'banner'
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, (filename, crop_end, width) in BANNERS.items():
+        target = directory / f'{name}.webp'
+        if target.is_file():
+            continue
+        request = urllib.request.Request(ICON_URL.format(filename), headers={'User-Agent': 'GI-simulator'})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                image = Image.open(io.BytesIO(response.read())).convert('RGBA')
+        except OSError as error:
+            print(f'  missing banner: {name} ({error})')
+            continue
+        if crop_end:
+            image = image.crop((0, 0, image.width - image.height // 2, image.height))
+        if width:
+            image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
+        image.save(target, 'WEBP', quality=82, method=6)
+        print(f'{target.relative_to(ROOT)}  {target.stat().st_size / 1024:.0f} KiB')
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for stale in OUT.glob('*.whl'):
@@ -185,6 +220,7 @@ def main():
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     build_icons(json.loads(catalog.read_text(encoding='utf-8')))
     build_stickers()
+    build_banners()
     for path in [*files, catalog]:
         print(f'{path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KiB')
     print(f'version {manifest["version"]}')

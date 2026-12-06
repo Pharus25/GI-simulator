@@ -27,4 +27,4 @@ npm run preview   # 本地预览 dist/
 - `src/engine/`：Worker 与主线程通信；Python 入口是 `gi_simulator.web`（`catalog`、`simulate`、`panels`）。
 - `src/model/`：队伍、手法的数据结构；`script.ts` 是手法的文本写法（接近 gcsim）。
 - `src/components/`：队伍、手法、模拟、报告四块界面。
-- `../scripts/build_web.py`：生成 `public/py/` 下的文件，并从 enka.network 下载已支持的角色、武器、圣遗物套装图标到 `public/icons/`，再从米游社下载模拟面板用的 4 张爱可菲表情（派蒙的画作第41弹）到 `public/icons/stickers/`（只补缺的，需要 Pillow；缺图时界面只显示文字）。
+- `../scripts/build_web.py`：生成 `public/py/` 下的文件，并从 enka.network 下载已支持的角色、武器、圣遗物套装图标到 `public/icons/`，再从米游社下载模拟面板用的 4 张爱可菲表情（派蒙的画作第41弹）到 `public/icons/stickers/`、从 enka.network 下载爱可菲名片的两种尺寸到 `public/icons/banner/`（只补缺的，需要 Pillow；缺图时界面只显示文字）。

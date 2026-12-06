@@ -168,6 +168,9 @@ export function App() {
         <main className="wrap workbench">
           <div className="col-main">
             <TeamSection team={ws.team} lead={leadIndex(ws.team, ws.plan)} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} onReplace={(index) => setPicker({ replace: index })} onRemove={removeMember} />
+            <div className="divider" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1.8 4l10.4 6M1.8 10l10.4-6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+            </div>
             <RotationSection plan={ws.plan} team={ws.team} catalog={catalog} issues={issues} errorLocation={errorLocation} onChange={(plan) => update({ plan })} />
           </div>
           <aside className="col-side" aria-label="模拟">
@@ -204,7 +207,7 @@ export function App() {
         </main>
       )}
       <footer className="wrap site-footer">
-        非官方工具。角色、武器、圣遗物图标与爱可菲表情（派蒙的画作第41弹）© miHoYo
+        非官方工具。角色、武器、圣遗物图标，爱可菲的名片与表情（派蒙的画作第41弹）© miHoYo
       </footer>
 
       {editing && editingMember && catalog && (

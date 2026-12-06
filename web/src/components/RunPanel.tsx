@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import type { EngineStatus } from '../engine/client';
 import { ELEMENT_COLORS, formatNumber, formatPercent, formatSeconds } from '../model/labels';
 import type { BattleSummary, Catalog, RunOptions, Team } from '../model/types';
@@ -53,6 +53,34 @@ function chefReaction(status: EngineStatus, running: boolean, result: BattleSumm
   return null;
 }
 
+/** 每个结果第一次出现时 DPS 从 0 滚到最终值；按结果记下开始时间，重新挂载（含开发模式的 StrictMode）时接着算，不会重播。 */
+const countStarts = new WeakMap<object, number>();
+const COUNT_MS = 700;
+
+function useCountUp(value: number, source: object | null): number {
+  const progress = () => {
+    const start = source ? countStarts.get(source) : -Infinity;
+    if (start === undefined) return 0;
+    const t = Math.min(1, (performance.now() - start) / COUNT_MS);
+    return 1 - (1 - t) ** 3;
+  };
+  const [shown, setShown] = useState(() => value * progress());
+  useLayoutEffect(() => {
+    if (source && !countStarts.has(source)) {
+      countStarts.set(source, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now());
+    }
+    let frame = 0;
+    const tick = () => {
+      const p = progress();
+      setShown(value * p);
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [value, source]);
+  return shown;
+}
+
 function useElapsed(active: boolean) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -73,9 +101,10 @@ export function RunPanel(props: Props) {
   const loading = status.state === 'loading';
   const setEnemy = (patch: Record<string, number>) => props.onTeam({ ...team, enemy: { ...team.enemy, ...patch } });
   const chef = chefReaction(status, running, result, stale, runError);
+  const dps = useCountUp(result?.dps ?? 0, result);
 
   return (
-    <div className="card card-pad run-card">
+    <div className="card card-pad run-card ornate" style={{ '--namecard': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-card.webp)` } as CSSProperties}>
       <div className="run-head">
         <div>
           <div className="over">SERVICE · 第三步</div>
@@ -141,7 +170,7 @@ export function RunPanel(props: Props) {
             <span className="small muted" style={{ flex: 1 }}>每秒伤害 DPS</span>
             {stale ? <span className="badge badge-stale">已过期，重新模拟以更新</span> : result.completed && <span className="badge badge-ok">最新</span>}
           </div>
-          <div className="big-number">{formatNumber(result.dps)}</div>
+          <div className="big-number">{formatNumber(Math.round(dps))}</div>
           <div className="small muted" style={{ marginTop: -10 }}>
             总伤害 {formatNumber(result.total_damage)} · {formatSeconds(result.duration_frames)} · {result.rotations.length} 轮
           </div>

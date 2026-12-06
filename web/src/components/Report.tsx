@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ELEMENT_NAMES, formatNumber, formatPercent, formatSeconds, PANEL_FIELDS } from '../model/labels';
 import type { BattleSummary, Catalog, Element } from '../model/types';
 import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
@@ -58,7 +58,7 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
         <button type="button" className="btn" onClick={download}>下载结果 JSON</button>
       </div>
 
-      <div>
+      <div className="report-head" style={{ '--namecard-strip': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-strip.webp)` } as CSSProperties}>
         <div className="over">L'ADDITION · 模拟报告</div>
         <h1 className="serif" style={{ margin: '4px 0 6px', fontSize: 32, fontWeight: 700 }}>{title}</h1>
         <div className="muted" style={{ fontSize: 14 }}>
@@ -70,7 +70,7 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
       {!result.completed && <div className="alert">{describeEngineError(result.error, result.names, catalog)}。下面的数字只统计到停下的位置。</div>}
 
       {/* 汇总写成一张账单：明细行用点线连到数字，最后一行是 DPS「合计」，右边盖一枚主厨表情章。 */}
-      <div className="card bill">
+      <div className="card bill ornate">
         <div className="bill-lines">
           <div className="bill-head">爱可菲的实验厨房</div>
           <BillRow label="总伤害" value={formatNumber(result.total_damage)} />
