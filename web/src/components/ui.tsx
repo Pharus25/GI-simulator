@@ -1,10 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
-import greetSticker from '../assets/stickers/greet.webp';
-import noticeSticker from '../assets/stickers/notice.webp';
-import proudSticker from '../assets/stickers/proud.webp';
-import thinkingSticker from '../assets/stickers/thinking.webp';
+import greet2x from '../assets/stickers/greet@2x.webp';
+import greet3x from '../assets/stickers/greet@3x.webp';
+import notice2x from '../assets/stickers/notice@2x.webp';
+import notice3x from '../assets/stickers/notice@3x.webp';
+import proud2x from '../assets/stickers/proud@2x.webp';
+import proud3x from '../assets/stickers/proud@3x.webp';
+import thinking2x from '../assets/stickers/thinking@2x.webp';
+import thinking3x from '../assets/stickers/thinking@3x.webp';
 
 /** 下载失败或缺图的图标地址，之后不再请求。 */
 const missingIcons = new Set<string>();
@@ -55,21 +59,34 @@ export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' 
  * 爱可菲表情。两套画风：
  * - 派蒙的画作第41弹（public/icons/stickers/，由 scripts/build_web.py 从米游社下载）：
  *   happy 真不错、puzzled 错了吧、cooking "恶魔"主厨、relaxed 享受，用在模拟面板。
- * - 日本麦当劳联动的红裙Q版（src/assets/stickers/，没有官方下载地址，去掉水印和残留黑底后随代码提交）：
+ * - 日本麦当劳联动的红裙Q版（src/assets/stickers/，没有官方下载地址，去掉水印和残留黑底后随代码提交，每张有 2 倍、3 倍两个尺寸）：
  *   greet 挥手、notice 闭眼指点、thinking 端咖啡想问题、proud 抱臂得意。
  */
 export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed' | 'greet' | 'notice' | 'thinking' | 'proud';
 
-const BUNDLED_STICKERS: Partial<Record<StickerMood, string>> = {
-  greet: greetSticker, notice: noticeSticker, thinking: thinkingSticker, proud: proudSticker,
+/**
+ * 联动Q版按各自显示的尺寸（欢迎卡 88px、提示卡 52px、搜不到时 72px、盖章 88px）从原图一次缩成 2 倍和 3 倍
+ * 再轻微锐化，浏览器按屏幕挑一张、不用再缩放，线条更清楚。2 倍那张也给普通屏用。
+ */
+const BUNDLED_STICKERS: Partial<Record<StickerMood, [string, string]>> = {
+  greet: [greet2x, greet3x], notice: [notice2x, notice3x], thinking: [thinking2x, thinking3x], proud: [proud2x, proud3x],
 };
 
 /** 纯装饰的表情图，旁边的文字已说明状态；没有图时什么都不显示。 */
 export function Sticker({ mood, size = 56, className }: { mood: StickerMood; size?: number; className?: string }) {
-  const src = BUNDLED_STICKERS[mood] ?? iconUrl('stickers', mood);
+  const bundled = BUNDLED_STICKERS[mood];
+  const src = bundled ? bundled[0] : iconUrl('stickers', mood);
   const [failed, onError] = useMissing(src);
   if (failed) return null;
-  return <img key={mood} className={className ? `sticker ${className}` : 'sticker'} src={src} alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true" />;
+  return (
+    <img
+      key={mood}
+      className={className ? `sticker ${className}` : 'sticker'}
+      src={src}
+      srcSet={bundled ? `${bundled[0]} 2x, ${bundled[1]} 3x` : undefined}
+      alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true"
+    />
+  );
 }
 
 /** 厨师帽上嵌一枚雪花：冰系主厨的厨房。index.html 的网页小图标是同一个图形（没有金线圈）。 */
