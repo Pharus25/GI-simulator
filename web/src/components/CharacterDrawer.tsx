@@ -36,7 +36,7 @@ export function CharacterDrawer(props: Props) {
       <div className="overlay" onClick={props.onDone} />
       <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" onKeyDown={(e) => e.key === 'Escape' && props.onDone()}>
         <div className="drawer-head">
-          <Avatar name={info?.name ?? member.character.id} element={info?.element} size={52} />
+          <Avatar name={info?.name ?? member.character.id} characterKey={member.character.id} element={info?.element} size={52} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div id="drawer-title" className="serif" style={{ fontSize: 22, fontWeight: 700 }}>{info?.name ?? member.character.id}</div>
             <div className="small muted">

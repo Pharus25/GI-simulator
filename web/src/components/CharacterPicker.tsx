@@ -59,7 +59,7 @@ export function CharacterPicker({ catalog, taken, title, onPick, onClose }: Prop
             const inTeam = taken.includes(c.key);
             return (
               <button key={c.key} type="button" disabled={inTeam} onClick={() => onPick(c)}>
-                <Avatar name={c.name} element={c.element} size={56} />
+                <Avatar name={c.name} characterKey={c.key} element={c.element} size={56} />
                 <span style={{ fontSize: 14, fontWeight: 700 }}>{c.name}</span>
                 <span className="small muted">{inTeam ? '已在队伍' : `${ELEMENT_NAMES[c.element]}元素`}</span>
               </button>

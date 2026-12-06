@@ -2,15 +2,36 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
 
-export function Avatar({ name, element, size = 48 }: { name: string; element?: Element; size?: number }) {
+/** 下载失败或缺图的角色，之后直接显示首字，不再请求。 */
+const missingAvatars = new Set<string>();
+
+/** 角色头像：public/avatars/<key>.webp（由 scripts/build_web.py 下载），没有图时显示名字首字。 */
+export function Avatar({ name, characterKey, element, size = 48 }: { name: string; characterKey?: string; element?: Element; size?: number }) {
   const colors = ELEMENT_COLORS[element ?? 'geo'];
+  const [failed, setFailed] = useState(() => !characterKey || missingAvatars.has(characterKey));
+  useEffect(() => setFailed(!characterKey || missingAvatars.has(characterKey)), [characterKey]);
   return (
     <div
       className="avatar"
       aria-hidden="true"
-      style={{ width: size, height: size, fontSize: size * 0.42, background: colors.tint, color: colors.ink, boxShadow: `inset 0 0 0 2px ${colors.ring}` }}
+      style={{ width: size, height: size, fontSize: size * 0.42, background: colors.tint, color: colors.ink, '--avatar-ring': colors.ring } as CSSProperties}
     >
-      {name.slice(0, 1)}
+      {failed ? (
+        name.slice(0, 1)
+      ) : (
+        <img
+          src={`${import.meta.env.BASE_URL}avatars/${characterKey}.webp`}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          draggable={false}
+          onError={() => {
+            missingAvatars.add(characterKey!);
+            setFailed(true);
+          }}
+        />
+      )}
     </div>
   );
 }

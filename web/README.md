@@ -20,11 +20,11 @@ npm run build     # 类型检查并输出到 dist/
 npm run preview   # 本地预览 dist/
 ```
 
-`dist/` 是纯静态文件（含 `py/` 下的 wheel 和数据，约 3.5 MB），可以放到任意静态托管上，子路径也可以。Pyodide 运行时（约 10 MB）从 jsdelivr CDN 加载，Python 依赖 `enka` 由 micropip 从 PyPI 安装。
+`dist/` 是纯静态文件（含 `py/` 下的 wheel 和数据约 3.5 MB，`avatars/` 下的头像约 0.7 MB），可以放到任意静态托管上，子路径也可以。Pyodide 运行时（约 10 MB）从 jsdelivr CDN 加载，Python 依赖 `enka` 由 micropip 从 PyPI 安装。
 
 ## 目录
 
 - `src/engine/`：Worker 与主线程通信；Python 入口是 `gi_simulator.web`（`catalog`、`simulate`、`panels`）。
 - `src/model/`：队伍、手法的数据结构；`script.ts` 是手法的文本写法（接近 gcsim）。
 - `src/components/`：队伍、手法、模拟、报告四块界面。
-- `../scripts/build_web.py`：生成 `public/py/` 下的文件。
+- `../scripts/build_web.py`：生成 `public/py/` 下的文件，并从 enka.network 下载已支持角色的头像到 `public/avatars/`（只补缺的，需要 Pillow；缺图时界面显示名字首字）。

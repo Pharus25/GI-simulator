@@ -49,7 +49,7 @@ export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd }: Prop
           return (
             <button key={`${member.character.id}-${index}`} type="button" className="card member" onClick={() => onEdit(index)}>
               <div className="member-head">
-                <Avatar name={info?.name ?? member.character.id} element={info?.element} />
+                <Avatar name={info?.name ?? member.character.id} characterKey={member.character.id} element={info?.element} />
                 <div style={{ minWidth: 0 }}>
                   <div className="member-name">{info?.name ?? member.character.id}</div>
                   <div className="small muted">
