@@ -55,7 +55,7 @@ export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' 
  * 爱可菲表情。两套画风：
  * - 派蒙的画作第41弹（public/icons/stickers/，由 scripts/build_web.py 从米游社下载）：
  *   happy 真不错、puzzled 错了吧、cooking "恶魔"主厨、relaxed 享受，用在模拟面板。
- * - 日本麦当劳联动的红裙Q版（src/assets/stickers/，没有官方下载地址，去掉水印和残留黑底、加上深色外描边后随代码提交）：
+ * - 日本麦当劳联动的红裙Q版（src/assets/stickers/，没有官方下载地址，去掉水印和残留黑底后随代码提交）：
  *   greet 挥手、notice 闭眼指点、thinking 端咖啡想问题、proud 抱臂得意。
  */
 export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed' | 'greet' | 'notice' | 'thinking' | 'proud';
