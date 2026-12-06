@@ -7,7 +7,7 @@ import type { ArtifactDrafts, Artifacts, Catalog, StatMap, TeamMember } from '..
 import {
   CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
 } from '../model/progression';
-import { Avatar, Icon, NumberInput } from './ui';
+import { Avatar, GameIcon, Icon, NumberInput } from './ui';
 
 type Tab = 'character' | 'weapon' | 'artifacts';
 const SLOTS: ['sands' | 'goblet' | 'circlet', string][] = [['sands', '时之沙'], ['goblet', '空之杯'], ['circlet', '理之冠']];
@@ -154,22 +154,25 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
     <>
       <div className="block">
         <h3 className="block-title">武器</h3>
-        <select
-          className="select"
-          aria-label="武器"
-          value={weapon.key}
-          onChange={(e) => update({ weapon: e.target.value ? { ...weapon, key: e.target.value } : undefined })}
-        >
-          <option value="">不装备武器</option>
-          {[5, 4, 3].map((rarity) => {
-            const group = options.filter((w) => w.rarity === rarity);
-            return group.length ? (
-              <optgroup key={rarity} label={`${rarity} 星`}>
-                {group.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}
-              </optgroup>
-            ) : null;
-          })}
-        </select>
+        <div className="with-icon">
+          <GameIcon kind="weapon" itemKey={current?.key} rarity={current?.rarity} size={44} />
+          <select
+            className="select"
+            aria-label="武器"
+            value={weapon.key}
+            onChange={(e) => update({ weapon: e.target.value ? { ...weapon, key: e.target.value } : undefined })}
+          >
+            <option value="">不装备武器</option>
+            {[5, 4, 3].map((rarity) => {
+              const group = options.filter((w) => w.rarity === rarity);
+              return group.length ? (
+                <optgroup key={rarity} label={`${rarity} 星`}>
+                  {group.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}
+                </optgroup>
+              ) : null;
+            })}
+          </select>
+        </div>
         {current && <div className="hint">{current.rarity} 星 · 副属性 {WEAPON_MAIN_STATS[current.main_stat] ?? current.main_stat} · 被动效果自动计算</div>}
         <div className="hint">只列出模拟器已支持被动效果的{weaponType ? (WEAPON_NAMES[weaponType] ?? '') : ''}武器。</div>
       </div>
@@ -321,10 +324,13 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
     else onChange(Object.fromEntries([a, b].filter(Boolean).map((k) => [k, 2])));
   };
   const select = (value: string, onSelect: (v: string) => void, label: string, exclude?: string) => (
-    <select className="select" aria-label={label} value={value} onChange={(e) => onSelect(e.target.value)}>
-      <option value="">不选套装</option>
-      {catalog.artifact_sets.filter((s) => s.key !== exclude).map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
-    </select>
+    <div className="with-icon">
+      <GameIcon kind="set" itemKey={value || undefined} size={44} />
+      <select className="select" aria-label={label} value={value} onChange={(e) => onSelect(e.target.value)}>
+        <option value="">不选套装</option>
+        {catalog.artifact_sets.filter((s) => s.key !== exclude).map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
+      </select>
+    </div>
   );
   return (
     <div className="block">

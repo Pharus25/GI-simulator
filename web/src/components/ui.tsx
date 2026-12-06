@@ -2,37 +2,48 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
 
-/** 下载失败或缺图的角色，之后直接显示首字，不再请求。 */
-const missingAvatars = new Set<string>();
+/** 下载失败或缺图的图标地址，之后不再请求。 */
+const missingIcons = new Set<string>();
 
-/** 角色头像：public/avatars/<key>.webp（由 scripts/build_web.py 下载），没有图时显示名字首字。 */
+function iconUrl(folder: 'characters' | 'weapons' | 'sets', key: string): string {
+  return `${import.meta.env.BASE_URL}icons/${folder}/${key}.webp`;
+}
+
+/** 图片缺失时返回 true；同一地址只请求一次。 */
+function useMissing(src: string | null): [boolean, () => void] {
+  const [failed, setFailed] = useState(() => !src || missingIcons.has(src));
+  useEffect(() => setFailed(!src || missingIcons.has(src)), [src]);
+  return [failed, () => {
+    if (src) missingIcons.add(src);
+    setFailed(true);
+  }];
+}
+
+/** 角色头像：public/icons/characters/<key>.webp（由 scripts/build_web.py 下载），没有图时显示名字首字。 */
 export function Avatar({ name, characterKey, element, size = 48 }: { name: string; characterKey?: string; element?: Element; size?: number }) {
   const colors = ELEMENT_COLORS[element ?? 'geo'];
-  const [failed, setFailed] = useState(() => !characterKey || missingAvatars.has(characterKey));
-  useEffect(() => setFailed(!characterKey || missingAvatars.has(characterKey)), [characterKey]);
+  const src = characterKey ? iconUrl('characters', characterKey) : null;
+  const [failed, onError] = useMissing(src);
   return (
     <div
       className="avatar"
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: size * 0.42, background: colors.tint, color: colors.ink, '--avatar-ring': colors.ring } as CSSProperties}
     >
-      {failed ? (
-        name.slice(0, 1)
-      ) : (
-        <img
-          src={`${import.meta.env.BASE_URL}avatars/${characterKey}.webp`}
-          alt=""
-          width={size}
-          height={size}
-          loading="lazy"
-          draggable={false}
-          onError={() => {
-            missingAvatars.add(characterKey!);
-            setFailed(true);
-          }}
-        />
-      )}
+      {failed ? name.slice(0, 1) : <img src={src!} alt="" width={size} height={size} loading="lazy" draggable={false} onError={onError} />}
     </div>
+  );
+}
+
+/** 武器（按星级垫底色）或圣遗物套装的小图标；没有图时什么都不显示，只留旁边的文字。 */
+export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' | 'set'; itemKey?: string; rarity?: number; size?: number }) {
+  const src = itemKey ? iconUrl(kind === 'weapon' ? 'weapons' : 'sets', itemKey) : null;
+  const [failed, onError] = useMissing(src);
+  if (failed) return null;
+  return (
+    <span className={`game-icon${rarity ? ` rarity-${rarity}` : ''}`} style={{ width: size, height: size }} aria-hidden="true">
+      <img src={src!} alt="" width={size} height={size} loading="lazy" draggable={false} onError={onError} />
+    </span>
   );
 }
 

@@ -1,5 +1,6 @@
 """Package the engine for the browser frontend into web/public/py/: a wheel, the game-data archive and catalog.json.
-Also downloads the supported characters' avatars into web/public/avatars/ (only the missing ones; needs Pillow).
+Also downloads icons of the supported characters, weapons and artifact sets into web/public/icons/ (only the
+missing ones; needs Pillow).
 
 Run before `npm run dev` / `npm run build` in web/ (the npm scripts call it):
     ~/miniconda3/envs/py312/bin/python scripts/build_web.py
@@ -21,10 +22,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'src' / 'gi_simulator'
 GENSHINDB = ROOT / 'assets' / 'genshindb'
 OUT = ROOT / 'web' / 'public' / 'py'
-AVATARS = ROOT / 'web' / 'public' / 'avatars'
-# genshin-db gives each character's in-game icon file name; its mihoyo_icon links are missing for newer characters.
-AVATAR_URL = 'https://enka.network/ui/{}.png'
-AVATAR_SIZE = 128
+ICONS = ROOT / 'web' / 'public' / 'icons'
+# genshin-db gives each in-game icon's file name; its mihoyo_* links are missing for newer entries.
+ICON_URL = 'https://enka.network/ui/{}.png'
+# Catalog list -> (folder, genshin-db image file, file-name field, size in px). A set uses its flower's icon.
+ICON_KINDS = {
+    'characters': ('characters', 'characters', 'filename_icon', 128),
+    'weapons': ('weapons', 'weapons', 'filename_icon', 96),
+    'artifact_sets': ('sets', 'artifacts', 'filename_flower', 96),
+}
 # Images are not read by the engine.
 SKIPPED_ASSET_DIRS = {'image'}
 
@@ -96,38 +102,41 @@ def build_catalog():
     return target
 
 
-def build_avatars(characters):
-    """Save each character's square icon as avatars/<key>.webp; the page falls back to a letter when one is missing."""
+def build_icons(catalog):
+    """Save each catalog entry's icon as icons/<folder>/<key>.webp; the page shows text only when one is missing."""
     try:
         from PIL import Image
     except ImportError:
-        print('Pillow not installed; skipping avatars')
+        print('Pillow not installed; skipping icons')
         return
-    AVATARS.mkdir(parents=True, exist_ok=True)
-    icons = json.loads((GENSHINDB / 'image' / 'characters.json').read_text(encoding='utf-8'))
-    fetched, failed = 0, []
-    for key in characters:
-        target = AVATARS / f'{key}.webp'
-        if target.is_file():
-            continue
-        filename = icons.get(key, {}).get('filename_icon')
-        if not filename:
-            failed.append(f'{key} (no icon in genshin-db)')
-            continue
-        request = urllib.request.Request(AVATAR_URL.format(filename), headers={'User-Agent': 'GI-simulator'})
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                image = Image.open(io.BytesIO(response.read())).convert('RGBA')
-        except OSError as error:
-            failed.append(f'{key} ({error})')
-            continue
-        image.thumbnail((AVATAR_SIZE, AVATAR_SIZE), Image.LANCZOS)
-        image.save(target, 'WEBP', quality=88, method=6)
-        fetched += 1
-    total = sum(path.stat().st_size for path in AVATARS.glob('*.webp'))
-    print(f'{AVATARS.relative_to(ROOT)}/  {len(characters) - len(failed)} avatars ({fetched} new), {total / 1024:.0f} KiB')
-    for item in failed:
-        print(f'  missing avatar: {item}')
+    for kind, (folder, source, field, size) in ICON_KINDS.items():
+        keys = [entry['key'] for entry in catalog[kind]]
+        directory = ICONS / folder
+        directory.mkdir(parents=True, exist_ok=True)
+        names = json.loads((GENSHINDB / 'image' / f'{source}.json').read_text(encoding='utf-8'))
+        fetched, failed = 0, []
+        for key in keys:
+            target = directory / f'{key}.webp'
+            if target.is_file():
+                continue
+            filename = names.get(key, {}).get(field)
+            if not filename:
+                failed.append(f'{key} (no {field} in genshin-db)')
+                continue
+            request = urllib.request.Request(ICON_URL.format(filename), headers={'User-Agent': 'GI-simulator'})
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    image = Image.open(io.BytesIO(response.read())).convert('RGBA')
+            except OSError as error:
+                failed.append(f'{key} ({error})')
+                continue
+            image.thumbnail((size, size), Image.LANCZOS)
+            image.save(target, 'WEBP', quality=88, method=6)
+            fetched += 1
+        total = sum(path.stat().st_size for path in directory.glob('*.webp'))
+        print(f'{directory.relative_to(ROOT)}/  {len(keys) - len(failed)} icons ({fetched} new), {total / 1024:.0f} KiB')
+        for item in failed:
+            print(f'  missing icon: {item}')
 
 
 def main():
@@ -139,7 +148,7 @@ def main():
     manifest = {'wheel': files[0].name, 'assets': files[1].name,
                 'version': hashlib.sha256(b''.join(path.read_bytes() for path in files)).hexdigest()[:12]}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    build_avatars([character['key'] for character in json.loads(catalog.read_text(encoding='utf-8'))['characters']])
+    build_icons(json.loads(catalog.read_text(encoding='utf-8')))
     for path in [*files, catalog]:
         print(f'{path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KiB')
     print(f'version {manifest["version"]}')

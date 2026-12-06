@@ -1,6 +1,6 @@
 import { formatNumber, formatPercent } from '../model/labels';
 import type { Catalog, StatMap, Team, TeamMember } from '../model/types';
-import { Avatar, Icon } from './ui';
+import { Avatar, GameIcon, Icon } from './ui';
 
 export function setLabel(member: TeamMember, catalog: Catalog | null): string {
   const sets = Object.entries(member.artifacts?.sets ?? {});
@@ -58,8 +58,18 @@ export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd }: Prop
                 </div>
               </div>
               <div className="member-gear">
-                <div>{weaponLabel(member, catalog)}</div>
-                <div>{setLabel(member, catalog)}</div>
+                <div className="gear-line">
+                  <span className="gear-icons">
+                    <GameIcon kind="weapon" itemKey={member.weapon?.key} rarity={catalog?.weapons.find((w) => w.key === member.weapon?.key)?.rarity} size={22} />
+                  </span>
+                  <span>{weaponLabel(member, catalog)}</span>
+                </div>
+                <div className="gear-line">
+                  <span className="gear-icons">
+                    {Object.keys(member.artifacts?.sets ?? {}).map((key) => <GameIcon key={key} kind="set" itemKey={key} size={22} />)}
+                  </span>
+                  <span>{setLabel(member, catalog)}</span>
+                </div>
               </div>
               <div className="member-stats">{keyStats(info ? panels[String(info.id)] : undefined)}</div>
               {lead === index && <div className="lead-badge">开场在前台</div>}
