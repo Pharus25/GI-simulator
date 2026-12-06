@@ -447,7 +447,7 @@ function ActionMenu({ info, onPick, onClose }: { info?: CatalogCharacter; onPick
         <span className="small muted nowrap">帧（60 帧 = 1 秒）</span>
       </div>
       {pickableActions(info).some((name) => acceptedParams(name, info).some((param) => param !== 'collision')) && (
-        <div className="action-help">动作的参数（如飞行帧数）在添加后点开积木修改。</div>
+        <div className="action-help">部分动作可以自定义参数：添加后点开积木修改。</div>
       )}
       <button type="button" className="item" onClick={onClose}>完成</button>
     </Popover>
