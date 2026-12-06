@@ -202,9 +202,6 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
               </tbody>
             </table>
           </div>
-          <div className="small muted" style={{ padding: '14px 20px' }}>
-            模拟假设：{result.assumptions.join(' ')}
-          </div>
         </section>
       )}
     </div>
