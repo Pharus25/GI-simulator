@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { acceptsCollision, actionParam, actionSuggestions, checkCustomAction, filterSuggestions, withActionParam, type ActionSuggestion } from '../model/actions';
-import { actionLabel, ELEMENT_COLORS } from '../model/labels';
+import { acceptedParams, acceptsCollision, actionParam, pickableActions, withActionParam } from '../model/actions';
+import { actionLabel, ELEMENT_COLORS, PARAM_LABELS } from '../model/labels';
 import { planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
 import { parseScript, printScript, ScriptError } from '../model/script';
 import type { Catalog, CatalogCharacter, Team } from '../model/types';
@@ -108,14 +108,14 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
           <label className="visually-hidden" htmlFor="script">手法文本</label>
           <textarea id="script" className="script" spellCheck={false} value={text} onChange={(e) => editText(e.target.value)} rows={Math.max(12, text.split('\n').length + 2)} />
           {textError ? (
-            <div className="script-error" role="alert">{textError}（积木视图保留上一次写对的内容）</div>
+            <div className="script-error" role="alert">{textError}</div>
           ) : (
             <div className="hint" style={{ paddingTop: 10 }}>
-              和积木实时同步。<code>attack:2</code> 连按两次，<code>[attack:2, dash]:2</code> 这一段重复两次，<code>wait 2.5s;</code> 等待，
+              <code>attack:2</code> 连按两次，<code>[attack:2, dash]:2</code> 这一段重复两次，<code>wait 2.5s;</code> 等待，
               <code>repeat 3 {'{ … }'}</code> 重复一组步骤。角色可以写中文名。
             </div>
           )}
-          {errorLocation && <div className="script-error">模拟在第 {errorLocation.rotation + 1} 个循环的第 {errorLocation.steps.map((s) => s + 1).join(' → ')} 步停下了，切到积木视图可以看到标出的位置。</div>}
+          {errorLocation && <div className="script-error">模拟在第 {errorLocation.rotation + 1} 个循环的第 {errorLocation.steps.map((s) => s + 1).join(' → ')} 步停下了。</div>}
         </>
       ) : (
         <>
@@ -229,7 +229,7 @@ function StepRow(props: ListProps & { step: Step; index: number; path: Path; cou
             <ItemChips
               items={step.items}
               prefix={[]}
-              actions={member?.info?.actions ?? []}
+              actions={pickableActions(member?.info)}
               labels={member?.info?.action_labels}
               info={member?.info}
               errorItem={engineHere ? errorLocation?.item : undefined}
@@ -380,6 +380,7 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
                     撞到敌人（另算下坠期间伤害）
                   </label>
                 )}
+                <ParamFields name={item.name} info={info} onChange={(name) => change(() => [{ ...item, name }])} />
                 <hr />
                 <div className="popover-title">换成</div>
                 <ActionButtons actions={actions} labels={labels} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
@@ -407,86 +408,46 @@ function ActionButtons({ actions, labels, onPick }: { actions: string[]; labels?
   );
 }
 
+/** 积木的其他参数（下落的「撞到敌人」另有勾选框）：留空用默认值，一般不用改。 */
+function ParamFields({ name, info, onChange }: { name: string; info?: CatalogCharacter; onChange: (name: string) => void }) {
+  const params = acceptedParams(name, info).filter((param) => param !== 'collision');
+  const set = params.filter((param) => actionParam(name, param) !== undefined);
+  if (!params.length) return null;
+  return (
+    <details className="param-fields" open={set.length > 0}>
+      <summary>参数（一般不用改）</summary>
+      {params.map((param) => {
+        const value = actionParam(name, param);
+        return (
+          <div key={param} className="popover-row">
+            <span className="grow small nowrap" title={param}>{PARAM_LABELS[param] ?? param}</span>
+            <NumberInput className="wait-input" label={PARAM_LABELS[param] ?? param} integer placeholder="默认"
+              value={value ?? null} onChange={(v) => onChange(withActionParam(name, param, v))} />
+            <button type="button" className="icon-btn" aria-label={`${param} 恢复默认`} disabled={value === undefined}
+              onClick={() => onChange(withActionParam(name, param, undefined))}>
+              <Icon name="trash" size={14} />
+            </button>
+          </div>
+        );
+      })}
+    </details>
+  );
+}
+
 function ActionMenu({ info, onPick, onClose }: { info?: CatalogCharacter; onPick: (name: string) => void; onClose: () => void }) {
   const [walk, setWalk] = useState(30);
-  const [custom, setCustom] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const actions = info?.actions ?? [];
-  const suggestions = useMemo(() => actionSuggestions(info), [info]);
-  const matches = filterSuggestions(suggestions, custom);
-  // 没有匹配时列出全部，方便改正。
-  const shown = matches.length ? matches : suggestions;
-  const typed = suggestions.find((s) => s.name === custom.split('[')[0].trim());
-  const submit = (text: string) => {
-    const check = checkCustomAction(text, info);
-    if (!check.ok) return setError(check.message);
-    onPick(check.name);
-    setCustom('');
-    setError(null);
-  };
-  // 不带参数的直接添加；带参数的填进输入框，补上参数再回车。
-  const choose = (s: ActionSuggestion) => {
-    if (!s.params.length) return submit(s.name);
-    setCustom(`${s.name}[${s.params[0]}=]`);
-    setError(null);
-    requestAnimationFrame(() => {
-      const input = inputRef.current;
-      if (input) { input.focus(); input.setSelectionRange(input.value.length - 1, input.value.length - 1); }
-    });
-  };
   return (
     <Popover label="添加动作" className="popover-action-menu" onClose={onClose}>
       <div className="popover-title">添加动作（可以连续点）</div>
-      <ActionButtons actions={actions} labels={info?.action_labels} onPick={onPick} />
+      <ActionButtons actions={pickableActions(info)} labels={info?.action_labels} onPick={onPick} />
       <hr />
       <div className="popover-row">
         <button type="button" className="chip chip-move" onClick={() => onPick(`walk_${walk}`)}>走</button>
         <NumberInput className="wait-input" label="走多少帧" integer min={1} max={3600} value={walk} onChange={setWalk} />
         <span className="small muted nowrap">帧（60 帧 = 1 秒）</span>
       </div>
-      {/* 没有需要手写的其他动作时不显示输入框；文本模式仍可写任意动作。 */}
-      {suggestions.length > 0 && (
-        <>
-          <form
-            className="popover-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit(custom);
-            }}
-          >
-            <input
-              ref={inputRef}
-              className="input"
-              style={{ height: 32 }}
-              placeholder="其他动作：输入筛选，或从下面选"
-              aria-label="其他动作名"
-              aria-invalid={error ? true : undefined}
-              value={custom}
-              onChange={(e) => { setCustom(e.target.value); setError(null); }}
-            />
-            <button type="submit" className="chip" disabled={!custom.trim()}>添加</button>
-          </form>
-          {error ? (
-            <div className="action-help action-error" role="alert">{error}</div>
-          ) : typed?.params.length ? (
-            <div className="action-help">可选参数：{typed.params.join('、')}；写法 {typed.name}[{typed.params[0]}=1]，多个参数用逗号分开，数值为整数。</div>
-          ) : null}
-          {shown.length > 0 && (
-            <ul className="action-suggestions" aria-label="其他可用动作">
-              {shown.map((s) => (
-                <li key={s.name}>
-                  <button type="button" onClick={() => choose(s)}>
-                    <span className="action-suggestion-name">{s.label || s.name}</span>
-                    {s.label && <code>{s.name}</code>}
-                    {s.params.length > 0 && <span className="action-suggestion-params">参数 {s.params.join('、')}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {suggestions.length > 0 && !matches.length && !error && <div className="action-help">没有匹配的动作，下面是全部可用动作。</div>}
-        </>
+      {pickableActions(info).some((name) => acceptedParams(name, info).some((param) => param !== 'collision')) && (
+        <div className="action-help">动作的参数（如飞行帧数）在添加后点开积木修改。</div>
       )}
       <button type="button" className="item" onClick={onClose}>完成</button>
     </Popover>

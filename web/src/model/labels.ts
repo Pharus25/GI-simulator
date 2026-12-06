@@ -63,6 +63,13 @@ const ACTION_LABELS: Record<string, [string, ActionTone]> = {
   aimed_shot: ['瞄准射击', 'plain'], skill_exit: ['退出战技状态', 'skill'],
 };
 
+/** 积木弹窗里参数的中文说明；没有收录的参数只显示参数名。 */
+export const PARAM_LABELS: Record<string, string> = {
+  travel: '飞行帧数', hold: '长按 / 蓄力', weakspot: '命中弱点（1 = 是）', ticks: '跳数', targets: '命中敌人数',
+  short: '提前接下落（1 = 是）', frames: '持续帧数', stacks: '层数', early_cancel: '提前取消（1 = 是）',
+  charge_cancel: '重击取消（1 = 是）', final: '终结（1 = 是）', release: '放出（0 = 取消）',
+};
+
 /** 积木上的参数：下落的 collision=1 显示为「撞敌」，其余参数照原样放在方括号里。 */
 function paramDetail(inner: string): string | undefined {
   const parts = inner.split(',').map((p) => p.replace(/\s+/g, '')).filter(Boolean);
