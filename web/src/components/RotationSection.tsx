@@ -107,14 +107,7 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
         <>
           <label className="visually-hidden" htmlFor="script">手法文本</label>
           <textarea id="script" className="script" spellCheck={false} value={text} onChange={(e) => editText(e.target.value)} rows={Math.max(12, text.split('\n').length + 2)} />
-          {textError ? (
-            <div className="script-error" role="alert">{textError}</div>
-          ) : (
-            <div className="hint" style={{ paddingTop: 10 }}>
-              <code>attack:2</code> 连按两次，<code>[attack:2, dash]:2</code> 这一段重复两次，<code>wait 2.5s;</code> 等待，
-              <code>repeat 3 {'{ … }'}</code> 重复一组步骤。角色可以写中文名。
-            </div>
-          )}
+          {textError && <div className="script-error" role="alert">{textError}</div>}
           {errorLocation && <div className="script-error">模拟在第 {errorLocation.rotation + 1} 个循环的第 {errorLocation.steps.map((s) => s + 1).join(' → ')} 步停下了。</div>}
         </>
       ) : (
