@@ -7,9 +7,11 @@ import type { ArtifactDrafts, Artifacts, Catalog, StatMap, TeamMember } from '..
 import {
   CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
 } from '../model/progression';
-import { Avatar, GameIcon, Icon, NumberInput } from './ui';
+import { PickerField, type PickerFilter, type PickerItem } from './ItemPicker';
+import { Avatar, Icon, NumberInput } from './ui';
 
 type Tab = 'character' | 'weapon' | 'artifacts';
+const RARITY_DOTS: Record<number, string> = { 5: '#c4934a', 4: '#8d6bb8', 3: '#5b88b0' };
 const SLOTS: ['sands' | 'goblet' | 'circlet', string][] = [['sands', '时之沙'], ['goblet', '空之杯'], ['circlet', '理之冠']];
 
 interface Props {
@@ -150,31 +152,30 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
   const options = catalog.weapons.filter((w) => !weaponType || w.weapon === weaponType).sort((a, b) => b.rarity - a.rarity);
   const current = catalog.weapons.find((w) => w.key === member.weapon?.key);
   const weapon = member.weapon ?? { key: '', level: 90, ascension: 6, refinement: 1 };
+  const typeName = weaponType ? (WEAPON_NAMES[weaponType] ?? '') : '';
+  const items: PickerItem[] = options.map((w) => ({
+    key: w.key, name: w.name, rarity: w.rarity, subtitle: `副属性 ${WEAPON_MAIN_STATS[w.main_stat] ?? w.main_stat}`,
+  }));
+  const rarityFilters: PickerFilter[] = [5, 4, 3]
+    .filter((r) => options.some((w) => w.rarity === r))
+    .map((r) => ({ id: String(r), label: `${r} 星`, dot: RARITY_DOTS[r], match: (item) => item.rarity === r }));
   return (
     <>
       <div className="block">
         <h3 className="block-title">武器</h3>
-        <div className="with-icon">
-          <GameIcon kind="weapon" itemKey={current?.key} rarity={current?.rarity} size={44} />
-          <select
-            className="select"
-            aria-label="武器"
-            value={weapon.key}
-            onChange={(e) => update({ weapon: e.target.value ? { ...weapon, key: e.target.value } : undefined })}
-          >
-            <option value="">不装备武器</option>
-            {[5, 4, 3].map((rarity) => {
-              const group = options.filter((w) => w.rarity === rarity);
-              return group.length ? (
-                <optgroup key={rarity} label={`${rarity} 星`}>
-                  {group.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}
-                </optgroup>
-              ) : null;
-            })}
-          </select>
-        </div>
-        {current && <div className="hint">{current.rarity} 星 · 副属性 {WEAPON_MAIN_STATS[current.main_stat] ?? current.main_stat} · 被动效果自动计算</div>}
-        <div className="hint">只列出模拟器已支持被动效果的{weaponType ? (WEAPON_NAMES[weaponType] ?? '') : ''}武器。</div>
+        <PickerField
+          kind="weapon"
+          label="武器"
+          over={`CHOISIR · ${typeName}武器`}
+          items={items}
+          selected={weapon.key}
+          filters={rarityFilters}
+          searchPlaceholder="搜索武器名字或英文"
+          noneLabel="不装备武器"
+          footer={`只列出模拟器已支持被动效果的 ${options.length} 把${typeName}武器。`}
+          onChange={(key) => update({ weapon: key ? { ...weapon, key } : undefined })}
+        />
+        {current && <div className="hint">{current.rarity} 星 · 被动效果自动计算</div>}
       </div>
       {member.weapon && (
         <>
@@ -324,13 +325,17 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
     else onChange(Object.fromEntries([a, b].filter(Boolean).map((k) => [k, 2])));
   };
   const select = (value: string, onSelect: (v: string) => void, label: string, exclude?: string) => (
-    <div className="with-icon">
-      <GameIcon kind="set" itemKey={value || undefined} size={44} />
-      <select className="select" aria-label={label} value={value} onChange={(e) => onSelect(e.target.value)}>
-        <option value="">不选套装</option>
-        {catalog.artifact_sets.filter((s) => s.key !== exclude).map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
-      </select>
-    </div>
+    <PickerField
+      kind="set"
+      label={label}
+      over="CHOISIR · 圣遗物套装"
+      items={catalog.artifact_sets.map((set) => ({ key: set.key, name: set.name, disabledReason: set.key === exclude ? '另一组已选' : undefined }))}
+      selected={value}
+      searchPlaceholder="搜索套装名字或英文"
+      noneLabel="不选套装"
+      footer={`套装效果会自动生效。只列出模拟器已支持的 ${catalog.artifact_sets.length} 个套装。`}
+      onChange={onSelect}
+    />
   );
   return (
     <div className="block">
