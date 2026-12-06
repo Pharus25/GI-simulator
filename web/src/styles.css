@@ -54,6 +54,20 @@ a:hover { color: var(--ink); }
 .brand-name { font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: .04em; }
 .workbench { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; padding-top: 28px; padding-bottom: 56px; }
 .site-footer { padding-bottom: 28px; font-size: 12px; color: var(--muted); }
+/* 首次进入的欢迎卡：占满工作台一整行，右侧铺爱可菲名片横条（左边本来就渐隐）。 */
+.welcome { position: relative; flex: 1 1 100%; display: flex; align-items: center; gap: 22px; padding: 22px 60px 22px 26px; overflow: hidden; }
+.welcome::before { content: ''; position: absolute; inset: 0; background: var(--namecard-strip) right center / auto 100% no-repeat; opacity: .6; pointer-events: none; }
+.welcome > * { position: relative; }
+.sticker.welcome-sticker { width: 88px; height: 88px; flex-shrink: 0; }
+.welcome-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.welcome-title { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 700; word-break: keep-all; }
+.welcome-steps { counter-reset: step; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
+.welcome-steps li { counter-increment: step; display: flex; align-items: center; gap: 6px; }
+.welcome-steps li::before { content: counter(step); width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--apricot-tint); border: 1px solid var(--apricot-line); color: var(--apricot-ink); font-size: 11px; font-weight: 700; }
+.welcome-steps b { color: var(--ink); }
+.welcome-steps span { color: var(--muted); }
+.welcome-close { position: absolute; top: 10px; right: 10px; }
+.welcome-close:hover { background: rgba(255, 255, 255, .8); }
 .col-main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
 .col-side { flex: 1 1 340px; min-width: 300px; display: flex; flex-direction: column; gap: 16px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-bottom: 14px; }
@@ -310,6 +324,11 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
 .mobile-runbar { display: none; }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
+  .welcome { align-items: flex-start; gap: 14px; padding: 18px 44px 18px 18px; }
+  .sticker.welcome-sticker { width: 60px; height: 60px; }
+  .welcome-title { font-size: 18px; }
+  .welcome::before { opacity: .3; }
+  .welcome-steps { flex-direction: column; }
   .report-head::before { display: none; }
   .workbench { padding-top: 20px; padding-bottom: 110px; gap: 20px; }
   /* 页脚在工作台后面时，由页脚给底部的固定模拟栏留空。 */

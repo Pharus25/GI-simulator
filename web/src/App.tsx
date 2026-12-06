@@ -14,6 +14,7 @@ import { RotationSection } from './components/RotationSection';
 import { RunPanel } from './components/RunPanel';
 import { TeamSection } from './components/TeamSection';
 import { Icon, Logo } from './components/ui';
+import { useWelcome, Welcome } from './components/Welcome';
 
 interface RunState {
   result: BattleSummary | null;
@@ -28,6 +29,7 @@ const workspaceKey = (ws: Workspace) => JSON.stringify([runTeam(ws.team, ws.plan
 
 export function App() {
   const status = useEngineStatus();
+  const [welcomeOpen, dismissWelcome] = useWelcome();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace() ?? workspaceFromPreset(PRESETS[0]));
   const [view, setView] = useState<'bench' | 'report'>('bench');
@@ -166,6 +168,7 @@ export function App() {
         <Report result={run.result} stale={stale} title={title} team={ws.team} options={ws.options} catalog={catalog} onBack={() => setView('bench')} />
       ) : (
         <main className="wrap workbench">
+          {welcomeOpen && <Welcome onClose={dismissWelcome} />}
           <div className="col-main">
             <TeamSection team={ws.team} lead={leadIndex(ws.team, ws.plan)} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} onReplace={(index) => setPicker({ replace: index })} onRemove={removeMember} />
             <div className="divider" aria-hidden="true">

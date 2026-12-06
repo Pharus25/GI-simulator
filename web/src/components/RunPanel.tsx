@@ -41,16 +41,16 @@ export function settingsSummary(team: Team, options: RunOptions): string {
 }
 
 /**
- * 面板右上角的表情和主厨的一句话：出错、模拟中、引擎加载中、刚出的完整结果各一种；空闲和结果过期时不放。
+ * 面板右上角的表情和主厨的一句话：出错、模拟中、引擎加载中、刚出的完整结果，以及空闲（还没模拟或结果过期）时的招呼。
  * 台词只是装饰（不读给屏幕阅读器），真正的状态和报错照常写在面板里。
  */
-function chefReaction(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): { mood: StickerMood; line: string } | null {
+function chefReaction(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): { mood: StickerMood; line: string } {
   if (status.state === 'failed') return { mood: 'cooking', line: '点不着火，查查网络。' };
   if (runError) return { mood: 'cooking', line: '菜谱有问题，重写。' };
   if (running) return { mood: 'puzzled', line: '别催，火候要看准。' };
   if (status.state === 'loading') return { mood: 'relaxed', line: '先等我收拾好厨房。' };
   if (result && !stale) return result.completed ? { mood: 'happy', line: '嗯，还算合格。' } : { mood: 'cooking', line: '菜谱有问题，重写。' };
-  return null;
+  return { mood: 'relaxed', line: result ? '配方改了，再做一次？' : '今天想做哪道菜？' };
 }
 
 /** 每个结果第一次出现时 DPS 从 0 滚到最终值；按结果记下开始时间，重新挂载（含开发模式的 StrictMode）时接着算，不会重播。 */
@@ -109,8 +109,8 @@ export function RunPanel(props: Props) {
       <div className="run-head">
         <div className="over">SERVICE · 第三步</div>
         <h2 className="section-title">模拟</h2>
-        {chef && <div key={chef.line} className="chef-says" aria-hidden="true">{chef.line}</div>}
-        <div className="sticker-slot">{chef && <Sticker mood={chef.mood} />}</div>
+        <div key={chef.line} className="chef-says" aria-hidden="true">{chef.line}</div>
+        <div className="sticker-slot"><Sticker mood={chef.mood} /></div>
       </div>
       <button type="button" className="btn-primary" onClick={props.onRun} disabled={running || status.state !== 'ready'}>
         {running ? `模拟中… ${elapsed.toFixed(0)} 秒` : loading ? '引擎加载中…' : '开始模拟'}
