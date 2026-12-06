@@ -51,21 +51,27 @@ export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' 
 export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed';
 
 /** 纯装饰的表情图，旁边的文字已说明状态；没有图时什么都不显示。 */
-export function Sticker({ mood, size = 56 }: { mood: StickerMood; size?: number }) {
+export function Sticker({ mood, size = 56, className }: { mood: StickerMood; size?: number; className?: string }) {
   const src = iconUrl('stickers', mood);
   const [failed, onError] = useMissing(src);
   if (failed) return null;
-  return <img key={mood} className="sticker" src={src} alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true" />;
+  return <img key={mood} className={className ? `sticker ${className}` : 'sticker'} src={src} alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true" />;
 }
 
+/** 厨师帽上嵌一枚雪花：冰系主厨的厨房。index.html 的网页小图标是同一个图形（没有金线圈）。 */
 export function Logo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
       <circle cx="17" cy="17" r="16" fill="#1C2740" />
-      <circle cx="17" cy="17" r="13" fill="none" stroke="#B08A3E" strokeWidth="0.8" />
-      <g stroke="#BFE3EC" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M17 9v16M10 13l14 8M10 21l14-8" />
+      <circle cx="17" cy="17" r="14.2" fill="none" stroke="#B08A3E" strokeWidth="0.8" />
+      <g fill="#F6F2EA">
+        <circle cx="12.2" cy="14.4" r="3.9" />
+        <circle cx="17" cy="11.8" r="5" />
+        <circle cx="21.8" cy="14.4" r="3.9" />
+        <rect x="11" y="14.4" width="12" height="7" />
+        <rect x="11" y="22.2" width="12" height="3.4" rx="0.9" />
       </g>
+      <path d="M17 14.4v5.2M14.75 15.7l4.5 2.6M14.75 18.3l4.5-2.6" stroke="#2C7393" strokeWidth="1.15" strokeLinecap="round" />
     </svg>
   );
 }

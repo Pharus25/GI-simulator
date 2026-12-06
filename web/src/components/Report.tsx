@@ -3,7 +3,17 @@ import { ELEMENT_NAMES, formatNumber, formatPercent, formatSeconds, PANEL_FIELDS
 import type { BattleSummary, Catalog, Element } from '../model/types';
 import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
 import type { RunOptions, Team } from '../model/types';
-import { Icon } from './ui';
+import { Icon, Sticker } from './ui';
+
+function BillRow({ label, note, value, total }: { label: string; note?: string; value: string; total?: boolean }) {
+  return (
+    <div className={`bill-row${total ? ' bill-total' : ''}`}>
+      <span className="bill-label">{label}{note && <span className="bill-note">{note}</span>}</span>
+      <span className="bill-leader" aria-hidden="true" />
+      <span className="bill-value">{value}</span>
+    </div>
+  );
+}
 
 interface Props {
   result: BattleSummary;
@@ -59,19 +69,16 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
 
       {!result.completed && <div className="alert">{describeEngineError(result.error, result.names, catalog)}。下面的数字只统计到停下的位置。</div>}
 
-      <div className="card stats-strip">
-        <div><div className="stat-k">每秒伤害 DPS</div><div className="stat-v" style={{ fontSize: 40 }}>{formatNumber(result.dps)}</div></div>
-        <div><div className="stat-k">总伤害</div><div className="stat-v">{formatNumber(result.total_damage)}</div></div>
-        <div>
-          <div className="stat-k">战斗时长</div>
-          <div className="stat-v">{formatSeconds(result.duration_frames)}</div>
-          <div className="stat-k">{formatNumber(result.duration_frames)} 帧 · {result.rotations.length} 轮</div>
+      {/* 汇总写成一张账单：明细行用点线连到数字，最后一行是 DPS「合计」，右边盖一枚主厨表情章。 */}
+      <div className="card bill">
+        <div className="bill-lines">
+          <div className="bill-head">爱可菲的实验厨房</div>
+          <BillRow label="总伤害" value={formatNumber(result.total_damage)} />
+          <BillRow label="战斗时长" note={`${formatNumber(result.duration_frames)} 帧 · ${result.rotations.length} 轮`} value={formatSeconds(result.duration_frames)} />
+          <BillRow label="记录的伤害段数" note={result.completed ? '全部动作顺利完成' : '中途停下'} value={formatNumber(result.logs.length)} />
+          <BillRow label="每秒伤害 DPS" value={formatNumber(result.dps)} total />
         </div>
-        <div>
-          <div className="stat-k">记录的伤害段数</div>
-          <div className="stat-v">{formatNumber(result.logs.length)}</div>
-          <div className="stat-k">{result.completed ? '全部动作顺利完成' : '中途停下'}</div>
-        </div>
+        {!stale && <Sticker mood={result.completed ? 'happy' : 'puzzled'} className="bill-stamp" />}
       </div>
 
       <div className="tabs" role="tablist" aria-label="报告内容">
