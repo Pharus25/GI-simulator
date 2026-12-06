@@ -140,3 +140,12 @@ def test_invalid_action_and_params():
     with pytest.raises(ValueError, match='hold param'):
         calculate_action(ActionRequest(party=[amber], caster_index=0, active_index=0,
                                        action=cast_charged_attack(hold=2)))
+
+
+def test_hooks_ignore_raw_skill_actions():
+    """原始 ``Skill`` 动作没有 ``key`` 和 ``params``，安柏的命中钩子（二命、突破四）不应报错。"""
+    from gi_simulator.models.skill import Skill
+    raw = Skill(name='外部伤害', multiplier=100, element='pyro', damage_type='charged')
+    amber = PartyMember(character=load_character('amber', level=90, ascension=6), constellation=6)
+    result = calculate_action(ActionRequest(action=raw, party=[amber]))
+    assert result.damages

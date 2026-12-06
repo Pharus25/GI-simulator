@@ -257,7 +257,7 @@ def before_hit(request: ActionRequest, resolution, context, effects: ActionEffec
         resolution.buffs.append(_buff('a1', name=A1_NAME, crit_rate=A1_BURST_CRIT_RATE))
         record_rule('a1', True, f'{A1_NAME}：箭雨暴击率提高 {A1_BURST_CRIT_RATE:.0f}%')
 
-    if request.action.key == 'bunny_manual_explode' and cons_of(member) >= 2:
+    if getattr(request.action, 'key', None) == 'bunny_manual_explode' and cons_of(member) >= 2:
         resolution.buffs.append(_buff('c2', name=C2_NAME, damage_bonus=C2_MANUAL_DMG_BONUS))
         record_rule('c2', True, f'{C2_NAME}：手动引爆兔兔伯爵伤害提高 {C2_MANUAL_DMG_BONUS:.0f}%')
 
@@ -275,7 +275,8 @@ def after_hit(request: ActionRequest, resolution, context, effects: ActionEffect
     if C1_NAME in skill.name:
         return
     inputs = inputs_of(request)
-    weakspot = request.action.params.get('weakspot', 0) == 1 or (inputs is not None and inputs.weakspot)
+    params = getattr(request.action, 'params', {})  # 原始 ``Skill`` 动作没有动作参数
+    weakspot = params.get('weakspot', 0) == 1 or (inputs is not None and inputs.weakspot)
     if not weakspot:
         return
 

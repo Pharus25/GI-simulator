@@ -229,3 +229,11 @@ def test_generic_walk_for_other_characters():
     assert out.completed, out.error
     starts = [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start']
     assert starts == [(0, 'walk_45'), (45, 'skill')]
+
+
+def test_hooks_ignore_raw_skill_actions():
+    """反应、挂载效果等以原始 ``Skill`` 结算的命中没有 ``character_id``，玛拉妮的钩子不应报错。"""
+    from gi_simulator.models.skill import Skill
+    raw = Skill(name='外部伤害', multiplier=100, element='hydro')
+    result = calculate_action(request(cons=6).model_copy(update={'action': raw, 'caster_index': 1}))
+    assert result.damages

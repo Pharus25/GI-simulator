@@ -171,8 +171,9 @@ def burst_multiplier(state, member, level):
 
 
 def own_hit(request, resolution):
+    # 反应、挂载效果等结算时 ``request.action`` 是不带角色的原始 ``Skill``，不算玛拉妮自己的命中。
     source = resolution.skill.source
-    if request.action is None or request.action.character_id != ID or source is None or source.character_id != ID:
+    if getattr(request.action, 'character_id', None) != ID or source is None or source.character_id != ID:
         return None
     return request.action.key if source.key in ('shark_bite', 'burst') else None
 

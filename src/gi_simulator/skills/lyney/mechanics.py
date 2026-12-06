@@ -230,7 +230,7 @@ def before_hit(request: ActionRequest, resolution, context, effects: ActionEffec
             resolution.talent_multiplier *= C6_DAMAGE_RATIO
         elif (
             member.character.ascension >= 1
-            and (request.action.key in PYROTECHNIC_A1_KEYS or A1_NAME in skill.name)
+            and (getattr(request.action, 'key', None) in PYROTECHNIC_A1_KEYS or A1_NAME in skill.name)
         ):
             normal_level = skill.source.level if skill.source is not None else 10
             base_mult = DEFINITION.parameter('combat1', 'param15', normal_level)
@@ -264,7 +264,7 @@ def after_hit(request: ActionRequest, resolution, context, effects: ActionEffect
         return
     skill = resolution.skill
     is_a1 = (
-        request.action.key in PYROTECHNIC_A1_KEYS
+        getattr(request.action, 'key', None) in PYROTECHNIC_A1_KEYS
         or (skill.source is not None and skill.source.key == 'pyrotechnic_strike' and A1_NAME in skill.name)
     )
     if is_a1 and member.character.ascension >= 1:

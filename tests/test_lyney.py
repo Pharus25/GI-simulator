@@ -194,3 +194,11 @@ def test_battle_c1_c2_c6_burst_and_furina_coupling():
     assert furina_battle.completed
     furina_state = furina_battle.final_state['characters']['10000089']
     assert furina_state['fanfare'] > 0
+
+
+def test_hooks_ignore_raw_skill_actions():
+    """原始 ``Skill`` 动作没有 ``key``，林尼的命中钩子（突破一）不应报错。"""
+    from gi_simulator.models.skill import Skill
+    raw = Skill(name='外部伤害', multiplier=100, element='pyro', damage_type='charged')
+    result = calculate_action(ActionRequest(action=raw, party=[_lyney(cons=6)]))
+    assert result.damages
