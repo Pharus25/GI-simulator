@@ -73,7 +73,7 @@ export const PARAM_LABELS: Record<string, string> = {
   final: '立即终结重击（1 = 是）', buffered: '可跳过的起手帧数', glide_cancel: '滑翔取消（1 = 是）',
   f: '延长移动帧数', frames: '持续到第几帧',
   // 战技 / 爆发细节
-  release: '放出（0 = 战技接爆发取消）', bounce: '弹跳次数', mine: '诡雷数量', mine_delay: '诡雷引爆延迟帧数',
+  release: '扔出炸弹（0 = 只触发施放，接爆发取消）', bounce: '弹跳次数', mine: '诡雷数量', mine_delay: '诡雷引爆延迟帧数',
   bomblets: '冷冻炸弹数量', bomb_delay: '冷冻炸弹延迟帧数', a4_delay: '辣椒消失后几帧拾取', beams: '射线次数',
   bunny: '引爆兔兔伯爵（1 = 是）', dot: '持续伤害次数', explosion: '爆炸命中（1 = 是）',
   enter: '敌人进出领域次数', enter_delay: '进出间隔帧数', illusion_delay: '水影延迟帧数',
