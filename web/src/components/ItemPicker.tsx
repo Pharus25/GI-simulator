@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { GameIcon, Icon } from './ui';
+import { GameIcon, Icon, Sticker } from './ui';
 
 export interface PickerItem {
   key: string;
@@ -106,7 +106,7 @@ function ItemPicker({ kind, over, title, items, selected, filters, searchPlaceho
               <span className="small muted">{item.key === selected ? '当前' : item.disabledReason ?? item.subtitle}</span>
             </button>
           ))}
-          {!list.length && <div className="muted">没有找到「{query}」。</div>}
+          {!list.length && <div className="not-found"><Sticker mood="thinking" size={72} /><span>没有找到「{query}」。</span></div>}
         </div>
         <div className="modal-foot item-foot">
           <span>{footer}</span>

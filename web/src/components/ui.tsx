@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
+import greetSticker from '../assets/stickers/greet.webp';
+import noticeSticker from '../assets/stickers/notice.webp';
+import proudSticker from '../assets/stickers/proud.webp';
+import thinkingSticker from '../assets/stickers/thinking.webp';
 
 /** 下载失败或缺图的图标地址，之后不再请求。 */
 const missingIcons = new Set<string>();
@@ -47,12 +51,22 @@ export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' 
   );
 }
 
-/** 爱可菲表情（派蒙的画作第41弹）：happy 真不错、puzzled 错了吧、cooking "恶魔"主厨、relaxed 享受。 */
-export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed';
+/**
+ * 爱可菲表情。两套画风：
+ * - 派蒙的画作第41弹（public/icons/stickers/，由 scripts/build_web.py 从米游社下载）：
+ *   happy 真不错、puzzled 错了吧、cooking "恶魔"主厨、relaxed 享受，用在模拟面板。
+ * - 日本麦当劳联动的红裙Q版（src/assets/stickers/，没有官方下载地址，去掉水印和残留黑底后随代码提交）：
+ *   greet 挥手、notice 闭眼指点、thinking 端咖啡想问题、proud 抱臂得意。
+ */
+export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed' | 'greet' | 'notice' | 'thinking' | 'proud';
+
+const BUNDLED_STICKERS: Partial<Record<StickerMood, string>> = {
+  greet: greetSticker, notice: noticeSticker, thinking: thinkingSticker, proud: proudSticker,
+};
 
 /** 纯装饰的表情图，旁边的文字已说明状态；没有图时什么都不显示。 */
 export function Sticker({ mood, size = 56, className }: { mood: StickerMood; size?: number; className?: string }) {
-  const src = iconUrl('stickers', mood);
+  const src = BUNDLED_STICKERS[mood] ?? iconUrl('stickers', mood);
   const [failed, onError] = useMissing(src);
   if (failed) return null;
   return <img key={mood} className={className ? `sticker ${className}` : 'sticker'} src={src} alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true" />;

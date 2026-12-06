@@ -39,7 +39,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
       aria-labelledby="welcome-title"
       style={{ '--namecard-strip': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-strip.webp)` } as CSSProperties}
     >
-      <Sticker mood="happy" size={88} className="welcome-sticker" />
+      <Sticker mood="greet" size={88} className="welcome-sticker" />
       <div className="welcome-text">
         <div className="over">BIENVENUE · 欢迎</div>
         <h2 id="welcome-title" className="welcome-title">欢迎来到<wbr />爱可菲的实验厨房</h2>

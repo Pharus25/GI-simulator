@@ -13,7 +13,7 @@ import { Report } from './components/Report';
 import { RotationSection } from './components/RotationSection';
 import { RunPanel } from './components/RunPanel';
 import { TeamSection } from './components/TeamSection';
-import { Icon, Logo } from './components/ui';
+import { Logo, Sticker } from './components/ui';
 import { useWelcome, Welcome } from './components/Welcome';
 
 interface RunState {
@@ -192,7 +192,7 @@ export function App() {
               onReport={() => { setView('report'); window.scrollTo(0, 0); }}
             />
             <div className="card note">
-              <span style={{ color: 'var(--gold-ink)', flexShrink: 0, marginTop: 2 }}><Icon name="info" size={20} /></span>
+              <Sticker mood="notice" size={52} className="note-sticker" />
               <div>
                 队伍和手法会自动保存在这台设备的浏览器里。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那个动作上标红。
               </div>
@@ -210,7 +210,7 @@ export function App() {
         </main>
       )}
       <footer className="wrap site-footer">
-        非官方工具。角色、武器、圣遗物图标，爱可菲的名片与表情（派蒙的画作第41弹）© miHoYo
+        非官方工具。角色、武器、圣遗物图标，爱可菲的名片与表情（派蒙的画作第41弹、日本麦当劳联动Q版）© miHoYo
       </footer>
 
       {editing && editingMember && catalog && (
