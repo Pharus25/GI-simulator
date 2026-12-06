@@ -30,9 +30,11 @@ interface Props {
   panels: Record<string, StatMap>;
   onEdit: (index: number) => void;
   onAdd: () => void;
+  onReplace: (index: number) => void;
+  onRemove: (index: number) => void;
 }
 
-export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd }: Props) {
+export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd, onReplace, onRemove }: Props) {
   return (
     <section aria-labelledby="team-title">
       <div className="section-head">
@@ -46,34 +48,47 @@ export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd }: Prop
         {team.party.map((member, index) => {
           const info = catalog?.characters.find((c) => c.key === member.character.id);
           const talents = member.talents ?? { normal: 10, skill: 10, burst: 10 };
+          const name = info?.name ?? member.character.id;
+          // 整张卡都能点开配装（member-main 的 ::after 铺满卡片），右下角的更换、移出按钮浮在上面。
           return (
-            <button key={`${member.character.id}-${index}`} type="button" className="card member" onClick={() => onEdit(index)}>
-              <div className="member-head">
-                <Avatar name={info?.name ?? member.character.id} characterKey={member.character.id} element={info?.element} />
-                <div style={{ minWidth: 0 }}>
-                  <div className="member-name">{info?.name ?? member.character.id}</div>
-                  <div className="small muted">
-                    {member.constellation ?? 0} 命 · {member.character.level ?? 90} 级 · 天赋 {talents.normal}/{talents.skill}/{talents.burst}
+            <div key={`${member.character.id}-${index}`} className="card member">
+              <button type="button" className="member-main" onClick={() => onEdit(index)}>
+                <div className="member-head">
+                  <Avatar name={name} characterKey={member.character.id} element={info?.element} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="member-name">{name}</div>
+                    <div className="small muted">
+                      {member.constellation ?? 0} 命 · {member.character.level ?? 90} 级 · 天赋 {talents.normal}/{talents.skill}/{talents.burst}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="member-gear">
-                <div className="gear-line">
-                  <span className="gear-icons">
-                    <GameIcon kind="weapon" itemKey={member.weapon?.key} rarity={catalog?.weapons.find((w) => w.key === member.weapon?.key)?.rarity} size={22} />
-                  </span>
-                  <span>{weaponLabel(member, catalog)}</span>
+                <div className="member-gear">
+                  <div className="gear-line">
+                    <span className="gear-icons">
+                      <GameIcon kind="weapon" itemKey={member.weapon?.key} rarity={catalog?.weapons.find((w) => w.key === member.weapon?.key)?.rarity} size={22} />
+                    </span>
+                    <span>{weaponLabel(member, catalog)}</span>
+                  </div>
+                  <div className="gear-line">
+                    <span className="gear-icons">
+                      {Object.keys(member.artifacts?.sets ?? {}).map((key) => <GameIcon key={key} kind="set" itemKey={key} size={22} />)}
+                    </span>
+                    <span>{setLabel(member, catalog)}</span>
+                  </div>
                 </div>
-                <div className="gear-line">
-                  <span className="gear-icons">
-                    {Object.keys(member.artifacts?.sets ?? {}).map((key) => <GameIcon key={key} kind="set" itemKey={key} size={22} />)}
-                  </span>
-                  <span>{setLabel(member, catalog)}</span>
-                </div>
+                <div className="member-stats">{keyStats(info ? panels[String(info.id)] : undefined)}</div>
+              </button>
+              <div className="member-foot">
+                {lead === index && <span className="lead-badge">开场在前台</span>}
+                <span className="grow" />
+                <button type="button" className="icon-btn" title="更换角色" aria-label={`更换${name}`} disabled={!catalog} onClick={() => onReplace(index)}>
+                  <Icon name="swap" size={16} />
+                </button>
+                <button type="button" className="icon-btn icon-btn-danger" title="移出队伍" aria-label={`把${name}移出队伍`} disabled={team.party.length <= 1} onClick={() => onRemove(index)}>
+                  <Icon name="trash" size={16} />
+                </button>
               </div>
-              <div className="member-stats">{keyStats(info ? panels[String(info.id)] : undefined)}</div>
-              {lead === index && <div className="lead-badge">开场在前台</div>}
-            </button>
+            </div>
           );
         })}
         {team.party.length < 4 && (

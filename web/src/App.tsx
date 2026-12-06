@@ -132,6 +132,13 @@ export function App() {
     setEditing({ index, snapshot: member });
   };
 
+  /** 角色卡和配装抽屉共用：确认后移出，手法里这个角色的步骤留着标红。 */
+  const removeMember = (index: number) => {
+    if (!window.confirm(`把${names(ws.team.party[index].character.id)}移出队伍？手法里这个角色的步骤会标红，需要手动删掉或换人。`)) return;
+    setEditing(null);
+    setWs((current) => ({ ...current, team: { ...current.team, party: current.team.party.filter((_, i) => i !== index) } }));
+  };
+
   const editingMember = editing ? ws.team.party[editing.index] : undefined;
   const editingInfo = editingMember ? catalog?.characters.find((c) => c.key === editingMember.character.id) : undefined;
 
@@ -160,7 +167,7 @@ export function App() {
       ) : (
         <main className="wrap workbench">
           <div className="col-main">
-            <TeamSection team={ws.team} lead={leadIndex(ws.team, ws.plan)} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} />
+            <TeamSection team={ws.team} lead={leadIndex(ws.team, ws.plan)} catalog={catalog} panels={panels} onEdit={(index) => setEditing({ index, snapshot: ws.team.party[index] })} onAdd={() => setPicker({})} onReplace={(index) => setPicker({ replace: index })} onRemove={removeMember} />
             <RotationSection plan={ws.plan} team={ws.team} catalog={catalog} issues={issues} errorLocation={errorLocation} onChange={(plan) => update({ plan })} />
           </div>
           <aside className="col-side" aria-label="模拟">
@@ -211,12 +218,7 @@ export function App() {
           onChange={(member) => setMember(editing.index, member)}
           onCancel={() => { setMember(editing.index, editing.snapshot); setEditing(null); }}
           onDone={() => setEditing(null)}
-          onRemove={() => {
-            if (!window.confirm(`把${names(editingMember.character.id)}移出队伍？手法里这个角色的步骤会标红，需要手动删掉或换人。`)) return;
-            const index = editing.index;
-            setEditing(null);
-            setWs((current) => ({ ...current, team: { ...current.team, party: current.team.party.filter((_, i) => i !== index) } }));
-          }}
+          onRemove={() => removeMember(editing.index)}
           onReplace={() => { setPicker({ replace: editing.index }); setEditing(null); }}
         />
       )}
