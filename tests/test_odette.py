@@ -284,9 +284,9 @@ def test_battle_skill_becomes_coda_and_follows_swirl_radiance():
     assert out.completed, out.error
     starts = [e.details['action'] for e in out.logs if e.kind == 'action_start' and e.actor == ID and not e.details['background']]
     assert starts == ['skill', 'skill_recast']
-    finals = [e for e in out.logs if e.kind == 'damage' and '破晓终奏星超导/星扩散' in e.details['skill']]
+    finals = [e for e in out.logs if e.kind == 'damage' and '破晓终奏星' in e.details['skill']]
     assert finals and finals[0].details['reaction'] == 'stellar_swirl'
-    assert frames(out, '拂羽舞步星超导/星扩散')
+    assert frames(out, '拂羽舞步星')
 
 
 def test_battle_splendor_transfers_only_while_off_field():

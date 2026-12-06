@@ -111,9 +111,7 @@ class CharacterDefinition:
             skill = Skill(name=component.name, multiplier=component.fixed_multiplier,
                           element=component.element, scaling_stat=component.scaling_stat)
         else:
-            skill = read_damage_skill(self.key, component.rule, level=level)
-            if component.name is not None:
-                skill.name = component.name
+            skill = read_damage_skill(self.key, component.rule, level=level, name=component.name)
         if component.ratio != 1:
             # Skill stores the multiplier as a ratio; bypass the percent-point input validator.
             skill = skill.model_copy(update={'multiplier': skill.multiplier * component.ratio})
@@ -141,6 +139,6 @@ class CharacterDefinition:
     def validate_components(self, directory):
         for component in self.components.values():
             if component.fixed_multiplier is None:
-                read_damage_skill(self.key, component.rule, directory=directory)
+                read_damage_skill(self.key, component.rule, directory=directory, name=component.name)
         for name in self.extra_parameters:
             self.named_parameter(name, 1, directory=directory)

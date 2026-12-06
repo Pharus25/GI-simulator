@@ -26,12 +26,12 @@ def normal_attack_3(*, level: int | None = None, level_mode: LevelMode = 'base')
 
 
 def normal_attack_4_hit_1(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    "踏辰摄斗 · 四段伤害 [param4]"
+    "踏辰摄斗 · 四段伤害 · 第 1 击"
     return damage('normal_attack_4_hit_1', level, level_mode)
 
 
 def normal_attack_4_hit_2(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    "踏辰摄斗 · 四段伤害 [param5]"
+    "踏辰摄斗 · 四段伤害 · 第 2 击"
     return damage('normal_attack_4_hit_2', level, level_mode)
 
 

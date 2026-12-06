@@ -32,12 +32,12 @@ def normal_attack_2(*, level: int | None = None, level_mode: LevelMode = 'base')
 
 
 def normal_attack_3_hit_1(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    '后厨手艺 · 三段伤害 [param3]'
+    '后厨手艺 · 三段伤害 · 第 1 击'
     return _damage('normal_attack_3_hit_1', level=level, level_mode=level_mode)
 
 
 def normal_attack_3_hit_2(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    '后厨手艺 · 三段伤害 [param4]'
+    '后厨手艺 · 三段伤害 · 第 2 击'
     return _damage('normal_attack_3_hit_2', level=level, level_mode=level_mode)
 
 
@@ -52,12 +52,12 @@ def plunge_collision(*, level: int | None = None, level_mode: LevelMode = 'base'
 
 
 def low_plunge(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    '后厨手艺 · 低空/高空坠地冲击伤害 [param8]'
+    '后厨手艺 · 低空坠地冲击伤害'
     return _damage('low_plunge', level=level, level_mode=level_mode)
 
 
 def high_plunge(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    '后厨手艺 · 低空/高空坠地冲击伤害 [param9]'
+    '后厨手艺 · 高空坠地冲击伤害'
     return _damage('high_plunge', level=level, level_mode=level_mode)
 
 

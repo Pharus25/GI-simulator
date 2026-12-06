@@ -237,5 +237,5 @@ def test_battle_xianyun_adeptal_assist_plunge():
     result = simulate_battle(request)
     assert result.completed, result.error
     assert "角力搏摔 · 下坠期间伤害" in result.damage_by_skill
-    assert "角力搏摔 · 低空/高空坠地冲击伤害 [param8]" in result.damage_by_skill
-    assert "角力搏摔 · 低空/高空坠地冲击伤害 [param7]" in result.damage_by_skill
+    assert "角力搏摔 · 高空坠地冲击伤害" in result.damage_by_skill
+    assert "角力搏摔 · 低空坠地冲击伤害" in result.damage_by_skill

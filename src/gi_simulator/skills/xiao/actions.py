@@ -22,12 +22,12 @@ def normal_attack(step: int, *, level: int | None = None, level_mode: LevelMode 
 
 
 def normal_attack_1_hit_1(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    """卷积微尘 · 一段伤害 [param1]"""
+    """卷积微尘 · 一段伤害 · 第 1 击"""
     return DEFINITION.damage('normal_attack_1_hit_1', level, level_mode)
 
 
 def normal_attack_1_hit_2(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    """卷积微尘 · 一段伤害 [param2]"""
+    """卷积微尘 · 一段伤害 · 第 2 击"""
     return DEFINITION.damage('normal_attack_1_hit_2', level, level_mode)
 
 
@@ -42,12 +42,12 @@ def normal_attack_3(*, level: int | None = None, level_mode: LevelMode = 'base')
 
 
 def normal_attack_4_hit_1(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    """卷积微尘 · 四段伤害 [param5]"""
+    """卷积微尘 · 四段伤害 · 第 1 击"""
     return DEFINITION.damage('normal_attack_4_hit_1', level, level_mode)
 
 
 def normal_attack_4_hit_2(*, level: int | None = None, level_mode: LevelMode = 'base') -> Skill:
-    """卷积微尘 · 四段伤害 [param6]"""
+    """卷积微尘 · 四段伤害 · 第 2 击"""
     return DEFINITION.damage('normal_attack_4_hit_2', level, level_mode)
 
 
