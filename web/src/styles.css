@@ -94,6 +94,10 @@ a:hover { color: var(--ink); }
 .member-foot .grow { flex: 1; }
 .member-foot .icon-btn { width: 32px; height: 32px; pointer-events: auto; }
 .icon-btn-danger:hover { color: var(--danger); }
+/* 悬浮说明：data-tip 的文字，停留片刻后出现在按钮上方、右对齐（不超出卡片右边）。 */
+.tip { position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; padding: 5px 9px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.5; text-align: left; white-space: pre; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.tip:hover::after, .tip:focus-visible::after { opacity: 1; visibility: visible; transition-delay: .3s; }
 .member-head { display: flex; align-items: center; gap: 12px; }
 .member-name { font-size: 16px; font-weight: 700; }
 .member-gear { line-height: 1.7; color: var(--ink-2); }

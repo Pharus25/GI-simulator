@@ -132,7 +132,7 @@ export function App() {
     setEditing({ index, snapshot: member });
   };
 
-  /** 角色卡和配装抽屉共用：确认后移出，手法里这个角色的步骤留着标红。 */
+  /** 角色卡上的移出按钮：确认后移出，手法里这个角色的步骤留着标红。 */
   const removeMember = (index: number) => {
     if (!window.confirm(`把${names(ws.team.party[index].character.id)}移出队伍？手法里这个角色的步骤会标红，需要手动删掉或换人。`)) return;
     setEditing(null);
@@ -212,14 +212,11 @@ export function App() {
           key={editing.index}
           member={editingMember}
           index={editing.index}
-          partySize={ws.team.party.length}
           catalog={catalog}
           panel={editingInfo ? panels[String(editingInfo.id)] : undefined}
           onChange={(member) => setMember(editing.index, member)}
           onCancel={() => { setMember(editing.index, editing.snapshot); setEditing(null); }}
           onDone={() => setEditing(null)}
-          onRemove={() => removeMember(editing.index)}
-          onReplace={() => { setPicker({ replace: editing.index }); setEditing(null); }}
         />
       )}
       {picker && catalog && (

@@ -17,14 +17,11 @@ const SLOTS: ['sands' | 'goblet' | 'circlet', string][] = [['sands', '时之沙'
 interface Props {
   member: TeamMember;
   index: number;
-  partySize: number;
   catalog: Catalog;
   panel: StatMap | undefined;
   onChange: (member: TeamMember) => void;
   onCancel: () => void;
   onDone: () => void;
-  onRemove: () => void;
-  onReplace: () => void;
 }
 
 export function CharacterDrawer(props: Props) {
@@ -77,7 +74,7 @@ export function CharacterDrawer(props: Props) {
   );
 }
 
-function CharacterTab({ member, update, partySize, onRemove, onReplace }: Props & { update: (p: Partial<TeamMember>) => void }) {
+function CharacterTab({ member, update }: Props & { update: (p: Partial<TeamMember>) => void }) {
   const talents = member.talents ?? { normal: 10, skill: 10, burst: 10 };
   const level = member.character.level ?? 90;
   const ascension = validAscension(level, member.character.ascension, CHARACTER_MAX_LEVEL);
@@ -115,14 +112,6 @@ function CharacterTab({ member, update, partySize, onRemove, onReplace }: Props 
           ))}
         </div>
         <div className="hint">填基础等级（1–10），命座带来的 +3 会自动加上。</div>
-      </div>
-      <div className="block">
-        <h3 className="block-title">在队伍中</h3>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" className="btn" onClick={onReplace}>换成其他角色</button>
-          <button type="button" className="btn" style={{ color: 'var(--danger)' }} onClick={onRemove} disabled={partySize <= 1}>移出队伍</button>
-        </div>
-        <div className="hint">换人时，手法里这个角色的动作会交给新角色。开场在前台的是手法里第一个出手的角色。</div>
       </div>
     </>
   );

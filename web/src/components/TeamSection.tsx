@@ -81,10 +81,10 @@ export function TeamSection({ team, lead, catalog, panels, onEdit, onAdd, onRepl
               <div className="member-foot">
                 {lead === index && <span className="lead-badge">开场在前台</span>}
                 <span className="grow" />
-                <button type="button" className="icon-btn" title="更换角色" aria-label={`更换${name}`} disabled={!catalog} onClick={() => onReplace(index)}>
+                <button type="button" className="icon-btn tip" data-tip={"更换角色\n手法里的动作交给新角色"} aria-label={`更换${name}`} disabled={!catalog} onClick={() => onReplace(index)}>
                   <Icon name="swap" size={16} />
                 </button>
-                <button type="button" className="icon-btn icon-btn-danger" title="移出队伍" aria-label={`把${name}移出队伍`} disabled={team.party.length <= 1} onClick={() => onRemove(index)}>
+                <button type="button" className="icon-btn icon-btn-danger tip" data-tip={team.party.length <= 1 ? '队伍至少要留一位角色' : '移出队伍'} aria-label={`把${name}移出队伍`} disabled={team.party.length <= 1} onClick={() => onRemove(index)}>
                   <Icon name="trash" size={16} />
                 </button>
               </div>
