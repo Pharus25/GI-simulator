@@ -98,7 +98,7 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
           <h2 id="rot-title" className="section-title">手法</h2>
         </div>
         <div className="seg" role="group" aria-label="编辑方式">
-          <button type="button" aria-pressed={mode === 'blocks'} onClick={() => switchMode('blocks')}>积木</button>
+          <button type="button" aria-pressed={mode === 'blocks'} onClick={() => switchMode('blocks')}>点选</button>
           <button type="button" aria-pressed={mode === 'text'} onClick={() => switchMode('text')}>文本</button>
         </div>
       </div>
@@ -447,7 +447,7 @@ function ActionMenu({ info, onPick, onClose }: { info?: CatalogCharacter; onPick
         <span className="small muted nowrap">帧（60 帧 = 1 秒）</span>
       </div>
       {pickableActions(info).some((name) => acceptedParams(name, info).some((param) => param !== 'collision')) && (
-        <div className="action-help">部分动作可以自定义参数：添加后点开积木修改。</div>
+        <div className="action-help">部分动作可以自定义参数：添加后点开动作修改。</div>
       )}
       <button type="button" className="item" onClick={onClose}>完成</button>
     </Popover>

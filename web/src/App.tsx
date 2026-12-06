@@ -184,7 +184,7 @@ export function App() {
             <div className="card note">
               <span style={{ color: 'var(--gold-ink)', flexShrink: 0, marginTop: 2 }}><Icon name="info" size={20} /></span>
               <div>
-                队伍和手法会自动保存在这台设备的浏览器里。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那块积木上标红。
+                队伍和手法会自动保存在这台设备的浏览器里。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那个动作上标红。
               </div>
             </div>
           </aside>
