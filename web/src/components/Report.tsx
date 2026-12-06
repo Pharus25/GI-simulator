@@ -78,7 +78,7 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
           <BillRow label="记录的伤害段数" note={result.completed ? '全部动作顺利完成' : '中途停下'} value={formatNumber(result.logs.length)} />
           <BillRow label="每秒伤害 DPS" value={formatNumber(result.dps)} total />
         </div>
-        {!stale && <Sticker mood={result.completed ? 'happy' : 'puzzled'} className="bill-stamp" />}
+        {!stale && <Sticker mood={result.completed ? 'happy' : 'cooking'} className="bill-stamp" />}
       </div>
 
       <div className="tabs" role="tablist" aria-label="报告内容">

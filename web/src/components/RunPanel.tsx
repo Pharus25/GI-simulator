@@ -42,10 +42,10 @@ export function settingsSummary(team: Team, options: RunOptions): string {
 
 /** 面板右上角的表情：出错、模拟中、引擎加载中、刚出的完整结果各一张；空闲和结果过期时不放。 */
 function stickerMood(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): StickerMood | null {
-  if (status.state === 'failed' || runError) return 'puzzled';
-  if (running) return 'cooking';
+  if (status.state === 'failed' || runError) return 'cooking';
+  if (running) return 'puzzled';
   if (status.state === 'loading') return 'relaxed';
-  if (result && !stale) return result.completed ? 'happy' : 'puzzled';
+  if (result && !stale) return result.completed ? 'happy' : 'cooking';
   return null;
 }
 
