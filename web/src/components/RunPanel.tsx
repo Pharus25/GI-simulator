@@ -40,12 +40,16 @@ export function settingsSummary(team: Team, options: RunOptions): string {
   ].join(' · ');
 }
 
-/** 面板右上角的表情：出错、模拟中、引擎加载中、刚出的完整结果各一张；空闲和结果过期时不放。 */
-function stickerMood(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): StickerMood | null {
-  if (status.state === 'failed' || runError) return 'cooking';
-  if (running) return 'puzzled';
-  if (status.state === 'loading') return 'relaxed';
-  if (result && !stale) return result.completed ? 'happy' : 'cooking';
+/**
+ * 面板右上角的表情和主厨的一句话：出错、模拟中、引擎加载中、刚出的完整结果各一种；空闲和结果过期时不放。
+ * 台词只是装饰（不读给屏幕阅读器），真正的状态和报错照常写在面板里。
+ */
+function chefReaction(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): { mood: StickerMood; line: string } | null {
+  if (status.state === 'failed') return { mood: 'cooking', line: '灶台点不着火，查查网络。' };
+  if (runError) return { mood: 'cooking', line: '这份菜谱有问题，回去重写。' };
+  if (running) return { mood: 'puzzled', line: '别催，火候要看准。' };
+  if (status.state === 'loading') return { mood: 'relaxed', line: '先等我把厨房收拾好。' };
+  if (result && !stale) return result.completed ? { mood: 'happy', line: '嗯，这道还算合格。' } : { mood: 'cooking', line: '这份菜谱有问题，回去重写。' };
   return null;
 }
 
@@ -68,7 +72,7 @@ export function RunPanel(props: Props) {
   const resistance = resistanceOf(team);
   const loading = status.state === 'loading';
   const setEnemy = (patch: Record<string, number>) => props.onTeam({ ...team, enemy: { ...team.enemy, ...patch } });
-  const mood = stickerMood(status, running, result, stale, runError);
+  const chef = chefReaction(status, running, result, stale, runError);
 
   return (
     <div className="card card-pad run-card">
@@ -77,7 +81,8 @@ export function RunPanel(props: Props) {
           <div className="over">SERVICE · 第三步</div>
           <h2 className="section-title">模拟</h2>
         </div>
-        <div className="sticker-slot">{mood && <Sticker mood={mood} />}</div>
+        {chef && <div key={chef.line} className="chef-says" aria-hidden="true">{chef.line}</div>}
+        <div className="sticker-slot">{chef && <Sticker mood={chef.mood} />}</div>
       </div>
       <button type="button" className="btn-primary" onClick={props.onRun} disabled={running || status.state !== 'ready'}>
         {running ? `模拟中… ${elapsed.toFixed(0)} 秒` : loading ? '引擎加载中…' : '开始模拟'}
