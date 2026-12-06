@@ -199,6 +199,9 @@ export function App() {
           </div>
         </main>
       )}
+      <footer className="wrap site-footer">
+        非官方工具。角色、武器、圣遗物图标与爱可菲表情（派蒙的画作第41弹）© miHoYo
+      </footer>
 
       {editing && editingMember && catalog && (
         <CharacterDrawer

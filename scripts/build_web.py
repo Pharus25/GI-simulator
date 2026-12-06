@@ -1,6 +1,6 @@
 """Package the engine for the browser frontend into web/public/py/: a wheel, the game-data archive and catalog.json.
-Also downloads icons of the supported characters, weapons and artifact sets into web/public/icons/ (only the
-missing ones; needs Pillow).
+Also downloads icons of the supported characters, weapons and artifact sets, and the run panel's Escoffier
+stickers, into web/public/icons/ (only the missing ones; needs Pillow).
 
 Run before `npm run dev` / `npm run build` in web/ (the npm scripts call it):
     ~/miniconda3/envs/py312/bin/python scripts/build_web.py
@@ -30,6 +30,14 @@ ICON_KINDS = {
     'characters': ('characters', 'characters', 'filename_icon', 128),
     'weapons': ('weapons', 'weapons', 'filename_icon', 96),
     'artifact_sets': ('sets', 'artifacts', 'filename_flower', 96),
+}
+# Escoffier stickers from 「派蒙的画作第41弹」 (version 5.6), as hosted by Miyoushe's emoticon list
+# (bbs-api.miyoushe.com/misc/api/emoticon_set?gids=2, set 原神官方). 144px transparent PNGs.
+STICKERS = {
+    'happy': 'https://bbs-static.miyoushe.com/static/2025/05/14/9cb4c9aa1bd274f620f6ad302cbc245f_3499379776718878120.png',  # 真不错
+    'puzzled': 'https://bbs-static.miyoushe.com/static/2025/05/14/e8a46f1c5bec3b1e894f115878ec05d1_9059659655475951589.png',  # 错了吧
+    'cooking': 'https://bbs-static.miyoushe.com/static/2025/05/14/feaa113638ab6718254300ee2d82377f_4260886150667123269.png',  # “恶魔”主厨
+    'relaxed': 'https://bbs-static.miyoushe.com/static/2025/05/14/0dcea10cf577cee5e99e62f57a927963_5622205962187096787.png',  # 享受
 }
 # Images are not read by the engine.
 SKIPPED_ASSET_DIRS = {'image'}
@@ -139,6 +147,33 @@ def build_icons(catalog):
             print(f'  missing icon: {item}')
 
 
+def build_stickers():
+    """Save the run panel's stickers as icons/stickers/<mood>.webp; the panel shows none when one is missing."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print('Pillow not installed; skipping stickers')
+        return
+    directory = ICONS / 'stickers'
+    directory.mkdir(parents=True, exist_ok=True)
+    fetched = 0
+    for mood, url in STICKERS.items():
+        target = directory / f'{mood}.webp'
+        if target.is_file():
+            continue
+        request = urllib.request.Request(url, headers={'User-Agent': 'GI-simulator'})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                image = Image.open(io.BytesIO(response.read())).convert('RGBA')
+        except OSError as error:
+            print(f'  missing sticker: {mood} ({error})')
+            continue
+        image.save(target, 'WEBP', quality=90, method=6)
+        fetched += 1
+    count = len(list(directory.glob('*.webp')))
+    print(f'{directory.relative_to(ROOT)}/  {count} stickers ({fetched} new)')
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for stale in OUT.glob('*.whl'):
@@ -149,6 +184,7 @@ def main():
                 'version': hashlib.sha256(b''.join(path.read_bytes() for path in files)).hexdigest()[:12]}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     build_icons(json.loads(catalog.read_text(encoding='utf-8')))
+    build_stickers()
     for path in [*files, catalog]:
         print(f'{path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KiB')
     print(f'version {manifest["version"]}')

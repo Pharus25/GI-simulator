@@ -5,7 +5,7 @@ import type { Element } from '../model/types';
 /** 下载失败或缺图的图标地址，之后不再请求。 */
 const missingIcons = new Set<string>();
 
-function iconUrl(folder: 'characters' | 'weapons' | 'sets', key: string): string {
+function iconUrl(folder: 'characters' | 'weapons' | 'sets' | 'stickers', key: string): string {
   return `${import.meta.env.BASE_URL}icons/${folder}/${key}.webp`;
 }
 
@@ -45,6 +45,17 @@ export function GameIcon({ kind, itemKey, rarity, size = 24 }: { kind: 'weapon' 
       <img src={src!} alt="" width={size} height={size} loading="lazy" draggable={false} onError={onError} />
     </span>
   );
+}
+
+/** 爱可菲表情（派蒙的画作第41弹）：happy 真不错、puzzled 错了吧、cooking "恶魔"主厨、relaxed 享受。 */
+export type StickerMood = 'happy' | 'puzzled' | 'cooking' | 'relaxed';
+
+/** 纯装饰的表情图，旁边的文字已说明状态；没有图时什么都不显示。 */
+export function Sticker({ mood, size = 56 }: { mood: StickerMood; size?: number }) {
+  const src = iconUrl('stickers', mood);
+  const [failed, onError] = useMissing(src);
+  if (failed) return null;
+  return <img key={mood} className="sticker" src={src} alt="" width={size} height={size} draggable={false} onError={onError} aria-hidden="true" />;
 }
 
 export function Logo({ size = 34 }: { size?: number }) {

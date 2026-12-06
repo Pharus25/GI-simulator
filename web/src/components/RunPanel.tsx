@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { EngineStatus } from '../engine/client';
 import { ELEMENT_COLORS, formatNumber, formatPercent, formatSeconds } from '../model/labels';
 import type { BattleSummary, Catalog, RunOptions, Team } from '../model/types';
-import { Icon, NumberInput } from './ui';
+import { Icon, NumberInput, Sticker, type StickerMood } from './ui';
 
 interface Props {
   team: Team;
@@ -40,6 +40,15 @@ export function settingsSummary(team: Team, options: RunOptions): string {
   ].join(' · ');
 }
 
+/** 面板右上角的表情：出错、模拟中、引擎加载中、刚出的完整结果各一张；空闲和结果过期时不放。 */
+function stickerMood(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): StickerMood | null {
+  if (status.state === 'failed' || runError) return 'puzzled';
+  if (running) return 'cooking';
+  if (status.state === 'loading') return 'relaxed';
+  if (result && !stale) return result.completed ? 'happy' : 'puzzled';
+  return null;
+}
+
 function useElapsed(active: boolean) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -59,12 +68,16 @@ export function RunPanel(props: Props) {
   const resistance = resistanceOf(team);
   const loading = status.state === 'loading';
   const setEnemy = (patch: Record<string, number>) => props.onTeam({ ...team, enemy: { ...team.enemy, ...patch } });
+  const mood = stickerMood(status, running, result, stale, runError);
 
   return (
     <div className="card card-pad run-card">
-      <div>
-        <div className="over">SERVICE · 第三步</div>
-        <h2 className="section-title">模拟</h2>
+      <div className="run-head">
+        <div>
+          <div className="over">SERVICE · 第三步</div>
+          <h2 className="section-title">模拟</h2>
+        </div>
+        <div className="sticker-slot">{mood && <Sticker mood={mood} />}</div>
       </div>
       <button type="button" className="btn-primary" onClick={props.onRun} disabled={running || status.state !== 'ready'}>
         {running ? `模拟中… ${elapsed.toFixed(0)} 秒` : loading ? '引擎加载中…' : '开始模拟'}
