@@ -141,10 +141,7 @@ export function App() {
         <div className="wrap">
           <div className="brand">
             <Logo />
-            <div style={{ minWidth: 0 }}>
-              <div className="brand-name">爱可菲的实验厨房</div>
-              <div className="brand-sub">在你自己的设备上计算，不上传任何数据</div>
-            </div>
+            <div className="brand-name">爱可菲的实验厨房</div>
           </div>
           <select className="select" style={{ width: 'auto', minWidth: 170 }} aria-label="载入示例队伍" value="" onChange={(e) => loadPreset(e.target.value)}>
             <option value="">载入示例队伍…</option>

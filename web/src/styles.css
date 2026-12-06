@@ -40,7 +40,6 @@ a:hover { color: var(--ink); }
 .topbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding-top: 14px; padding-bottom: 14px; }
 .brand { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; min-width: 0; }
 .brand-name { font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: .04em; }
-.brand-sub { font-size: 12px; color: var(--muted); }
 .workbench { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; padding-top: 28px; padding-bottom: 56px; }
 .site-footer { padding-bottom: 28px; font-size: 12px; color: var(--muted); }
 .col-main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
@@ -231,7 +230,7 @@ a:hover { color: var(--ink); }
 
 /* ---- 报告 ---- */
 .report { padding-top: 28px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 24px; }
-/* 汇总账单：点线连接的明细行、虚线下的合计、右侧斜盖的表情章。 */
+/* 汇总账单：点线连接的明细行、虚线下的合计、右侧的表情章。 */
 .bill { display: flex; align-items: center; justify-content: center; gap: 40px; padding: 22px 28px; }
 .bill-lines { flex: 1; min-width: 0; max-width: 640px; display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
 .bill-head { padding-bottom: 12px; border-bottom: 1px dashed var(--gold-line); font-size: 12px; letter-spacing: .12em; color: var(--gold-ink); text-align: center; }
@@ -242,7 +241,7 @@ a:hover { color: var(--ink); }
 .bill-value { font-family: var(--serif); font-size: 20px; font-weight: 700; white-space: nowrap; }
 .bill-total { margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--gold-line); font-weight: 600; }
 .bill-total .bill-value { font-size: 40px; line-height: 1.15; }
-.sticker.bill-stamp { width: 112px; height: 112px; padding: 10px; flex-shrink: 0; border: 2px solid var(--gold-line); border-radius: 50%; transform: rotate(-8deg); animation: none; }
+.sticker.bill-stamp { width: 112px; height: 112px; padding: 10px; flex-shrink: 0; border: 2px solid var(--gold-line); border-radius: 50%; animation: none; }
 .bar-track { height: 10px; border-radius: 5px; background: var(--paper-3); }
 .bar-track > div { height: 100%; border-radius: 5px; }
 .skill-row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; }
