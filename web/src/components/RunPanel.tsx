@@ -45,11 +45,11 @@ export function settingsSummary(team: Team, options: RunOptions): string {
  * 台词只是装饰（不读给屏幕阅读器），真正的状态和报错照常写在面板里。
  */
 function chefReaction(status: EngineStatus, running: boolean, result: BattleSummary | null, stale: boolean, runError: string | null): { mood: StickerMood; line: string } | null {
-  if (status.state === 'failed') return { mood: 'cooking', line: '灶台点不着火，查查网络。' };
-  if (runError) return { mood: 'cooking', line: '这份菜谱有问题，回去重写。' };
+  if (status.state === 'failed') return { mood: 'cooking', line: '点不着火，查查网络。' };
+  if (runError) return { mood: 'cooking', line: '菜谱有问题，重写。' };
   if (running) return { mood: 'puzzled', line: '别催，火候要看准。' };
-  if (status.state === 'loading') return { mood: 'relaxed', line: '先等我把厨房收拾好。' };
-  if (result && !stale) return result.completed ? { mood: 'happy', line: '嗯，这道还算合格。' } : { mood: 'cooking', line: '这份菜谱有问题，回去重写。' };
+  if (status.state === 'loading') return { mood: 'relaxed', line: '先等我收拾好厨房。' };
+  if (result && !stale) return result.completed ? { mood: 'happy', line: '嗯，还算合格。' } : { mood: 'cooking', line: '菜谱有问题，重写。' };
   return null;
 }
 
@@ -105,11 +105,10 @@ export function RunPanel(props: Props) {
 
   return (
     <div className="card card-pad run-card ornate" style={{ '--namecard': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-card.webp)` } as CSSProperties}>
+      {/* 网格：小标题占上面一行，「模拟」和台词气泡并排在下面一行，表情跨两行靠右。 */}
       <div className="run-head">
-        <div>
-          <div className="over">SERVICE · 第三步</div>
-          <h2 className="section-title">模拟</h2>
-        </div>
+        <div className="over">SERVICE · 第三步</div>
+        <h2 className="section-title">模拟</h2>
         {chef && <div key={chef.line} className="chef-says" aria-hidden="true">{chef.line}</div>}
         <div className="sticker-slot">{chef && <Sticker mood={chef.mood} />}</div>
       </div>

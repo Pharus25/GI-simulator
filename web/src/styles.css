@@ -202,14 +202,15 @@ a:hover { color: var(--ink); }
 /* 爱可菲名片（冰雕天鹅）淡淡铺在面板顶部，往下渐隐；图缺失时什么都不显示。 */
 .run-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 132px; border-radius: 14px 14px 0 0; background: var(--namecard) center 38% / cover no-repeat; opacity: .28; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); pointer-events: none; }
 .run-card > * { position: relative; }
-.run-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.run-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.run-head > .over { grid-column: 1 / 3; grid-row: 1; white-space: nowrap; }
+.run-head > .section-title { grid-column: 1; grid-row: 2; }
 /* 固定占位，表情出现或消失时标题不跳动。 */
-.sticker-slot { width: 56px; height: 56px; flex-shrink: 0; margin: -6px -4px -6px 0; }
+.sticker-slot { grid-column: 3; grid-row: 1 / 3; width: 56px; height: 56px; margin: -6px -4px -6px 0; }
 .sticker { display: block; width: 100%; height: 100%; animation: sticker-in .25s ease-out; }
 @keyframes sticker-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
-.run-head > :first-child { margin-right: auto; flex-shrink: 0; white-space: nowrap; }
 /* 主厨的一句话：杏色浅底的小气泡，尾巴指向右边的表情。 */
-.chef-says { position: relative; min-width: 0; max-width: 170px; padding: 6px 10px; border: 1px solid var(--apricot-line); border-radius: 10px; background: var(--apricot-tint); color: var(--ink-2); font-size: 12px; line-height: 1.45; animation: sticker-in .25s ease-out; }
+.chef-says { grid-column: 2; grid-row: 2; justify-self: end; position: relative; min-width: 0; padding: 5px 9px; text-wrap: balance; border: 1px solid var(--apricot-line); border-radius: 10px; background: var(--apricot-tint); color: var(--ink-2); font-size: 12px; line-height: 1.45; animation: sticker-in .25s ease-out; }
 .chef-says::after { content: ''; position: absolute; top: 50%; right: -5px; width: 8px; height: 8px; margin-top: -4px; border-top: 1px solid var(--apricot-line); border-right: 1px solid var(--apricot-line); background: var(--apricot-tint); transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .sticker, .chef-says { animation: none; } }
 .settings-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
