@@ -63,11 +63,24 @@ const ACTION_LABELS: Record<string, [string, ActionTone]> = {
   aimed_shot: ['瞄准射击', 'plain'], skill_exit: ['退出战技状态', 'skill'],
 };
 
-/** 积木弹窗里参数的中文说明；没有收录的参数只显示参数名。 */
+/** 积木弹窗里参数的中文说明（每个角色的含义见 BATTLE.md）；没有收录的参数只显示参数名。 */
 export const PARAM_LABELS: Record<string, string> = {
-  travel: '飞行帧数', hold: '长按 / 蓄力', weakspot: '命中弱点（1 = 是）', ticks: '跳数', targets: '命中敌人数',
-  short: '提前接下落（1 = 是）', frames: '持续帧数', stacks: '层数', early_cancel: '提前取消（1 = 是）',
-  charge_cancel: '重击取消（1 = 是）', final: '终结（1 = 是）', release: '放出（0 = 取消）',
+  // 通用
+  travel: '飞行帧数', hold: '长按 / 蓄力（帧数或档位）', weakspot: '命中弱点（1 = 是）', ticks: '只算前几跳',
+  targets: '命中敌人数', collision: '撞到敌人（1 = 是）',
+  // 动作衔接
+  short: '提前 20 帧接下落（1 = 是）', early_cancel: '收回指令不出手（1 = 是）', charge_cancel: '冲刺取消重击（1 = 是）',
+  final: '立即终结重击（1 = 是）', buffered: '可跳过的起手帧数', glide_cancel: '滑翔取消（1 = 是）',
+  f: '延长移动帧数', frames: '持续到第几帧',
+  // 战技 / 爆发细节
+  release: '放出（0 = 战技接爆发取消）', bounce: '弹跳次数', mine: '诡雷数量', mine_delay: '诡雷引爆延迟帧数',
+  bomblets: '冷冻炸弹数量', bomb_delay: '冷冻炸弹延迟帧数', a4_delay: '辣椒消失后几帧拾取', beams: '射线次数',
+  bunny: '引爆兔兔伯爵（1 = 是）', dot: '持续伤害次数', explosion: '爆炸命中（1 = 是）',
+  enter: '敌人进出领域次数', enter_delay: '进出间隔帧数', illusion_delay: '水影延迟帧数',
+  kindling_travel: '焰硝矢飞行帧数', nostele: '不立岩脊（1 = 是）', pickup: '拾取零食（0 = 自爆）',
+  pickup_droplets: '吸收水滴数', prestack: '预叠 1 层（1 = 是）', skip_ticks: '推迟首次发射（× 15 帧）',
+  stacks: '能量层数', ushihit: '阿丑受击次数（0～3）', c6_travel: '六命追加箭飞行帧数',
+  pyrotechnic_travel: '礼花术弹飞行帧数', wreath: '藏蕴花矢延迟帧数',
 };
 
 /** 积木上的参数：下落的 collision=1 显示为「撞敌」，其余参数照原样放在方括号里。 */
