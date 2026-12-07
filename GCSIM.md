@@ -89,6 +89,7 @@ python scripts/compare_gcsim.py examples/gcsim/skirk_team.json --detail
 | 娜维娅（裁断、逆飞的流星 4） / 香菱（6 命） / 班尼特（6 命） / 钟离 | +0.01% | `examples/gcsim/retracingbolide_navia_team.json`：钟离护盾全程在场，娜维娅普攻四段逐段一致（命中时判定装备者在场且受护盾保护，同 gcsim AttackMod），`--shields` 护盾生成与吸收量一致（第三面护盾差 51 帧为原版 `wait` 起算差异）；二件套护盾强效本项目按受保护角色读取，gcsim 为全队全局加成，不影响伤害 |
 | 甘雨（流浪大地的乐团 4） / 申鹤 / 万叶 / 心海（冰冻） | −2.07%（原版 −2.10%） | `examples/gcsim/wandererstroupe_ganyu_team.json`：甘雨的霜华矢与霜华绽发（重击 +35%）逐段一致；甘雨 −0.91%（原版 −0.98%）全部来自爆发冰棱命中次数（gcsim 随机平均 18.6 次，本项目 17 次），与原版甘雨队相同 |
 | 雷电将军 / 申鹤 / 钟离 / 优菈（苍白之火 4）（超导） | +0.78%（原版 +0.84%） | `examples/gcsim/paleflame_eula_team.json`：优菈逐段一致（711923 / 711923）：点按、长按与冰涡之剑命中依次叠到 2 层（命中后生效、0.3 秒间隔、装备者在场，同 gcsim `OnEnemyDamage`），满层后物理伤害再 +25%；雷电将军 +3.7% 同原版优菈队 |
+| 钟离 / 夜兰 / 班尼特（5 命） / 宵宫（追忆之注连 4）（蒸发） | −0.02% | `examples/gcsim/shimenawasreminiscence_yoimiya_team.json`（原版手法去掉宵宫的爆发：流失 15 点后 gcsim 约一半迭代能量不足）：施放战技流失能量、10 秒内普攻增伤，单次样本宵宫 21 段逐段一致；平均 −0.28% 来自飞雷之弦振「能量未满」层数随 gcsim 随机微粒回能变化，换成绝弦后宵宫 +0.00%；钟离 +32.9% 在同一手法换回魔女时同样出现（第二次长按时班尼特领域刚刷新，gcsim 已在施放时取面板），与本套装无关 |
 
 已知的其余差异：
 

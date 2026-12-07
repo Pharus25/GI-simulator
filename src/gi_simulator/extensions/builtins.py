@@ -1934,3 +1934,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.paleflame.models:PaleFlameState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.paleflame.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='shimenawasreminiscence', identity=15019,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.shimenawasreminiscence.mechanics:ShimenawasReminiscence',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.shimenawasreminiscence.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.shimenawasreminiscence.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.shimenawasreminiscence.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.shimenawasreminiscence.models:ShimenawasReminiscenceState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.shimenawasreminiscence.battle:battle_adapter',
+    ))

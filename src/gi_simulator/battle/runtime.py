@@ -516,6 +516,8 @@ class Battle:
         elif event.kind=='direct_energy':
             if not event.applied: self.energy(event.target_id,event.amount,event.reason)
             else: self.log('energy',event.target_id,after=self.world.equipment_states[event.target_id].energy,reason=event.reason,already_applied=True)
+        elif event.kind=='energy_drain':
+            self.energy(event.target_id,-min(event.amount,self.world.equipment_states[event.target_id].energy),event.reason)
         else: raise ValueError('A timed battle cannot settle expected energy; register a probability adapter')
 
     def particles(self,source,count,element,delay):

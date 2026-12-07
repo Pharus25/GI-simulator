@@ -181,8 +181,12 @@ class StateEvent(StrictModel):
 
 
 class EnergyEvent(StrictModel):
-    """Energy output; particle pickup and expected values do not mutate energy."""
-    kind: Literal['particles', 'direct_energy', 'expected_energy']
+    """Energy output; particle pickup and expected values do not mutate energy.
+
+    ``energy_drain`` removes ``amount`` energy from ``target_id`` (clamped at 0) in a timed battle, e.g. Shimenawa's
+    Reminiscence; like direct energy, the explicit action interface only describes it.
+    """
+    kind: Literal['particles', 'direct_energy', 'expected_energy', 'energy_drain']
     source_id: CharacterId
     target_id: CharacterId | None = None
     amount: float = Field(gt=0, allow_inf_nan=False)
