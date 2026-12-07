@@ -681,7 +681,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 苍白之火 `paleflame`（2026-12-07）
 - [x] 追忆之注连 `shimenawasreminiscence`（2026-12-07）
 - [x] 华馆梦醒形骸记 `huskofopulentdreams`（2026-12-07）
-- [ ] 来歆余响 `echoesofanoffering`
+- [x] 来歆余响 `echoesofanoffering`（2026-12-07）
 - [ ] 辰砂往生录 `vermillionhereafter`
 - [ ] 沙上楼阁史话 `desertpavilionchronicle`
 - [ ] 长夜之誓 `longnightsoath`
