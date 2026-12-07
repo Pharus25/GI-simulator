@@ -40,22 +40,12 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
   const maxSkill = top[0]?.damage || 1;
   const nameOf = (id: number | null) => (id === null ? '' : result.names[String(id)] ?? String(id));
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = Object.assign(document.createElement('a'), { href: url, download: 'battle-result.json' });
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="wrap report">
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
         <button type="button" className="btn btn-ghost" onClick={onBack} style={{ paddingLeft: 4 }}>
           <Icon name="left" size={16} />返回工作台
         </button>
-        <span style={{ flex: 1 }} />
-        <button type="button" className="btn" onClick={download}>下载结果 JSON</button>
       </div>
 
       <div className="report-head" style={{ '--namecard-strip': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-strip.webp)` } as CSSProperties}>
