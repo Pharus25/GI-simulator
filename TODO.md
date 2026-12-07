@@ -476,7 +476,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 波乱月白经津 `harangeppakufutsu`（神里绫人）（2026-12-07）
 - [x] 有乐御簾切 `urakumisugiri`（千织）（2026-12-07）
 - [ ] 黑蚀 `athameartis`（杜林）
-- [ ] 星锋剑 `exaiphanesblade`
+- [x] 星锋剑 `exaiphanesblade`（2026-12-07）
 - [ ] 白湖冬羽 `whitelakefrostfeather`
 
 **双手剑**

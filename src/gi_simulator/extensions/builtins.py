@@ -2061,3 +2061,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.aquila_favonia.models:AquilaFavoniaState',
         battle_adapter_loader='gi_simulator.equipment.weapons.aquila_favonia.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='exaiphanesblade', identity=11521,
+        metadata=WeaponMetadata("星锋剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.exaiphanes_blade.mechanics:ExaiphanesBlade',
+        passive_validator='gi_simulator.equipment.weapons.exaiphanes_blade.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.exaiphanes_blade.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.exaiphanes_blade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.exaiphanes_blade.models:ExaiphanesBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.exaiphanes_blade.battle:battle_adapter',
+    ))
