@@ -491,11 +491,11 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **长柄武器**
 
-- [ ] 和璞鸢 `primordialjadewingedspear`（魈）
-- [ ] 天空之脊 `skywardspine`
-- [ ] 贯虹之槊 `vortexvanquisher`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
-- [ ] 赤沙之杖 `staffofthescarletsands`（赛诺）
-- [ ] 灾悔 `disasterandremorse`
+- [x] 和璞鸢 `primordialjadewingedspear`（魈）（2026-12-07）
+- [x] 天空之脊 `skywardspine`（2026-12-07）
+- [x] 贯虹之槊 `vortexvanquisher`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）（2026-12-07）
+- [x] 赤沙之杖 `staffofthescarletsands`（赛诺）（2026-12-07）
+- [x] 灾悔 `disasterandremorse`（2026-12-07）
 
 **弓**
 
