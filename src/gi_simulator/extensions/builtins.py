@@ -2041,3 +2041,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.haran_geppaku_futsu.models:HaranState',
         battle_adapter_loader='gi_simulator.equipment.weapons.haran_geppaku_futsu.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='summitshaper', identity=11504,
+        metadata=WeaponMetadata("斫峰之刃", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.summit_shaper.mechanics:SummitShaper',
+        passive_validator='gi_simulator.equipment.weapons.summit_shaper.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.summit_shaper.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.summit_shaper.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
+    ))
