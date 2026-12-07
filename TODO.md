@@ -684,7 +684,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 来歆余响 `echoesofanoffering`（2026-12-07）
 - [x] 辰砂往生录 `vermillionhereafter`（2026-12-07）
 - [x] 沙上楼阁史话 `desertpavilionchronicle`（2026-12-07）
-- [ ] 长夜之誓 `longnightsoath`
+- [x] 长夜之誓 `longnightsoath`（2026-12-07）
 - [ ] 风起之日 `adaycarvedfromrisingwinds`
 - [ ] 炉火融炼之心 `heartofthefurnace`
 

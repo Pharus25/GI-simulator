@@ -1985,3 +1985,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.desertpavilionchronicle.models:DesertPavilionChronicleState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.desertpavilionchronicle.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='longnightsoath', identity=15039,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.longnightsoath.mechanics:LongNightsOath',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.longnightsoath.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.longnightsoath.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.longnightsoath.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.longnightsoath.models:LongNightsOathState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.longnightsoath.battle:battle_adapter',
+    ))
