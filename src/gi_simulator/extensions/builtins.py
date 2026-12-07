@@ -2021,3 +2021,13 @@ def install():
         summary_builder='gi_simulator.equipment.weapons.primordial_jade_cutter.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.primordial_jade_cutter.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='urakumisugiri', identity=11514,
+        metadata=WeaponMetadata("有乐御簾切", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.uraku_misugiri.mechanics:UrakuMisugiri',
+        passive_validator='gi_simulator.equipment.weapons.uraku_misugiri.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.uraku_misugiri.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.uraku_misugiri.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.uraku_misugiri.models:UrakuMisugiriState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.uraku_misugiri.battle:battle_adapter',
+    ))
