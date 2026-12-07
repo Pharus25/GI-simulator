@@ -181,7 +181,7 @@
         48.0,
         48.0
       ],
-      "effect_frame": 48.0,
+      "effect_frame": 0.0,
       "cooldown_frames": 720.0,
       "cooldown_start_frame": 47.0,
       "aura_units": 1.0,
@@ -191,7 +191,8 @@
       "provisional": false,
       "hit_snapshot_frames": {
         "0": 0.0
-      }
+      },
+      "periodic_snapshot_frame": 48.0
     },
     "resonance": {
       "duration_frames": 0.0,

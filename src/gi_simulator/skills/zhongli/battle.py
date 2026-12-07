@@ -21,9 +21,9 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 def configure_period(ctx, execution, effect, period):
     if effect.effect_id in STELE_EFFECTS:
-        # 点按的周期锚点是施放起点；长按的锚点是其生效帧（第 48 帧，即创造岩脊的帧）。
+        # 周期锚点是施放起点（长按的生效帧为第 0 帧，以便长按伤害在施放时锁面板，同 gcsim）；首跳在创造岩脊后 2 秒。
         hold = getattr(execution.action, 'key', '') == 'skill_hold'
-        period.first = RESONANCE_INTERVAL if hold else PRESS_STELE_FRAME + RESONANCE_INTERVAL
+        period.first = (HOLD_FRAME if hold else PRESS_STELE_FRAME) + RESONANCE_INTERVAL
         period.interval, period.count = RESONANCE_INTERVAL, RESONANCE_TICKS
 
 
