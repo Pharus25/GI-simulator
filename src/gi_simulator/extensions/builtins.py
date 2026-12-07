@@ -2051,3 +2051,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
         battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='aquilafavonia', identity=11501,
+        metadata=WeaponMetadata("风鹰剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.aquila_favonia.mechanics:AquilaFavonia',
+        passive_validator='gi_simulator.equipment.weapons.aquila_favonia.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.aquila_favonia.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.aquila_favonia.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.aquila_favonia.models:AquilaFavoniaState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.aquila_favonia.battle:battle_adapter',
+    ))

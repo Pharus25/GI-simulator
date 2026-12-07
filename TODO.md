@@ -470,7 +470,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **单手剑**
 
-- [ ] 风鹰剑 `aquilafavonia`
+- [x] 风鹰剑 `aquilafavonia`（2026-12-07）
 - [x] 斫峰之刃 `summitshaper`（2026-12-07）
 - [x] 磐岩结绿 `primordialjadecutter`（2026-12-07）
 - [x] 波乱月白经津 `harangeppakufutsu`（神里绫人）（2026-12-07）
