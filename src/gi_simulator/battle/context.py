@@ -40,6 +40,11 @@ class BattleContext:
             return None
         return ForegroundAction(pending.actor, getattr(pending.action, 'key', ''), pending.start,
                                 pending.start + pending.timing.duration_frames)
+    def attack_speed(self):
+        """Attack speed the owner's action starting now reads (gcsim ``Stat(AtkSpd)`` at action start): configured value
+        plus adapter bonuses, capped at 60%. The engine applies it to normal attacks; adapters whose charged attacks also
+        scale with attack speed (e.g. 流浪者、荒泷一斗) read it in ``adjust_timing``."""
+        return self.__battle.attack_speed(self.owner)
     @property
     def action_params(self):
         """Parameters (``key[name=value]``) of the action whose timing is being resolved (``adjust_timing``); a copy."""

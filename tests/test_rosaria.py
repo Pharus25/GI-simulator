@@ -11,6 +11,7 @@ from gi_simulator import (
     Rotation,
     Wait,
     apply_action_result,
+    artifacts_from_stats,
     calculate_action,
     load_character,
     simulate_battle,
@@ -170,3 +171,21 @@ def test_battle_c0_vs_c2_ticks_and_c1_speed():
     assert len(c2_ticks) == 6
     assert [t.frame for t in c0_ticks] == [176, 296, 416, 536]
     assert [t.frame for t in c2_ticks] == [176, 296, 416, 536, 656, 776]
+
+
+def test_battle_c1_attack_speed_only_during_normal_attack_state():
+    # 一命攻速（暴击后 4 秒）：gcsim 只在普通攻击状态中生效，战技后的首段普攻不加速，第二段起加速。
+    def normal_starts(cons):
+        build = artifacts_from_stats(main_stats=dict(sands='attack_percent', goblet='physical_damage_bonus',
+                                                     circlet='crit_rate'), substats={'crit_rate': 100})
+        party = [PartyMember(character=load_character('rosaria'), constellation=cons, artifacts=build)]
+        steps = [ActionCommand(action='normal'), ActionCommand(action='skill')] + \
+            [ActionCommand(action='normal')] * 3 + [Wait(frames=60)]
+        out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], log_mode='full'))
+        assert out.completed, out.error
+        skill = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill')
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.frame > skill
+                and e.details['action'].startswith('normal_attack_')]
+    c1, c0 = normal_starts(1), normal_starts(0)
+    assert c1[1] - c1[0] == c0[1] - c0[0]
+    assert c1[2] - c1[1] < c0[2] - c0[1]

@@ -1,5 +1,6 @@
 """图莱杜拉的回忆：普攻速度、战技后每秒叠层、退场与到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.watchers import normal_attack_ongoing
 from ...explanation import explain
 from ..builds import resolve_weapon_properties
 from .definition import ICD_KEY, MAX_STACKS, SOURCE, TICK_INTERVAL_SECONDS, WINDOW_KEY
@@ -9,6 +10,9 @@ TICK_FRAMES = TICK_INTERVAL_SECONDS * 60
 
 
 def attack_speed(ctx):
+    """gcsim 只在普通攻击状态中生效：在装备者上一段普攻动画内开始的下一段普攻（首段不加速）。"""
+    if not normal_attack_ongoing(ctx) or ctx.foreground.actor != ctx.owner:
+        return 0.0
     _, _, _, (atk_speed, _, _, _) = resolve_weapon_properties(ctx.member.weapon)
     return atk_speed / 100.0
 

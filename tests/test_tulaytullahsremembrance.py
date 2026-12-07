@@ -113,3 +113,21 @@ def test_battle_attack_speed_timer_and_expiry():
     assert len(normals) >= 1
     # 首段普攻命中前已因 120 帧等待吃到至少 2 层
     assert any(b['name'].startswith('图莱杜拉的回忆·堙没的蓝宝石泪滴×') for b in normals[0].details.get('buff_usages', []))
+
+
+def test_battle_attack_speed_only_during_normal_attack_state():
+    # gcsim 只在普通攻击状态中计入攻速：战技后的首段普攻不加速，在首段动画内开始的第二段起加速；
+    # 流浪者的重击同样按动作开始时的攻速缩放，接在普攻之后的重击也加速（与 gcsim 流浪者队帧对照一致）。
+    def starts(weapon):
+        party = [PartyMember(character=load_character('wanderer'), weapon=load_weapon(weapon)),
+                 PartyMember(character=load_character('zhongli'))]
+        steps = [ActionCommand(action=a) for a in ('skill', 'normal', 'normal', 'normal', 'charged_attack', 'normal')]
+        out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps + [Wait(frames=60)])],
+                                            log_mode='full'))
+        assert out.completed, out.error
+        return [e.frame for e in out.logs if e.kind == 'action_start' and not e.details['background']]
+    tula, plain = starts('tulaytullahsremembrance'), starts('kagurasverity')
+    gaps = [b - a for a, b in zip(tula, tula[1:])]
+    plain_gaps = [b - a for a, b in zip(plain, plain[1:])]
+    assert gaps[0] == plain_gaps[0] and gaps[1] == plain_gaps[1]  # 战技 → 一段、一段 → 二段
+    assert gaps[2] < plain_gaps[2] and gaps[4] < plain_gaps[4]  # 二段 → 三段、重击 → 一段

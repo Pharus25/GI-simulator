@@ -155,11 +155,12 @@ MECHANISMS = (
     {'id': 'character:aratakiitto.burst', 'name': BURST_NAME, 'phase': 'action / buffs / battle adapter',
      'condition': '施放元素爆发（70 能量、18 秒冷却；支持 burst[prestack=1] 模拟 N1 接爆发预叠层）',
      'effect': '进入怒目鬼王状态（上游 11 秒，按帧战斗 795 帧，退场解除）：普攻、重击、下落攻击转为无法被附魔覆盖的岩元素伤害，'
-               '普通攻击攻速提高 10%，按施放瞬间防御力锁定攻击力加成（10 级 103.68% / 13 级 122.4%），普攻第一、三段命中各提供 1 层乱神之怪力；自身全抗性降低 20% 不模拟',
+               '普通攻击攻速提高 10%（gcsim 只在普通攻击状态中生效：爆发、战技后的首段普攻不加速，接在普攻之后的第一刀逆袈裟加速），按施放瞬间防御力锁定攻击力加成（10 级 103.68% / 13 级 122.4%），普攻第一、三段命中各提供 1 层乱神之怪力；自身全抗性降低 20% 不模拟',
      'implementation': 'gi_simulator.skills.aratakiitto.mechanics:build_effects'},
     {'id': 'character:aratakiitto.a1', 'name': A1_NAME, 'phase': 'action / battle adapter',
      'condition': '突破一，连续施展荒泷逆袈裟',
-     'effect': '每次逆袈裟连斩使接下来的斩击攻速提高 10%，至多 30%，连续施展结束时清除；抗打断提升不模拟',
+     'effect': '每次逆袈裟连斩使接下来的斩击攻速提高 10%，至多 30%，连续施展结束时清除（gcsim 只在重击状态中生效，'
+               '逆袈裟之后的第一段普攻也加速）；抗打断提升不模拟',
      'implementation': 'gi_simulator.skills.aratakiitto.battle:battle_adapter'},
     {'id': 'character:aratakiitto.a4', 'name': A4_NAME, 'phase': 'before_hit',
      'condition': '突破四，荒泷逆袈裟（连斩与终结一击，不含左一文字斩）命中时',

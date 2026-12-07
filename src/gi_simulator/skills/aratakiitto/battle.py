@@ -7,6 +7,7 @@
 """
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import category
+from gi_simulator.battle.watchers import normal_attack_ongoing
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import EnergyEvent
@@ -173,11 +174,24 @@ def battle_adapter() -> BattleAdapter:
     def keep_combo(state, key):
         return key in ('skill', 'skill_hold', 'dash') and last_fg_kind in ('normal', 'skill')
 
-    def attack_speed(ctx):
+    def attack_speed(ctx, a1_stacks=None):
+        """一斗自身的攻速来源。gcsim 在动作开始时按上一动作的状态读取攻速：
+
+        - 爆发攻速只在普通攻击状态中有值：爆发、战技后的首段普攻不加速，在上一段普攻动画内开始的普攻加速，
+          接在普攻之后的第一刀逆袈裟也加速（gcsim 的重击同样按攻速缩放）。
+        - 突破一只在重击状态中有值：逆袈裟之间按层数加速，逆袈裟之后的第一段普攻也加速（gcsim 在新动作读取攻速之后
+          才清空层数）。``a1_stacks`` 缺省为当前层数；重击按本刀更新后的层数读取（gcsim 先 ``a1Update`` 再读攻速）。
+        """
         state = ctx.state
-        if state is not None and state.burst_active:
-            return BURST_ATTACK_SPEED
-        return 0.0
+        if state is None:
+            return 0.0
+        stacks = state.a1_stacks if a1_stacks is None else a1_stacks
+        speed = 0.0
+        if stacks > 0 and ctx.member.character.ascension >= 1 and _prev_anim_state(ctx)[0] == 'charged':
+            speed += stacks * A1_STEP_SPEED
+        if state.burst_active and normal_attack_ongoing(ctx) and ctx.foreground.actor == ctx.owner:
+            speed += BURST_ATTACK_SPEED
+        return speed
 
     def adjust_timing(ctx, key, previous, timing, origins):
         nonlocal last_fg_kind, next_c6_proc, current_ca_c6_preserve, pending_prestack, pending_ushihit
@@ -232,8 +246,8 @@ def battle_adapter() -> BattleAdapter:
             else:
                 next_c6_proc = False
 
-            # 突破一在 gcsim asc.go 中于 ChargeAttackState 生效；按本刀更新后的 a1_after 缩短衔接帧。
-            ca_speed = (a1_after * A1_STEP_SPEED) if (prev_state == 'charged' and a1_after > 0) else 0.0
+            # 动作开始时的攻速（含队友与装备来源），其中一斗自身的突破一按本刀更新后的 a1_after 计入。
+            ca_speed = ctx.attack_speed() - attack_speed(ctx) + attack_speed(ctx, a1_after)
             if origins.get('hit_frames') == 'builtin':
                 timing.hit_frames = [float(CHARGE_HITMARKS[cur_slash] - windup)]
             if origins.get('duration_frames') == 'builtin':

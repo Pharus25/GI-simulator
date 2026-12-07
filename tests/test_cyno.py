@@ -389,3 +389,18 @@ def test_battle_simulation_endseer_and_swap():
     # 确认释放了 5 段启途誓使普攻和至少 1 次冥祭
     assert battle.damage_by_skill.get('圣仪·煟煌随狼行 · 五段伤害', 0) > 0
     assert battle.damage_by_skill.get('秘仪·律渊渡魂 · 冥祭伤害', 0) > 0
+
+
+def test_battle_c1_attack_speed_only_during_normal_attack_state():
+    # 一命攻速（爆发后 10 秒）：gcsim 只在普通攻击状态中生效，爆发后的首段普攻不加速，第二段起加速。
+    def normal_starts(cons):
+        out = simulate_battle(BattleRequest(
+            party=[_cyno_member(constellation=cons)], equipment_states={'cyno': {'energy': 80}}, log_mode='full',
+            rotations=[Rotation(steps=[ActionCommand(action='burst')] + [ActionCommand(action='normal')] * 3
+                                + [Wait(frames=60)])]))
+        assert out.completed, out.error
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('pactsworn_')]
+    c1, c0 = normal_starts(1), normal_starts(0)
+    assert len(c1) == 3
+    assert c1[1] - c1[0] == c0[1] - c0[0]
+    assert c1[2] - c1[1] < c0[2] - c0[1]

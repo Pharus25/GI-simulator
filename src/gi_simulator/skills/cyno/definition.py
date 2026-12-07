@@ -171,7 +171,8 @@ MECHANISMS = (
      'condition': '突破四', 'effect': '启途誓使普攻附加元素精通 150% 的基础伤害；渡荒之雷附加元素精通 250% 的基础伤害',
      'implementation': 'gi_simulator.skills.cyno.mechanics:apply_hit_modifiers'},
     {'id': 'character:cyno.c1', 'name': C1_NAME, 'phase': 'action / battle',
-     'condition': '一命（需突破一），施放元素爆发或触发「裁定」', 'effect': '普通攻击攻速 +20%，持续 10 秒',
+     'condition': '一命（需突破一），施放元素爆发或触发「裁定」', 'effect': '普通攻击攻速 +20%，持续 10 秒；只作用于在上一段普通攻击动画内开始的下一段普通攻击'
+               '（gcsim 的普通攻击状态，首段不加速）',
      'implementation': 'gi_simulator.skills.cyno.battle:attack_speed'},
     {'id': 'character:cyno.c2', 'name': C2_NAME, 'phase': 'after_hit / buffs',
      'condition': '二命，普通攻击命中敌人（0.1 秒一次）', 'effect': '雷元素伤害加成 +10%，持续 4 秒，至多 5 层',

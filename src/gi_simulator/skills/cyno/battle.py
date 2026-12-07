@@ -1,5 +1,6 @@
 """赛诺的时间相关特例：形态动作与段数切换、末途真眼时序与冲刺延长、技能与冥祭双冷却、产球、一命攻速与退场解除。"""
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.watchers import normal_attack_ongoing
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.events import StateEvent
@@ -103,7 +104,9 @@ def adjust_timing(ctx, key, previous, timing, origins):
 
 
 def attack_speed(ctx):
-    if ctx.state is not None and ctx.state.c1_active:
+    """一命攻速：gcsim 只在普通攻击状态中生效，即在上一段普攻动画内开始的下一段普攻（首段不加速）。"""
+    if (ctx.state is not None and ctx.state.c1_active and normal_attack_ongoing(ctx)
+            and ctx.foreground.actor == ctx.owner):
         return C1_ATK_SPD / 100
     return 0
 

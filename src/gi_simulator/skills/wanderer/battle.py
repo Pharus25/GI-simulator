@@ -167,8 +167,9 @@ def battle_adapter() -> BattleAdapter:
         # gcsim 前摇偏移（attackWindupNormal / attackWindupE / chargeWindupNormal / chargeWindupE）。
         # previous 是上一动作的类别（battle.timing.category）：普攻 'normal'、重击 'charged'、爆发 'burst'，
         # 冲刺 / 跳跃保留键名（状态内为 windfavored_dash / windfavored_jump）。
-        if key == 'windfavored_charged' and (speed := attack_speed(ctx)):
-            # gcsim 对刀风界的后摇同样按攻速缩放（AtkSpdAdjust）；引擎只缩放普攻类别，这里按同一公式补上一命攻速。
+        if key in ('charged_attack', 'windfavored_charged') and (speed := ctx.attack_speed()):
+            # gcsim 的重击后摇同样按动作开始时的攻速缩放（AtkSpdAdjust）；引擎只缩放普攻类别，这里按同一公式补上。
+            # 攻速含一命与装备来源；只在普通攻击状态中有值的来源（如图莱杜拉的回忆）在接普攻的重击上也生效（同 gcsim）。
             factor = min(speed, .1 + (speed - .1) / 2)
             if origins.get('duration_frames') == 'builtin':
                 timing.duration_frames -= int(timing.duration_frames * factor)

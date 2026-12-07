@@ -7,7 +7,8 @@ MAX_STACKS = 10
 WINDOW_DURATION = 14
 TICK_INTERVAL_SECONDS = 1
 HIT_STACKS = 2
-HIT_ICD_SECONDS = 0.3
+# gcsim 的 0.3 秒限频状态在到期帧仍有效（FindCheckExpiry：expiry < F 才失效），第 19 帧起才能再次叠层。
+HIT_ICD_FRAMES = 19
 WINDOW_KEY = f'{KEY}.window'
 ICD_KEY = f'{KEY}.icd'
 
@@ -26,8 +27,8 @@ MECHANISMS = (
         'id': f'{SOURCE}.attack_speed',
         'name': f'{PASSIVE_NAME}·普通攻击速度',
         'phase': 'battle',
-        'condition': '常驻',
-        'effect': '普通攻击速度按精炼提升 10%～20%',
+        'condition': '按帧战斗中装备者在上一段普通攻击动画内开始下一段普通攻击或重击（gcsim 的普通攻击状态，首段不加速）',
+        'effect': '普通攻击速度按精炼提升 10%～20%（流浪者等重击按攻速缩放的角色，接在普攻之后的重击同样加速）',
         'implementation': f'{_BATTLE}:attack_speed',
     },
     {

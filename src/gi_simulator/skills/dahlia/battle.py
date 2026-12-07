@@ -2,6 +2,7 @@
 import math
 
 from gi_simulator.battle.hooks import BattleAdapter
+from gi_simulator.battle.watchers import normal_attack_ongoing
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.enums import Reaction
@@ -98,9 +99,14 @@ def battle_adapter():
         ctx.particles(SKILL_PARTICLES, 'hydro')
 
     def party_attack_speed(ctx, actor):
-        """突破四与六命：西风之眷期间当前场上角色的普通攻击攻击速度提升。"""
+        """突破四与六命：西风之眷期间当前场上角色的普通攻击攻击速度提升。
+
+        gcsim 只在普通攻击状态中生效：在该角色上一段普攻动画内开始的下一段普攻（首段不加速）。
+        """
         state = ctx.state
         if state is None or not state.favor or actor != ctx.active_id:
+            return 0
+        if not normal_attack_ongoing(ctx) or ctx.foreground.actor != actor:
             return 0
         speed = 0.0
         if ctx.member.character.ascension >= 4:

@@ -7,7 +7,7 @@ from ...explanation import collected, explain
 from ..builds import resolve_weapon_properties
 from ..windows import update_holder_state
 from .definition import (
-    HIT_ICD_SECONDS,
+    HIT_ICD_FRAMES,
     HIT_STACKS,
     ICD_KEY,
     KEY,
@@ -62,7 +62,7 @@ def gain_on_normal_hit(context, request, skill, result, hit_context):
     explain(SOURCE, 'hit', owner_id=identity, stacks=new_stacks)
     return EquipmentEffects(
         state_changes=[StateChange(identity, SOURCE, new_state)],
-        state_events=[StateEvent(source_id=identity, key=ICD_KEY, operation='refresh', duration=HIT_ICD_SECONDS)],
+        state_events=[StateEvent(source_id=identity, key=ICD_KEY, operation='refresh', duration=HIT_ICD_FRAMES / 60)],
     )
 
 

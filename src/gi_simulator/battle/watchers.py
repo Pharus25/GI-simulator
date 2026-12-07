@@ -20,7 +20,7 @@ def normal_attack_ongoing(ctx) -> bool:
     """The active member is still inside the animation of a user-issued normal attack."""
     current = ctx.foreground
     return (current is not None and current.actor == ctx.active_id and category(current.key) == 'normal'
-            and ctx.frame < current.end)
+            and ctx.frame <= current.end)
 
 
 def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, interval=TICK_FRAMES, delay_key=None):

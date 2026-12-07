@@ -516,3 +516,29 @@ def test_battle_plunge_collision_and_early_swap_c4():
     assert len(burst_exp) == 1 and burst_exp[0].details.get('reason') == 'switch'
     c4_refresh = [l for l in res.logs if l.kind == 'buff' and l.details.get('effect') == 'aratakiitto.c4' and l.details.get('operation') == 'refresh']
     assert len(c4_refresh) == 2
+
+
+def test_battle_burst_attack_speed_only_during_normal_attack_state():
+    # 爆发攻速：gcsim 只在普通攻击状态中生效。爆发后的首段普攻不加速（一段 → 二段 33 帧），
+    # 在上一段动画内（含动画最后一帧）开始的下一段加速（二段 → 三段 36 → 33 帧），与 gcsim 三岩队对照一致。
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('aratakiitto'))], equipment_states={'aratakiitto': {'energy': 70}},
+        log_mode='full', rotations=[Rotation(steps=[ActionCommand(action='burst')] + [ActionCommand(action='normal')] * 3
+                                             + [Wait(frames=60)])]))
+    assert out.completed, out.error
+    starts = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack_')]
+    assert [b - a for a, b in zip(starts, starts[1:])] == [33, 33]
+
+
+def test_battle_attack_speed_reads_previous_action_state():
+    # gcsim 在动作开始时按上一动作的状态读取攻速（与 gcsim 三岩队动作帧逐帧一致）：
+    # 爆发攻速只在普通攻击状态中有值：战技后的一段不加速（一段 → 二段 33 帧），在上一段动画内（含动画最后一帧）
+    # 开始的二段、三段加速（二段 → 三段 36 → 33），接在三段之后的第一刀逆袈裟也加速（47 → 43）；
+    # 突破一只在重击状态中有值：逆袈裟之间按层数加速，终结一击之后的一段按 3 层加速（33 → 27）。
+    steps = ['burst', 'skill', 'normal', 'normal', 'normal'] + ['charged_attack'] * 4 + ['normal', 'normal']
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('aratakiitto'))], equipment_states={'aratakiitto': {'energy': 70}},
+        log_mode='full', rotations=[Rotation(steps=[ActionCommand(action=a) for a in steps] + [Wait(frames=60)])]))
+    assert out.completed, out.error
+    starts = [e.frame for e in out.logs if e.kind == 'action_start' and not e.details['background']]
+    assert [b - a for a, b in zip(starts, starts[1:])] == [91, 42, 33, 33, 19, 43, 25, 26, 68, 27]

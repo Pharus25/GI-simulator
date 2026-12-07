@@ -104,7 +104,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:dahlia.a4', 'name': A4_NAME, 'phase': 'battle',
-        'condition': '突破四，西风之眷持续期间的当前场上角色进行普通攻击',
+        'condition': '突破四，西风之眷持续期间的当前场上角色在上一段普通攻击动画内开始下一段普通攻击'
+                     '（gcsim 的普通攻击状态，首段不加速）',
         'effect': '攻击速度提升：塔利雅每一千点生命值上限提升百分之零点五，至多百分之二十（只缩短普通攻击的衔接帧）',
         'implementation': 'gi_simulator.skills.dahlia.battle:battle_adapter',
     },
@@ -128,7 +129,8 @@ MECHANISMS = (
     },
     {
         'id': 'character:dahlia.c6', 'name': C6_NAME, 'phase': 'battle',
-        'condition': '六命，西风之眷持续期间的当前场上角色进行普通攻击',
+        'condition': '六命，西风之眷持续期间的当前场上角色在上一段普通攻击动画内开始下一段普通攻击'
+                     '（gcsim 的普通攻击状态，首段不加速）',
         'effect': '攻击速度额外提升百分之十；倒下复苏不模拟（战斗不计算角色倒下）',
         'implementation': 'gi_simulator.skills.dahlia.battle:battle_adapter',
     },

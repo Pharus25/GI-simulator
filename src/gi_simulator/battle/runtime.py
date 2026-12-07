@@ -161,6 +161,9 @@ class Battle:
         self.elements.advance(target)
         self.frame=target; self.path=previous
 
+    def attack_speed(self,actor):
+        # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim; read when an action starts.
+        return min(.6,self.config.attack_speed.get(actor,0)+self.bindings.attack_speed(actor))
     def ready(self,owner,key): return self.frame>=self.gates.get((owner,key),-1)
     def gate(self,owner,key,frames): self.gates[owner,key]=self.frame+math.ceil(frames)
 
@@ -236,8 +239,7 @@ class Battle:
         if not background: self.last_command=command_key
         # Attack speed changes recovery/cancel frames (floored at gcsim's CanQueueAfter), not hitmarks.
         if category(key)=='normal':
-            # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim.
-            speed=min(.6,self.config.attack_speed.get(actor,0)+(0 if background else self.bindings.attack_speed(actor)))
+            speed=min(.6,self.config.attack_speed.get(actor,0)) if background else self.attack_speed(actor)
             attack_speed_adjust(timing,origins,speed)
         previous=self.last_kind.get(actor,'')
         # 适配器在 adjust_timing 中经 ctx.action_params / ctx.next_category 读取本动作的参数与下一动作类别。

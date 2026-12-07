@@ -53,7 +53,8 @@ MECHANISMS = (
         'id': 'weapon:songofbrokenpines.attack_speed',
         'name': f'{SONG_NAME}·攻速',
         'phase': 'battle',
-        'condition': '按帧战斗中，揭旗之歌持续期间任意队员进行普通攻击',
+        'condition': '按帧战斗中，揭旗之歌持续期间当前场上角色在上一段普通攻击动画内开始下一段普通攻击'
+                     '（gcsim 的普通攻击状态，首段不加速）',
         'effect': '缩短普通攻击的衔接帧',
         'implementation': 'gi_simulator.equipment.weapons.song_of_broken_pines.battle:party_attack_speed',
     },

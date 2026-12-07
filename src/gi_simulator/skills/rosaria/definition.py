@@ -136,7 +136,8 @@ MECHANISMS = (
         'name': '罪之导引（一命）',
         'phase': 'after_hit / battle_adapter',
         'condition': '解锁一命且罗莎莉亚在前台攻击造成暴击',
-        'effect': '自身普通攻击伤害提高 10%（实时读取）、普通攻击速度提高 10%，持续 4 秒',
+        'effect': '自身普通攻击伤害提高 10%（实时读取）、普通攻击速度提高 10%，持续 4 秒；'
+                  '攻速只作用于在上一段普通攻击动画内开始的下一段普通攻击（gcsim 的普通攻击状态，首段不加速）',
         'snapshot': 'live',
         'implementation': 'gi_simulator.skills.rosaria.mechanics:after_hit',
     },

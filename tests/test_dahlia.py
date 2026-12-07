@@ -225,9 +225,12 @@ def test_a1_frozen_grants_two_stacks_once_per_eight_seconds():
     assert final(out)['benison'] == final(out)['benison_generated'] == 2
 
 
-def first_gap(out, actor):
+def normal_gaps(out, actor):
     starts = [e.frame for e in logs(out, 'action_start', actor) if e.details.get('action', '').startswith('normal')]
-    return starts[1] - starts[0]
+    return [b - a for a, b in zip(starts, starts[1:])]
+
+
+NORMAL_2_TO_3 = 24  # 行秋二段 → 三段的内置衔接帧
 
 
 def expected_gap(frames, speed):
@@ -237,13 +240,15 @@ def expected_gap(frames, speed):
 
 @pytest.mark.parametrize('cons', [0, 6])
 def test_a4_and_c6_attack_speed_for_active_member_during_favor(cons):
-    steps = [act('burst'), Swap(actor='xingqiu'), act('normal'), act('normal')]
+    steps = [act('burst'), Swap(actor='xingqiu'), act('normal'), act('normal'), act('normal')]
     out = battle(steps, cons=cons)
     hp = (logs(out, 'shield')[0].details['absorption'] - param('combat3', 'param2', 13 if cons >= 3 else 10)) / \
         param('combat3', 'param3', 13 if cons >= 3 else 10)
     speed = min(hp / 1000 * .5, 20) / 100 + (.1 if cons >= 6 else 0)
     assert speed > 0
-    assert first_gap(out, XQ) == expected_gap(18, speed)
+    # gcsim 只在普通攻击状态中计入攻速：切人后的首段普攻不加速，在首段动画内开始的第二段起加速。
+    assert normal_gaps(out, XQ) == [18, expected_gap(NORMAL_2_TO_3, speed)]
     # 西风之眷结束后不再提升。
-    out = battle([act('burst'), Wait(frames=1000), Swap(actor='xingqiu'), act('normal'), act('normal')], cons=cons)
-    assert first_gap(out, XQ) == 18
+    out = battle([act('burst'), Wait(frames=1000), Swap(actor='xingqiu'), act('normal'), act('normal'), act('normal')],
+                 cons=cons)
+    assert normal_gaps(out, XQ) == [18, NORMAL_2_TO_3]

@@ -95,3 +95,20 @@ def test_battle_attack_speed_and_expiry():
     songs = [e.frame for e in out.logs if e.kind == 'state' and e.details['key'] == 'songofbrokenpines.song']
     expiries = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'songofbrokenpines.song']
     assert len(songs) == 1 and expiries == [songs[0] + 720]
+
+
+def test_battle_attack_speed_only_during_normal_attack_state():
+    # 揭旗之歌期间，gcsim 只在普通攻击状态中计入攻速：冲刺后的首段普攻不加速，在首段动画内开始的第二段起加速。
+    def normal_starts(weapon):
+        party = [PartyMember(character=load_character('eula'), weapon=load_weapon(weapon)),
+                 PartyMember(character=load_character('bennett'))]
+        steps = [ActionCommand(action='normal')] * 6 + [ActionCommand(action='dash')] + \
+            [ActionCommand(action='normal')] * 3 + [Wait(frames=60)]
+        out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], log_mode='full'))
+        assert out.completed, out.error
+        dash = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'dash')
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.frame > dash
+                and e.details['action'].startswith('normal_attack_')]
+    pines, plain = normal_starts('songofbrokenpines'), normal_starts('wolfsgravestone')
+    assert pines[1] - pines[0] == plain[1] - plain[0]
+    assert pines[2] - pines[1] < plain[2] - plain[1]

@@ -154,8 +154,12 @@ def test_attack_speed_needs_three_stacks_and_ongoing_normal():
             return self._state
     assert attack_speed(Ctx(3)) == pytest.approx(.08)
     assert attack_speed(Ctx(2)) == 0
+    # gcsim 的动画在 TimePassed > AnimationLength 时才结束：动画结束帧当帧仍处于普通攻击状态，下一帧起为空闲。
+    last = Ctx(3)
+    last.frame = 30
+    assert attack_speed(last) == pytest.approx(.08)
     idle = Ctx(3)
-    idle.frame = 30
+    idle.frame = 31
     assert attack_speed(idle) == 0
 
 
