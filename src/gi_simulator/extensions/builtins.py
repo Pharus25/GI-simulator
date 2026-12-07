@@ -2071,3 +2071,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.exaiphanes_blade.models:ExaiphanesBladeState',
         battle_adapter_loader='gi_simulator.equipment.weapons.exaiphanes_blade.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='athameartis', identity=11518,
+        metadata=WeaponMetadata("黑蚀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.athame_artis.mechanics:AthameArtis',
+        passive_validator='gi_simulator.equipment.weapons.athame_artis.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.athame_artis.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.athame_artis.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.athame_artis.models:AthameArtisState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.athame_artis.battle:battle_adapter',
+    ))
