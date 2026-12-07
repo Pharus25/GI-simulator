@@ -2160,3 +2160,52 @@ def install():
         state_model='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.models:GestOfTheMightyWolfState',
         battle_adapter_loader='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='vortexvanquisher', identity=13504,
+        metadata=WeaponMetadata("贯虹之槊", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.vortex_vanquisher.mechanics:VortexVanquisher',
+        passive_validator='gi_simulator.equipment.weapons.vortex_vanquisher.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.vortex_vanquisher.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.vortex_vanquisher.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='primordialjadewingedspear', identity=13505,
+        metadata=WeaponMetadata("和璞鸢", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.primordial_jade_winged_spear.mechanics:PrimordialJadeWingedSpear',
+        passive_validator='gi_simulator.equipment.weapons.primordial_jade_winged_spear.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.primordial_jade_winged_spear.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.primordial_jade_winged_spear.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.primordial_jade_winged_spear.models:PrimordialJadeWingedSpearState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.primordial_jade_winged_spear.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skywardspine', identity=13502,
+        metadata=WeaponMetadata("天空之脊", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 5),
+        effect_loader='gi_simulator.equipment.weapons.skyward_spine.mechanics:SkywardSpine',
+        passive_validator='gi_simulator.equipment.weapons.skyward_spine.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyward_spine.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyward_spine.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyward_spine.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='staffofthescarletsands', identity=13511,
+        metadata=WeaponMetadata("赤沙之杖", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.mechanics:StaffOfTheScarletSands',
+        passive_validator='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.models:StaffOfTheScarletSandsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.staff_of_the_scarlet_sands.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='disasterandremorse', identity=13517,
+        metadata=WeaponMetadata("灾悔", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.disaster_and_remorse.mechanics:DisasterAndRemorse',
+        passive_validator='gi_simulator.equipment.weapons.disaster_and_remorse.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.disaster_and_remorse.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.disaster_and_remorse.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.disaster_and_remorse.models:DisasterAndRemorseState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.disaster_and_remorse.battle:battle_adapter',
+    ))
