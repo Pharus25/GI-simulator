@@ -2248,3 +2248,41 @@ def install():
         state_model='gi_simulator.equipment.weapons.hunters_path.models:HuntersPathState',
         battle_adapter_loader='gi_simulator.equipment.weapons.hunters_path.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thefirstgreatmagic', identity=15512,
+        metadata=WeaponMetadata("最初的大魔术", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.the_first_great_magic.mechanics:TheFirstGreatMagic',
+        passive_validator='gi_simulator.equipment.weapons.the_first_great_magic.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_first_great_magic.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_first_great_magic.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='silvershowerheartstrings', identity=15513,
+        metadata=WeaponMetadata("白雨心弦", 'WEAPON_BOW', 'FIGHT_PROP_HP_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.silvershower_heartstrings.mechanics:SilvershowerHeartstrings',
+        passive_validator='gi_simulator.equipment.weapons.silvershower_heartstrings.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.silvershower_heartstrings.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.silvershower_heartstrings.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.silvershower_heartstrings.models:SilvershowerHeartstringsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.silvershower_heartstrings.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thedaybreakchronicles', identity=15515,
+        metadata=WeaponMetadata("黎明破晓之史", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.the_daybreak_chronicles.mechanics:TheDaybreakChronicles',
+        passive_validator='gi_simulator.equipment.weapons.the_daybreak_chronicles.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_daybreak_chronicles.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_daybreak_chronicles.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_daybreak_chronicles.models:TheDaybreakChroniclesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_daybreak_chronicles.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='goldenfrostboundoath', identity=15516,
+        metadata=WeaponMetadata("霜结的誓金枝", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.golden_frostbound_oath.mechanics:GoldenFrostboundOath',
+        passive_validator='gi_simulator.equipment.weapons.golden_frostbound_oath.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.golden_frostbound_oath.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.golden_frostbound_oath.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.golden_frostbound_oath.models:GoldenFrostboundOathState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.golden_frostbound_oath.battle:battle_adapter',
+    ))
