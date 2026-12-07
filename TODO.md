@@ -481,13 +481,13 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **双手剑**
 
-- [ ] 天空之傲 `skywardpride`
-- [ ] 狼的末路 `wolfsgravestone`
-- [ ] 无工之剑 `theunforged`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
-- [ ] 松籁响起之时 `songofbrokenpines`（优菈）
-- [ ] 赤角石溃杵 `redhornstonethresher`（荒泷一斗）
-- [ ] 苇海信标 `beaconofthereedsea`（迪希雅）
-- [ ] 狼的武功歌 `gestofthemightywolf`
+- [x] 天空之傲 `skywardpride`（2026-12-07）
+- [x] 狼的末路 `wolfsgravestone`（2026-12-07）
+- [x] 无工之剑 `theunforged`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）（2026-12-07）
+- [x] 松籁响起之时 `songofbrokenpines`（优菈）（2026-12-07）
+- [x] 赤角石溃杵 `redhornstonethresher`（荒泷一斗）（2026-12-07）
+- [x] 苇海信标 `beaconofthereedsea`（迪希雅）（2026-12-07）
+- [x] 狼的武功歌 `gestofthemightywolf`（2026-12-07）
 
 **长柄武器**
 
