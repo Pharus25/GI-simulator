@@ -2081,3 +2081,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.athame_artis.models:AthameArtisState',
         battle_adapter_loader='gi_simulator.equipment.weapons.athame_artis.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='whitelakefrostfeather', identity=11520,
+        metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
+        passive_validator='gi_simulator.equipment.weapons.whitelake_frostfeather.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.whitelake_frostfeather.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.whitelake_frostfeather.models:WhitelakeFrostfeatherState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.battle:battle_adapter',
+    ))
