@@ -202,8 +202,8 @@ def main():
         theirs = stats['character_dps'][i]['mean'] * duration
         print(f'{name:>24} ours {mine:12.0f}  gcsim {theirs:12.0f}  diff {100 * (mine / theirs - 1) if theirs else 0:+6.2f}%')
         if '--detail' in sys.argv:
-            src = stats['source_dps'][i]['sources']
-            cnt = stats['source_damage_instances'][i]['sources']
+            src = stats['source_dps'][i].get('sources', {})
+            cnt = stats['source_damage_instances'][i].get('sources', {})
             for ability in sorted(src, key=lambda a: -src[a]['mean']):
                 print(f'{"":>28} gcsim {ability:40} {src[ability]["mean"] * duration:10.0f}  x{cnt.get(ability, {}).get("mean", 0):.2f}')
             for (source, skill), (amount, count) in sorted(by_skill.items(), key=lambda kv: -kv[1][0]):
