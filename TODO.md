@@ -685,7 +685,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 辰砂往生录 `vermillionhereafter`（2026-12-07）
 - [x] 沙上楼阁史话 `desertpavilionchronicle`（2026-12-07）
 - [x] 长夜之誓 `longnightsoath`（2026-12-07）
-- [ ] 风起之日 `adaycarvedfromrisingwinds`
+- [x] 风起之日 `adaycarvedfromrisingwinds`（2026-12-07）
 - [ ] 炉火融炼之心 `heartofthefurnace`
 
 ## P17：低星武器与圣遗物（低优先级）
