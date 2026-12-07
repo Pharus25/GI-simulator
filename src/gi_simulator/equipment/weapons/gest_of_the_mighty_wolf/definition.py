@@ -29,7 +29,7 @@ MECHANISMS = (
         'id': 'weapon:gestofthemightywolf.attack_speed',
         'name': f'{PASSIVE_NAME}·攻击速度',
         'phase': 'battle',
-        'condition': '按帧战斗中装备者进行普通攻击',
+        'condition': '按帧战斗中装备者在上一段普通攻击动画内开始下一段普通攻击（gcsim 的普通攻击状态，首段不加速）',
         'effect': f'普通攻击速度提升 {ATTACK_SPEED_PERCENT}%',
         'implementation': 'gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.battle:attack_speed',
     },

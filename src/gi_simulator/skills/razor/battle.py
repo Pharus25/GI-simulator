@@ -42,12 +42,8 @@ def initialize(ctx, supplied):
 
 
 def adjust_timing(ctx, key, previous, timing, origins):
-    if key in NORMALS and timing.hit_frames:
-        # gcsim attack.go: CanQueueAfter = attackHitmarks[step]，攻速缩短后摇不会早于命中帧取消。
-        hitmark = timing.hit_frames[-1]
-        for target, value in list(timing.transition_frames.items()):
-            if origins.get(f'transition_frames.{target}') in (None, 'builtin') and value < hitmark:
-                timing.transition_frames[target] = hitmark
+    # 普攻攻速缩短后不早于命中帧（gcsim CanQueueAfter）由引擎统一处理（battle/timing.py attack_speed_adjust）。
+    if key in NORMALS:
         return
 
     state = ctx.state

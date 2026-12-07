@@ -80,3 +80,17 @@ def test_battle_attack_speed_and_expiry():
     assert out.completed, out.error
     expiries = [e for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'gestofthemightywolf.stacks']
     assert len(expiries) == 1
+
+
+def test_battle_attack_speed_only_during_normal_attack_state():
+    # gcsim 只在普通攻击状态中计入攻速：战技后的首段普攻不加速，在首段动画内开始的第二段起加速（与 gcsim 帧对照一致）。
+    def normal_starts(weapon):
+        party = [PartyMember(character=load_character('varka'), weapon=load_weapon(weapon)),
+                 PartyMember(character=load_character('sucrose'))]
+        steps = [ActionCommand(action='skill')] + [ActionCommand(action='normal')] * 3 + [Wait(frames=60)]
+        out = simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], log_mode='full'))
+        assert out.completed, out.error
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'].startswith('normal_attack_')]
+    gest, plain = normal_starts('gestofthemightywolf'), normal_starts('theunforged')
+    assert gest[1] - gest[0] == plain[1] - plain[0]
+    assert gest[2] - gest[1] < plain[2] - plain[1]

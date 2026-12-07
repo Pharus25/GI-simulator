@@ -241,6 +241,22 @@ def test_attack_speed_does_not_rescale_overrides():
     assert out.duration_frames==65  # 50 + (22 - int(.35*22))
 
 
+def test_attack_speed_cancel_not_before_can_queue_after():
+    # gcsim CanQueueAfter：攻速缩短的衔接帧不早于该段最后命中帧（爱可菲一段 7 帧命中，技能取消 7 → 5 被抬回 7）。
+    r=request([ActionCommand(action='normal_attack_1'),ActionCommand(action='skill')],attack_speed={'escoffier':.6})
+    out=simulate_battle(r);assert out.completed,out.error
+    assert [(e.frame,e.details['action']) for e in out.logs if e.kind=='action_start'][1]==(7,'skill')
+
+
+def test_attack_speed_floor_uses_release_frame_for_ranged_normals():
+    from gi_simulator.battle.timing import attack_speed_adjust
+    # 弓 / 法器的命中帧含飞行时间，下限取出手帧（缩短前最早的衔接帧）。
+    timing=ActionTiming(duration_frames=40,transition_frames={'normal':30,'swap':14},hit_frames=[24])
+    origins={'duration_frames':'builtin','transition_frames.normal':'builtin','transition_frames.swap':'builtin'}
+    attack_speed_adjust(timing,origins,.6)
+    assert (timing.duration_frames,timing.transition_frames)==(26,{'normal':20,'swap':14})
+
+
 def equipment_set(key):
     from gi_simulator import artifacts_from_stats
     return artifacts_from_stats(main_stats=dict(sands='hp_percent',goblet='hp_percent',circlet='crit_rate'),
@@ -418,11 +434,12 @@ def test_skirk_cancelled_attacks_keep_queued_hits():
 
 
 def test_attack_speed_cancel_keeps_queued_normal_hits():
-    """gcsim 攻速只缩短取消帧（frames.AtkSpdAdjust），命中已在出手时排入：行秋五段 30% 攻速闪避点 32 帧早于次段 39 帧。"""
+    """gcsim 攻速只缩短取消帧（frames.AtkSpdAdjust），命中已在出手时排入；下一动作还要等 CanQueueAfter（最后命中帧）：
+    行秋五段 30% 攻速闪避 39 → 32 帧被抬回次段命中的 39 帧，两段命中都保留。"""
     r=BattleRequest(party=[dict(character='xingqiu')],attack_speed={'xingqiu':.3},
         rotations=[Rotation(steps=[ActionCommand(action='normal_attack_5'),ActionCommand(action='dash'),Wait(frames=60)])])
     out=simulate_battle(r);assert out.completed,out.error
     dash=next(e.frame for e in out.logs if e.kind=='action_start' and e.details['action']=='dash')
     normal=[e.frame for e in out.logs if e.kind=='damage' and e.details['action']=='normal_attack_5']
-    assert dash==32 and normal==[18,39]
+    assert dash==39 and normal==[18,39]
     assert not any(e.kind=='action_cancel' for e in out.logs)

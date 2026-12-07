@@ -25,9 +25,10 @@ def adjust_timing(ctx, key, previous, timing, origins):
     state = ctx.state
     if state is None:
         return
-    if key.startswith('normal_attack_') and previous not in ('normal', 'charged', 'skill', 'burst'):
+    # 苍噬在 gcsim 中是重击状态（ChargeAttackState），四风将起是战技状态：之后的普攻没有前摇，苍噬之后的重击也没有。
+    if key.startswith('normal_attack_') and previous not in ('normal', 'charged', 'azure_devour', 'skill', 'four_winds', 'burst'):
         _shift(timing, NORMAL_WINDUP)
-    if key in ('charged_attack', 'azure_devour') and previous not in ('normal', 'charged'):
+    if key in ('charged_attack', 'azure_devour') and previous not in ('normal', 'charged', 'azure_devour'):
         _shift(timing, CHARGED_WINDUP)
     if state.mode and key in STORM_ATTACKS:
         kind = 'charged' if key == 'charged_attack' else 'normal'

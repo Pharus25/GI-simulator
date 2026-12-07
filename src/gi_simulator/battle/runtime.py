@@ -8,7 +8,7 @@ from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, 
                                        PickUpCrystallize, AttachmentConfig)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
-from .timing import resolve_timing, category, PLAIN_WALK, split_action
+from .timing import resolve_timing, category, PLAIN_WALK, split_action, attack_speed_adjust
 from gi_simulator.skills.plunge import PARAM as PLUNGE_PARAM, collision_enabled, collision_key
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
@@ -234,16 +234,11 @@ class Battle:
             state=self.world.character_states.get(timing_owner),background=background,
             adapter=self.bindings.adapter(timing_owner),after_dash=not background and self.last_command=='dash')
         if not background: self.last_command=command_key
-        # Attack speed changes recovery/cancel frames, not hitmarks.
+        # Attack speed changes recovery/cancel frames (floored at gcsim's CanQueueAfter), not hitmarks.
         if category(key)=='normal':
             # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim.
             speed=min(.6,self.config.attack_speed.get(actor,0)+(0 if background else self.bindings.attack_speed(actor)))
-            factor=min(speed,.1+(speed-.1)/2)
-            if origins.get('duration_frames')=='builtin':
-                timing.duration_frames-=int(timing.duration_frames*factor)
-            for transition,value in list(timing.transition_frames.items()):
-                if origins.get('transition_frames.'+transition)=='builtin':
-                    timing.transition_frames[transition]=value-int(value*factor)
+            attack_speed_adjust(timing,origins,speed)
         previous=self.last_kind.get(actor,'')
         # 适配器在 adjust_timing 中经 ctx.action_params / ctx.next_category 读取本动作的参数与下一动作类别。
         self.starting_params=dict(getattr(action,'params',{}))

@@ -104,6 +104,29 @@ def shift_snapshot(timing, frames):
     timing.hit_snapshot_frames = {i: max(0.0, f + frames) for i, f in timing.hit_snapshot_frames.items()}
 
 
+def attack_speed_adjust(timing, origins, speed):
+    """按 gcsim ``AtkSpdAdjust(f, s) = f - int(min(s, .1 + (s - .1) / 2) * f)`` 缩短内置的普攻后摇与衔接帧，命中帧不变。
+
+    gcsim 的下一动作还要等本段的 ``CanQueueAfter``：近战多为该段最后命中帧，弓与法器为出手帧，少数角色为最早取消帧；
+    这些都等于缩短前「最后命中帧与各衔接帧」中最早的一个（本项目弓与法器的命中帧含飞行时间，出手帧即其取消帧）。
+    所以缩短后的帧不早于它，也不晚于缩短前。只改来源为内置的帧；``speed`` 为已封顶 60% 的攻速。
+    """
+    factor = min(speed, .1 + (speed - .1) / 2)
+    if not factor:
+        return
+    queue = min([timing.hit_frames[-1], *timing.transition_frames.values()]) if timing.hit_frames else None
+
+    def shorten(value):
+        adjusted = value - int(value * factor)
+        return adjusted if queue is None else max(adjusted, min(value, queue))
+
+    if origins.get('duration_frames') == 'builtin':
+        timing.duration_frames = shorten(timing.duration_frames)
+    for transition, value in list(timing.transition_frames.items()):
+        if origins.get('transition_frames.' + transition) == 'builtin':
+            timing.transition_frames[transition] = shorten(value)
+
+
 def walk_frames(action):
     match = WALK.fullmatch(action)
     return int(match.group(1)) if match else None

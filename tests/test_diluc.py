@@ -296,10 +296,11 @@ def test_battle_c6_keeps_combo_and_attack_speed():
                                                       'normal_attack_4']
     c0 = battle(0, [act('normal'), act('normal'), act('skill'), act('normal'), Wait(frames=60)])
     assert [a for _, a in starts(c0, 'normal')][-1] == 'normal_attack_1'
-    # 攻速只作用于逆焰之刃后的第二次普攻（gcsim 在施放时按角色状态判断，第一次普攻时仍处于战技状态）。
+    # 攻速只作用于逆焰之刃后的第二次普攻（gcsim 在施放时按角色状态判断，第一次普攻时仍处于战技状态）；
+    # 二段 46 - int(46 * .2) = 37 帧早于命中帧，按 gcsim CanQueueAfter 抬回第 39 帧。
     speed = battle(6, [act('skill'), act('normal'), act('normal'), act('normal'), Wait(frames=60)])
     frames = [f for f, _ in starts(speed, 'normal')]
-    assert frames[1] - frames[0] == 32 and frames[2] - frames[1] == 46 - int(46 * .2)
+    assert frames[1] - frames[0] == 32 and frames[2] - frames[1] == 39
 
 
 def test_battle_charged_attack_uses_provisional_timing():
