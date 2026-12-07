@@ -2013,3 +2013,11 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.heartofthefurnace.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.heartofthefurnace.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='primordialjadecutter', identity=11505,
+        metadata=WeaponMetadata("磐岩结绿", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.primordial_jade_cutter.mechanics:PrimordialJadeCutter',
+        passive_validator='gi_simulator.equipment.weapons.primordial_jade_cutter.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.primordial_jade_cutter.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.primordial_jade_cutter.definition:MECHANISMS',
+    ))

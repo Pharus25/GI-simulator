@@ -472,7 +472,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [ ] 风鹰剑 `aquilafavonia`
 - [ ] 斫峰之刃 `summitshaper`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
-- [ ] 磐岩结绿 `primordialjadecutter`
+- [x] 磐岩结绿 `primordialjadecutter`（2026-12-07）
 - [ ] 波乱月白经津 `harangeppakufutsu`（神里绫人）
 - [ ] 有乐御簾切 `urakumisugiri`（千织）
 - [ ] 黑蚀 `athameartis`（杜林）
