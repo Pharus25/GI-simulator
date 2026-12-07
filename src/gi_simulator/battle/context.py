@@ -45,6 +45,11 @@ class BattleContext:
         """Parameters (``key[name=value]``) of the action whose timing is being resolved (``adjust_timing``); a copy."""
         return dict(self.__battle.starting_params)
     @property
+    def previous_category(self):
+        """Category of this character's previous foreground action (``'normal'``, ``'charged'``, ``'dash'``…), or ``''``
+        before its first action and after it swapped out; read during timing resolution it is still the earlier action."""
+        return self.__battle.last_kind.get(self.owner, '')
+    @property
     def next_category(self):
         """Category of the next foreground command during ``adjust_timing`` (``'dash'``, ``'burst'``, etc.), or ``''``."""
         return self.__battle.starting_next

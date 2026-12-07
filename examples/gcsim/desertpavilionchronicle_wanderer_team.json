@@ -1,0 +1,27 @@
+{
+ "name": "wanderer taser team (wanderer desertpavilionchronicle / xingqiu / fischl / bennett)",
+ "party": [
+  {"key": "wanderer", "cons": 0, "weapon": ["kagurasverity", 1], "sets": {"desertpavilionchronicle": 4},
+   "main": {"sands": "attack_percent", "goblet": "anemo_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 25, "crit_rate": 30, "crit_damage": 60}},
+  {"key": "xingqiu", "cons": 6, "weapon": ["sacrificialsword", 5], "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 20, "crit_rate": 25, "crit_damage": 50, "energy_recharge": 30}},
+  {"key": "fischl", "cons": 6, "weapon": ["thestringless", 5], "sets": {"goldentroupe": 4},
+   "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 25, "crit_rate": 25, "crit_damage": 45}},
+  {"key": "bennett", "cons": 6, "weapon": ["favoniussword", 5], "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+   "subs": {"hp_percent": 30, "energy_recharge": 40}}
+ ],
+ "rotation": [
+  ["xingqiu", "skill", "burst"],
+  ["fischl", "skill"],
+  ["bennett", "skill", "burst"],
+  ["wanderer", "skill",
+   "normal", "normal", "normal", "charged_attack",
+   "normal", "normal", "normal", "dash",
+   "normal", "normal", "normal", "burst"],
+  ["wait", 30]
+ ]
+}

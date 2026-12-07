@@ -1975,3 +1975,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.vermillionhereafter.models:VermillionHereafterState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.vermillionhereafter.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='desertpavilionchronicle', identity=15027,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.desertpavilionchronicle.mechanics:DesertPavilionChronicle',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.desertpavilionchronicle.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.desertpavilionchronicle.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.desertpavilionchronicle.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.desertpavilionchronicle.models:DesertPavilionChronicleState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.desertpavilionchronicle.battle:battle_adapter',
+    ))
