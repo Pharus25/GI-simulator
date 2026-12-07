@@ -2209,3 +2209,42 @@ def install():
         state_model='gi_simulator.equipment.weapons.disaster_and_remorse.models:DisasterAndRemorseState',
         battle_adapter_loader='gi_simulator.equipment.weapons.disaster_and_remorse.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skywardharp', identity=15501,
+        metadata=WeaponMetadata("天空之翼", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.skyward_harp.mechanics:SkywardHarp',
+        passive_validator='gi_simulator.equipment.weapons.skyward_harp.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyward_harp.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyward_harp.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyward_harp.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='elegyfortheend', identity=15503,
+        metadata=WeaponMetadata("终末嗟叹之诗", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 5),
+        effect_loader='gi_simulator.equipment.weapons.elegy_for_the_end.mechanics:ElegyForTheEnd',
+        passive_validator='gi_simulator.equipment.weapons.elegy_for_the_end.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.elegy_for_the_end.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.elegy_for_the_end.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.elegy_for_the_end.models:ElegyForTheEndState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.elegy_for_the_end.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='polarstar', identity=15507,
+        metadata=WeaponMetadata("冬极白星", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.polar_star.mechanics:PolarStar',
+        passive_validator='gi_simulator.equipment.weapons.polar_star.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.polar_star.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.polar_star.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.polar_star.models:PolarStarState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.polar_star.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='hunterspath', identity=15511,
+        metadata=WeaponMetadata("猎人之径", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.hunters_path.mechanics:HuntersPath',
+        passive_validator='gi_simulator.equipment.weapons.hunters_path.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.hunters_path.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.hunters_path.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.hunters_path.models:HuntersPathState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.hunters_path.battle:battle_adapter',
+    ))
