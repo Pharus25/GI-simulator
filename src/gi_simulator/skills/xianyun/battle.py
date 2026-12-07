@@ -45,7 +45,7 @@ TALENT_CATEGORIES = {
     'driftcloud_wave_2': 'skill',
     'driftcloud_wave_3': 'skill',
     'starwicker': 'burst',
-    'burst_heal_tick': 'burst',
+    'heal_tick': 'burst',
 }
 
 ACTION_PARAMS = {

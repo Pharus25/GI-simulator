@@ -13,7 +13,7 @@ from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import StateEvent
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
-from .actions import cast_burst_heal_tick
+from .actions import cast_heal_tick
 from .definition import (
     A1_CRIT_RATES,
     A1_MAX_STACKS,
@@ -206,7 +206,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
                 name=f'{BURST_NAME}·持续治疗',
                 target='party',
                 duration=BURST_DURATION,
-                action=cast_burst_heal_tick(level=base_level, level_mode=request.action.level_mode),
+                action=cast_heal_tick(level=base_level, level_mode=request.action.level_mode),
                 interval=None,
                 snapshot=False,
             )
@@ -214,7 +214,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         record_rule('burst', True, f'施放{BURST_NAME}：召唤竹星与 {ADEPTAL_ASSIST_MAX_STACKS} 层仙力助推', level=level)
         return effects
 
-    if key == 'burst_heal_tick':
+    if key == 'heal_tick':
         if not state.burst_active:
             raise ValueError('Xianyun Starwicker is not active')
         level = DEFINITION.action_level(request, 'combat3')

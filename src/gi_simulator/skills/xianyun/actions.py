@@ -98,8 +98,8 @@ def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillActio
     return DEFINITION.action('burst', level, level_mode)
 
 
-def cast_burst_heal_tick(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    return DEFINITION.action('burst_heal_tick', level, level_mode)
+def cast_heal_tick(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    return DEFINITION.action('heal_tick', level, level_mode)
 
 
 def cast_low_plunge(*, level: int = 10, level_mode: LevelMode = 'base', collision: int = 0) -> SkillAction:

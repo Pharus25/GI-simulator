@@ -319,7 +319,7 @@
       "persist_hits": true,
       "provisional": true
     },
-    "burst_heal_tick": {
+    "heal_tick": {
       "duration_frames": 0.0,
       "hit_frames": [],
       "effect_frame": 0.0,

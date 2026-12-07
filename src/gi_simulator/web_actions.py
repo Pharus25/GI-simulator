@@ -102,7 +102,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
                  'a4_arrow': ('突破四·风矢', AUTO), 'c6_extra': ('六命·追加攻击', AUTO)},
     'xianyun': {'skill_2': ('朝起鹤云·第二跳', AUTO), 'skill_3': ('朝起鹤云·第三跳', AUTO),
                 **{f'driftcloud_wave_{n}': (f'闲云冲击波（{n} 跳后）', AUTO) for n in (1, 2, 3)},
-                'starwicker': ('竹星', AUTO), 'burst_heal_tick': ('暮集竹星·持续治疗', AUTO)},
+                'starwicker': ('竹星', AUTO), 'heal_tick': ('暮集竹星·持续治疗', AUTO)},
     'xilonen': {'skill_exit': ('结束夜魂加持', AUTO), **_hits('roller_attack_', '刃轮巡猎', 4),
                 'rhythm_heal': ('欢兴律动·治疗', AUTO)},
     'yelan': AIMED,

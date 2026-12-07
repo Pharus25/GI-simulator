@@ -235,3 +235,13 @@ def test_battle_adeptal_assistance_airborne_jump_for_party_and_xiao_frames():
     burst_heal = min(log.frame for log in battle.logs if log.kind == 'healing' and log.actor == CHARACTER_ID)
     waltz = [log.frame for log in battle.logs if log.kind == 'healing' and log.actor == FURINA.character_id]
     assert waltz and waltz[0] == burst_heal + 120
+
+
+def test_heal_tick_is_not_a_burst_cast():
+    # Only actions that cast the Burst may start with "burst" (equipment such as Noblesse Oblige keys off it).
+    from gi_simulator import ActionRequest, PartyMember, load_character
+    from gi_simulator.equipment.common import cast_kind
+    from gi_simulator.skills.xianyun import cast_burst, cast_heal_tick
+    party = [PartyMember(character=load_character('xianyun'))]
+    assert cast_kind(ActionRequest(party=party, action=cast_burst())) == 'burst'
+    assert cast_kind(ActionRequest(party=party, action=cast_heal_tick())) is None

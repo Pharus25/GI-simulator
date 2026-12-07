@@ -2,7 +2,7 @@
 from .actions import (
     burst,
     cast_burst,
-    cast_burst_heal_tick,
+    cast_heal_tick,
     cast_high_plunge,
     cast_low_plunge,
     cast_skill,
@@ -36,7 +36,7 @@ __all__ = [
     'build_effects',
     'burst',
     'cast_burst',
-    'cast_burst_heal_tick',
+    'cast_heal_tick',
     'cast_high_plunge',
     'cast_low_plunge',
     'cast_skill',
