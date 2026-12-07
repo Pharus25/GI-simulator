@@ -1965,3 +1965,13 @@ def install():
         hit_input_model='gi_simulator.equipment.artifacts.echoesofanoffering.models:EchoesOfAnOfferingInputs',
         battle_adapter_loader='gi_simulator.equipment.artifacts.echoesofanoffering.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='vermillionhereafter', identity=15023,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.vermillionhereafter.mechanics:VermillionHereafter',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.vermillionhereafter.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.vermillionhereafter.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.vermillionhereafter.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.vermillionhereafter.models:VermillionHereafterState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.vermillionhereafter.battle:battle_adapter',
+    ))
