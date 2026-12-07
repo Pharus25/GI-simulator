@@ -297,7 +297,7 @@ register_equipment(EquipmentRegistration(
 | --- | --- |
 | 查询当前增益 | 角色 `buffs`；装备 `collect_buffs` |
 | 队伍天赋等级加成 | 角色 `skill_level_bonuses`（元素战技，如丝柯克）/ `normal_level_bonuses`（普通攻击，如达达利亚「诸武精通」），返回加级列表；`DEFINITION.action_level()` 自动计入 |
-| 施放触发 | 角色 `prepare_action`；施法者装备 `on_cast` |
+| 施放触发 | 角色 `prepare_action`；施法者装备 `on_cast`；观察任意队员施放的装备 `on_party_cast`（全队装备都会收到，`request.caster_index` 为施法者，如波乱月白经津的波穗） |
 | 修改本次命中 | 角色 `before_hit`，通过 `HitResolution` 修改倍率、附加基础、Buff 等 |
 | 命中后触发 | 角色 `after_hit`（直接月/星伤害改为 `after_direct_hit`，按需实现）；施法者装备 `on_hit` / `after_damage` |
 | 监听队伍伤害/治疗 | `on_party_damage` / `on_party_healing`，包含符合条件的后台观察者 |

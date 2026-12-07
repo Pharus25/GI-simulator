@@ -91,7 +91,14 @@ def _dispatch(request, hook, *args):
 
 
 def on_cast(request):
-    return _dispatch(request, 'on_cast', request)
+    """The caster's ``on_cast``, then every member's ``on_party_cast`` (observers of anyone's cast)."""
+    effects = _dispatch(request, 'on_cast', request)
+    for index in range(len(request.party)):
+        context = _member_context(request, index)
+        for handler in _handlers(context):
+            with trace_scope(phase='cast'):
+                effects.extend(handler.on_party_cast(context, request))
+    return effects
 
 
 def after_damage(request, skill, result, hit_context=None):

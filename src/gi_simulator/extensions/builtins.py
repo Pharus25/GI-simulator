@@ -2031,3 +2031,13 @@ def install():
         state_model='gi_simulator.equipment.weapons.uraku_misugiri.models:UrakuMisugiriState',
         battle_adapter_loader='gi_simulator.equipment.weapons.uraku_misugiri.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='harangeppakufutsu', identity=11510,
+        metadata=WeaponMetadata("波乱月白经津", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.haran_geppaku_futsu.mechanics:HaranGeppakuFutsu',
+        passive_validator='gi_simulator.equipment.weapons.haran_geppaku_futsu.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.haran_geppaku_futsu.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.haran_geppaku_futsu.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.haran_geppaku_futsu.models:HaranState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.haran_geppaku_futsu.battle:battle_adapter',
+    ))

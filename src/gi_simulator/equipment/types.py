@@ -88,6 +88,12 @@ class EquipmentEffect:
     def on_cast(self, context, request) -> EquipmentEffects:
         return EquipmentEffects()
 
+    def on_party_cast(self, context, request) -> EquipmentEffects:
+        """Called for every party member's equipment when any member starts an action (``request.caster_index`` is
+        the caster), after the caster's ``on_cast``; e.g. a teammate's Elemental Skill cast. Both hooks read the state
+        from before the cast, so one effect should implement only one of them."""
+        return EquipmentEffects()
+
     def after_damage(self, context, skill, result) -> EquipmentEffects:
         return EquipmentEffects()
 
