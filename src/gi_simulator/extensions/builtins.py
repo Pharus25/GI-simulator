@@ -2335,3 +2335,43 @@ def install():
         state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
         battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='cranesechoingcall', identity=14515,
+        metadata=WeaponMetadata("鹤鸣余音", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.cranes_echoing_call.mechanics:CranesEchoingCall',
+        passive_validator='gi_simulator.equipment.weapons.cranes_echoing_call.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.cranes_echoing_call.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.cranes_echoing_call.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.cranes_echoing_call.models:CranesEchoingCallState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.cranes_echoing_call.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='vividnotions', identity=14519,
+        metadata=WeaponMetadata("溢彩心念", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.vivid_notions.mechanics:VividNotions',
+        passive_validator='gi_simulator.equipment.weapons.vivid_notions.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.vivid_notions.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.vivid_notions.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.vivid_notions.models:VividNotionsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.vivid_notions.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='reliquaryoftruth', identity=14521,
+        metadata=WeaponMetadata("真语秘匣", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.reliquary_of_truth.mechanics:ReliquaryOfTruth',
+        passive_validator='gi_simulator.equipment.weapons.reliquary_of_truth.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.reliquary_of_truth.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.reliquary_of_truth.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.reliquary_of_truth.models:ReliquaryOfTruthState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.reliquary_of_truth.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='angelosheptades', identity=14523,
+        metadata=WeaponMetadata("尘光七谕", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.angelos_heptades.mechanics:AngelosHeptades',
+        passive_validator='gi_simulator.equipment.weapons.angelos_heptades.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.angelos_heptades.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.angelos_heptades.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.angelos_heptades.models:AngelosHeptadesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.angelos_heptades.battle:battle_adapter',
+    ))
