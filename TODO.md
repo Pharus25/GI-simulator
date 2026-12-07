@@ -503,10 +503,10 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 终末嗟叹之诗 `elegyfortheend`（温迪）（2026-12-07）
 - [x] 冬极白星 `polarstar`（达达利亚）（2026-12-07）
 - [x] 猎人之径 `hunterspath`（提纳里）（2026-12-07）
-- [ ] 最初的大魔术 `thefirstgreatmagic`（林尼）
-- [ ] 白雨心弦 `silvershowerheartstrings`（希格雯）
-- [ ] 黎明破晓之史 `thedaybreakchronicles`
-- [ ] 霜结的誓金枝 `goldenfrostboundoath`
+- [x] 最初的大魔术 `thefirstgreatmagic`（林尼）（2026-12-07）
+- [x] 白雨心弦 `silvershowerheartstrings`（希格雯）（2026-12-07）
+- [x] 黎明破晓之史 `thedaybreakchronicles`（2026-12-07）
+- [x] 霜结的誓金枝 `goldenfrostboundoath`（2026-12-07）
 
 **法器**
 
