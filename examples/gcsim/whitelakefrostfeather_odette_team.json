@@ -1,0 +1,115 @@
+{
+ "name": "stellar team，odette 换whitelakefrostfeather",
+ "party": [
+  {
+   "key": "odette",
+   "cons": 0,
+   "weapon": [
+    "whitelakefrostfeather",
+    1
+   ],
+   "sets": {
+    "disenchantmentindeepshadow": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40,
+    "energy_recharge": 10
+   }
+  },
+  {
+   "key": "sandrone",
+   "cons": 0,
+   "weapon": [
+    "ateaspoonoftranscendence",
+    1
+   ],
+   "sets": {
+    "celestialgift": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "kaedeharakazuha",
+   "cons": 0,
+   "weapon": [
+    "wolffang",
+    5
+   ],
+   "sets": {
+    "scarletproof": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "citlali",
+   "cons": 0,
+   "weapon": [
+    "thrillingtalesofdragonslayers",
+    5
+   ],
+   "sets": {
+    "tenacityofthemillelith": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "citlali",
+   "skill",
+   "burst"
+  ],
+  [
+   "odette",
+   "skill",
+   "burst",
+   "skill"
+  ],
+  [
+   "kaedeharakazuha",
+   "skill",
+   "high_plunge",
+   "burst"
+  ],
+  [
+   "sandrone",
+   "skill",
+   "charged_attack",
+   "burst"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}
