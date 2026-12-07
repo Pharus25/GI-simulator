@@ -1944,3 +1944,13 @@ def install():
         state_model='gi_simulator.equipment.artifacts.shimenawasreminiscence.models:ShimenawasReminiscenceState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.shimenawasreminiscence.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='huskofopulentdreams', identity=15021,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.huskofopulentdreams.mechanics:HuskOfOpulentDreams',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.huskofopulentdreams.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.huskofopulentdreams.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.huskofopulentdreams.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.huskofopulentdreams.models:HuskOfOpulentDreamsState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.huskofopulentdreams.battle:battle_adapter',
+    ))
