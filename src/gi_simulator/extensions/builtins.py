@@ -2286,3 +2286,52 @@ def install():
         state_model='gi_simulator.equipment.weapons.golden_frostbound_oath.models:GoldenFrostboundOathState',
         battle_adapter_loader='gi_simulator.equipment.weapons.golden_frostbound_oath.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='lostprayertothesacredwinds', identity=14502,
+        metadata=WeaponMetadata("四风原典", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.mechanics:LostPrayerToTheSacredWinds',
+        passive_validator='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.models:LostPrayerToTheSacredWindsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.lost_prayer_to_the_sacred_winds.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skywardatlas', identity=14501,
+        metadata=WeaponMetadata("天空之卷", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.skyward_atlas.mechanics:SkywardAtlas',
+        passive_validator='gi_simulator.equipment.weapons.skyward_atlas.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyward_atlas.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyward_atlas.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyward_atlas.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='tulaytullahsremembrance', identity=14512,
+        metadata=WeaponMetadata("图莱杜拉的回忆", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.tulaytullahs_remembrance.mechanics:TulaytullahsRemembrance',
+        passive_validator='gi_simulator.equipment.weapons.tulaytullahs_remembrance.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.tulaytullahs_remembrance.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.tulaytullahs_remembrance.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.tulaytullahs_remembrance.models:TulaytullahsRemembranceState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.tulaytullahs_remembrance.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='jadefallssplendor', identity=14505,
+        metadata=WeaponMetadata("碧落之珑", 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.jadefalls_splendor.mechanics:JadefallsSplendor',
+        passive_validator='gi_simulator.equipment.weapons.jadefalls_splendor.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.jadefalls_splendor.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.jadefalls_splendor.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.jadefalls_splendor.models:JadefallsSplendorState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.jadefalls_splendor.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='memoryofdust', identity=14504,
+        metadata=WeaponMetadata("尘世之锁", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.memory_of_dust.mechanics:MemoryOfDust',
+        passive_validator='gi_simulator.equipment.weapons.memory_of_dust.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.memory_of_dust.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.memory_of_dust.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
+    ))
