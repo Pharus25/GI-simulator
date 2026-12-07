@@ -510,15 +510,15 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **法器**
 
-- [ ] 四风原典 `lostprayertothesacredwinds`
-- [ ] 天空之卷 `skywardatlas`
-- [ ] 尘世之锁 `memoryofdust`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）
-- [ ] 图莱杜拉的回忆 `tulaytullahsremembrance`（流浪者）
-- [ ] 碧落之珑 `jadefallssplendor`（白术）
-- [ ] 鹤鸣余音 `cranesechoingcall`（闲云）
-- [ ] 溢彩心念 `vividnotions`（梦见月瑞希）
-- [ ] 真语秘匣 `reliquaryoftruth`（奈芙尔）
-- [ ] 尘光七谕 `angelosheptades`
+- [x] 四风原典 `lostprayertothesacredwinds`（2026-12-07）
+- [x] 天空之卷 `skywardatlas`（2026-12-07）
+- [x] 尘世之锁 `memoryofdust`（护盾下效果翻倍；按帧战斗用护盾系统判定，显式接口用 `shielded`）（2026-12-07）
+- [x] 图莱杜拉的回忆 `tulaytullahsremembrance`（流浪者）（2026-12-07）
+- [x] 碧落之珑 `jadefallssplendor`（白术）（2026-12-07）
+- [x] 鹤鸣余音 `cranesechoingcall`（闲云）（2026-12-07）
+- [x] 溢彩心念 `vividnotions`（梦见月瑞希）（2026-12-07）
+- [x] 真语秘匣 `reliquaryoftruth`（奈芙尔）（2026-12-07）
+- [x] 尘光七谕 `angelosheptades`（2026-12-07）
 
 ## P15：其余四星武器（除特别注明外 gcsim 均已实现）
 
