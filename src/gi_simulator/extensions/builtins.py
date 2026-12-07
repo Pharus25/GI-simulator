@@ -2005,3 +2005,11 @@ def install():
         state_model='gi_simulator.equipment.artifacts.adaycarvedfromrisingwinds.models:ADayCarvedFromRisingWindsState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.adaycarvedfromrisingwinds.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='heartofthefurnace', identity=15048,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.heartofthefurnace.mechanics:HeartOfTheFurnace',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.heartofthefurnace.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.heartofthefurnace.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.heartofthefurnace.definition:MECHANISMS',
+    ))
