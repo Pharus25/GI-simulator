@@ -268,6 +268,29 @@ def test_battle_self_swirl_with_inspiration_field():
     assert not [e for e in plain.logs if e.kind == 'self_swirl']
 
 
+def test_battle_burst_snapshots_at_cast_before_field():
+    # 爆发在施放时（第 0 帧）锁面板，第 40 帧才展开领域（gcsim 同一份 snap）：切人后立即施放时，
+    # 班尼特领域在这 40 帧内才作用到琴，伤害、领域治疗与离开领域伤害都不含它。
+    def burst(steps):
+        out = battle(0, steps + [act('burst'), Wait(frames=700)])
+        assert out.completed, out.error
+        start = [e.frame for e in out.logs if e.kind == 'action_start'
+                 and e.actor == ID and e.details['action'] == 'burst'][-1]
+        hits = [round(e.details['amount'], 4) for e in out.logs if e.kind == 'damage' and e.actor == ID
+                and e.frame >= start and 'swirl' not in e.details['skill']]
+        heals = [round(e.details['amount'], 4) for e in out.logs if e.kind == 'healing' and e.actor == ID
+                 and e.frame >= start]
+        return out, start, hits, heals
+    out, start, hits, heals = burst([Swap(actor='bennett'), act('burst'), Swap(actor='jean')])
+    snaps = [e for e in out.logs if e.kind == 'stat_snapshot' and e.actor == ID and e.frame >= start]
+    assert snaps and snaps[0].frame == start and snaps[0].details.get('action') == 'burst'
+    assert any(e.kind == 'buff' and e.frame in range(start + 1, start + 40) and 'bennett' in str(e.details)
+               for e in out.logs), '班尼特领域应在施放后 40 帧内作用到琴'
+    _, _, plain_hits, plain_heals = burst([])
+    assert len(hits) == 3 and hits == plain_hits
+    assert heals == plain_heals
+
+
 def test_battle_a1_heals_and_c2_attack_speed():
     out = battle(0, [act('normal')] * 5 + [Wait(frames=60)], seed=3)
     assert out.completed, out.error

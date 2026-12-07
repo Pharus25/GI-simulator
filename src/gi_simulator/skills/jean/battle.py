@@ -68,8 +68,14 @@ def resolved(ctx, execution, skill):
 
 
 def configure_period(ctx, execution, effect, period):
-    if effect.effect_id == 'jean.field' and period.count is None:
+    if effect.effect_id != 'jean.field':
+        return
+    if period.count is None:
         period.count = FIELD_TICKS + 1   # 展开时一次 + 持续治疗
+    # 领域的治疗与离开领域伤害沿用爆发施放时（第 0 帧，timings.json snapshot_frame）锁定的面板，
+    # 而不是第 40 帧领域展开时（gcsim 整个爆发共用施放时的同一份 snap）。
+    if execution.frozen() is not None:
+        effect.stat_snapshot = execution.frozen()
 
 
 def expire_period(ctx, key):

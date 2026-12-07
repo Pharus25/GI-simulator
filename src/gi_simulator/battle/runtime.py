@@ -284,6 +284,7 @@ class Battle:
         self.elements.effects.on_cast(execution)
         self.drain(execution)
         execution.cursors={}
+        self.plan_early_snapshots(execution)
         self.schedule(self.frame+timing.effect_frame,lambda:self.begin(execution))
         if timing.particle_count and command.hit:
             self.schedule(self.frame+(timing.particle_frame or 0),lambda:self.particles(actor,timing.particle_count,
@@ -362,21 +363,34 @@ class Battle:
         if healing is not None and healing<finish: raise ValueError(f'{key}: healing_frame precedes last primary hit')
         self.schedule(execution.start+(healing if healing is not None else finish),lambda:self.finish(execution))
 
-    def plan_snapshots(self,execution):
-        """按 ``snapshot_frame`` / ``hit_snapshot_frames`` 安排冻结施放者面板（gcsim QueueAttack 的快照延迟）。
-
-        不早于命中帧的段在命中时读取；早于或等于 effect_frame 的在此刻（适配器 sample_cast 之后）冻结；
-        其余返回 ``[(帧, 段索引)]``，由调用方排在本动作同帧命中之后。"""
+    def snapshot_groups(self,execution):
+        """``{锁面板帧: [段索引]}``：按 ``snapshot_frame`` / ``hit_snapshot_frames``，不早于命中帧的段不锁（命中时读取）。"""
         timing=execution.timing
-        if execution.snapshot is not None or (timing.snapshot_frame is None and not timing.hit_snapshot_frames): return []
+        if execution.snapshot is not None or (timing.snapshot_frame is None and not timing.hit_snapshot_frames): return {}
         groups={}
         for i,hit in enumerate(timing.hit_frames):
             frame=timing.hit_snapshot_frames.get(i,timing.snapshot_frame)
-            if frame is None or frame>=hit: continue
-            groups.setdefault(max(frame,timing.effect_frame),[]).append(i)
+            if frame is not None and frame<hit: groups.setdefault(frame,[]).append(i)
+        return dict(sorted(groups.items()))
+
+    def plan_early_snapshots(self,execution):
+        """早于 effect_frame 的锁面板在该帧冻结（gcsim 在 Burst() / Skill() 里直接 Snapshot，例如琴的爆发在施放时锁定、
+        第 40 帧才展开领域）：第 0 帧的在动作起点、装备施放触发之后立即冻结（gcsim 先发 OnBurst 等事件再执行动作）。"""
+        for frame,indices in self.snapshot_groups(execution).items():
+            if frame>=execution.timing.effect_frame: continue
+            if frame<=0: self.capture_snapshot(execution,indices)
+            else: self.schedule(execution.start+frame,lambda indices=indices:self.capture_snapshot(execution,indices))
+
+    def plan_snapshots(self,execution):
+        """按 ``snapshot_frame`` / ``hit_snapshot_frames`` 安排冻结施放者面板（gcsim QueueAttack 的快照延迟）。
+
+        早于 effect_frame 的已由 ``plan_early_snapshots`` 安排；等于 effect_frame 的在此刻（适配器 sample_cast 之后）冻结；
+        其余返回 ``[(帧, 段索引)]``，由调用方排在本动作同帧命中之后。"""
+        effect=execution.timing.effect_frame
         deferred=[]
-        for frame,indices in sorted(groups.items()):
-            if frame<=timing.effect_frame: self.capture_snapshot(execution,indices)
+        for frame,indices in self.snapshot_groups(execution).items():
+            if frame<effect: continue
+            if frame==effect: self.capture_snapshot(execution,indices)
             else: deferred.append((frame,indices))
         return deferred
 

@@ -1,5 +1,5 @@
 """梦见月瑞希的时间相关特例：梦浮状态的动作限制与再次施放结束、持续攻击周期与飞行时间、战技产球间隔、
-重击前摇、一命二十三夜待周期、点心生成时锁面板与拾取时机与退场结束梦浮。"""
+重击前摇、一命二十三夜待周期、点心拾取时机与退场结束梦浮（点心生成时锁面板见 timings.json snapshot_frame）。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import StateEvent
@@ -101,12 +101,6 @@ def battle_adapter() -> BattleAdapter:
         elif key == 'snack' and state is not None and not state.snack_pickup and origins.get('hit_frames') == 'builtin':
             timing.hit_frames = [float(SNACK_EXPIRY_FRAME)]
 
-    def prepare_inputs(ctx, execution) -> None:
-        """点心在生成时锁定面板（gcsim newSnack 的 Snapshot），拾取（18 帧后）时才判定爆炸或治疗。"""
-        if (execution.actor == ctx.owner and getattr(execution.action, 'key', '') == 'snack'
-                and execution.snapshot is None and ctx.frame == execution.start):
-            ctx.freeze_stats(execution)
-
     def sample_cast(ctx, execution) -> None:
         nonlocal cloud_travel, skip_ticks, particles_left
         key = getattr(execution.action, 'key', '')
@@ -158,7 +152,6 @@ def battle_adapter() -> BattleAdapter:
         talent_categories=TALENT_CATEGORIES,
         cooldown_keys=COOLDOWN_KEYS,
         adjust_timing=adjust_timing,
-        prepare_inputs=prepare_inputs,
         sample_cast=sample_cast,
         configure_period=configure_period,
         allow_tick=allow_tick,

@@ -48,6 +48,17 @@ def test_snapshot_before_cast_effects_excludes_them():
     assert all(bonus(a) - bonus(b) == pytest.approx(.2) for a, b in zip(live, early))
 
 
+@pytest.mark.parametrize('frame', [0, 20])
+def test_snapshot_before_effect_frame_freezes_at_its_own_frame(frame):
+    # 锁面板帧早于 effect_frame 时不推迟到 effect_frame（gcsim 在动作函数里直接 Snapshot，如琴的爆发）。
+    out = battle({'diluc.burst': ActionTiming(effect_frame=30, snapshot_frame=frame)})
+    start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    snaps = snapshots(out)
+    assert [e.frame - start for e in snaps] == [frame]
+    assert snaps[0].details['hits'] == list(range(len(burst_hits(out))))
+    assert all(bonus(a) - bonus(b) == pytest.approx(.2) for a, b in zip(burst_hits(battle()), burst_hits(out)))
+
+
 def test_per_hit_snapshot_frames_override_the_default():
     out = battle({'diluc.burst': ActionTiming(hit_snapshot_frames={0: 0})})
     hits = burst_hits(out)

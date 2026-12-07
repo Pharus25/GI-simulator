@@ -139,7 +139,7 @@
       "blunt": true,
       "persist_hits": true,
       "provisional": false,
-      "snapshot_frame": 0.0
+      "snapshot_frame": 11.0
     },
     "skill_hold": {
       "duration_frames": 71.0,
@@ -161,7 +161,7 @@
       "blunt": true,
       "persist_hits": true,
       "provisional": false,
-      "snapshot_frame": 0.0
+      "snapshot_frame": 41.0
     },
     "arkhe": {
       "duration_frames": 0.0,
