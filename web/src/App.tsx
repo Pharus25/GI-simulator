@@ -210,7 +210,7 @@ export function App() {
         </main>
       )}
       <footer className="wrap site-footer">
-        非官方工具。角色、武器、圣遗物图标，爱可菲的名片与表情（派蒙的画作第41弹、日本麦当劳联动Q版）© miHoYo
+        非官方工具。页面中的《原神》图片与素材 © miHoYo
       </footer>
 
       {editing && editingMember && catalog && (
