@@ -18,8 +18,8 @@ ConversionTarget = Literal['flat_attack', 'flat_hp', 'flat_defense', 'elemental_
 class StatConversion(StrictModel):
     """按持有者面板换算的属性（如「攻击力的 8% 转为元素精通」）。
 
-    在其余增益结算出面板后计算一次：来源属性不含任何换算结果（与 gcsim 的 Extra 属性一致），
-    因而不会循环。``ratio`` 乘以来源属性得到目标字段的内部数值（百分比字段为比例，如 0.2 表示 20%），
+    在其余增益结算出面板后计算一次：来源属性不含任何换算结果，因而不会循环；目标为面板属性时
+    另外不含 ``Buff.extra`` 增益（gcsim ``NonExtraStat``），目标为 ``damage_bonus`` 时含（gcsim 结算伤害时读 ``Stat``）。``ratio`` 乘以来源属性得到目标字段的内部数值（百分比字段为比例，如 0.2 表示 20%），
     ``cap`` 为目标字段的上限（同一单位），``None`` 表示不设上限。``threshold`` 先从来源属性中扣除
     （如「元素充能效率超过 100% 的部分」为 ``threshold=1``）。目标为 ``elemental_damage_bonus`` 时需给出 ``element``。
     """
@@ -75,6 +75,9 @@ class Buff(StrictModel):
     reaction_bonus: float = 0  # 增幅反应伤害加成，按百分数输入
     reaction_modifiers: list[ReactionModifier] = Field(default_factory=list)
     conversions: list[StatConversion] = Field(default_factory=list)  # 见 StatConversion；结算面板时换算一次
+    # gcsim 的 Extra 属性：按他人或自身面板换算出的增益（纳西妲突破一、砂糖突破二、班尼特爆发等）。
+    # 不计入属性换算的来源面板，也不计入 ``non_extra`` 读取的面板（gcsim ``NonExtraStat``）。
+    extra: bool = False
 
     @field_validator(
         "attack_percent",

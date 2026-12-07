@@ -63,12 +63,13 @@ def used_buff_values(buff, fields, *, element=None):
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                          off_field=False, equipment_state=None, damage_type=None,
                          usage_fields=None, element=None, equipment_snapshot=False,
-                         live_equipment=None) -> ResolvedStats:
+                         live_equipment=None, non_extra=False) -> ResolvedStats:
     """Collect equipment once and share the same filtered modifiers with logs.
 
     ``equipment_snapshot`` marks equipment modifiers as read from a stat snapshot (锁面板) in usages.
     ``live_equipment`` = ``(equipment_state, off_field)`` at hit time: with a snapshot, equipment modifiers whose
     mechanism is declared ``'snapshot': 'live'`` are collected from it instead of the frozen state.
+    ``non_extra`` 只算非 Extra 属性（gcsim ``NonExtraStat``）：不含 ``extra`` 增益与属性换算结果，不记录用量。
     """
     from gi_simulator.equipment import collect_buffs
     from .effects import active_buffs
@@ -87,6 +88,10 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                                                equipment_state=live_state, damage_type=damage_type)
                 if buff_source(buff)[1] in dynamic]
     collected = [*given, *equipment, *live]
+    if non_extra:
+        plain = _non_extra_buffs(collected)
+        totals = sum_buffs(plain, damage_type)
+        return ResolvedStats(tuple(plain), totals, resolve_stats(character, totals, weapon=weapon))
     locked = {id(buff) for buff in given if is_snapshot_buff(buff)}
     if equipment_snapshot:
         locked.update(id(buff) for buff in equipment)
@@ -119,14 +124,23 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
     return ResolvedStats(tuple(used), totals, resolve_stats(character, totals, weapon=weapon), tuple(usages))
 
 
+def _non_extra_buffs(buffs, *, keep_extra=False):
+    """换算来源面板用的增益：带换算的 Buff 保留自身固定属性（如护摩之杖的生命值提升），只去掉换算；
+    ``keep_extra`` 为假时再去掉 ``extra`` 增益（gcsim ``NonExtraStat``）。"""
+    return [b if not b.conversions else b.model_copy(update={'conversions': []})
+            for b in buffs if keep_extra or not b.extra]
+
+
 def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
     """把 ``StatConversion`` 换算成具体数值：来源属性取不含换算结果的面板，只计算一次。"""
     pending = [b for b in buffs if b.conversions and (not b.damage_types or damage_type in b.damage_types)]
     if not pending:
         return buffs
-    # 来源面板含带换算 Buff 自身的固定属性（如护摩之杖的生命值提升），只排除换算结果本身。
-    plain = [b if not b.conversions else b.model_copy(update={'conversions': []}) for b in buffs]
-    stats = resolve_stats(character, sum_buffs(plain, damage_type), weapon=weapon)
+    # 换算成面板属性的（赤沙之杖、护摩之杖等，gcsim 为 Extra 属性、读 NonExtraStat）不含 Extra 增益；
+    # 换算成伤害加成的（八重神子突破四、艾梅莉埃突破四等，gcsim 结算伤害时读 Stat）含 Extra 增益。
+    # 两者都不含换算结果本身，因而不会循环。
+    stats = resolve_stats(character, sum_buffs(_non_extra_buffs(buffs), damage_type), weapon=weapon)
+    full = resolve_stats(character, sum_buffs(_non_extra_buffs(buffs, keep_extra=True), damage_type), weapon=weapon)
     result = []
     for buff in buffs:
         if not buff.conversions:
@@ -134,12 +148,13 @@ def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
             continue
         update = {'conversions': []}
         for conversion in buff.conversions:
+            source = full if conversion.target == 'damage_bonus' else stats
             if conversion.target == 'elemental_damage_bonus':
                 bonus = dict(update.get('elemental_damage_bonus', buff.elemental_damage_bonus))
-                bonus[conversion.element] = bonus.get(conversion.element, 0) + conversion.amount(stats)
+                bonus[conversion.element] = bonus.get(conversion.element, 0) + conversion.amount(source)
                 update['elemental_damage_bonus'] = bonus
             else:
-                update[conversion.target] = update.get(conversion.target, getattr(buff, conversion.target)) + conversion.amount(stats)
+                update[conversion.target] = update.get(conversion.target, getattr(buff, conversion.target)) + conversion.amount(source)
         converted = copy_buff_source(buff, buff.model_copy(update=update, deep=True))
         if id(buff) in locked:
             locked.add(id(converted))

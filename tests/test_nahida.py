@@ -134,6 +134,7 @@ def test_shrine_counts_and_a1():
     assert mechanics.karma_interval(s) == pytest.approx(param('combat2', 'param5') - param('combat3', 'param3'))
     names = {b.name: b for b in collect_character_buffs(r, 0)}
     assert names['净善摄受明论'].elemental_mastery == pytest.approx(200)
+    assert names['净善摄受明论'].extra  # gcsim Extra：不计入赤沙之杖等面板换算（KQM 实测）
     c1, _ = step(request(1, party=('xingqiu',)), na.cast_burst())
     assert (state(c1).pyro, state(c1).electro, state(c1).hydro) == (1, 1, 2)
 

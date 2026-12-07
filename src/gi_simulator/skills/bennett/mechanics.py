@@ -124,7 +124,7 @@ def field_tick(request, effects, state, cons):
     if cons < 1 and ratio <= FIELD_THRESHOLD / 100:
         record_rule('field_attack', False, '当前场上角色生命值不高于百分之七十')
         return
-    fields = {'name': f'{FIELD_NAME}·攻击力加成', 'flat_attack': state.field_attack}
+    fields = {'name': f'{FIELD_NAME}·攻击力加成', 'flat_attack': state.field_attack, 'extra': True}
     rule = 'field_attack'
     if cons >= 6 and read_character_weapon_type(active.character.id, name=active.character.name) in C6_WEAPONS:
         fields['elemental_damage_bonus'] = {Element.PYRO: C6_PYRO_BONUS}

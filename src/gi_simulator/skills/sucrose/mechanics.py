@@ -110,12 +110,12 @@ def after_own_hit(request, resolution, context, effects, health_events):
     index, member = owner(request)
     if member.character.ascension < 4:
         return
-    amount = A4_MASTERY_RATIO * resolve_member_stats(request, index)['elemental_mastery']
+    amount = A4_MASTERY_RATIO * resolve_member_stats(request, index, non_extra=True)['elemental_mastery']  # gcsim NonExtraStat
     for target in range(len(request.party)):
         if target != index:
             effects.applied_effects.append(AppliedEffect(
                 effect_id='sucrose.a4', source_id=ID, target='member', target_index=target, duration=A4_DURATION,
-                buff=buff('a4', name=A4_NAME, elemental_mastery=amount), origin=origin('a4')))
+                buff=buff('a4', name=A4_NAME, elemental_mastery=amount, extra=True), origin=origin('a4')))
     record_rule('a4', True, '命中敌人，为其他队员提供元素精通', mastery=amount)
 
 

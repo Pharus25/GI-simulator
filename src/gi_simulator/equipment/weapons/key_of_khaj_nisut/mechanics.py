@@ -21,7 +21,7 @@ def collect_passive_buffs(context):
     buffs = [collected(Buff(name=meta['name'], hp_percent=hp), SOURCE, 'hp', owner_id=owner)]
     state = context.state.effect(SOURCE)
     if state.stacks:
-        buffs.append(collected(Buff(name=f'{meta["name"]}·{STACK_NAME}', elemental_mastery=state.stack_mastery),
+        buffs.append(collected(Buff(name=f'{meta["name"]}·{STACK_NAME}', elemental_mastery=state.stack_mastery, extra=True),
                                SOURCE, 'stacks', owner_id=owner))
     return buffs
 
@@ -31,7 +31,7 @@ def party_mastery_buffs(context, request, index):
     if not state.party_mastery:
         return []
     meta, _, _, _ = resolve_weapon_properties(context.weapon)
-    return [collected(Buff(name=f'{meta["name"]}·{STACK_NAME}·队伍', elemental_mastery=state.party_mastery), SOURCE,
+    return [collected(Buff(name=f'{meta["name"]}·{STACK_NAME}·队伍', elemental_mastery=state.party_mastery, extra=True), SOURCE,
                       'party', owner_id=context.character.id)]
 
 

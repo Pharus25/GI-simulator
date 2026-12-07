@@ -246,6 +246,8 @@ register_equipment(EquipmentRegistration(
 
 按持有者面板换算的属性（如「元素精通提升攻击力的 8%」、护摩之杖的生命值转攻击力、「元素充能效率超过 100% 的部分」）使用 `Buff.conversions` 中的 `StatConversion(source, target, ratio, cap, threshold, element)`：引擎在其余增益结算出面板后换算一次，来源属性不含任何换算结果，因此不会递归，也不要在 `collect_buffs()` 中自行读取持有者面板来计算这类数值。
 
+按他人或自身面板算出、gcsim 标为 Extra 属性的增益（纳西妲突破一、砂糖突破二、圣显之钥、伊涅芙突破四、班尼特爆发等），设 `Buff(extra=True)`：目标为面板属性的换算（赤沙之杖、护摩之杖等）不计入它们，目标为 `damage_bonus` 的换算（八重神子突破四等）计入；需要 gcsim `NonExtraStat` 口径的读取用 `resolve_member_stats(request, index, non_extra=True)`。
+
 只在本次命中成立的条件属性（如敌人附着状态）实现 `EquipmentEffect.hit_buffs(context, request, skill, hit_context)`，读取 `hit_context.enemy_auras`；需要给**其他队员**（如当前场上角色）提供的条件属性，实现 `EquipmentEffect.party_buffs(context, request, index)`，引擎在收集该队员 Buff 时调用（只读查询，参考 `equipment/weapons/starcallers_watch/`）；全队无条件效果仍用 `applied_effects`。需要在**任意队员的命中**时附加基础伤害并消耗自身状态（如昔时之歌的彼时的浪潮），实现 `EquipmentEffect.party_hit(context, request, skill, hit_context)`，返回 `HitModifier`（附加基础伤害、日志用 `BuffUsage` 与命中前提交的状态变化）。
 
 装备 Hook **不能直接修改 `context` 或 `request`**。复制自身状态后返回 `EquipmentEffects`：

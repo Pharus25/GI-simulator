@@ -208,7 +208,7 @@ def collect_buffs(request, index):
         return []
     if index != own_index and index != request.active_index:
         return []
-    return [register_buff_source(Buff(name=A4_BUFF_NAME, elemental_mastery=state.a4_mastery),
+    return [register_buff_source(Buff(name=A4_BUFF_NAME, elemental_mastery=state.a4_mastery, extra=True),
                                  SOURCE, f'{SOURCE}.a4', owner_id=ID)]
 
 

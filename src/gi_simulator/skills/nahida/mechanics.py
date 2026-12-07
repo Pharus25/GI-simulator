@@ -196,7 +196,8 @@ def collect_buffs(request, index):
         return []
     result = []
     if state.shrine and state.a1_mastery and index == request.active_index:
-        result.append(_buff('a1', name=A1_NAME, elemental_mastery=state.a1_mastery))
+        # Extra 属性（gcsim 同；KQM 实测赤沙之杖、波乱、圣显之钥等换算不计入）。
+        result.append(_buff('a1', name=A1_NAME, elemental_mastery=state.a1_mastery, extra=True))
     if index == own_index and state.seed and cons_of(member) >= 4:
         result.append(_buff('c4', name=C4_NAME, elemental_mastery=C4_MASTERY))
     return result
@@ -242,7 +243,9 @@ def open_shrine(request, effects, state, member, level):
         duration += DEFINITION.named_parameter(f'hydro_extension_{state.hydro}', level)
     state.a1_mastery = 0
     if member.character.ascension >= 1:
-        highest = max(resolve_member_stats(request, i)['elemental_mastery'] for i in range(len(request.party)))
+        # 取非 Extra 精通（gcsim NonExtraStat；KQM 实测砂糖突破二、圣显之钥的精通不计入，饰金之梦计入）。
+        highest = max(resolve_member_stats(request, i, non_extra=True)['elemental_mastery']
+                      for i in range(len(request.party)))
         state.a1_mastery = min(A1_CAP, highest * A1_RATIO / 100)
     record_rule('a1' if state.a1_mastery else 'shrine', True, f'展开{SHRINE_NAME}', duration=duration,
                 pyro=state.pyro, electro=state.electro, hydro=state.hydro, mastery=state.a1_mastery)
