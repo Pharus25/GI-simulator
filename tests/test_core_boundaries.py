@@ -158,7 +158,7 @@ def test_energy_resource_none_rejects_an_energy_maximum(monkeypatch):
     from gi_simulator.extensions.registry import CharacterRegistration, register_character
     monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
     with pytest.raises(ValueError, match="requires energy_max to be 0 or None"):
-        register_character(CharacterRegistration(key='testrole', character_id=10000015,
+        register_character(CharacterRegistration(key='testrole', character_id=10000005,
                                                  energy_max=40, energy_resource='none'))
 
 

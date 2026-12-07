@@ -18,7 +18,7 @@ def test_read_constellations():
     assert all(record[f'c{i}']['description'] for i in range(1, 7))
     assert load_constellations(10000112, directory=FIXTURES / 'constellations') == record
     with pytest.raises(KeyError, match='Unsupported'):
-        load_constellations('kaeya')
+        load_constellations('aether')
 
 
 def test_missing_data_explains_update(tmp_path):

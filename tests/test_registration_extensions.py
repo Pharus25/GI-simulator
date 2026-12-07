@@ -24,7 +24,7 @@ from gi_simulator.equipment.types import EquipmentEffect, EquipmentEffects, Stat
 from gi_simulator.extensions.registry import characters, equipment
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-ID = 10000015  # Kaeya's base data, with a test-only handwritten implementation.
+ID = 10000005  # Aether's base data, with a test-only handwritten implementation.
 WEAPON = 'weapon:testweapon'
 ARTIFACT = 'artifact:testartifact'
 
@@ -169,7 +169,7 @@ def extension(monkeypatch):
     artifacts = artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'),
                                      substats={}, sets={'testartifact': 4})
     request = ActionRequest(action=SkillAction(character_key='testrole', character_id=ID, key='cast'),
-        party=[PartyMember(character=load_character('kaeya'), weapon=weapon),
+        party=[PartyMember(character=load_character('aether'), weapon=weapon),
                PartyMember(character=load_character('xingqiu'), weapon=weapon, artifacts=artifacts)],
         active_index=0, character_inputs={ID: RoleInput(ready=True)},
         equipment_inputs={owner: {WEAPON: EffectInput()} for owner in (ID, 10000025)},
@@ -320,7 +320,11 @@ def test_registered_weapon_secondary_stats(extension, monkeypatch, main_stat, fi
     panel = resolve_combat_stats(character, weapon=weapon).stats
     naked = resolve_combat_stats(character).stats
     if field == 'attack':
-        assert panel[field] == pytest.approx((naked[field] + attack) * (1 + specialized))
+        base = character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value
+        own = character.stats.get(FightPropType.FIGHT_PROP_ATTACK_PERCENT)  # Aether ascends ATK%
+        own = own.value if own else 0
+        assert naked[field] == pytest.approx(base * (1 + own))
+        assert panel[field] == pytest.approx((base + attack) * (1 + own + specialized))
     elif field == 'defense':
         base = character.stats[FightPropType.FIGHT_PROP_BASE_DEFENSE].value
         assert panel[field] == pytest.approx(naked[field] + base * specialized)
