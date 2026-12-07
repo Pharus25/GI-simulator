@@ -1924,3 +1924,13 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.wandererstroupe.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.wandererstroupe.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='paleflame', identity=15018,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.paleflame.mechanics:PaleFlame',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.paleflame.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.paleflame.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.paleflame.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.paleflame.models:PaleFlameState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.paleflame.battle:battle_adapter',
+    ))

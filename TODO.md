@@ -678,7 +678,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 逆飞的流星 `retracingbolide`（2026-12-04）
 - [x] 平息鸣雷的尊者 `thundersoother`（2026-12-02）
 - [x] 流浪大地的乐团 `wandererstroupe`（2026-12-04）
-- [ ] 苍白之火 `paleflame`
+- [x] 苍白之火 `paleflame`（2026-12-07）
 - [ ] 追忆之注连 `shimenawasreminiscence`
 - [ ] 华馆梦醒形骸记 `huskofopulentdreams`
 - [ ] 来歆余响 `echoesofanoffering`
