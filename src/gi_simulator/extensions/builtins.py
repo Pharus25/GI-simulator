@@ -2091,3 +2091,72 @@ def install():
         state_model='gi_simulator.equipment.weapons.whitelake_frostfeather.models:WhitelakeFrostfeatherState',
         battle_adapter_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skywardpride', identity=12501,
+        metadata=WeaponMetadata("天空之傲", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 5),
+        effect_loader='gi_simulator.equipment.weapons.skyward_pride.mechanics:SkywardPride',
+        passive_validator='gi_simulator.equipment.weapons.skyward_pride.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyward_pride.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyward_pride.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.skyward_pride.models:SkywardPrideState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyward_pride.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wolfsgravestone', identity=12502,
+        metadata=WeaponMetadata("狼的末路", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.wolfs_gravestone.mechanics:WolfsGravestone',
+        passive_validator='gi_simulator.equipment.weapons.wolfs_gravestone.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wolfs_gravestone.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wolfs_gravestone.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.wolfs_gravestone.models:WolfsGravestoneState',
+        input_model='gi_simulator.equipment.weapons.wolfs_gravestone.models:WolfsGravestoneInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.wolfs_gravestone.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='theunforged', identity=12504,
+        metadata=WeaponMetadata("无工之剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 5),
+        effect_loader='gi_simulator.equipment.weapons.the_unforged.mechanics:TheUnforged',
+        passive_validator='gi_simulator.equipment.weapons.the_unforged.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_unforged.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_unforged.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.golden_majesty:GoldenMajestyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.golden_majesty:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='songofbrokenpines', identity=12503,
+        metadata=WeaponMetadata("松籁响起之时", 'WEAPON_CLAYMORE', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.song_of_broken_pines.mechanics:SongOfBrokenPines',
+        passive_validator='gi_simulator.equipment.weapons.song_of_broken_pines.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.song_of_broken_pines.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.song_of_broken_pines.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.song_of_broken_pines.models:SongOfBrokenPinesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.song_of_broken_pines.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='redhornstonethresher', identity=12510,
+        metadata=WeaponMetadata("赤角石溃杵", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.redhorn_stonethresher.mechanics:RedhornStonethresher',
+        passive_validator='gi_simulator.equipment.weapons.redhorn_stonethresher.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.redhorn_stonethresher.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.redhorn_stonethresher.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='beaconofthereedsea', identity=12511,
+        metadata=WeaponMetadata("苇海信标", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.mechanics:BeaconOfTheReedSea',
+        passive_validator='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.models:BeaconOfTheReedSeaState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.beacon_of_the_reed_sea.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='gestofthemightywolf', identity=12515,
+        metadata=WeaponMetadata("狼的武功歌", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 5),
+        effect_loader='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.mechanics:GestOfTheMightyWolf',
+        passive_validator='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.models:GestOfTheMightyWolfState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.gest_of_the_mighty_wolf.battle:battle_adapter',
+    ))

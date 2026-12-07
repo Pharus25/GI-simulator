@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 GENERATE = [
     ['character', 'lisa', '--stateful', '--battle', '--register'],
-    ['weapon', 'wolfsgravestone', '--package', 'wolfs_gravestone', '--register'],
+    ['weapon', 'rainslasher', '--package', 'rainslasher', '--register'],
     ['artifact', 'adventurer', '--package', 'adventurer', '--register'],
 ]
 
@@ -47,9 +47,9 @@ normal = calculate_action(ActionRequest(party=party, action=DEFINITION.action('n
 out['normal_damage'] = normal.damages[0].non_critical
 out['skill'] = outcome(lambda: calculate_action(ActionRequest(party=party, action=DEFINITION.action('skill'))))
 
-out['weapon_loads'] = [load_weapon('wolfsgravestone', refinement=r).refinement for r in range(1, 6)]
-out['weapon_passive'] = outcome(lambda: resolve(equipment_registration('weapon:wolfsgravestone').effect_loader)()
-                                .collect_buffs(type('Context', (), {'weapon': load_weapon('wolfsgravestone')})()))
+out['weapon_loads'] = [load_weapon('rainslasher', refinement=r).refinement for r in range(1, 6)]
+out['weapon_passive'] = outcome(lambda: resolve(equipment_registration('weapon:rainslasher').effect_loader)()
+                                .collect_buffs(type('Context', (), {'weapon': load_weapon('rainslasher')})()))
 out['artifact'] = outcome(lambda: read_artifact_set('adventurer'))
 print(json.dumps(out, ensure_ascii=False))
 '''
@@ -79,12 +79,12 @@ def test_generated_files_and_registration(scaffold):
         '__init__.py', 'definition.py', 'actions.py', 'mechanics.py', 'hooks.py', 'validation.py',
         'models.py', 'battle.py'}
     # Relaxed layout: equipment without --stateful/--battle has no models.py, battle.py, hooks.py or buffs.py.
-    assert {p.name for p in (package / 'equipment' / 'weapons' / 'wolfs_gravestone').glob('*.py')} == {
+    assert {p.name for p in (package / 'equipment' / 'weapons' / 'rainslasher').glob('*.py')} == {
         '__init__.py', 'definition.py', 'validation.py', 'mechanics.py'}
     builtins = (package / 'extensions' / 'builtins.py').read_text(encoding='utf-8')
-    assert "key='wolfsgravestone'" in builtins and "key='adventurer'" in builtins
+    assert "key='rainslasher'" in builtins and "key='adventurer'" in builtins
     assert "LISA = CharacterIdentity('lisa'" in (package / 'catalog' / 'characters.py').read_text(encoding='utf-8')
-    assert all((work / 'tests' / f'test_{key}.py').is_file() for key in ('lisa', 'wolfsgravestone',
+    assert all((work / 'tests' / f'test_{key}.py').is_file() for key in ('lisa', 'rainslasher',
                                                                          'adventurer'))
     assert '描述模板已生成' in outputs[1]
 
