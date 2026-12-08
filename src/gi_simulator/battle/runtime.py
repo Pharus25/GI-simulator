@@ -317,9 +317,18 @@ class Battle:
         """Single-use keys keep one ready frame; extra charges recover one after another."""
         start=self.frame+(timing.cooldown_start_frame or 0)
         charges=self.bindings.charges(actor,key)
-        cooldown=timing.cooldown_frames*self.cooldown_factor
+        factor=max(0.0,self.cooldown_factor-self.bindings.cooldown_reduction(actor,key))
+        cooldown=timing.cooldown_frames*factor
         if charges==1:
             self.cooldowns[actor,key]=self.frame+math.ceil((timing.cooldown_start_frame or 0)+cooldown)
+            if timing.cooldown_start_frame:
+                # gcsim SetCDWithDelay reads CDReduction when the cooldown starts, not at the cast (e.g. 重云二命残留结束).
+                cast=self.frame
+                def restart():
+                    late=timing.cooldown_frames*max(0.0,self.cooldown_factor-self.bindings.cooldown_reduction(actor,key))
+                    if late!=cooldown and self.cooldowns.get((actor,key))==cast+math.ceil(timing.cooldown_start_frame+cooldown):
+                        self.cooldowns[actor,key]=cast+math.ceil(timing.cooldown_start_frame+late)
+                self.schedule(start,restart)
             return
         pending=[f for f in self.recharges.get((actor,key),[]) if f>self.frame]
         pending.append(math.ceil(max(start,pending[-1] if pending else start)+cooldown))

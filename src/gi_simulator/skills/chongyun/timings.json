@@ -1,0 +1,250 @@
+{
+  "character": "chongyun",
+  "coordinated_delays": {
+    "xingqiu": 18
+  },
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "charged": 30.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "charged": 36.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 57.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 57.0,
+        "skill": 41.0,
+        "burst": 41.0,
+        "dash": 41.0,
+        "jump": 41.0,
+        "swap": 41.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 101.0,
+      "transition_frames": {
+        "normal": 101.0,
+        "charged": 101.0,
+        "skill": 53.0,
+        "burst": 53.0,
+        "dash": 53.0,
+        "jump": 53.0,
+        "swap": 53.0
+      },
+      "hit_frames": [
+        53.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "charged_attack_final": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "chongyun.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 85.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 85.0,
+        "skill": 56.0,
+        "burst": 56.0,
+        "dash": 47.0,
+        "jump": 85.0,
+        "swap": 69.0
+      },
+      "hit_frames": [
+        47.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 87.0,
+      "transition_frames": {
+        "normal": 58.0,
+        "charged": 87.0,
+        "skill": 59.0,
+        "burst": 58.0,
+        "dash": 47.0,
+        "jump": 87.0,
+        "walk": 86.0,
+        "swap": 71.0
+      },
+      "hit_frames": [
+        47.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "charged": 52.0,
+        "skill": 52.0,
+        "burst": 51.0,
+        "dash": 35.0,
+        "jump": 35.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "snapshot_frame": 0.0,
+      "cooldown_start_frame": 34.0,
+      "cooldown_frames": 900.0,
+      "aura_units": 2.0,
+      "icd_group": "chongyun.skill",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "a4_blade": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 79.0,
+      "transition_frames": {
+        "normal": 64.0,
+        "charged": 79.0,
+        "skill": 64.0,
+        "burst": 64.0,
+        "dash": 64.0,
+        "jump": 66.0,
+        "swap": 79.0
+      },
+      "hit_frames": [
+        50.0,
+        59.0,
+        67.0
+      ],
+      "effect_frame": 0.0,
+      "energy_cost": 40.0,
+      "energy_frame": 6.0,
+      "cooldown_start_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c1_blade": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

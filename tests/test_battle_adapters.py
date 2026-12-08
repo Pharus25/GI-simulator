@@ -212,3 +212,60 @@ def test_run_effects_honors_caster_snapshot(monkeypatch):
     assert out.completed, out.error
     heals = [e.details['amount'] for e in out.logs if e.kind == 'healing' and e.frame == 100]
     assert len(heals) == 2 and heals[0] > heals[1] + 1500
+
+
+def test_party_cooldown_reduction_stacks_additively_with_anemo_resonance(monkeypatch):
+    import dataclasses
+    from gi_simulator.battle import context
+    original = context.load_adapter
+
+    def wrap(registration):
+        adapter = original(registration)
+        if registration.key == 'escoffier':
+            return dataclasses.replace(
+                adapter,
+                party_cooldown_reduction=lambda ctx, actor, key: 0.15 if key == 'skill' else 0.0,
+            )
+        return adapter
+
+    monkeypatch.setattr(context, 'load_adapter', wrap)
+    # 双风共鸣（-5%）+ 适配器（-15%）= -20% 冷却（爱可菲战技原 900 帧 -> 720 帧，起算 22 帧 -> ready 742）。
+    out = simulate_battle(BattleRequest(
+        party=[dict(character='escoffier'), dict(character='jean'), dict(character='kaedeharakazuha'), dict(character='zhongli')],
+        rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=30)])],
+        log_mode='full',
+    ))
+    assert out.completed, out.error
+    cd_log = next(e for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill')
+    assert cd_log.details['ready_frame'] == 22 + 720
+
+
+def test_party_cooldown_reduction_is_read_when_the_cooldown_starts(monkeypatch):
+    # gcsim SetCDWithDelay 在冷却起算帧读取 CDReduction：起手时有、起算前消失的缩减不生效，反之生效。
+    import dataclasses
+    from gi_simulator.battle import context
+    original = context.load_adapter
+
+    def ready_frame(active_from, active_until):
+        def wrap(registration):
+            adapter = original(registration)
+            if registration.key == 'escoffier':
+                return dataclasses.replace(
+                    adapter,
+                    party_cooldown_reduction=lambda ctx, actor, key: (
+                        0.15 if key == 'skill' and active_from <= ctx.frame < active_until else 0.0),
+                )
+            return adapter
+
+        monkeypatch.setattr(context, 'load_adapter', wrap)
+        out = simulate_battle(BattleRequest(
+            party=[dict(character='escoffier'), dict(character='zhongli')],
+            rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=30)])],
+            log_mode='full',
+        ))
+        assert out.completed, out.error
+        return next(e for e in out.logs if e.kind == 'cooldown' and e.details['action'] == 'skill').details['ready_frame']
+
+    assert ready_frame(0, 10) == 22 + 900  # 起手时有缩减、第 22 帧起算前已结束
+    assert ready_frame(10, 10**6) == 22 + 765  # 起手时没有、起算时已有
+    assert ready_frame(0, 10**6) == 22 + 765

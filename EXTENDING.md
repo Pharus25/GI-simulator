@@ -339,7 +339,8 @@ register_equipment(EquipmentRegistration(
 - `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
 - `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数，随状态变化时用 `normal_count_for(state)`。
-- `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速）。两者在动作开始时读取（同 gcsim `Stat(AtkSpd)`）；gcsim 只在普通攻击状态中有值的来源（金流监督、狼的武功歌、图莱杜拉的回忆、松籁响起之时、塔利雅、罗莎莉亚一命、赛诺一命、荒泷一斗爆发）用 `battle.watchers.normal_attack_ongoing(ctx)` 判断：上一个前台动作是该角色的普攻且本帧不晚于其动画结束帧（gcsim 动画在 `TimePassed > AnimationLength` 时才结束），即首段普攻不加速。重击也按攻速缩放的角色（流浪者、荒泷一斗，同 gcsim）在 `adjust_timing` 中读取 `ctx.attack_speed()`（运行配置加全部适配器来源，上限 60%）。
+- `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速、重云突破一领域内近战攻速）。两者在动作开始时读取（同 gcsim `Stat(AtkSpd)`）；gcsim 只在普通攻击状态中有值的来源（金流监督、狼的武功歌、图莱杜拉的回忆、松籁响起之时、塔利雅、罗莎莉亚一命、赛诺一命、荒泷一斗爆发）用 `battle.watchers.normal_attack_ongoing(ctx)` 判断：上一个前台动作是该角色的普攻且本帧不晚于其动画结束帧（gcsim 动画在 `TimePassed > AnimationLength` 时才结束），即首段普攻不加速。重击也按攻速缩放的角色（流浪者、荒泷一斗，同 gcsim）在 `adjust_timing` 中读取 `ctx.attack_speed()`（运行配置加全部适配器来源，上限 60%）。
+- `party_cooldown_reduction(ctx, actor, cooldown_key)`：返回该适配器给队员 `actor` 的冷却键（如 `'skill'`、`'burst'`）提供的冷却缩减比例（0.15 表示缩短 15%），与迅捷之风元素共鸣（5%）加算叠加（同 gcsim `CDReduction`，如重云二命领域内 −15%）；在冷却起算帧（`cooldown_start_frame`）读取，同 gcsim `SetCDWithDelay`。
 - `combo_keys`：持有者的这些动作不重置普攻段数，下一次 `normal` 接着上一段（如莱欧斯利的 `skill`、`dash`）。
 - `keep_combo(state, key)`：按持有者状态决定这些动作是否保留普攻段数（与 `combo_keys` 相同的效果，`key` 为 `resolve_action` 之前的动作键；如兹白四命「月转时隙」中段数不会重置）。
 - `uncounted_keys`：`resolve_action` 把普攻改成的这些动作既不推进也不重置普攻段数，段数保持该指令之前的状态（gcsim 同；如蓝砚腾跃时普攻抛出的翦月环 `ring`）。

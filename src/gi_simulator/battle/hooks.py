@@ -91,6 +91,9 @@ class BattleAdapter:
     attack_speed: Callable[[BattleContext], float] | None = None
     # Attack speed this adapter grants to any party member's normal attack: (ctx, actor id) -> bonus (e.g. 莱欧斯利四命后台).
     party_attack_speed: Callable[[BattleContext, int], float] | None = None
+    # Cooldown reduction (0.15 = 15% shorter cooldown) this adapter grants to a party member's cooldown key
+    # (e.g. 'skill' or 'burst'): (ctx, actor id, cooldown key) -> reduction fraction (e.g. 重云二命领域内 -15%).
+    party_cooldown_reduction: Callable[[BattleContext, int, str], float] | None = None
     # The owner's own actions that keep the normal attack combo instead of resetting it (e.g. 莱欧斯利的战技与冲刺).
     combo_keys: frozenset[str] = frozenset()
     # Like ``combo_keys`` but decided from the owner's state: (state, action key before ``resolve_action``) -> True keeps the combo

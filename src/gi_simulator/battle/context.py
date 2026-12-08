@@ -317,6 +317,11 @@ class BattleBindings:
         return own + sum(adapter.party_attack_speed(context, owner) for members in self.members.values()
                          for adapter, context in members if adapter.party_attack_speed is not None)
 
+    def cooldown_reduction(self, owner, key):
+        """Extra cooldown reduction fraction for ``owner``'s cooldown ``key``, summed over party adapters."""
+        return sum(adapter.party_cooldown_reduction(context, owner, key) for members in self.members.values()
+                   for adapter, context in members if adapter.party_cooldown_reduction is not None)
+
     def charges(self, owner, key):
         adapter, context = self.characters[owner]
         count = 1 if adapter.charges is None else adapter.charges(context, key)
