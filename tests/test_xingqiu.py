@@ -272,6 +272,35 @@ def test_battle_sword_rain_ticker_stops_outside_normal_attacks():
     assert waves and waves[0] == start + start_delay('skirk', 'xingqiu') + 20 and all(f - 20 < dash for f in waves)
 
 
+def rain_triggers(out):
+    return sorted({e.frame - 20 for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN})
+
+
+def test_battle_sword_rain_ticker_stops_during_swap():
+    out = battle(0, [act('burst'), Swap(actor='skirk'), act('normal'), act('normal'), act('normal'),
+                     Swap(actor=ID), Wait(frames=100)])
+    assert out.completed, out.error
+    start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1')
+    back = [e.frame for e in out.logs if e.kind == 'swap'][-1]
+    first = start + start_delay('skirk', 'xingqiu')
+    # 第一波后 60 帧的复查落在切回行秋的切人耗时内（gcsim 的切人状态），不再召唤。
+    assert back - 12 < first + 60 <= back
+    assert rain_triggers(out) == [first]
+
+
+def test_battle_sword_rain_ticker_yields_to_delayed_n1_start():
+    out = battle(0, [act('burst'), Swap(actor='skirk'), *[act('normal') for _ in range(3)], act('dash'),
+                     act('normal'), act('normal'), Wait(frames=60)])
+    assert out.completed, out.error
+    n1 = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1']
+    delay = start_delay('skirk', 'xingqiu')
+    first = n1[0] + delay
+    # 冲刺后新一轮一段普攻开始不足起手延迟时，复查跳过并停止（gcsim shouldDelay：NormalCounter == 1），
+    # 由延迟后的一段普攻起手检查召唤。
+    assert n1[1] <= first + 60 < n1[1] + delay
+    assert rain_triggers(out)[:2] == [first, n1[1] + delay]
+
+
 # ---- 雨帘剑环绕：按帧战斗中 0 伤害的水元素命中 --------------------------------------------------
 
 def orbital_frames(out):

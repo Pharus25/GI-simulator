@@ -50,6 +50,15 @@ class BattleContext:
         """Parameters (``key[name=value]``) of the action whose timing is being resolved (``adjust_timing``); a copy."""
         return dict(self.__battle.starting_params)
     @property
+    def swapping(self):
+        """True from a swap's start until the next user-issued action starts: the player is then in gcsim's swap
+        (then idle) state, so the previous action's animation no longer counts as ongoing."""
+        return self.__battle.last_command == 'swap'
+    @property
+    def active_normal_counter(self):
+        """Normal-attack combo count of the active member (gcsim ``NormalCounter``): 1 during N1, 0 outside a combo."""
+        return self.__battle.normal.get(self.active_id, (0,))[0]
+    @property
     def previous_category(self):
         """Category of this character's previous foreground action (``'normal'``, ``'charged'``, ``'dash'``…), or ``''``
         before its first action and after it swapped out; read during timing resolution it is still the earlier action."""
