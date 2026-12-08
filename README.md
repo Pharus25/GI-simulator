@@ -81,12 +81,11 @@ artifacts = artifacts_from_stats(
 
 `artifacts_from_stats()` 按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
 
-配装支持以下三种填写方式，均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
+配装支持以下两种填写方式（另有 Enka 导入），均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
 
 | 输入方式 | Python 入口 | 队伍 JSON 的 `mode` |
 | --- | --- | --- |
 | 选择主词条并输入副词条合计 | `artifacts_from_stats()` | `manual` |
-| 自动按权重分配有效词条 | `artifacts_from_rolls()` | `rolls` |
 | 手动输入圣遗物主副词条合计 | `artifacts_from_totals()` | `totals` |
 
 当前示例使用 `manual` 格式。队伍 JSON 的具体写法见 [BATTLE.md](BATTLE.md#圣遗物输入方式)。
@@ -97,33 +96,14 @@ Python 也可直接将同一份 JSON 配装字典交给统一入口 `build_artif
 from gi_simulator import build_artifacts
 
 artifacts = build_artifacts({
-    "mode": "rolls",
+    "mode": "manual",
     "main_stats": main_stats,
-    "effective_stats": ["attack_percent", "crit_rate", "crit_damage"],
-    "total_rolls": 30,
+    "substats": {"attack_percent": 49.55, "crit_rate": 33.05, "crit_damage": 66.05},
     "sets": {"黄金剧团": 4},
 })
 ```
 
-`artifacts_from_rolls()`、`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。配装在构造时校验一次，之后计算直接使用；构造后再原地修改嵌套的字典或列表不会被重新检查，需要时用 `build_artifacts(existing_build)` 重新校验并得到独立副本。
-
-### 按有效词条数量生成
-
-```python
-from gi_simulator import artifacts_from_rolls
-
-roll_build = artifacts_from_rolls(
-    main_stats=main_stats,
-    effective_stats=["attack_percent", "crit_rate", "crit_damage"],
-    total_rolls=30,
-    weights={"crit_damage": 2},
-    sets={"黄金剧团": 4},
-)
-print(roll_build.roll_counts)
-print(roll_build.substats)
-```
-
-未指定权重默认 1；按权重分配整数条数，总条数不变。这是理论汇总属性，不模拟单件强化、词条冲突或自动优化。
+`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。配装在构造时校验一次，之后计算直接使用；构造后再原地修改嵌套的字典或列表不会被重新检查，需要时用 `build_artifacts(existing_build)` 重新校验并得到独立副本。
 
 常用词条键为 `flat_hp`、`flat_attack`、`flat_defense`、`hp_percent`、`attack_percent`、`defense_percent`、`crit_rate`、`crit_damage`、`elemental_mastery`、`energy_recharge`。主词条还支持相应伤害杯及 `healing_bonus` 冠。
 
@@ -147,7 +127,7 @@ total_build = artifacts_from_totals(
 
 这里填写所有圣遗物的**主词条＋副词条合计**，包含花、羽的主词条；不会再自动补主词条。只填圣遗物自身贡献，不含角色基础值、突破、武器、套装效果或其他 Buff。例如圣遗物增加50%充能时填 `energy_recharge=50`，不填角色最终面板的150。套装效果仍通过 `sets` 自动结算，不能预先计入 `total_stats`；此模式最多指定五件套装归属，不校验合计值能否由实际单件组成。
 
-三种模式均可通过 `.stat_totals` 查看主副词条合计，通过 `.to_display_dict()` 查看属性与套装说明；保存和恢复使用 `model_dump_json()` 与 `ArtifactBuild.model_validate_json()`。
+各种模式均可通过 `.stat_totals` 查看主副词条合计，通过 `.to_display_dict()` 查看属性与套装说明；保存和恢复使用 `model_dump_json()` 与 `ArtifactBuild.model_validate_json()`。
 
 ### 从圣遗物面板贡献转换
 

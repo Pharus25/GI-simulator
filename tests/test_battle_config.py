@@ -58,8 +58,6 @@ def test_artifact_input_modes_produce_the_same_battle_and_roundtrip(tmp_path):
     subs = {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
     manual = artifacts_from_stats(main_stats=mains, substats=subs, sets={'goldentroupe': 4})
     inputs = [
-        {'mode': 'rolls', 'main_stats': mains, 'total_rolls': 30,
-         'effective_stats': list(subs), 'weights': {'crit_rate': 1}},
         {'mode': 'totals', 'total_stats': {
             'flat_hp': 4780, 'flat_attack': 311, 'attack_percent': 96.15,
             'cryo_damage_bonus': 46.6, 'crit_rate': 33.05, 'crit_damage': 128.25}},
@@ -81,8 +79,10 @@ def test_artifact_input_modes_produce_the_same_battle_and_roundtrip(tmp_path):
 
 
 @pytest.mark.parametrize('artifacts', [
-    {'mode': 'rolls', 'main_stats': {}, 'total_rolls': 30},
-    {'mode': 'rolls', 'main_stats': {}, 'effective_stats': ['crit_rate'], 'total_rolls': 30, 'typo': 1},
+    # 按词条数自动分配（rolls）已移除。
+    {'mode': 'rolls', 'main_stats': {'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_rate'},
+     'effective_stats': ['crit_rate'], 'total_rolls': 30},
+    {'main_stats': {}, 'substats': {}, 'typo': 1},
     {'mode': 'totals', 'total_stats': {'crit_rate': 30}, 'main_stats': {}},
     {'mode': 'totals', 'total_stats': {'crit_rate': 30}, 'substats': {'crit_rate': 10}},
     {'mode': 'pieces', 'pieces': []},

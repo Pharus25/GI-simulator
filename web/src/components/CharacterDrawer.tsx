@@ -246,30 +246,6 @@ function ArtifactsTab({ artifacts, drafts, catalog, element, substatInput, onSub
           onChange={(substats) => onChange({ ...value, substats })}
         />
       )}
-      {value.mode === 'rolls' && (
-        <div className="block">
-          <h3 className="block-title">有用的副词条</h3>
-          <div className="check-grid">
-            {catalog.stats.substats.map((stat) => (
-              <label key={stat}>
-                <input
-                  type="checkbox"
-                  checked={value.effective_stats.includes(stat)}
-                  onChange={(e) =>
-                    onChange({ ...value, effective_stats: e.target.checked ? [...value.effective_stats, stat] : value.effective_stats.filter((s) => s !== stat) })
-                  }
-                />
-                {STAT_NAMES[stat] ?? stat}
-              </label>
-            ))}
-          </div>
-          <label className="field" style={{ maxWidth: 200 }}>
-            一共多少条
-            <NumberInput value={value.total_rolls} integer min={0} max={60} onChange={(total_rolls) => onChange({ ...value, total_rolls })} />
-          </label>
-          <div className="hint">按平均档数值平均分给选中的属性；不做最优分配。</div>
-        </div>
-      )}
       {value.mode === 'totals' && (
         <StatList
           title="圣遗物总属性"
@@ -288,7 +264,6 @@ function ArtifactsTab({ artifacts, drafts, catalog, element, substatInput, onSub
           <div className="radio-list" role="radiogroup" aria-label="圣遗物填法">
             {([
               ['manual', '填副词条合计', '照游戏里五件圣遗物的副词条加起来填'],
-              ['rolls', '按词条数分配', '只选有用的属性和总条数，例如「双暴，共 30 条」'],
               ['totals', '填圣遗物总属性', '把五件的主词条和副词条全部加总后填入'],
             ] as [Artifacts['mode'], string, string][]).map(([mode, title, hint]) => (
               <label key={mode}>

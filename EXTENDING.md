@@ -287,7 +287,7 @@ register_equipment(EquipmentRegistration(
 
 `validate_record(data)` 核对套装描述及依赖的机制数值；`data/artifacts.py` 已做 ID、稀有度、描述字段与部位记录的基础校验。套装名称/ID 解析由注册目录生成，通常不需要修改通用配装解析器。
 
-新增套装不代表新增主副词条系统。`manual`、`rolls`、`totals` 和 Enka 导入最终复用 `ArtifactBuild`；主副词条总量不预先计入套装效果。
+新增套装不代表新增主副词条系统。`manual`、`totals` 和 Enka 导入最终复用 `ArtifactBuild`；主副词条总量不预先计入套装效果。
 
 有 `manual` 动态效果（叠层、触发、冷却、到期、队伍效果）的套装，按第 10 节「装备的 gcsim 对照」验收；纯 `automatic` 套装只需单元测试。
 

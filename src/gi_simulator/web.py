@@ -113,7 +113,7 @@ def _catalog():
         'characters': sorted(roster, key=order), 'weapons': sorted(weapons, key=order),
         'artifact_sets': sorted(sets, key=order),
         'stats': {'substats': list(SUBSTATS), 'totals': sorted(TOTAL_STATS),
-                  # 五星单条副词条平均档，网页「按条数填」用它换算数值（与按词条数分配同一口径）。
+                  # 五星单条副词条平均档，网页「按词条数填」用它换算数值。
                   'substat_averages': {stat: SUBSTAT_AVERAGES[stat] for stat in SUBSTATS},
                   'main': {slot: sorted(values) for slot, values in MAIN_STATS.items() if slot in ('sands', 'goblet', 'circlet')}},
     }

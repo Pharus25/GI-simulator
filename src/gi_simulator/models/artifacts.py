@@ -81,8 +81,7 @@ class ArtifactBuild(StrictModel):
     substats: dict[str, float] = Field(default_factory=dict)
     total_stats: dict[str, float] = Field(default_factory=dict)
     sets: dict[str, int] = Field(default_factory=dict)
-    mode: Literal['manual', 'rolls', 'enka', 'totals'] = 'manual'
-    roll_counts: dict[str, int] = Field(default_factory=dict)
+    mode: Literal['manual', 'enka', 'totals'] = 'manual'
 
     @model_validator(mode='before')
     @classmethod
@@ -113,21 +112,13 @@ class ArtifactBuild(StrictModel):
         from gi_simulator.data.artifacts import normalize_sets
         return normalize_sets(value)
 
-    @field_validator('roll_counts', mode='before')
-    @classmethod
-    def validate_counts(cls, value):
-        validate_stat_values(value, SUBSTATS)
-        if any(type(count) is not int for count in value.values()):
-            raise ValueError('Roll counts must be integers')
-        return value
-
     @model_validator(mode='after')
     def check_build(self):
         if self.mode == 'totals':
             if not self.total_stats:
                 raise ValueError('totals mode requires total_stats')
-            if self.pieces or self.substats or self.roll_counts:
-                raise ValueError('totals mode cannot include pieces, substats or roll_counts')
+            if self.pieces or self.substats:
+                raise ValueError('totals mode cannot include pieces or substats')
         else:
             if not self.pieces:
                 raise ValueError('At least one artifact piece is required')
@@ -138,8 +129,6 @@ class ArtifactBuild(StrictModel):
         if sum(self.sets.values()) > (5 if self.mode == 'totals' else len(self.pieces)):
             raise ValueError('Set counts exceed equipped artifact count')
         if self.mode == 'enka':
-            if self.roll_counts:
-                raise ValueError(f'{self.mode} mode cannot include roll_counts')
             totals = sum_stat_values(piece.substats for piece in self.pieces)
             if totals != self.substats:
                 raise ValueError('Aggregate substats must match the artifact pieces')

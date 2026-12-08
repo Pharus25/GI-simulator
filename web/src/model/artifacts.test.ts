@@ -21,12 +21,11 @@ describe('switchArtifactMode', () => {
     expect(again.artifacts).toEqual(edited);
   });
 
-  it('carries sets and main stats into the restored mode', () => {
-    const toRolls = switchArtifactMode(manual, undefined, 'rolls');
-    expect(toRolls.artifacts).toMatchObject({ mode: 'rolls', main_stats: manual.main_stats, total_rolls: 30 });
-    const changed: Artifacts = { ...toRolls.artifacts, main_stats: { ...manual.main_stats, sands: 'attack_percent' }, sets: {} } as Artifacts;
-    const back = switchArtifactMode(changed, toRolls.drafts, 'manual');
-    expect(back.artifacts).toEqual({ ...manual, main_stats: { ...manual.main_stats, sands: 'attack_percent' }, sets: {} });
+  it('carries the current sets and the drafted main stats into the restored mode', () => {
+    const toTotals = switchArtifactMode(manual, undefined, 'totals');
+    const changed: Artifacts = { ...toTotals.artifacts, sets: {} };
+    const back = switchArtifactMode(changed, toTotals.drafts, 'manual');
+    expect(back.artifacts).toEqual({ ...manual, sets: {} });
   });
 });
 
@@ -41,7 +40,7 @@ describe('engineTeam', () => {
 
 describe('substat roll conversion', () => {
   it('matches the engine averages and round-trips typed counts', () => {
-    // 与引擎按词条数分配一致：18 条暴击 = 18 × 3.305
+    // 与引擎的平均档一致：18 条暴击 = 18 × 3.305
     expect(rollsToValue(18, 3.305)).toBe(59.49);
     expect(valueToRolls(59.49, 3.305)).toBe(18);
     expect(valueToRolls(rollsToValue(17.5, 6.605), 6.605)).toBe(17.5);

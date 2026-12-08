@@ -40,7 +40,7 @@ def test_catalog_lists_editor_data():
     assert any(w['key'] == 'favoniussword' and w['name'] == '西风剑' for w in data['weapons'])
     assert any(s['key'] == 'goldentroupe' and s['name'] == '黄金剧团' and 4 in s['pieces'] for s in data['artifact_sets'])
     assert 'crit_rate' in data['stats']['main']['circlet'] and 'flat_hp' in data['stats']['substats']
-    # 按条数填副词条用引擎的平均档换算，与按词条数分配一致。
+    # 网页按词条数填副词条时，用引擎的平均档换算数值。
     averages = data['stats']['substat_averages']
     assert list(averages) == data['stats']['substats'] and averages['crit_rate'] == 3.305
 

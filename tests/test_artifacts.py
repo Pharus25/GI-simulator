@@ -11,7 +11,7 @@ from enka.models.gi import Artifact, FightProp
 
 from gi_simulator import (
     ActionRequest, ArtifactBuild, ArtifactPiece, Buff, Healing, HealingRequest, PartyMember, SimulationRequest,
-    Skill, apply_effects, artifacts_from_enka, artifacts_from_rolls, artifacts_from_stats,
+    Skill, apply_effects, artifacts_from_enka, artifacts_from_stats,
     artifacts_from_totals,
     build_artifacts, artifacts_from_contributions, load_weapon,
     calculate_action, calculate_damage, calculate_healing, fetch_enka_characters, load_character,
@@ -73,10 +73,8 @@ def donor_for(config):
 
 
 def test_all_modes_agree_and_roundtrip_without_percent_conversion():
-    automatic = artifacts_from_rolls(main_stats=MAINS, effective_stats=['crit_rate', 'crit_damage', 'attack_percent'], total_rolls=30, sets={'goldentroupe': 4})
-    assert automatic.roll_counts == {'attack_percent': 10, 'crit_rate': 10, 'crit_damage': 10}
-    assert automatic.substats == {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
-    manual = artifacts_from_stats(main_stats=MAINS, substats=automatic.substats, sets={'黄金剧团': 4})
+    substats = {'attack_percent': 49.55, 'crit_rate': 33.05, 'crit_damage': 66.05}
+    manual = artifacts_from_stats(main_stats=MAINS, substats=substats, sets={'黄金剧团': 4})
     imported = artifacts_from_enka(donor_for(manual), sets={15032: 4})
     totals = artifacts_from_totals(total_stats={
         'flat_hp': 4780, 'flat_attack': 311, 'attack_percent': 96.15,
@@ -85,7 +83,7 @@ def test_all_modes_agree_and_roundtrip_without_percent_conversion():
     c = make_character()
     expected_hit = hit(manual)
     expected_heal = calculate_healing(HealingRequest(caster=c, target=c, healing=Healing(name='heal', multiplier=100), caster_artifacts=manual))
-    for config in (automatic, manual, imported, totals):
+    for config in (manual, imported, totals):
         restored = ArtifactBuild.model_validate_json(config.model_dump_json())
         assert restored == config
         assert restored.to_display_dict()['stat_totals'] == pytest.approx(totals.total_stats)
@@ -100,14 +98,13 @@ def test_all_modes_agree_and_roundtrip_without_percent_conversion():
             assert mains['flat_attack'] == 311
 
 
-@pytest.mark.parametrize('mode', ['enka', 'manual', 'rolls', 'totals'])
+@pytest.mark.parametrize('mode', ['enka', 'manual', 'totals'])
 def test_shared_constructor_json_aliases_and_copies(mode):
     piece = ArtifactPiece(slot='flower', main_stat='flat_hp', main_value=4780,
                           substats={'crit_rate': 3.9})
     options = {
         'enka': dict(pieces=[piece.model_dump()]),
         'manual': dict(main_stats=MAINS, substats={'crit_rate': 3.9}),
-        'rolls': dict(main_stats=MAINS, effective_stats=['crit_rate'], total_rolls=10),
         'totals': dict(total_stats={'crit_rate': 3.9, 'flat_hp': 4780}),
     }
     raw = dict(mode=mode, sets={'黄金剧团': 1}, **options[mode])
@@ -212,32 +209,6 @@ def test_panel_contributions_require_mains_and_a_base_character():
     character.stats[prop] = FightProp(type=prop, value=2000)
     with pytest.raises(ValueError, match='base character'):
         artifacts_from_contributions(character=character, main_stats=MAINS, contributions=values)
-
-
-def test_weighted_allocation_ties_zero_and_input_order():
-    options = dict(main_stats=MAINS, total_rolls=7, weights={'crit_damage': 2})
-    one = artifacts_from_rolls(effective_stats=['crit_damage', 'crit_rate', 'attack_percent'], **options)
-    two = artifacts_from_rolls(effective_stats=['attack_percent', 'crit_rate', 'crit_damage'], **options)
-    assert one.roll_counts == two.roll_counts == {'attack_percent': 2, 'crit_rate': 2, 'crit_damage': 3}
-    zero = artifacts_from_rolls(main_stats=MAINS, effective_stats=['crit_rate'], total_rolls=0)
-    assert zero.roll_counts == {'crit_rate': 0}
-    tied = artifacts_from_rolls(main_stats=MAINS, effective_stats=['crit_damage', 'crit_rate', 'attack_percent'], total_rolls=1)
-    assert tied.roll_counts == {'attack_percent': 1, 'crit_rate': 0, 'crit_damage': 0}
-
-
-@pytest.mark.parametrize('overrides', [
-    {'total_rolls': -1}, {'total_rolls': 1.5}, {'total_rolls': True},
-    {'effective_stats': []}, {'effective_stats': ['crit_rate', 'crit_rate']},
-    {'effective_stats': ['healing_bonus']}, {'effective_stats': 'crit_rate'},
-    {'weights': {'crit_rate': 0}}, {'weights': {'crit_rate': -1}},
-    {'weights': {'crit_rate': float('nan')}}, {'weights': {'crit_rate': float('inf')}},
-    {'weights': {'crit_rate': True}}, {'weights': {'attack_percent': 1}},
-])
-def test_invalid_roll_inputs(overrides):
-    options = dict(main_stats=MAINS, effective_stats=['crit_rate'], total_rolls=30)
-    options.update(overrides)
-    with pytest.raises(ValueError):
-        artifacts_from_rolls(**options)
 
 
 @pytest.mark.parametrize('substats', [
@@ -431,8 +402,7 @@ def test_invalid_total_stats(stats):
 
 def test_total_stats_cannot_mix_with_other_modes_or_exceed_five_set_pieces():
     total = artifacts_from_totals(total_stats={'crit_rate': 30})
-    for values in ({'pieces': build().pieces}, {'substats': {'crit_rate': 30}},
-                   {'roll_counts': {'crit_rate': 10}}, {'mode': 'manual'}):
+    for values in ({'pieces': build().pieces}, {'substats': {'crit_rate': 30}}, {'mode': 'manual'}):
         with pytest.raises(ValueError):
             ArtifactBuild.model_validate({**total.model_dump(), **values})
     with pytest.raises(ValueError, match='Set counts'):
