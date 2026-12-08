@@ -1,4 +1,5 @@
 """Pure buff collection and event dispatch. No clocks or implicit persistence."""
+from functools import cached_property
 from gi_simulator.equipment.artifacts.stats import artifact_buffs
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.weapons import validate_weapon_target
@@ -10,6 +11,26 @@ from .registry import WEAPON_EFFECTS, ARTIFACT_EFFECTS
 def _context(character, *, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
     # Party members were validated with their request; only the public entry points check loose inputs.
     return EquipmentContext(character, weapon, artifacts, state.model_copy(deep=True) if state is not None else EquipmentState(), off_field, damage_type)
+
+
+class _QueryContext(EquipmentContext):
+    """Context for read-only buff queries: the holder's state is copied when a handler first reads it.
+
+    Nothing changes the holder's state while its handlers answer a query, so the copy is the same as one taken
+    up front; most handlers never read it.
+    """
+    def __init__(self, character, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
+        for name, value in (('character', character), ('weapon', weapon), ('artifacts', artifacts),
+                            ('off_field', off_field), ('damage_type', damage_type), ('_source', state)):
+            object.__setattr__(self, name, value)
+
+    @cached_property
+    def state(self):
+        return self._source.model_copy(deep=True) if self._source is not None else EquipmentState()
+
+
+def _query_context(character, *, weapon=None, artifacts=None, state=None, off_field=False, damage_type=None):
+    return _QueryContext(character, weapon, artifacts, state, off_field, damage_type)
 
 
 def _handlers(context):
@@ -25,7 +46,7 @@ def _handlers(context):
 
 def collect_weapon_buffs(character, weapon, *, off_field=False, equipment_state=None):
     validate_weapon_target(character, weapon)
-    context = _context(character, weapon=weapon, state=equipment_state, off_field=off_field)
+    context = _query_context(character, weapon=weapon, state=equipment_state, off_field=off_field)
     return [buff for handler in _handlers(context) for buff in handler.collect_buffs(context)]
 
 
@@ -33,16 +54,17 @@ def collect_buffs(character, *, weapon=None, artifacts=None, equipment_state=Non
                   off_field=False, damage_type=None):
     """Read modifiers once for damage, healing (damage_type=None), or logs; never trigger effects."""
     validate_weapon_target(character, weapon)
-    context = _context(character, weapon=weapon, artifacts=artifacts, state=equipment_state,
-                       off_field=off_field, damage_type=damage_type)
+    context = _query_context(character, weapon=weapon, artifacts=artifacts, state=equipment_state,
+                             off_field=off_field, damage_type=damage_type)
     return [*artifact_buffs(artifacts, character),
             *(buff for handler in _handlers(context) for buff in handler.collect_buffs(context))]
 
 
-def _member_context(request, index):
+def _member_context(request, index, *, query=False):
     member = request.party[index]
-    return _context(member.character, weapon=member.weapon, artifacts=member.artifacts,
-                    state=request.equipment_states.get(member.character.id), off_field=index != request.active_index)
+    return (_query_context if query else _context)(
+        member.character, weapon=member.weapon, artifacts=member.artifacts,
+        state=request.equipment_states.get(member.character.id), off_field=index != request.active_index)
 
 
 def collect_hit_buffs(request, skill, hit_context):
@@ -74,7 +96,7 @@ def collect_party_equipment_buffs(request, index):
     """Buffs that party members' equipment grants member ``index`` (read-only query)."""
     buffs = []
     for holder in range(len(request.party)):
-        context = _member_context(request, holder)
+        context = _member_context(request, holder, query=True)
         for handler in _handlers(context):
             buffs.extend(handler.party_buffs(context, request, index))
     return buffs

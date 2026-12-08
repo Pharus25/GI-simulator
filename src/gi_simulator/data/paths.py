@@ -15,9 +15,16 @@ def _checkout(module_file: str) -> Path | None:
     return checkout if (checkout / 'pyproject.toml').is_file() else None
 
 
+@lru_cache(maxsize=None)
+def _child(parent: str, name: str) -> Path:
+    # The same Path object for the same location, so cache keys built from it hash once.
+    return Path(parent) / name
+
+
 def _default_assets() -> Path:
     # An installed package has no checkout and follows the working directory.
-    return (_checkout(__file__) or Path.cwd()) / 'assets'
+    checkout = _checkout(__file__)
+    return _child(str(checkout) if checkout is not None else os.getcwd(), 'assets')
 
 
 def assets_directory() -> Path:
@@ -27,4 +34,4 @@ def assets_directory() -> Path:
 
 
 def genshindb_directory() -> Path:
-    return assets_directory() / 'genshindb'
+    return _child(str(assets_directory()), 'genshindb')

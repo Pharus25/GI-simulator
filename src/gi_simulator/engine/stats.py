@@ -1,4 +1,6 @@
-from gi_simulator.engine.action_log import emit_trace, buff_source, buff_owner, copy_buff_source
+from gi_simulator.engine.action_log import (ATOMIC_TYPES, buff_source, buff_owner, copy_buff_source, count_trace,
+                                            emit_owned_trace, trace_recording)
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable
 
@@ -60,16 +62,35 @@ def used_buff_values(buff, fields, *, element=None):
     return values
 
 
+def _copy_buff(buff):
+    """Independent copy, equal to ``buff.model_copy(deep=True)`` but cheaper: atomic field values are shared,
+    flat containers of atomic values (element bonus maps, damage types) are copied, the rest is deep-copied."""
+    copied = buff.__copy__()
+    values = copied.__dict__
+    for name, value in values.items():
+        if isinstance(value, ATOMIC_TYPES):
+            continue
+        if type(value) is dict and all(isinstance(k, ATOMIC_TYPES) and isinstance(v, ATOMIC_TYPES)
+                                       for k, v in value.items()):
+            values[name] = value.copy()
+        elif type(value) is list and all(isinstance(item, ATOMIC_TYPES) for item in value):
+            values[name] = value.copy()
+        else:
+            values[name] = deepcopy(value)
+    return copied
+
+
 def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
                          off_field=False, equipment_state=None, damage_type=None,
                          usage_fields=None, element=None, equipment_snapshot=False,
-                         live_equipment=None, non_extra=False) -> ResolvedStats:
+                         live_equipment=None, non_extra=False, stats_only=False) -> ResolvedStats:
     """Collect equipment once and share the same filtered modifiers with logs.
 
     ``equipment_snapshot`` marks equipment modifiers as read from a stat snapshot (锁面板) in usages.
     ``live_equipment`` = ``(equipment_state, off_field)`` at hit time: with a snapshot, equipment modifiers whose
     mechanism is declared ``'snapshot': 'live'`` are collected from it instead of the frozen state.
     ``non_extra`` 只算非 Extra 属性（gcsim ``NonExtraStat``）：不含 ``extra`` 增益与属性换算结果，不记录用量。
+    ``stats_only`` 只需要面板（``stats``）时使用：不复制增益、不记录用量，``buffs`` 与 ``buff_usages`` 为空。
     """
     from gi_simulator.equipment import collect_buffs
     from .effects import active_buffs
@@ -96,6 +117,12 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
     if equipment_snapshot:
         locked.update(id(buff) for buff in equipment)
     collected = _materialize_conversions(character, collected, locked, weapon=weapon, damage_type=damage_type)
+    if stats_only:
+        _explain_collected_buffs(character, collected, damage_type=damage_type,
+                                 usage_fields=usage_fields, element=element)
+        # sum_buffs skips the same non-applicable buffs, in the same order, as the copies below.
+        totals = sum_buffs(collected, damage_type)
+        return ResolvedStats((), totals, resolve_stats(character, totals, weapon=weapon))
     used, usages = [], []
     fields = usage_fields if usage_fields is not None else (
         *BUFF_FIELDS, 'elemental_damage_bonus', 'elemental_resistance_shred', 'elemental_crit_damage')
@@ -104,7 +131,7 @@ def resolve_combat_stats(character, buffs=(), *, weapon=None, artifacts=None,
             continue
         source, mechanism = buff_source(buff)
         origin = BuffOrigin(source=source, mechanism_id=mechanism, owner_id=buff_owner(buff))
-        copied = buff.model_copy(deep=True)
+        copied = _copy_buff(buff)
         # Preserve source before deep copies lose their trace-collector identity.
         for modifier in copied.reaction_modifiers:
             if not modifier.name:
@@ -164,6 +191,7 @@ def _materialize_conversions(character, buffs, locked, *, weapon, damage_type):
 
 def _explain_collected_buffs(character, buffs, *, damage_type, usage_fields, element):
     """Describe modifiers from this snapshot without collecting or evaluating again."""
+    recording = trace_recording()
     for buff in buffs:
         applicable = not buff.damage_types or damage_type in buff.damage_types
         used_fields = list(used_buff_values(buff, usage_fields or (), element=element)) if applicable else []
@@ -174,10 +202,13 @@ def _explain_collected_buffs(character, buffs, *, damage_type, usage_fields, ele
         else:
             kind, status, reason = 'buff_read', 'info', 'available in stat snapshot'
         source, mechanism_id = buff_source(buff)
-        emit_trace(kind, source, mechanism_id=mechanism_id,
-                   owner_id=buff_owner(buff), buff_name=buff.name, status=status,
-                   used_fields=used_fields, reason=reason, character_id=character.id,
-                   damage_type=damage_type, buff=buff.model_dump(mode='json'))
+        if not recording:
+            count_trace(status, mechanism_id)
+            continue
+        emit_owned_trace(kind, source, mechanism_id=mechanism_id,
+                         owner_id=buff_owner(buff), buff_name=buff.name, status=status,
+                         used_fields=used_fields, reason=reason, character_id=character.id,
+                         damage_type=damage_type, buff=buff.model_dump(mode='json'))
 
 
 def resolve_stats(character: Character, buffs: Dict[str, Any], *, weapon=None) -> Dict[str, float]:

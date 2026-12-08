@@ -22,6 +22,10 @@ WEAPON_PATHS = weapon_paths()
 
 
 def resolve_weapon(key):
+    if type(key) is str and key in WEAPONS:
+        # Registered keys are lower-case ASCII and never equal another weapon's ID or Chinese name,
+        # so an exact key resolves to itself without scanning the catalog.
+        return key
     for name, identity in WEAPONS.items():
         if type(key) in (str, int) and str(key).casefold() in (name.casefold(), WEAPON_IDENTITIES[name][0].casefold(), str(identity)):
             return name

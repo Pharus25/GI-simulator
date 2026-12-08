@@ -145,7 +145,8 @@ class Battle:
             # Capture provenance in every mode. Filtering happens in log(), so
             # enabling a view cannot change source metadata or queue sequence.
             from gi_simulator.engine.action_log import TraceCollector,trace_scope
-            collector=TraceCollector(context=self.world)
+            # Only the full log shows trace entries; other modes count the mechanism logs they would add.
+            collector=TraceCollector(context=self.world,keep_entries=self.log_mode=='full')
             before={k:v.model_dump(mode='json') for k,v in self.world.character_states.items()}
             try:
                 with trace_scope(collector):callback()
@@ -155,6 +156,7 @@ class Battle:
             for entry in collector.entries:
                 if entry.mechanism_id and entry.status=='triggered':
                     self.log('mechanism',entry.details.get('owner_id'),trace=entry.model_dump(mode='json'))
+            self.sequence+=collector.mechanism_triggers
             for owner,state in self.world.character_states.items():
                 after=state.model_dump(mode='json')
                 if before.get(owner)!=after:self.log('state_change',owner,before=before.get(owner),after=after)

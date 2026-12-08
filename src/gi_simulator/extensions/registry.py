@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
+import sys
 from typing import Callable, Literal, TYPE_CHECKING
 from gi_simulator.catalog.characters import CharacterIdentity
 
@@ -16,7 +17,9 @@ if TYPE_CHECKING:
 def resolve(reference):
     if isinstance(reference, str):
         module, name = reference.split(':')
-        return getattr(import_module(module), name)
+        # Called for every hook and payload lookup: read loaded modules directly.
+        loaded = sys.modules.get(module)
+        return getattr(loaded if loaded is not None else import_module(module), name)
     return reference
 
 
