@@ -1,0 +1,10 @@
+{
+  "team": "linnea.team.json",
+  "sequence": "linnea.sequence.json",
+  "output": "../../.cache/battle/linnea_result.json",
+  "text": "../../.cache/battle/linnea_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "full",
+  "validate_only": false
+}

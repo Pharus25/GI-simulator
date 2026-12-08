@@ -1,0 +1,39 @@
+{
+  "rotations": [
+    {
+      "name": "莉奈娅月结晶示例",
+      "repeat": 1,
+      "steps": [
+        {
+          "actor": "furina",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "columbina",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "linnea",
+          "actions": ["skill"]
+        },
+        {
+          "wait_seconds": 5
+        },
+        {
+          "actor": "zibai",
+          "actions": ["skill", "normal", "normal", "normal", "normal", "walk_30", "skill", "burst"]
+        },
+        {
+          "wait_seconds": 13
+        },
+        {
+          "actor": "linnea",
+          "actions": ["skill", "skill_feed", "burst"]
+        },
+        {
+          "wait_seconds": 6
+        }
+      ]
+    }
+  ]
+}

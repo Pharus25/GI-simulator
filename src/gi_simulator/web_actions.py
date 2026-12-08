@@ -68,6 +68,8 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'kinich': {'cannon': ('迴猎贯鳞炮', AUTO), 'cannon_hold': ('迴猎贯鳞炮（长按）', AUTO),
                **_hits('loop_shot_', '环绕射击', 2)},
     'lanyan': {'ring': ('翦月环', AUTO)},
+    'linnea': {**AIMED, 'skill_feed': ('连续点按·百万吨重锤', MANUAL), 'lumi_tick': ('露米·攻击', AUTO),
+               'heal_tick': ('绝境生存指南·持续治疗', AUTO)},
     'lyney': {**AIMED, **CHARGE_1, 'skill_burst': ('眩惑光戏法（大魔术期间）', AUTO)},
     'mavuika': {**_hits('bike_attack_', '驰轮车·普攻', 5), 'ring': ('焚曜之环·攻击', AUTO)},
     'mona': {'torrent': ('虚实流动', AUTO)},
