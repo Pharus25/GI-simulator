@@ -2,7 +2,8 @@
 from .stats import resolve_combat_stats
 
 
-def resolve_member_snapshot(request, index, *, damage_type=None, element=None, extra_buffs=(), non_extra=False):
+def resolve_member_snapshot(request, index, *, damage_type=None, element=None, extra_buffs=(), non_extra=False,
+                            stats_only=False):
     from .snapshots import member_inputs
     member = request.party[index]
     buffs, equipment_state, off_field, snapshotted = member_inputs(request, index)
@@ -10,7 +11,7 @@ def resolve_member_snapshot(request, index, *, damage_type=None, element=None, e
         member.character, [*buffs, *extra_buffs],
         weapon=member.weapon, artifacts=member.artifacts, off_field=off_field,
         equipment_state=equipment_state, damage_type=damage_type, element=element,
-        equipment_snapshot=snapshotted, non_extra=non_extra)
+        equipment_snapshot=snapshotted, non_extra=non_extra, stats_only=stats_only)
 
 
 def collect_member_buffs(request, index):
@@ -19,7 +20,7 @@ def collect_member_buffs(request, index):
 
 def resolve_member_stats(request, index, *, non_extra=False):
     """队员当前面板；``non_extra`` 只算非 Extra 属性（gcsim ``NonExtraStat``，见 ``Buff.extra``）。"""
-    return resolve_member_snapshot(request, index, non_extra=non_extra).stats
+    return resolve_member_snapshot(request, index, non_extra=non_extra, stats_only=True).stats
 
 
 PANEL_ELEMENTS = ('pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo')

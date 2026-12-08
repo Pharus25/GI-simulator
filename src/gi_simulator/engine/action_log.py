@@ -1,6 +1,7 @@
 """Action logs, ordered execution traces, and readable character labels."""
 from contextlib import contextmanager
 from contextvars import ContextVar
+from enum import Enum
 from functools import wraps
 from inspect import Parameter, signature
 import json
@@ -10,11 +11,15 @@ from gi_simulator.models.trace import TraceEntry, BuffUsage
 
 
 class TraceCollector:
-    def __init__(self, mode: Literal['triggered', 'full'] = 'triggered', *, context=None):
+    def __init__(self, mode: Literal['triggered', 'full'] = 'triggered', *, context=None, keep_entries=True):
         if mode not in ('triggered', 'full'):
             raise ValueError("Trace mode must be 'triggered' or 'full'")
         self.mode = mode
         self.entries: list[TraceEntry] = []
+        # ``keep_entries=False`` only tracks buff provenance and counts triggered mechanism entries
+        # (``mechanism_triggers``); battles use it when no log mode shows the trace.
+        self.keep_entries = keep_entries
+        self.mechanism_triggers = 0
         self.buff_sources: dict[int, tuple[Any, str, str | None, int | None]] = {}
         # Buffs read from a stat snapshot (锁面板); keyed by id with the object kept alive.
         self.snapshot_buffs: dict[int, Any] = {}
@@ -100,11 +105,46 @@ def trace_scope(explanation=None, *, phase=_INHERIT, hit_index=_INHERIT):
         _context.reset(token)
 
 
+def trace_recording():
+    """Whether the active collector keeps trace entries; callers skip building costly details otherwise."""
+    collector = _context.get()[0]
+    return collector is not None and collector.keep_entries
+
+
+def count_trace(status='triggered', mechanism_id=None):
+    """What ``emit_trace`` records in a collector that keeps no entries."""
+    collector = _context.get()[0]
+    if collector is not None and mechanism_id and status == 'triggered':
+        collector.mechanism_triggers += 1
+
+
+ATOMIC_TYPES = (str, int, float, bool, type(None), Enum)
+
+
 def emit_trace(kind, source='', message='', *, status='triggered', **details):
+    _emit(kind, source, message, status, details, owned=False)
+
+
+def emit_owned_trace(kind, source='', message='', *, status='triggered', **details):
+    """``emit_trace`` for details built for this entry alone and never changed afterwards: kept without copying."""
+    _emit(kind, source, message, status, details, owned=True)
+
+
+def _emit(kind, source, message, status, details, *, owned):
     collector, phase, hit_index = _context.get()
+    if collector is not None and not collector.keep_entries:
+        if status == 'triggered' and details.get('mechanism_id'):
+            collector.mechanism_triggers += 1
+        return
     if collector is not None and (status != 'skipped' or collector.mode == 'full'):
-        collector.record(TraceEntry(kind=kind, source=str(source), message=message,
-            mechanism_id=details.pop('mechanism_id', None),
+        mechanism_id = details.pop('mechanism_id', None)
+        if owned or all(isinstance(value, ATOMIC_TYPES) for value in details.values()):
+            # Nothing else refers to these details, so the deep copy in ``record`` would change nothing.
+            collector.entries.append(TraceEntry(sequence=len(collector.entries), kind=kind, source=str(source),
+                message=message, mechanism_id=mechanism_id, status=status, phase=phase, hit_index=hit_index,
+                details=details))
+            return
+        collector.record(TraceEntry(kind=kind, source=str(source), message=message, mechanism_id=mechanism_id,
             status=status, phase=phase, hit_index=hit_index, details=details))
 
 
@@ -118,9 +158,10 @@ def explained(phase):
                 effective = TraceCollector()
             with trace_scope(effective, phase=phase) as collector:
                 start = len(collector.entries) if collector is not None else 0
-                names = TraceCollector(context=args[0] if args else kwargs.get('request'))
-                emit_trace('operation', phase, status='info',
-                           display_names={'names': names.names, 'party': names.party})
+                if collector is None or collector.keep_entries:
+                    names = TraceCollector(context=args[0] if args else kwargs.get('request'))
+                    emit_trace('operation', phase, status='info',
+                               display_names={'names': names.names, 'party': names.party})
                 result = function(*args, **kwargs)
                 if hasattr(result, 'trace') and collector is not None:
                     result.trace = [e.model_copy(deep=True) for e in collector.entries[start:]]

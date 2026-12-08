@@ -1,4 +1,5 @@
 """Stateless action requests, effect descriptions and calculation results."""
+from functools import cache
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
@@ -28,6 +29,13 @@ from .constellations import (
 
 from .registered import (CharacterStates, CharacterInputs, CharacterHitInputs,
                          CharacterReports, EquipmentInputs, EquipmentHitInputs, EquipmentStates)
+
+
+@cache
+def _adapter(schema):
+    """A validator per schema, built once; registered payload models are still looked up when validating."""
+    from pydantic import TypeAdapter
+    return TypeAdapter(schema)
 
 
 class HitContext(StrictModel):
@@ -218,10 +226,9 @@ class ActionRequest(StrictModel):
             type(event).model_validate(event.model_dump())
             if event.source_id not in ids:
                 raise ValueError('Combat event source must belong to the party')
-        from pydantic import TypeAdapter
         for field, schema in (('character_states', CharacterStates), ('character_inputs', CharacterInputs),
                               ('equipment_inputs', EquipmentInputs)):
-            checked = TypeAdapter(schema).validate_python(getattr(self, field))
+            checked = _adapter(schema).validate_python(getattr(self, field))
             if set(checked) - set(ids):
                 raise ValueError('Payload source must belong to the party')
         def check_equipment(owners):
@@ -237,13 +244,13 @@ class ActionRequest(StrictModel):
         check_equipment(self.equipment_inputs)
         check_equipment({owner: state.effects for owner, state in self.equipment_states.items()})
         for context in self.hit_contexts or []:
-            TypeAdapter(CharacterHitInputs).validate_python(context.character_inputs)
-            TypeAdapter(EquipmentHitInputs).validate_python(context.equipment_inputs)
+            _adapter(CharacterHitInputs).validate_python(context.character_inputs)
+            _adapter(EquipmentHitInputs).validate_python(context.equipment_inputs)
             if set(context.character_inputs) - set(ids):
                 raise ValueError('Hit input source must belong to the party')
             check_equipment(context.equipment_inputs)
         if self.followup is not None:
-            TypeAdapter(CharacterInputs).validate_python(self.followup.character_inputs)
+            _adapter(CharacterInputs).validate_python(self.followup.character_inputs)
             if set(self.followup.character_inputs) - {self.followup.source_id}:
                 raise ValueError('Follow-up input must match its source')
         for identity, state in self.character_states.items():
@@ -255,7 +262,7 @@ class ActionRequest(StrictModel):
                 raise ValueError('Health source must belong to party')
             HealthState.model_validate(state.model_dump())
         for identity, state in self.equipment_states.items():
-            TypeAdapter(EquipmentStates).validate_python(state.effects)
+            _adapter(EquipmentStates).validate_python(state.effects)
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
