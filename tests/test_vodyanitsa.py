@@ -263,3 +263,14 @@ def test_changed_linked_talent_reference_rejected(tmp_path):
     path.write_text(json.dumps(record), encoding='utf-8')
     with pytest.raises(ValueError, match='linked talent references changed'):
         validate_vodyanitsa_data(tmp_path)
+
+
+@pytest.mark.parametrize('cons, count', [(0, 5), (2, 8)])
+def test_horn_hits_generate_one_hydro_particle_each(cons, count):
+    from gi_simulator import ActionCommand, BattleRequest, Rotation, Wait, simulate_battle
+    out = simulate_battle(BattleRequest(party=[dict(character='vodyanitsa', constellation=cons)],
+        rotations=[Rotation(steps=[ActionCommand(action='skill'), Wait(frames=1700)])]))
+    spawns = [e for e in out.logs if e.kind == 'particles_spawn']
+    # 战技释放不产球；唤春角笛每 3 秒命中一次，各产 1 个水元素微粒（二命延长遥久之歌 9 秒）。
+    assert [e.frame for e in spawns] == [180 * (i + 1) for i in range(count)]
+    assert all(e.details['count'] == 1 and e.details['element'] == 'hydro' for e in spawns)
