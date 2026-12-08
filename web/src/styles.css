@@ -363,3 +363,19 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
 .action-help { padding: 0 8px 4px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .param-fields { padding: 2px 0; }
 .param-fields summary { padding: 4px 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+/* 换武器对比 */
+.compare-controls { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 18px; }
+.compare-controls .seg { flex-wrap: wrap; }
+.compare-weapons { display: flex; flex-wrap: wrap; gap: 8px; }
+.compare-weapon { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 6px; border-radius: 17px; border: 1px solid var(--line-2); background: #fff; font-size: 13px; color: var(--muted); cursor: pointer; }
+.compare-weapon[aria-pressed='true'] { background: var(--apricot-tint); border-color: var(--apricot-line); color: var(--apricot-ink); font-weight: 600; }
+.compare-weapon[aria-pressed='false'] .game-icon { opacity: .45; }
+.compare-weapon:disabled { cursor: default; }
+.compare-run { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.compare-name { display: inline-flex; gap: 10px; align-items: center; }
+.compare-table tr.compare-current td { background: var(--paper-2); }
+.compare-stack { display: flex; overflow: hidden; min-width: 4px; }
+.compare-stack > div { border-radius: 0; }
+.compare-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 20px 6px; }
+.compare-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

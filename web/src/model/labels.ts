@@ -81,6 +81,7 @@ export const PARAM_LABELS: Record<string, string> = {
   pickup_droplets: '吸收水滴数', prestack: '预叠 1 层（1 = 是）', skip_ticks: '推迟首次发射（× 15 帧）',
   stacks: '能量层数', ushihit: '阿丑受击次数（0～3）', c6_travel: '六命追加箭飞行帧数',
   pyrotechnic_travel: '礼花术弹飞行帧数', wreath: '藏蕴花矢延迟帧数',
+  nobehind: '不从背后命中（1 = 是）', no_limit: '取消 5 秒旋转上限（1 = 是）', extend: '六命爆发延长秒数（0～10）',
 };
 
 /** 积木上的参数：下落的 collision=1 显示为「撞敌」，其余参数照原样放在方括号里。 */

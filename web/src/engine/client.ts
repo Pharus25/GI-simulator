@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { BattleSummary, Catalog, RunOptions, StatMap, Team } from '../model/types';
 import { engineTeam } from '../model/team';
 import type { EngineSequence } from '../model/rotation';
+import type { BriefResult, RunRequest } from '../model/compare';
 import type { EngineMethod, WorkerMessage, WorkerRequest } from './worker';
 
 export type EngineStatus =
@@ -72,6 +73,12 @@ class EngineClient {
 
   async simulate(team: Team, sequence: EngineSequence, options: RunOptions) {
     const data = await this.call<{ result: BattleSummary }>('simulate', JSON.stringify(engineTeam(team)), JSON.stringify(sequence), JSON.stringify(options));
+    return data.result;
+  }
+
+  /** 只要汇总数字的模拟（换武器对比用）。request.team 须已经过 runTeam 处理。 */
+  async brief(request: RunRequest) {
+    const data = await this.call<{ result: BriefResult }>('brief', JSON.stringify(request.team), JSON.stringify(request.sequence), JSON.stringify(request.options));
     return data.result;
   }
 

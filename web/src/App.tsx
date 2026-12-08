@@ -6,6 +6,7 @@ import {
   decodeShare, defaultMember, encodeShare, loadWorkspace, PRESETS, saveWorkspace, workspaceFromPreset, type Workspace,
 } from './model/presets';
 import { locateEnginePath, planToEngine, renameActor, validatePlan, type PlanLocation } from './model/rotation';
+import type { RunRequest } from './model/compare';
 import type { BattleSummary, Catalog, CatalogCharacter, StatMap, TeamMember } from './model/types';
 import { CharacterDrawer } from './components/CharacterDrawer';
 import { CharacterPicker } from './components/CharacterPicker';
@@ -18,6 +19,8 @@ import { useWelcome, Welcome } from './components/Welcome';
 
 interface RunState {
   result: BattleSummary | null;
+  /** 跑出这份结果的引擎输入，换武器对比以它为基准。 */
+  request: RunRequest | null;
   /** 跑这次结果时的配置快照，与当前配置不同即为「已过期」。 */
   key: string | null;
   running: boolean;
@@ -36,7 +39,7 @@ export function App() {
   const [editing, setEditing] = useState<{ index: number; snapshot: TeamMember } | null>(null);
   const [picker, setPicker] = useState<{ replace?: number } | null>(null);
   const [panels, setPanels] = useState<Record<string, StatMap>>({});
-  const [run, setRun] = useState<RunState>({ result: null, key: null, running: false, error: null, errorLocation: null });
+  const [run, setRun] = useState<RunState>({ result: null, request: null, key: null, running: false, error: null, errorLocation: null });
   const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -82,10 +85,11 @@ export function App() {
       return;
     }
     const key = currentKey;
+    const request: RunRequest = { team: runTeam(ws.team, ws.plan), sequence: planToEngine(ws.plan), options: ws.options };
     setRun((r) => ({ ...r, running: true, error: null }));
     try {
-      const result = await engine.simulate(runTeam(ws.team, ws.plan), planToEngine(ws.plan), ws.options);
-      setRun({ result, key, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
+      const result = await engine.simulate(request.team, request.sequence, request.options);
+      setRun({ result, request, key, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
     } catch (error) {
       const message = (error as Error).message;
       const location = locateEnginePath(ws.plan, message.split(':')[0]);
@@ -100,7 +104,7 @@ export function App() {
     const preset = PRESETS.find((p) => p.id === id);
     if (!preset || !window.confirm('载入示例会替换当前的队伍和手法，确定吗？')) return;
     setWs(workspaceFromPreset(preset));
-    setRun({ result: null, key: null, running: false, error: null, errorLocation: null });
+    setRun({ result: null, request: null, key: null, running: false, error: null, errorLocation: null });
   };
 
   const share = async () => {
@@ -165,7 +169,7 @@ export function App() {
       </header>
 
       {view === 'report' && run.result ? (
-        <Report result={run.result} stale={stale} title={title} team={ws.team} options={ws.options} catalog={catalog} onBack={() => setView('bench')} />
+        <Report result={run.result} request={run.request} stale={stale} title={title} team={ws.team} options={ws.options} catalog={catalog} onBack={() => setView('bench')} />
       ) : (
         <main className="wrap workbench">
           {welcomeOpen && <Welcome onClose={dismissWelcome} />}

@@ -4,6 +4,8 @@ import type { BattleSummary, Catalog, Element } from '../model/types';
 import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
 import type { RunOptions, Team } from '../model/types';
 import { Icon, Sticker } from './ui';
+import { WeaponCompare } from './WeaponCompare';
+import type { RunRequest } from '../model/compare';
 
 function BillRow({ label, note, value, total }: { label: string; note?: string; value: string; total?: boolean }) {
   return (
@@ -17,6 +19,7 @@ function BillRow({ label, note, value, total }: { label: string; note?: string; 
 
 interface Props {
   result: BattleSummary;
+  request: RunRequest | null;
   stale: boolean;
   title: string;
   team: Team;
@@ -25,10 +28,10 @@ interface Props {
   onBack: () => void;
 }
 
-type Tab = 'overview' | 'log' | 'panels';
+type Tab = 'overview' | 'log' | 'panels' | 'compare';
 const PAGE = 60;
 
-export function Report({ result, stale, title, team, options, catalog, onBack }: Props) {
+export function Report({ result, request, stale, title, team, options, catalog, onBack }: Props) {
   const [tab, setTab] = useState<Tab>('overview');
   const [who, setWho] = useState<number | 'all'>('all');
   const [openRow, setOpenRow] = useState<number | null>(null);
@@ -38,6 +41,8 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
   const top = result.skills.slice(0, 12);
   const topShare = top.reduce((sum, s) => sum + s.share, 0);
   const maxSkill = top[0]?.damage || 1;
+  // 打开过换武器对比后一直挂着，切到别的标签页时计算不中断。
+  const [compareOpened, setCompareOpened] = useState(false);
   const nameOf = (id: number | null) => (id === null ? '' : result.names[String(id)] ?? String(id));
 
   return (
@@ -72,8 +77,8 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
       </div>
 
       <div className="tabs" role="tablist" aria-label="报告内容">
-        {([['overview', '概览'], ['log', '逐段伤害'], ['panels', '开场面板']] as [Tab, string][]).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
+        {([['overview', '概览'], ['log', '逐段伤害'], ['panels', '开场面板'], ...(request ? [['compare', '换武器对比']] : [])] as [Tab, string][]).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === 'compare') setCompareOpened(true); }}>{label}</button>
         ))}
       </div>
 
@@ -169,6 +174,13 @@ export function Report({ result, stale, title, team, options, catalog, onBack }:
             )}
           </div>
         </section>
+      )}
+
+      {request && compareOpened && (
+        <div hidden={tab !== 'compare'}>
+          {stale && <div className="alert" style={{ marginBottom: 16 }}>配置改过了。对比沿用这份报告当时的队伍和手法，想用新配置请回工作台重新模拟。</div>}
+          <WeaponCompare result={result} request={request} catalog={catalog} />
+        </div>
       )}
 
       {tab === 'panels' && (

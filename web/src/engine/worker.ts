@@ -5,7 +5,7 @@
  */
 import { loadPyodide, version, type PyodideInterface } from 'pyodide';
 
-export type EngineMethod = 'catalog' | 'simulate' | 'panels';
+export type EngineMethod = 'catalog' | 'simulate' | 'brief' | 'panels';
 export type WorkerRequest = { type: 'boot'; base: string } | { type: 'call'; id: number; method: EngineMethod; args: string[] };
 export type WorkerMessage =
   | { type: 'progress'; stage: 'runtime' | 'packages' | 'data' | 'ready'; text: string }

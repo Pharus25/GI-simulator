@@ -65,6 +65,19 @@ def test_simulate_matches_file_config(tmp_path):
     assert set(result['panels']) == {'10000089', '10000112'}
 
 
+def test_brief_matches_simulate_totals():
+    options = json.dumps({'seed': 2, 'damage_mode': 'expected'})
+    full = json.loads(web.simulate(json.dumps(TEAM), json.dumps(SEQUENCE), options))['result']
+    data = json.loads(web.brief(json.dumps(TEAM), json.dumps(SEQUENCE), options))
+    assert data['ok']
+    brief = data['result']
+    assert brief['completed'] and brief['total_damage'] == full['total_damage'] and brief['dps'] == full['dps']
+    assert brief['characters'] == {str(c['id']): c['damage'] for c in full['characters']}
+    stalled = {'rotations': [{'steps': [{'actor': 'furina', 'actions': ['skill', 'skill']}]}]}
+    data = json.loads(web.brief(json.dumps(TEAM), json.dumps(stalled)))
+    assert data['ok'] and not data['result']['completed'] and 'cooldown' in data['result']['error']
+
+
 def test_simulate_reports_errors_with_sequence_paths():
     stalled = {'rotations': [{'steps': [{'actor': 'furina', 'actions': ['skill', 'skill']}]}]}
     data = json.loads(web.simulate(json.dumps(TEAM), json.dumps(stalled)))

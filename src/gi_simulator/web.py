@@ -124,10 +124,10 @@ def catalog() -> str:
         return _fail(error)
 
 
-def _request(team_json, sequence_json, options):
+def _request(team_json, sequence_json, options, log_mode='attacks'):
     team = TeamConfig.model_validate_json(team_json)
     sequence = SequenceConfig.model_validate_json(sequence_json)
-    settings = RunConfig(team='team', sequence='sequence', log_mode='attacks',
+    settings = RunConfig(team='team', sequence='sequence', log_mode=log_mode,
                          **{key: options[key] for key in RUN_OPTIONS if key in options})
     return compile_battle(team, sequence, settings, source='sequence')
 
@@ -176,6 +176,23 @@ def simulate(team_json: str, sequence_json: str, options_json: str = '{}') -> st
     except (ValidationError, ValueError, KeyError, TypeError) as error:
         return _fail(error)
     return _ok(result=_summary(simulate_battle(request)))
+
+
+def brief(team_json: str, sequence_json: str, options_json: str = '{}') -> str:
+    """Run one battle and return only the totals (weapon comparison runs many of these).
+
+    Skips the per-hit log, the skill breakdown and the panels, so the result stays small.
+    """
+    try:
+        request = _request(team_json, sequence_json, json.loads(options_json), log_mode='none')
+    except (ValidationError, ValueError, KeyError, TypeError) as error:
+        return _fail(error)
+    result = simulate_battle(request)
+    return _ok(result={
+        'completed': result.completed, 'error': result.error,
+        'duration_frames': result.duration_frames, 'total_damage': result.total_damage or 0, 'dps': result.dps,
+        'characters': {str(key): amount for key, amount in result.damage_by_character.items()},
+    })
 
 
 def panels(team_json: str) -> str:
