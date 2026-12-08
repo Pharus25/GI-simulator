@@ -119,7 +119,7 @@ export function RunPanel(props: Props) {
       {loading && (
         <div className="small muted" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role="status">
           <div className="progress"><div style={{ width: `${(status.step + 1) * 25}%` }} /></div>
-          {status.text}（只有第一次需要下载约 15 MB，之后会走浏览器缓存）
+          {status.text}
         </div>
       )}
       {status.state === 'failed' && (

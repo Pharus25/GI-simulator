@@ -17,19 +17,19 @@ const post = (message: WorkerMessage) => scope.postMessage(message);
 let engine: Promise<{ py: PyodideInterface; call: (method: EngineMethod, args: string[]) => string }> | null = null;
 
 async function boot(base: string) {
-  post({ type: 'progress', stage: 'runtime', text: '正在下载 Python 运行环境…' });
+  post({ type: 'progress', stage: 'runtime', text: 'Python 运行环境加载中…' });
   const py = await loadPyodide({ indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/` });
   const manifestResponse = await fetch(new URL('py/manifest.json', base), { cache: 'no-cache' });
   if (!manifestResponse.ok) throw new Error('找不到引擎文件 py/manifest.json，请先运行 npm run py');
   const manifest = (await manifestResponse.json()) as { wheel: string; assets: string; version: string };
 
-  post({ type: 'progress', stage: 'packages', text: '正在安装模拟器引擎…' });
+  post({ type: 'progress', stage: 'packages', text: '模拟器引擎加载中…' });
   await py.loadPackage('micropip');
   const micropip = py.pyimport('micropip');
   // wheel 文件名不随版本变，带上版本号，免得浏览器用缓存里的旧引擎。
   await micropip.install(new URL(`py/${manifest.wheel}?v=${manifest.version}`, base).href);
 
-  post({ type: 'progress', stage: 'data', text: '正在载入游戏数据…' });
+  post({ type: 'progress', stage: 'data', text: '游戏数据加载中…' });
   const assets = await fetch(new URL(`py/${manifest.assets}?v=${manifest.version}`, base));
   if (!assets.ok) throw new Error('游戏数据下载失败');
   py.unpackArchive(await assets.arrayBuffer(), 'zip', { extractDir: '/assets' });

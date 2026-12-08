@@ -18,7 +18,7 @@ class EngineClient {
   private nextId = 1;
   private pending = new Map<number, { resolve: (value: string) => void; reject: (error: Error) => void }>();
   private listeners = new Set<() => void>();
-  status: EngineStatus = { state: 'loading', text: '准备启动计算引擎…', step: 0 };
+  status: EngineStatus = { state: 'loading', text: '计算引擎加载中…', step: 0 };
 
   start() {
     if (this.worker) return;

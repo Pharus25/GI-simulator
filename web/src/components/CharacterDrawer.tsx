@@ -281,7 +281,7 @@ function ArtifactsTab({ artifacts, drafts, catalog, element, substatInput, onSub
       )}
       <div className="disclosure">
         <button type="button" aria-expanded={showModes} onClick={() => setShowModes(!showModes)}>
-          <span style={{ flex: 1 }}>手上没有具体数字？换一种填法</span>
+          <span style={{ flex: 1 }}>换一种填法</span>
           <span style={{ color: 'var(--ice)' }}>{showModes ? '收起' : '展开'}</span>
         </button>
         {showModes && (
@@ -371,7 +371,7 @@ function StatList({ title, subtitle, stats, allowed, averages, input = 'value', 
       {averages && onInput && (
         <div className="seg" role="group" aria-label="副词条填写方式" style={{ alignSelf: 'flex-start' }}>
           <button type="button" aria-pressed={!byRolls} onClick={() => onInput('value')}>按数值填</button>
-          <button type="button" aria-pressed={byRolls} onClick={() => onInput('rolls')}>按条数填</button>
+          <button type="button" aria-pressed={byRolls} onClick={() => onInput('rolls')}>按词条数填</button>
         </div>
       )}
       {entries.map(([key, amount]) => {
@@ -384,7 +384,7 @@ function StatList({ title, subtitle, stats, allowed, averages, input = 'value', 
             <NumberInput
               value={rollInput ? valueToRolls(amount, average) : amount}
               min={0}
-              label={rollInput ? `${name} 条数` : name}
+              label={rollInput ? `${name} 词条数` : name}
               style={{ textAlign: 'right' }}
               onChange={(v) => set(key, rollInput ? rollsToValue(v, average) : v)}
             />
