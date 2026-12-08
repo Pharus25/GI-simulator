@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engine, EngineInputError } from '../engine/client';
 import {
-  briefFromSummary, compareRequest, defaultRefinement, rankRows, requestKey, weaponCandidates,
+  briefFromSummary, compareRequest, defaultRefinement, hasRepeatedRotation, rankRows, requestKey, weaponCandidates,
   type BriefResult, type CompareRow, type RunRequest,
 } from '../model/compare';
 import { formatNumber, formatPercent } from '../model/labels';
@@ -13,9 +13,8 @@ import { GameIcon } from './ui';
 // 结果按「完整引擎输入」缓存，离开报告再回来、或者换个角色再比，都不用重跑已经算过的。
 const cache = new Map<string, BriefResult>();
 const failures = new Map<string, string>();
-// 每把武器大约要几毫秒，用来估计剩余时间；开始时按浏览器里的经验值估。
-let averageMs = 3000;
-let measured = 0;
+// 每把武器大约要几毫秒，用来估计剩余时间；开始时按浏览器里的经验值估。完整跑和只跑一轮分开记。
+const timing = { full: { averageMs: 3000, measured: 0 }, quick: { averageMs: 1000, measured: 0 } };
 
 interface Props {
   result: BattleSummary;
@@ -39,13 +38,19 @@ export function WeaponCompare({ result, request, catalog }: Props) {
   const [refinement, setRefinement] = useState<{ high: number; low: number }>({ high: defaultRefinement(5), low: defaultRefinement(4) });
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
   const [sortBy, setSortBy] = useState<'self' | 'team'>('self');
+  const [quick, setQuick] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [, setVersion] = useState(0);
   const runId = useRef(0);
 
   useEffect(() => () => { runId.current += 1; }, []);
 
-  // 主模拟本来就是期望伤害时，它就是当前武器的结果。
+  // 手法里没有整套重复的循环时，「只跑一轮」和完整跑是一回事，不显示这个选项。
+  const repeated = hasRepeatedRotation(request.sequence);
+  const singlePass = quick && repeated;
+  const clock = timing[singlePass ? 'quick' : 'full'];
+
+  // 主模拟本来就是期望伤害时，它就是当前武器完整跑的结果。
   const baseKey = requestKey(compareRequest(request, index, null));
   if (result.damage_mode === 'expected' && !cache.has(baseKey)) cache.set(baseKey, briefFromSummary(result));
 
@@ -59,10 +64,10 @@ export function WeaponCompare({ result, request, catalog }: Props) {
   const chosen = offered.filter((w) => !excluded.has(w.key));
 
   const jobs = [
-    { row: { key: current?.key ?? '', refinement: current?.refinement ?? 1, current: true }, request: compareRequest(request, index, null) },
+    { row: { key: current?.key ?? '', refinement: current?.refinement ?? 1, current: true }, request: compareRequest(request, index, null, singlePass) },
     ...chosen.map((w) => {
       const r = w.rarity >= 5 ? refinement.high : refinement.low;
-      return { row: { key: w.key, refinement: r, current: false }, request: compareRequest(request, index, { key: w.key, refinement: r }) };
+      return { row: { key: w.key, refinement: r, current: false }, request: compareRequest(request, index, { key: w.key, refinement: r }, singlePass) };
     }),
   ].map((job) => ({ ...job, key: requestKey(job.request) }));
   const rows: CompareRow[] = jobs.map((job) => ({ ...job.row, result: cache.get(job.key), failure: failures.get(job.key) }));
@@ -82,8 +87,8 @@ export function WeaponCompare({ result, request, catalog }: Props) {
       const began = performance.now();
       try {
         cache.set(job.key, await engine.brief(job.request));
-        averageMs = (averageMs * measured + (performance.now() - began)) / (measured + 1);
-        measured += 1;
+        clock.averageMs = (clock.averageMs * clock.measured + (performance.now() - began)) / (clock.measured + 1);
+        clock.measured += 1;
       } catch (error) {
         failures.set(job.key, error instanceof EngineInputError ? `配置没有通过检查：${error.message}` : `引擎出错了：${(error as Error).message}`);
       }
@@ -102,7 +107,7 @@ export function WeaponCompare({ result, request, catalog }: Props) {
     return next;
   });
   const left = running ? progress.total - progress.done : missing.length;
-  const seconds = Math.max(1, Math.round((left * averageMs) / 1000));
+  const seconds = Math.max(1, Math.round((left * clock.averageMs) / 1000));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -145,7 +150,22 @@ export function WeaponCompare({ result, request, catalog }: Props) {
               ))}
             </div>
           </div>
+          {repeated && (
+            <div className="field">
+              循环
+              <div className="seg" role="group" aria-label="循环次数">
+                <button type="button" aria-pressed={!quick} disabled={running} onClick={() => setQuick(false)}>按手法完整跑</button>
+                <button type="button" aria-pressed={quick} disabled={running} onClick={() => setQuick(true)}>每个循环只跑一次</button>
+              </div>
+            </div>
+          )}
         </div>
+
+        {singlePass && (
+          <div className="small compare-note" role="note">
+            只跑一轮更快，但开场全队满能量、叠层从零开始：充能类武器（如西风、祭礼）的价值体现不出来，充能不够、第二轮会断的武器也看不出问题，需要叠层的武器会偏低。适合先粗筛，定夺前请按手法完整跑一遍。
+          </div>
+        )}
 
         <div className="compare-weapons" role="group" aria-label="候选武器">
           {offered.map((w) => (

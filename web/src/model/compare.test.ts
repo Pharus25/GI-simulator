@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareRequest, defaultRefinement, rankRows, requestKey, weaponCandidates, withWeapon, type BriefResult, type CompareRow } from './compare';
+import { compareRequest, defaultRefinement, hasRepeatedRotation, rankRows, requestKey, weaponCandidates, withWeapon, type BriefResult, type CompareRow } from './compare';
 import type { Catalog, Team } from './types';
 
 const team: Team = {
@@ -49,6 +49,21 @@ describe('compare requests', () => {
     expect(requestKey(compareRequest(base, 0, null))).toBe(requestKey(base));
     const sampled = compareRequest({ ...base, options: { seed: 3, damage_mode: 'sampled' } }, 0, null);
     expect(sampled.options.damage_mode).toBe('expected');
+  });
+
+  it('runs each rotation once in quick mode and keeps inner repeats', () => {
+    const sequence = { rotations: [
+      { name: '开场', steps: [{ actor: 'furina', actions: ['skill'] }] },
+      { name: '循环', repeat: 3, steps: [{ repeat: 2, steps: [{ actor: 'furina', actions: ['normal'] }] }] },
+    ] };
+    const base = { team, sequence, options: { seed: 3, damage_mode: 'expected' as const } };
+    expect(hasRepeatedRotation(sequence)).toBe(true);
+    const quick = compareRequest(base, 0, null, true);
+    expect(quick.sequence.rotations.map((r) => r.repeat)).toEqual([1, 1]);
+    expect(quick.sequence.rotations[1].steps).toEqual(sequence.rotations[1].steps);
+    expect(hasRepeatedRotation(quick.sequence)).toBe(false);
+    expect(requestKey(quick)).not.toBe(requestKey(compareRequest(base, 0, null)));
+    expect(sequence.rotations[1].repeat).toBe(3);
   });
 });
 

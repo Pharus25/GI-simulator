@@ -367,6 +367,7 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
 /* 换武器对比 */
 .compare-controls { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 18px; }
 .compare-controls .seg { flex-wrap: wrap; }
+.compare-note { margin: -4px 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--gold-tint); color: #6e5320; line-height: 1.6; }
 .compare-weapons { display: flex; flex-wrap: wrap; gap: 8px; }
 .compare-weapon { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 6px; border-radius: 17px; border: 1px solid var(--line-2); background: #fff; font-size: 13px; color: var(--muted); cursor: pointer; }
 .compare-weapon[aria-pressed='true'] { background: var(--apricot-tint); border-color: var(--apricot-line); color: var(--apricot-ink); font-weight: 600; }

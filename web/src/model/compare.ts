@@ -1,6 +1,6 @@
 /**
  * 换武器对比：同一套队伍和手法，只换一名角色的武器，各跑一次模拟，比较自身伤害和队伍总伤。
- * 统一用期望伤害（结果确定，每把只跑一次即可）。
+ * 统一用期望伤害（结果确定，每把只跑一次即可）。可选「只跑一轮」加快速度。
  */
 import type { EngineSequence } from './rotation';
 import type { BattleSummary, Catalog, CatalogWeapon, RunOptions, Team } from './types';
@@ -53,11 +53,24 @@ export function withWeapon(team: Team, index: number, choice: WeaponChoice): Tea
   };
 }
 
-/** 对比用的请求：换武器，并固定为期望伤害。 */
-export function compareRequest(base: RunRequest, index: number, choice: WeaponChoice | null): RunRequest {
+/** 手法里有没有整套重复多次的循环；只有这时「只跑一轮」才有区别。 */
+export function hasRepeatedRotation(sequence: EngineSequence): boolean {
+  return sequence.rotations.some((r) => (r.repeat ?? 1) > 1);
+}
+
+/** 每个循环的整套重复次数改成 1；循环内部的重复段是手法本身的一部分，不动。 */
+export function singlePass(sequence: EngineSequence): EngineSequence {
+  return { ...sequence, rotations: sequence.rotations.map((r) => ({ ...r, repeat: 1 })) };
+}
+
+/**
+ * 对比用的请求：换武器，并固定为期望伤害。quick 时每个循环只跑一次，速度快，
+ * 但开场满能量、叠层从零开始，体现不出充能和叠层类武器的差距。
+ */
+export function compareRequest(base: RunRequest, index: number, choice: WeaponChoice | null, quick = false): RunRequest {
   return {
     team: choice ? withWeapon(base.team, index, choice) : base.team,
-    sequence: base.sequence,
+    sequence: quick ? singlePass(base.sequence) : base.sequence,
     options: { ...base.options, damage_mode: 'expected' },
   };
 }
