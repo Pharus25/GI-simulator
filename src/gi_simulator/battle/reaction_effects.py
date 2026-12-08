@@ -513,19 +513,30 @@ class ReactionEffects:
             state['count'] -= 3
             contributors = set(state['contributors'])
             state['contributors'].clear()
-            state['expires'] = b.frame + MOONDRIFT_LIFETIME
-            self.expiry('moondrift', state)
-            b.gate(0, 'moondrift_harmony', 37)
-            # 月笼谐奏通知（gcsim OnMoondriftHarmony，在谐奏攻击排入之前），如兹白突破一。
-            self.lifecycle('moondrift_harmony', owner, R.LUNAR_CRYSTALLIZE)
-            for delay in MOONDRIFT_HIT_FRAMES:
-                def strike():
-                    if self.moondrift is state:
-                        self.damage(R.LUNAR_CRYSTALLIZE, 'geo', owner, cast_frame, owners=contributors)
-                b.schedule(b.frame + delay, strike)
-                # 每次谐奏攻击可能额外进行一次（同帧，gcsim）。
-                self.maybe_extra_hit(R.LUNAR_CRYSTALLIZE, strike, delay)
-            b.log('reaction_construct', owner, construct='moondrift', operation='harmony', contributors=sorted(contributors))
+            self.moondrift_harmony(owner, cast_frame, contributors)
+
+    def moondrift_harmony(self, owner, cast_frame, contributors):
+        """月笼谐奏：刷新月笼持续时间，37 帧共享间隔，按 ``MOONDRIFT_HIT_FRAMES`` 排入月结晶攻击（贡献者为
+        ``contributors``）。反应计数满 3 时调用；角色效果也可直接触发（如莉奈娅二命），此时不消耗计数。
+        没有月笼或处于共享间隔内时不触发，返回是否触发。"""
+        b = self.battle
+        state = self.moondrift
+        if state is None or b.frame >= state['expires'] or not b.ready(0, 'moondrift_harmony'):
+            return False
+        state['expires'] = b.frame + MOONDRIFT_LIFETIME
+        self.expiry('moondrift', state)
+        b.gate(0, 'moondrift_harmony', 37)
+        # 月笼谐奏通知（gcsim OnMoondriftHarmony，在谐奏攻击排入之前），如兹白突破一。
+        self.lifecycle('moondrift_harmony', owner, R.LUNAR_CRYSTALLIZE)
+        for delay in MOONDRIFT_HIT_FRAMES:
+            def strike():
+                if self.moondrift is state:
+                    self.damage(R.LUNAR_CRYSTALLIZE, 'geo', owner, cast_frame, owners=contributors)
+            b.schedule(b.frame + delay, strike)
+            # 每次谐奏攻击可能额外进行一次（同帧，gcsim）。
+            self.maybe_extra_hit(R.LUNAR_CRYSTALLIZE, strike, delay)
+        b.log('reaction_construct', owner, construct='moondrift', operation='harmony', contributors=sorted(contributors))
+        return True
 
     def start_field(self, owner):
         b = self.battle

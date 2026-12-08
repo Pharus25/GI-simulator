@@ -128,6 +128,12 @@ class BattleContext:
         """Frame the Lunar-Crystallize Moondrift expires, or None when there is none (single target: always nearby)."""
         drift = self.__battle.elements.effects.moondrift
         return drift['expires'] if drift is not None and self.frame < drift['expires'] else None
+    def moondrift_harmony(self, contributors):
+        """Trigger a Moondrift Harmony now without spending reaction count (e.g. 莉奈娅二命), its Lunar-Crystallize
+        hits counting ``contributors`` (character ids) as having applied elements. Needs an existing Moondrift and
+        shares the 37-frame Harmony gate; returns whether it triggered."""
+        b = self.__battle
+        return b.elements.effects.moondrift_harmony(self.owner, b.frame, set(contributors))
     @property
     def radiance(self):
         from copy import deepcopy
