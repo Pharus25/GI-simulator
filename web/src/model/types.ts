@@ -35,7 +35,13 @@ export interface Catalog {
   characters: CatalogCharacter[];
   weapons: CatalogWeapon[];
   artifact_sets: CatalogSet[];
-  stats: { substats: string[]; totals: string[]; main: Record<'sands' | 'goblet' | 'circlet', string[]> };
+  stats: {
+    substats: string[];
+    totals: string[];
+    /** 五星单条副词条平均档（引擎口径），按条数填副词条时换算数值。 */
+    substat_averages: StatMap;
+    main: Record<'sands' | 'goblet' | 'circlet', string[]>;
+  };
 }
 
 export type StatMap = Record<string, number>;
@@ -52,6 +58,8 @@ export type Artifacts =
     }
   | { mode: 'totals'; total_stats: StatMap; sets: Record<string, number> };
 
+export type SubstatInput = 'value' | 'rolls';
+
 /** 每种填法上次填的内容，切换填法时取回；只存在网页里，不发给引擎。 */
 export type ArtifactDrafts = Partial<Record<Artifacts['mode'], Artifacts>>;
 
@@ -61,6 +69,8 @@ export interface TeamMember {
   weapon?: { key: string; level?: number; ascension?: number; refinement?: number };
   artifacts?: Artifacts;
   artifact_drafts?: ArtifactDrafts;
+  /** 填副词条合计时按数值还是按条数输入；只存在网页里，不发给引擎。 */
+  substat_input?: SubstatInput;
   talents?: { normal: number; skill: number; burst: number };
   buffs?: unknown[];
   [extra: string]: unknown;

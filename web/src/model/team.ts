@@ -6,8 +6,8 @@ export function engineTeam(team: Team): Team {
   return {
     ...team,
     party: team.party.map((member) => {
-      if (!('artifact_drafts' in member)) return member;
-      const { artifact_drafts: _drafts, ...rest } = member;
+      if (!('artifact_drafts' in member) && !('substat_input' in member)) return member;
+      const { artifact_drafts: _drafts, substat_input: _input, ...rest } = member;
       return rest;
     }),
   };

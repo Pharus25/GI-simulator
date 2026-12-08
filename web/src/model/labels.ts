@@ -36,11 +36,6 @@ export const MAIN_STAT_NAMES: Record<string, string> = {
 };
 
 /** 五星副词条单次提升的平均值，用来把合计换算成「约几条」。 */
-export const AVERAGE_ROLL: Record<string, number> = {
-  flat_hp: 253.94, flat_attack: 16.54, flat_defense: 19.68, hp_percent: 4.96, attack_percent: 4.96,
-  defense_percent: 6.2, crit_rate: 3.31, crit_damage: 6.62, elemental_mastery: 19.82, energy_recharge: 5.51,
-};
-
 export const WEAPON_MAIN_STATS: Record<string, string> = {
   FIGHT_PROP_CRITICAL: '暴击率', FIGHT_PROP_CRITICAL_HURT: '暴击伤害', FIGHT_PROP_ATTACK_PERCENT: '攻击力',
   FIGHT_PROP_HP_PERCENT: '生命值', FIGHT_PROP_DEFENSE_PERCENT: '防御力', FIGHT_PROP_CHARGE_EFFICIENCY: '元素充能效率',

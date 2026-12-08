@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { switchArtifactMode } from './artifacts';
+import { rollsToValue, switchArtifactMode, valueToRolls } from './artifacts';
 import { engineTeam } from './team';
 import type { Artifacts, Team } from './types';
 
@@ -32,8 +32,21 @@ describe('switchArtifactMode', () => {
 
 describe('engineTeam', () => {
   it('drops web-only drafts', () => {
-    const team: Team = { party: [{ character: { id: 'skirk' }, artifacts: manual, artifact_drafts: { manual } }] };
+    const team: Team = { party: [{ character: { id: 'skirk' }, artifacts: manual, artifact_drafts: { manual }, substat_input: 'rolls' }] };
     expect(engineTeam(team).party[0]).toEqual({ character: { id: 'skirk' }, artifacts: manual });
     expect(team.party[0].artifact_drafts).toBeDefined();
+    expect(team.party[0].substat_input).toBe('rolls');
+  });
+});
+
+describe('substat roll conversion', () => {
+  it('matches the engine averages and round-trips typed counts', () => {
+    // 与引擎按词条数分配一致：18 条暴击 = 18 × 3.305
+    expect(rollsToValue(18, 3.305)).toBe(59.49);
+    expect(valueToRolls(59.49, 3.305)).toBe(18);
+    expect(valueToRolls(rollsToValue(17.5, 6.605), 6.605)).toBe(17.5);
+    expect(rollsToValue(3, 16.535)).toBe(49.605);
+    // 游戏里的实际数值折合成两位小数的条数
+    expect(valueToRolls(26.4, 3.305)).toBe(7.99);
   });
 });

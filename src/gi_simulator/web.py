@@ -12,6 +12,7 @@ from gi_simulator.battle.config import compile_battle
 from gi_simulator.battle.hooks import load_adapter
 from gi_simulator.battle.runtime import simulate_battle
 from gi_simulator.battle.timing import load_battle_timings
+from gi_simulator.data.artifacts import SUBSTAT_AVERAGES
 from gi_simulator.data.paths import genshindb_directory
 from gi_simulator.data.upstream import read_character_data
 from gi_simulator.engine.action_log import ELEMENT_LABELS, REACTION_LABELS, format_buff_usage
@@ -112,6 +113,8 @@ def _catalog():
         'characters': sorted(roster, key=order), 'weapons': sorted(weapons, key=order),
         'artifact_sets': sorted(sets, key=order),
         'stats': {'substats': list(SUBSTATS), 'totals': sorted(TOTAL_STATS),
+                  # 五星单条副词条平均档，网页「按条数填」用它换算数值（与按词条数分配同一口径）。
+                  'substat_averages': {stat: SUBSTAT_AVERAGES[stat] for stat in SUBSTATS},
                   'main': {slot: sorted(values) for slot, values in MAIN_STATS.items() if slot in ('sands', 'goblet', 'circlet')}},
     }
 

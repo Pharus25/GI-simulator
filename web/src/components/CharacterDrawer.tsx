@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  AVERAGE_ROLL, ELEMENT_NAMES, formatNumber, formatPercent, MAIN_STAT_NAMES, PANEL_FIELDS, STAT_NAMES, WEAPON_MAIN_STATS, WEAPON_NAMES,
+  ELEMENT_NAMES, formatNumber, formatPercent, MAIN_STAT_NAMES, PANEL_FIELDS, STAT_NAMES, WEAPON_MAIN_STATS, WEAPON_NAMES,
 } from '../model/labels';
-import { switchArtifactMode } from '../model/artifacts';
-import type { ArtifactDrafts, Artifacts, Catalog, StatMap, TeamMember } from '../model/types';
+import { rollsToValue, switchArtifactMode, valueToRolls } from '../model/artifacts';
+import type { ArtifactDrafts, Artifacts, Catalog, StatMap, SubstatInput, TeamMember } from '../model/types';
 import {
   CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
 } from '../model/progression';
@@ -60,6 +60,8 @@ export function CharacterDrawer(props: Props) {
               drafts={member.artifact_drafts}
               catalog={catalog}
               element={info?.element}
+              substatInput={member.substat_input ?? 'value'}
+              onSubstatInput={(substat_input) => update({ substat_input })}
               onChange={(artifacts, drafts) => update(drafts ? { artifacts, artifact_drafts: drafts } : { artifacts })}
             />
           )}
@@ -192,8 +194,10 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
   );
 }
 
-function ArtifactsTab({ artifacts, drafts, catalog, element, onChange }: {
-  artifacts?: Artifacts; drafts?: ArtifactDrafts; catalog: Catalog; element?: string; onChange: (a: Artifacts, drafts?: ArtifactDrafts) => void;
+function ArtifactsTab({ artifacts, drafts, catalog, element, substatInput, onSubstatInput, onChange }: {
+  artifacts?: Artifacts; drafts?: ArtifactDrafts; catalog: Catalog; element?: string;
+  substatInput: SubstatInput; onSubstatInput: (input: SubstatInput) => void;
+  onChange: (a: Artifacts, drafts?: ArtifactDrafts) => void;
 }) {
   const [showModes, setShowModes] = useState(false);
   const value: Artifacts = artifacts ?? {
@@ -236,7 +240,9 @@ function ArtifactsTab({ artifacts, drafts, catalog, element, onChange }: {
           subtitle="五件加起来的总数"
           stats={value.substats}
           allowed={catalog.stats.substats}
-          showRolls
+          averages={catalog.stats.substat_averages}
+          input={substatInput}
+          onInput={onSubstatInput}
           onChange={(substats) => onChange({ ...value, substats })}
         />
       )}
@@ -340,12 +346,15 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
   );
 }
 
-function StatList({ title, subtitle, stats, allowed, showRolls, onChange }: {
-  title: string; subtitle: string; stats: StatMap; allowed: string[]; showRolls?: boolean; onChange: (s: StatMap) => void;
+/** 属性列表。给了 averages（副词条平均档）时显示折合条数，并可切换成按条数输入：条数 × 平均档存成数值。 */
+function StatList({ title, subtitle, stats, allowed, averages, input = 'value', onInput, onChange }: {
+  title: string; subtitle: string; stats: StatMap; allowed: string[]; averages?: StatMap;
+  input?: SubstatInput; onInput?: (input: SubstatInput) => void; onChange: (s: StatMap) => void;
 }) {
   const entries = Object.entries(stats);
   const unused = allowed.filter((s) => !(s in stats));
-  const rolls = entries.reduce((sum, [k, v]) => sum + (AVERAGE_ROLL[k] ? v / AVERAGE_ROLL[k] : 0), 0);
+  const byRolls = input === 'rolls' && averages !== undefined;
+  const rolls = entries.reduce((sum, [k, v]) => sum + (averages?.[k] ? v / averages[k] : 0), 0);
   const set = (key: string, number: number) => onChange({ ...stats, [key]: number });
   return (
     <div className="block">
@@ -353,29 +362,53 @@ function StatList({ title, subtitle, stats, allowed, showRolls, onChange }: {
         <h3 className="block-title" style={{ flex: 1 }}>
           {title} <span className="hint" style={{ fontWeight: 400 }}>{subtitle}</span>
         </h3>
-        {showRolls && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 500 }}>约 {rolls.toFixed(1)} 条</span>}
+        {averages && (
+          <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 500 }}>
+            {byRolls ? `共 ${Math.round(rolls * 100) / 100} 条` : `约 ${rolls.toFixed(1)} 条`}
+          </span>
+        )}
       </div>
-      {entries.map(([key, amount]) => (
-        <div key={key} className="stat-row">
-          <span>{STAT_NAMES[key] ?? key}</span>
-          <NumberInput value={amount} min={0} label={STAT_NAMES[key] ?? key} style={{ textAlign: 'right' }} onChange={(v) => set(key, v)} />
-          <span className="small muted">{showRolls && AVERAGE_ROLL[key] ? `≈ ${(amount / AVERAGE_ROLL[key]).toFixed(1)} 条` : ''}</span>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={`删除${STAT_NAMES[key] ?? key}`}
-            onClick={() => onChange(Object.fromEntries(entries.filter(([k]) => k !== key)))}
-          >
-            <Icon name="close" size={14} />
-          </button>
+      {averages && onInput && (
+        <div className="seg" role="group" aria-label="副词条填写方式" style={{ alignSelf: 'flex-start' }}>
+          <button type="button" aria-pressed={!byRolls} onClick={() => onInput('value')}>按数值填</button>
+          <button type="button" aria-pressed={byRolls} onClick={() => onInput('rolls')}>按条数填</button>
         </div>
-      ))}
+      )}
+      {entries.map(([key, amount]) => {
+        const name = STAT_NAMES[key] ?? key;
+        const average = averages?.[key];
+        const rollInput = byRolls && average !== undefined;
+        return (
+          <div key={key} className="stat-row">
+            <span>{name}</span>
+            <NumberInput
+              value={rollInput ? valueToRolls(amount, average) : amount}
+              min={0}
+              label={rollInput ? `${name} 条数` : name}
+              style={{ textAlign: 'right' }}
+              onChange={(v) => set(key, rollInput ? rollsToValue(v, average) : v)}
+            />
+            <span className="small muted">
+              {average === undefined ? '' : rollInput ? `= ${Number(amount.toFixed(2))}` : `≈ ${(amount / average).toFixed(1)} 条`}
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`删除${name}`}
+              onClick={() => onChange(Object.fromEntries(entries.filter(([k]) => k !== key)))}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </div>
+        );
+      })}
       {unused.length > 0 && (
         <select className="select btn-dashed" style={{ alignSelf: 'flex-start', width: 'auto' }} value="" aria-label="添加一条属性" onChange={(e) => e.target.value && set(e.target.value, 0)}>
-          <option value="">＋ 添加{showRolls ? '副词条' : '属性'}</option>
+          <option value="">＋ 添加{averages ? '副词条' : '属性'}</option>
           {unused.map((s) => <option key={s} value={s}>{STAT_NAMES[s] ?? s}</option>)}
         </select>
       )}
+      {byRolls && <div className="hint">每条按五星平均档换算成数值，可以填小数（如 17.5 条）。</div>}
     </div>
   );
 }

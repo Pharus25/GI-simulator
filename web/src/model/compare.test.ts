@@ -18,7 +18,7 @@ const catalog = {
     { key: 'deathmatch', name: '决斗之枪', rarity: 4, weapon: 'polearm', main_stat: 'cr' },
   ],
   artifact_sets: [],
-  stats: { substats: [], totals: [], main: { sands: [], goblet: [], circlet: [] } },
+  stats: { substats: [], totals: [], substat_averages: {}, main: { sands: [], goblet: [], circlet: [] } },
 } as Catalog;
 
 const brief = (total: number, self: number, completed = true): BriefResult => ({
