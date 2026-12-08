@@ -26,7 +26,8 @@ async function boot(base: string) {
   post({ type: 'progress', stage: 'packages', text: '正在安装模拟器引擎…' });
   await py.loadPackage('micropip');
   const micropip = py.pyimport('micropip');
-  await micropip.install(new URL(`py/${manifest.wheel}`, base).href);
+  // wheel 文件名不随版本变，带上版本号，免得浏览器用缓存里的旧引擎。
+  await micropip.install(new URL(`py/${manifest.wheel}?v=${manifest.version}`, base).href);
 
   post({ type: 'progress', stage: 'data', text: '正在载入游戏数据…' });
   const assets = await fetch(new URL(`py/${manifest.assets}?v=${manifest.version}`, base));
