@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engine, EngineInputError } from '../engine/client';
 import {
-  briefFromSummary, compareRequest, defaultRefinement, hasRepeatedRotation, rankRows, requestKey, weaponCandidates,
+  briefFromSummary, compareRequest, defaultRefinement, estimateWeaponMs, hasRepeatedRotation, rankRows, requestKey, weaponCandidates,
   type BriefResult, type CompareRow, type RunRequest,
 } from '../model/compare';
 import { formatNumber, formatPercent } from '../model/labels';
@@ -13,18 +13,21 @@ import { GameIcon } from './ui';
 // 结果按「完整引擎输入」缓存，离开报告再回来、或者换个角色再比，都不用重跑已经算过的。
 const cache = new Map<string, BriefResult>();
 const failures = new Map<string, string>();
-// 每把武器大约要几毫秒，用来估计剩余时间；开始时按浏览器里的经验值估。完整跑和只跑一轮分开记。
-const timing = { full: { averageMs: 3000, measured: 0 }, quick: { averageMs: 1000, measured: 0 } };
+// 每把武器实测的平均耗时，按当前武器那一次的完整输入记（手法、模式不同，耗时也不同）。
+// 还没测过时，按主模拟的耗时估。
+const timing = new Map<string, { averageMs: number; measured: number }>();
 
 interface Props {
   result: BattleSummary;
   request: RunRequest;
+  /** 主模拟的耗时（毫秒）；不知道时为空。 */
+  mainMs: number | null;
   catalog: Catalog | null;
 }
 
 const RARITIES = [5, 4, 3];
 
-export function WeaponCompare({ result, request, catalog }: Props) {
+export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const party = request.team.party;
   const charId = (key: string) => catalog?.characters.find((c) => c.key === key)?.id;
   const nameOf = (key: string) => catalog?.characters.find((c) => c.key === key)?.name ?? key;
@@ -48,7 +51,6 @@ export function WeaponCompare({ result, request, catalog }: Props) {
   // 手法里没有整套重复的循环时，「只跑一轮」和完整跑是一回事，不显示这个选项。
   const repeated = hasRepeatedRotation(request.sequence);
   const singlePass = quick && repeated;
-  const clock = timing[singlePass ? 'quick' : 'full'];
 
   // 主模拟本来就是期望伤害时，它就是当前武器完整跑的结果。
   const baseKey = requestKey(compareRequest(request, index, null));
@@ -72,6 +74,8 @@ export function WeaponCompare({ result, request, catalog }: Props) {
   ].map((job) => ({ ...job, key: requestKey(job.request) }));
   const rows: CompareRow[] = jobs.map((job) => ({ ...job.row, result: cache.get(job.key), failure: failures.get(job.key) }));
   const missing = jobs.filter((job) => !cache.has(job.key) && !failures.has(job.key));
+  const timingKey = jobs[0].key;
+  const clock = timing.get(timingKey) ?? { averageMs: estimateWeaponMs(mainMs, request.sequence, singlePass), measured: 0 };
   const ranked = rankRows(rows, characterId, sortBy);
   const maxTotal = Math.max(1, ...ranked.map((r) => r.team ?? 0));
   const order = party.map((m) => charId(m.character.id) ?? -1);
@@ -87,8 +91,9 @@ export function WeaponCompare({ result, request, catalog }: Props) {
       const began = performance.now();
       try {
         cache.set(job.key, await engine.brief(job.request));
-        clock.averageMs = (clock.averageMs * clock.measured + (performance.now() - began)) / (clock.measured + 1);
-        clock.measured += 1;
+        const spent = performance.now() - began;
+        const seen = timing.get(timingKey);
+        timing.set(timingKey, seen ? { averageMs: (seen.averageMs * seen.measured + spent) / (seen.measured + 1), measured: seen.measured + 1 } : { averageMs: spent, measured: 1 });
       } catch (error) {
         failures.set(job.key, error instanceof EngineInputError ? `配置没有通过检查：${error.message}` : `引擎出错了：${(error as Error).message}`);
       }

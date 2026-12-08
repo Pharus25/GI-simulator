@@ -2,7 +2,7 @@
  * 换武器对比：同一套队伍和手法，只换一名角色的武器，各跑一次模拟，比较自身伤害和队伍总伤。
  * 统一用期望伤害（结果确定，每把只跑一次即可）。可选「只跑一轮」加快速度。
  */
-import type { EngineSequence } from './rotation';
+import type { EngineSequence, EngineStep } from './rotation';
 import type { BattleSummary, Catalog, CatalogWeapon, RunOptions, Team } from './types';
 
 /** gi_simulator.web.brief 的返回值：只有汇总数字。characters 按角色 id（字符串）记伤害。 */
@@ -61,6 +61,27 @@ export function hasRepeatedRotation(sequence: EngineSequence): boolean {
 /** 每个循环的整套重复次数改成 1；循环内部的重复段是手法本身的一部分，不动。 */
 export function singlePass(sequence: EngineSequence): EngineSequence {
   return { ...sequence, rotations: sequence.rotations.map((r) => ({ ...r, repeat: 1 })) };
+}
+
+/** 展开所有重复后一共多少个动作；模拟耗时大致与它成正比。 */
+export function sequenceActionCount(sequence: EngineSequence): number {
+  const count = (steps: EngineStep[]): number =>
+    steps.reduce((sum, step) => sum + ('actions' in step ? step.actions.length : 'steps' in step ? count(step.steps) * step.repeat : 0), 0);
+  return sequence.rotations.reduce((sum, r) => sum + count(r.steps) * (r.repeat ?? 1), 0);
+}
+
+/** 不知道主模拟耗时（例如结果不是这次打开页面后跑的）时，每把武器按这个经验值估。 */
+const FALLBACK_MS = 3000;
+
+/**
+ * 每把武器大约要几毫秒。以主模拟的耗时为准：对比不记逐段日志，实际会快一些，宁可估长；
+ * 只跑一轮时按展开后的动作数折算。
+ */
+export function estimateWeaponMs(mainMs: number | null, sequence: EngineSequence, quick: boolean): number {
+  const full = mainMs ?? FALLBACK_MS;
+  if (!quick) return full;
+  const total = sequenceActionCount(sequence);
+  return total > 0 ? (full * sequenceActionCount(singlePass(sequence))) / total : full;
 }
 
 /**

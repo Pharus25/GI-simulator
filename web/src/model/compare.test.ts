@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareRequest, defaultRefinement, hasRepeatedRotation, rankRows, requestKey, weaponCandidates, withWeapon, type BriefResult, type CompareRow } from './compare';
+import { compareRequest, defaultRefinement, estimateWeaponMs, hasRepeatedRotation, rankRows, sequenceActionCount, requestKey, weaponCandidates, withWeapon, type BriefResult, type CompareRow } from './compare';
 import type { Catalog, Team } from './types';
 
 const team: Team = {
@@ -64,6 +64,18 @@ describe('compare requests', () => {
     expect(hasRepeatedRotation(quick.sequence)).toBe(false);
     expect(requestKey(quick)).not.toBe(requestKey(compareRequest(base, 0, null)));
     expect(sequence.rotations[1].repeat).toBe(3);
+  });
+
+  it('estimates time per weapon from the main run', () => {
+    const sequence = { rotations: [
+      { name: '开场', steps: [{ actor: 'furina', actions: ['skill', 'burst'] }, { wait_seconds: 1 }] },
+      { name: '循环', repeat: 3, steps: [{ repeat: 2, steps: [{ actor: 'furina', actions: ['normal'] }] }] },
+    ] };
+    expect(sequenceActionCount(sequence)).toBe(8);
+    expect(estimateWeaponMs(800, sequence, false)).toBe(800);
+    expect(estimateWeaponMs(800, sequence, true)).toBe(400);
+    expect(estimateWeaponMs(null, sequence, false)).toBe(3000);
+    expect(estimateWeaponMs(800, { rotations: [{ repeat: 2, steps: [{ wait_seconds: 1 }] }] }, true)).toBe(800);
   });
 });
 

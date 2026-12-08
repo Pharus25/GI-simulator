@@ -20,6 +20,8 @@ function BillRow({ label, note, value, total }: { label: string; note?: string; 
 interface Props {
   result: BattleSummary;
   request: RunRequest | null;
+  /** 主模拟的耗时，换武器对比用来估计时间。 */
+  elapsedMs: number | null;
   stale: boolean;
   title: string;
   team: Team;
@@ -31,7 +33,7 @@ interface Props {
 type Tab = 'overview' | 'log' | 'panels' | 'compare';
 const PAGE = 60;
 
-export function Report({ result, request, stale, title, team, options, catalog, onBack }: Props) {
+export function Report({ result, request, elapsedMs, stale, title, team, options, catalog, onBack }: Props) {
   const [tab, setTab] = useState<Tab>('overview');
   const [who, setWho] = useState<number | 'all'>('all');
   const [openRow, setOpenRow] = useState<number | null>(null);
@@ -179,7 +181,7 @@ export function Report({ result, request, stale, title, team, options, catalog, 
       {request && compareOpened && (
         <div hidden={tab !== 'compare'}>
           {stale && <div className="alert" style={{ marginBottom: 16 }}>配置改过了。对比沿用这份报告当时的队伍和手法，想用新配置请回工作台重新模拟。</div>}
-          <WeaponCompare result={result} request={request} catalog={catalog} />
+          <WeaponCompare result={result} request={request} mainMs={elapsedMs} catalog={catalog} />
         </div>
       )}
 

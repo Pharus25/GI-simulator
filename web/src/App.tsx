@@ -23,6 +23,8 @@ interface RunState {
   request: RunRequest | null;
   /** 跑这次结果时的配置快照，与当前配置不同即为「已过期」。 */
   key: string | null;
+  /** 这次主模拟花了几毫秒，换武器对比用它估计每把要多久。 */
+  elapsedMs: number | null;
   running: boolean;
   error: string | null;
   errorLocation: PlanLocation | null;
@@ -39,7 +41,7 @@ export function App() {
   const [editing, setEditing] = useState<{ index: number; snapshot: TeamMember } | null>(null);
   const [picker, setPicker] = useState<{ replace?: number } | null>(null);
   const [panels, setPanels] = useState<Record<string, StatMap>>({});
-  const [run, setRun] = useState<RunState>({ result: null, request: null, key: null, running: false, error: null, errorLocation: null });
+  const [run, setRun] = useState<RunState>({ result: null, request: null, key: null, elapsedMs: null, running: false, error: null, errorLocation: null });
   const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -88,8 +90,9 @@ export function App() {
     const request: RunRequest = { team: runTeam(ws.team, ws.plan), sequence: planToEngine(ws.plan), options: ws.options };
     setRun((r) => ({ ...r, running: true, error: null }));
     try {
+      const began = performance.now();
       const result = await engine.simulate(request.team, request.sequence, request.options);
-      setRun({ result, request, key, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
+      setRun({ result, request, key, elapsedMs: performance.now() - began, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
     } catch (error) {
       const message = (error as Error).message;
       const location = locateEnginePath(ws.plan, message.split(':')[0]);
@@ -104,7 +107,7 @@ export function App() {
     const preset = PRESETS.find((p) => p.id === id);
     if (!preset || !window.confirm('载入示例会替换当前的队伍和手法，确定吗？')) return;
     setWs(workspaceFromPreset(preset));
-    setRun({ result: null, request: null, key: null, running: false, error: null, errorLocation: null });
+    setRun({ result: null, request: null, key: null, elapsedMs: null, running: false, error: null, errorLocation: null });
   };
 
   const share = async () => {
@@ -169,7 +172,7 @@ export function App() {
       </header>
 
       {view === 'report' && run.result ? (
-        <Report result={run.result} request={run.request} stale={stale} title={title} team={ws.team} options={ws.options} catalog={catalog} onBack={() => setView('bench')} />
+        <Report result={run.result} request={run.request} elapsedMs={run.elapsedMs} stale={stale} title={title} team={ws.team} options={ws.options} catalog={catalog} onBack={() => setView('bench')} />
       ) : (
         <main className="wrap workbench">
           {welcomeOpen && <Welcome onClose={dismissWelcome} />}
