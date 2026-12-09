@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE, DURIN, BARBARA, AMBER, KAEYA, LISA, NOELLE, RAZOR, MIKA, ROSARIA, DIONA, BEIDOU, CHONGYUN, LINNEA, KACHINA, VALERIY, MITYA, LOHEN, NEFER, YUNJIN, XINYAN, GAMING, YANFEI
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE, DURIN, BARBARA, AMBER, KAEYA, LISA, NOELLE, RAZOR, MIKA, ROSARIA, DIONA, BEIDOU, CHONGYUN, LINNEA, KACHINA, VALERIY, MITYA, LOHEN, NEFER, YUNJIN, XINYAN, GAMING, YANFEI, NINGGUANG
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -2612,4 +2612,17 @@ def install():
         state_model='gi_simulator.skills.yanfei.models:YanfeiState',
         input_model='gi_simulator.skills.yanfei.models:YanfeiInputs',
         battle_adapter_loader='gi_simulator.skills.yanfei.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
+        NINGGUANG,
+        action_loader='gi_simulator.skills.ningguang.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.ningguang.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.ningguang.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.ningguang.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.ningguang.definition:MECHANISMS',
+        constellation_id=2701,
+        energy_max=40,
+        state_model='gi_simulator.skills.ningguang.models:NingguangState',
+        input_model='gi_simulator.skills.ningguang.models:NingguangInputs',
+        battle_adapter_loader='gi_simulator.skills.ningguang.battle:battle_adapter',
     ))
