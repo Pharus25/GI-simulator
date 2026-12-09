@@ -248,12 +248,18 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             raise ValueError(f'Mavuika burst requires at least {BURST_THRESHOLD} Fighting Spirit')
         level = DEFINITION.action_level(request, 'combat3')
         state.burst_spirit, state.spirit, state.burst_level = state.spirit, 0.0, level
-        state.form, state.crucible = 'bike', True
+        state.form = 'bike'
+        # 死生之炉在施放后第 105 帧开始，持续时间从那时算起；到期事件在施放时排定。
         state_event(effects, 'crucible', DEFINITION.named_parameter('crucible_duration', level) + CRUCIBLE_FRAME / 60)
-        enter_or_regenerate(state, effects, BURST_NIGHTSOUL)
-        if member.character.ascension >= 4:
-            state.a4_steps = A4_STEPS
-            state_event(effects, 'a4', operation='activate')
+        if state.burst_deferred:
+            # 按帧战斗：夜魂值（第 87 帧）、死生之炉（第 105 帧）与「基扬戈兹」（第 106 帧）由适配器按 gcsim 延后施加。
+            state.burst_deferred = False
+        else:
+            state.crucible = True
+            enter_or_regenerate(state, effects, BURST_NIGHTSOUL)
+            if member.character.ascension >= 4:
+                state.a4_steps = A4_STEPS
+                state_event(effects, 'a4', operation='activate')
         effects.damages = [DEFINITION.damage('sunfell', level, 'final')]
         record_rule('burst', True, f'施放燔天之时，进入{CRUCIBLE_NAME}', spirit=state.burst_spirit)
     else:

@@ -5,8 +5,10 @@ from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.events import NightsoulConsumeEvent
 from . import flamestrider
 from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, BIKE_CHARGE_DRAIN,
+                         BURST_NIGHTSOUL, BURST_NIGHTSOUL_FRAME,
                          RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES, A4_STEPS, CRUCIBLE_FRAME)
-from .mechanics import ID, EXPIRY_KEYS, consume_nightsoul, exit_blessing, expire_in_place, record_rule, state_event
+from .mechanics import (ID, EXPIRY_KEYS, consume_nightsoul, enter_or_regenerate, exit_blessing, expire_in_place,
+                        record_rule, state_event)
 
 
 # gcsim bikeJumpFrames：驰轮车行走中跳跃 42 帧，第 16 帧可接低空下落（坠地冲击）。
@@ -54,7 +56,8 @@ def start_ring(ctx, memory):
     ctx.schedule(ctx.frame + RING_INTERVAL_FRAMES, tick)
 
 
-def start_a4(ctx):
+def start_a4(ctx, first=SUNFELL_FRAME + 60):
+    """``first``：距现在的首次衰减帧数（默认按施放时调用；坠日斩命中时调用为 60）。"""
     version = ctx.version('a4')
 
     def decay():
@@ -65,7 +68,32 @@ def start_a4(ctx):
             ctx.schedule(ctx.frame + 60, decay)
     ctx.state.a4_steps = A4_STEPS
     # 「基扬戈兹」在坠日斩命中（施放后第 106 帧）时开始，之后每秒降低一次（gcsim）。
-    ctx.schedule(ctx.frame + SUNFELL_FRAME + 60, decay)
+    ctx.schedule(ctx.frame + first, decay)
+
+
+def schedule_burst(ctx):
+    """gcsim Burst：施放时消耗战意并切为驰轮车；第 87 帧获得 10 点夜魂值（未处于加持时进入），第 105 帧进入死生之炉
+    （此前夜魂值照常消耗），第 106 帧「基扬戈兹」开始（先于同帧的坠日斩命中）。"""
+    ctx.state.burst_deferred = True
+    version = ctx.version('burst')
+
+    def nightsoul():
+        if ctx.current('burst', version):
+            effects = ActionEffects()
+            enter_or_regenerate(ctx.state, effects, BURST_NIGHTSOUL)
+            run(ctx, effects)
+
+    def crucible():
+        if ctx.current('burst', version) and ctx.active_id == ctx.owner:
+            ctx.state.crucible = True
+            record_rule('crucible', True, '进入死生之炉')
+
+    def a4():
+        if ctx.current('burst', version) and ctx.member.character.ascension >= 4:
+            start_a4(ctx, 60)
+    ctx.schedule(ctx.frame + BURST_NIGHTSOUL_FRAME, nightsoul)
+    ctx.schedule(ctx.frame + CRUCIBLE_FRAME, crucible)
+    ctx.schedule(ctx.frame + SUNFELL_FRAME, a4)
 
 
 def normal_count_for(state):
@@ -234,6 +262,7 @@ def battle_adapter():
         state = ctx.state
         if key == 'burst':
             memory['burst_at'] = ctx.frame
+            schedule_burst(ctx)
             return
         if key == 'skill_recast':
             recast(ctx, timing, origins)

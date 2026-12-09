@@ -369,3 +369,21 @@ def test_battle_last_ring_hit_resolves_before_blessing_ends():
     clear, = [i for i, e in enumerate(out.logs) if e.kind == 'state' and e.details.get('key') == 'mavuika.blessing'
               and e.details.get('operation') == 'clear']
     assert out.logs[rings[-1]].frame == out.logs[clear].frame and rings[-1] < clear
+
+
+def test_battle_burst_nightsoul_and_crucible_timing():
+    # gcsim：施放后夜魂值照常消耗，第 87 帧获得 10 点（已耗尽时重新进入加持），第 105 帧进入死生之炉后停止消耗。
+    out = battle([ActionCommand(action='skill_hold'), Wait(frames=410), ActionCommand(action='burst'),
+                  Wait(frames=200)])
+    assert out.completed, out.error
+    burst = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    blessing = [(e.frame, e.details['operation']) for e in out.logs if e.kind == 'state'
+                and e.details.get('key') == 'mavuika.blessing']
+    assert blessing[1:] == [(burst + 81, 'clear'), (burst + 87, 'activate')]
+    drains = [e.frame for e in out.logs if e.kind == 'action_resolved' and e.details.get('action') == '夜魂值消耗']
+    assert burst + 99 in drains and not [f for f in drains if f > burst + 105]
+    crucible, = [e.frame for e in out.logs if e.kind == 'mechanism'
+                 and e.details['trace'].get('message') == '进入死生之炉']
+    assert crucible == burst + 105
+    # 第 93、99 帧各消耗 0.9；第 105 帧死生之炉先于同帧的消耗生效（gcsim 施放时排入的任务在前）。
+    assert out.final_state['characters'][str(ID)]['nightsoul'] == pytest.approx(10 - 0.9 * 2)

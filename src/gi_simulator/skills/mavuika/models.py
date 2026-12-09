@@ -25,3 +25,5 @@ class MavuikaState(OwnedCharacterState):
     skill_level: int = Field(default=10, ge=1, le=15, strict=True)
     # 按帧战斗为下一次驰轮车重击动作排好的命中（循环 / 终结，可为空），结算后复位；None 时按单次命中结算。
     charge_hits: list[Literal['cyclic', 'final']] | None = None
+    # 按帧战斗为下一次燔天之时设置：夜魂值、死生之炉与「基扬戈兹」由适配器按施放后的帧施加，结算后复位。
+    burst_deferred: bool = Field(default=False, strict=True)
