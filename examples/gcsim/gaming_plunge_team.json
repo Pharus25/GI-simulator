@@ -1,0 +1,31 @@
+{
+ "name": "gaming plunge team (xianyun / furina / bennett / gaming)",
+ "gcsim_target": "target lvl=90 resist=0.1 radius=2 pos=0,1.4;",
+ "party": [
+  {"key": "xianyun", "cons": 0, "weapon": ["kagurasverity", 1], "sets": {"viridescentvenerer": 4},
+   "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "attack_percent"},
+   "subs": {"attack_percent": 30, "energy_recharge": 40, "crit_damage": 30}},
+  {"key": "furina", "cons": 0, "weapon": ["splendoroftranquilwaters", 1], "sets": {"goldentroupe": 4},
+   "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "crit_damage"},
+   "subs": {"hp_percent": 20, "energy_recharge": 40, "crit_damage": 30}},
+  {"key": "bennett", "cons": 6, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "healing_bonus"},
+   "subs": {"hp_percent": 20, "energy_recharge": 40}},
+  {"key": "gaming", "cons": 0, "weapon": ["wolfsgravestone", 1], "sets": {"marechausseehunter": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 20}}
+ ],
+ "rotation": [
+  ["xianyun", "skill", "high_plunge", "burst"],
+  ["furina", "skill", "burst"],
+  ["bennett", "skill", "burst"],
+  ["gaming", "skill", "high_plunge", "burst",
+   "normal", "normal", "normal", "normal",
+   "skill", "high_plunge",
+   "jump", "high_plunge[collision=1]",
+   "skill", "high_plunge",
+   "normal", "normal", "normal", "normal",
+   "skill", "high_plunge"],
+  ["wait", 120]
+ ]
+}
