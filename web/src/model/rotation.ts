@@ -235,6 +235,25 @@ export function insertActionBefore(items: ActionItem[], path: number[], name: st
   return { items: insertAt(items, head, { kind: 'action', name, count: 1 }), target: [head + 1] };
 }
 
+/**
+ * 把 path 指向的动作（或括号组）和同一层里前一个（delta=-1）或后一个（delta=1）对调。
+ * 只在同一层里移动，不会移进或移出括号组；到头时原样返回。返回新的列表和它移动后的路径。
+ */
+export function moveItem(items: ActionItem[], path: number[], delta: -1 | 1): { items: ActionItem[]; path: number[] } {
+  const [head, ...rest] = path;
+  if (rest.length) {
+    const group = items[head];
+    if (group?.kind !== 'group') return { items, path };
+    const inner = moveItem(group.items, rest, delta);
+    return { items: items.map((item, i) => (i === head ? { ...group, items: inner.items } : item)), path: [head, ...inner.path] };
+  }
+  const to = head + delta;
+  if (head < 0 || head >= items.length || to < 0 || to >= items.length) return { items, path };
+  const copy = [...items];
+  [copy[head], copy[to]] = [copy[to], copy[head]];
+  return { items: copy, path: [to] };
+}
+
 /** 按帧估算不了时长，这里只统计动作数，供标题栏显示。 */
 /** 手法里第一个出手的角色（展开重复段后的第一个角色步骤）；没有角色步骤时返回 undefined。 */
 export function firstActor(plan: Plan): string | undefined {

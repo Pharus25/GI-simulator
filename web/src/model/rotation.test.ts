@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cloneItem, cloneStep, insertActionBefore, insertAt, type ActionItem, type Step } from './rotation';
+import { cloneItem, cloneStep, insertActionBefore, insertAt, moveItem, type ActionItem, type Step } from './rotation';
 
 const N = (count = 1): ActionItem => ({ kind: 'action', name: 'attack', count });
 const E: ActionItem = { kind: 'action', name: 'skill', count: 1 };
@@ -65,5 +65,29 @@ describe('insertActionBefore', () => {
   it('inserts before a whole group', () => {
     const items: ActionItem[] = [{ kind: 'group', items: [N()], times: 2 }];
     expect(insertActionBefore(items, [0], 'skill')).toEqual({ items: [E, ...items], target: [1] });
+  });
+});
+
+describe('moveItem', () => {
+  it('swaps with the neighbour and reports the new path', () => {
+    expect(moveItem([E, Q, N()], [1], -1)).toEqual({ items: [Q, E, N()], path: [0] });
+    expect(moveItem([E, Q, N()], [1], 1)).toEqual({ items: [E, N(), Q], path: [2] });
+  });
+
+  it('stays put at either end', () => {
+    const items = [E, Q];
+    expect(moveItem(items, [0], -1)).toEqual({ items, path: [0] });
+    expect(moveItem(items, [1], 1)).toEqual({ items, path: [1] });
+  });
+
+  it('moves inside a group without leaving it', () => {
+    const items: ActionItem[] = [Q, { kind: 'group', items: [N(), E], times: 2 }];
+    expect(moveItem(items, [1, 1], -1)).toEqual({ items: [Q, { kind: 'group', items: [E, N()], times: 2 }], path: [1, 0] });
+    expect(moveItem(items, [1, 0], -1).items).toEqual(items);
+  });
+
+  it('moves a whole group', () => {
+    const group: ActionItem = { kind: 'group', items: [N()], times: 2 };
+    expect(moveItem([Q, group], [1], -1)).toEqual({ items: [group, Q], path: [0] });
   });
 });

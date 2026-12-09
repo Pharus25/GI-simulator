@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { acceptedParams, acceptsCollision, actionParam, pickableActions, withActionParam } from '../model/actions';
 import { actionLabel, ELEMENT_COLORS, PARAM_LABELS } from '../model/labels';
-import { cloneItem, cloneStep, insertActionBefore, insertAt, planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
+import { cloneItem, cloneStep, insertActionBefore, insertAt, moveItem, planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
 import { parseScript, printScript, ScriptError } from '../model/script';
 import type { Catalog, CatalogCharacter, Team } from '../model/types';
 import { Icon, NumberInput, Popover, Stepper } from './ui';
@@ -388,6 +388,27 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
             }}
           />
         );
+        // 和同一层的前一个/后一个对调；浮层跟着积木走，可以连续点。
+        const move = (delta: -1 | 1) => {
+          let next = path;
+          onItems((all) => {
+            const result = moveItem(all, path, delta);
+            next = result.path;
+            return result.items;
+          });
+          setOpen(`${keyBase}:${next.join('.')}`);
+        };
+        const moveRow = items.length > 1 && (
+          <div className="popover-row">
+            <span style={{ flex: 1 }}>调换位置</span>
+            <button type="button" className="icon-btn" aria-label="和前一个对调" title="和前一个对调" disabled={index === 0} onClick={() => move(-1)}>
+              <Icon name="left" size={16} />
+            </button>
+            <button type="button" className="icon-btn" aria-label="和后一个对调" title="和后一个对调" disabled={index === items.length - 1} onClick={() => move(1)}>
+              <Icon name="right" size={16} />
+            </button>
+          </div>
+        );
         const insertButton = (
           <button type="button" className="item" onClick={() => setOpen(`${key}<`)}>
             <Icon name="plus" size={16} />在前面插入动作
@@ -408,6 +429,7 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
                     <div className="popover-row">
                       <Stepper value={item.times} max={50} label="重复次数" onChange={(times) => change(() => [{ ...item, times }])} />
                     </div>
+                    {moveRow}
                     <hr />
                     <button type="button" className="item" onClick={() => { change(() => [item, cloneItem(item)]); setOpen(null); }}>
                       <Icon name="copy" size={16} />复制这一组
@@ -446,6 +468,7 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
                 <div className="popover-row">
                   <Stepper value={item.count} max={50} label="次数" onChange={(count) => change(() => [{ ...item, count }])} />
                 </div>
+                {moveRow}
                 {acceptsCollision(item.name, info) && (
                   <label className="popover-row" style={{ cursor: 'pointer' }}>
                     <input
