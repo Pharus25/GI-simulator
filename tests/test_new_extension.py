@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATE = [
-    ['character', 'lohen', '--stateful', '--battle', '--register'],
+    ['character', 'xinyan', '--stateful', '--battle', '--register'],
     ['weapon', 'rainslasher', '--package', 'rainslasher', '--register'],
     ['artifact', 'adventurer', '--package', 'adventurer', '--register'],
 ]
@@ -23,11 +23,11 @@ from gi_simulator import ActionRequest, PartyMember, calculate_action, load_char
 from gi_simulator.data.artifacts import read_artifact_set
 from gi_simulator.data.paths import genshindb_directory
 from gi_simulator.extensions.registry import character_registration, equipment_registration, resolve
-from gi_simulator.skills.lohen.definition import DEFINITION
-from gi_simulator.skills.lohen.mechanics import BASIC_ATTACKS
+from gi_simulator.skills.xinyan.definition import DEFINITION
+from gi_simulator.skills.xinyan.mechanics import BASIC_ATTACKS
 
 out = {}
-registration = character_registration('lohen')
+registration = character_registration('xinyan')
 DEFINITION.validate_components(genshindb_directory())  # Every drafted component exists upstream.
 out['components'] = sorted(DEFINITION.components)
 out['basic_attacks'] = sorted(BASIC_ATTACKS)
@@ -42,7 +42,7 @@ def outcome(call):
         return 'todo'
 
 out['character_validation'] = outcome(lambda: resolve(registration.validate_data)(genshindb_directory()))
-party = [PartyMember(character=load_character('lohen'))]
+party = [PartyMember(character=load_character('xinyan'))]
 normal = calculate_action(ActionRequest(party=party, action=DEFINITION.action('normal_attack_1')))
 out['normal_damage'] = normal.damages[0].non_critical
 out['skill'] = outcome(lambda: calculate_action(ActionRequest(party=party, action=DEFINITION.action('skill'))))
@@ -75,7 +75,7 @@ def scaffold(tmp_path_factory):
 def test_generated_files_and_registration(scaffold):
     work, outputs, _ = scaffold
     package = work / 'src' / 'gi_simulator'
-    assert {p.name for p in (package / 'skills' / 'lohen').glob('*.py')} == {
+    assert {p.name for p in (package / 'skills' / 'xinyan').glob('*.py')} == {
         '__init__.py', 'definition.py', 'actions.py', 'mechanics.py', 'hooks.py', 'validation.py',
         'models.py', 'battle.py'}
     # Relaxed layout: equipment without --stateful/--battle has no models.py, battle.py, hooks.py or buffs.py.
@@ -83,15 +83,15 @@ def test_generated_files_and_registration(scaffold):
         '__init__.py', 'definition.py', 'validation.py', 'mechanics.py'}
     builtins = (package / 'extensions' / 'builtins.py').read_text(encoding='utf-8')
     assert "key='rainslasher'" in builtins and "key='adventurer'" in builtins
-    assert "LOHEN = CharacterIdentity('lohen'" in (package / 'catalog' / 'characters.py').read_text(encoding='utf-8')
-    assert all((work / 'tests' / f'test_{key}.py').is_file() for key in ('lohen', 'rainslasher',
+    assert "XINYAN = CharacterIdentity('xinyan'" in (package / 'catalog' / 'characters.py').read_text(encoding='utf-8')
+    assert all((work / 'tests' / f'test_{key}.py').is_file() for key in ('xinyan', 'rainslasher',
                                                                          'adventurer'))
     assert '描述模板已生成' in outputs[1]
 
 
 def test_upstream_data_is_prefilled(scaffold):
     _, _, probe = scaffold
-    assert probe['energy_max'] == 60 and probe['constellation_id'] == 12901
+    assert probe['energy_max'] == 60 and probe['constellation_id'] == 4401
     assert {'normal_attack_1', 'charged_attack', 'low_plunge', 'high_plunge'} <= set(probe['components'])
     # Only standard basic attacks are wired automatically; special attacks are left as TODO.
     assert all(key.startswith(('normal_attack_', 'charged_attack', 'plunge', 'low_', 'high_'))
