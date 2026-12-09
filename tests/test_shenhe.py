@@ -301,8 +301,14 @@ def test_battle_burst_ticks_and_expiry(cons, ticks, end):
     tick_frames = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == '神女遣灵真诀 · 持续伤害']
     # gcsim：首跳在爆发生效（47 帧）后 82 帧；第 12 跳与 gcsim 同为 748 帧。
     assert tick_frames[0] == 129 and all(f < end for f in tick_frames)
+    # gcsim burst.go：每 117 帧一对，同对第二跳隔 30/32/34 帧。
+    expected = [129 + 117 * pair + (0 if second == 0 else 30 + (0, 2, 4)[pair % 3])
+                for pair in range(ticks // 2) for second in (0, 1)]
+    assert tick_frames == expected
     if cons == 0:
         assert tick_frames[-1] == 748
+    else:
+        assert tick_frames[-1] == 1099
     expiry = [e.frame for e in out.logs if e.kind == 'state_expire' and e.details['key'] == 'shenhe.field']
     assert expiry == [end]
     assert out.final_state['characters'][str(ID)]['field_active'] is False
