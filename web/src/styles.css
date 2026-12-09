@@ -313,6 +313,20 @@ a:hover { color: var(--ink); }
 .bill-total { margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--gold-line); font-weight: 600; }
 .bill-total .bill-value { font-size: 40px; line-height: 1.15; }
 .sticker.bill-stamp { width: 112px; height: 112px; padding: 10px; flex-shrink: 0; border: 2px solid var(--apricot-line); border-radius: 50%; animation: none; }
+.energy-panel { padding: 10px 0 6px; border-top: 1px solid var(--paper-3); }
+.energy-panel:first-child { border-top: none; padding-top: 0; }
+.energy-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; font-size: 14px; }
+.energy-head .grow { flex: 1; }
+.energy-readout { font-variant-numeric: tabular-nums; }
+.energy-tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.energy-tip { position: absolute; top: 4px; z-index: 2; min-width: 180px; max-width: 280px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: white; box-shadow: 0 4px 14px rgba(28, 39, 64, .12); font-size: 13px; pointer-events: none; }
+.energy-tip > div { display: flex; gap: 12px; }
+.energy-tip .grow { flex: 1; }
+.energy-foot { margin-top: 2px; }
+.energy-list { margin: 6px 0 4px; max-height: 240px; overflow-y: auto; border: 1px solid var(--paper-3); border-radius: 8px; font-size: 13px; }
+.energy-list > div { display: grid; grid-template-columns: 72px minmax(0, 1fr) 56px 64px; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--paper-3); font-variant-numeric: tabular-nums; }
+.energy-list > div:first-child { border-top: none; }
+.energy-list b { text-align: right; }
 .bar-track { height: 10px; border-radius: 5px; background: var(--paper-3); }
 .bar-track > div { height: 100%; border-radius: 5px; }
 .skill-row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; }

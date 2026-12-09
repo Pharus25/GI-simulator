@@ -68,6 +68,30 @@ def test_simulate_matches_file_config(tmp_path):
     assert set(result['panels']) == {'10000089', '10000112'}
 
 
+def test_simulate_reports_energy_over_time(tmp_path):
+    (tmp_path / 'team.json').write_text(json.dumps(TEAM), encoding='utf-8')
+    (tmp_path / 'sequence.json').write_text(json.dumps(SEQUENCE), encoding='utf-8')
+    (tmp_path / 'run.json').write_text(json.dumps({'team': 'team.json', 'sequence': 'sequence.json',
+                                                   'log_mode': 'full'}), encoding='utf-8')
+    full = simulate_battle(load_battle_config(tmp_path / 'run.json'))
+    result = json.loads(web.simulate(json.dumps(TEAM), json.dumps(SEQUENCE)))['result']
+    # 网页仍只保留伤害日志，能量变化单独汇总，与完整日志里的 energy 记录逐条对应（去掉没变化的）。
+    assert {log['frame'] for log in result['logs']} and 'energy' in result
+    furina, escoffier = result['energy']
+    assert (furina['id'], furina['max'], furina['initial']) == (10000089, 60, 60)
+    for track in result['energy']:
+        expected = [(e.frame, round(e.details['after'], 3)) for e in full.logs
+                    if e.kind == 'energy' and e.actor == track['id'] and e.details['after'] != e.details.get('before')]
+        assert [(e['frame'], e['after']) for e in track['events'] if e['change'] != 0] == expected
+    burst = furina['events'][0]
+    assert burst['reason'] == '施放元素爆发' and burst['change'] == -60 and burst['after'] == 0
+    pickup = next(e for e in furina['events'] if e['reason'] == '拾取元素微粒')
+    assert pickup['source'] in (10000089, 10000112) and pickup['count'] > 0 and pickup['element']
+    # 爱可菲开场满能量，先捡到的微粒全部溢出：没有变化，但记下浪费了多少。
+    full_pickup = next(e for e in escoffier['events'] if e['reason'] == '拾取元素微粒')
+    assert full_pickup['change'] == 0 and full_pickup['wasted'] > 0 and full_pickup['after'] == 60
+
+
 def test_brief_matches_simulate_totals():
     options = json.dumps({'seed': 2, 'damage_mode': 'expected'})
     full = json.loads(web.simulate(json.dumps(TEAM), json.dumps(SEQUENCE), options))['result']

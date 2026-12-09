@@ -5,6 +5,7 @@ import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
 import type { RunOptions, Team } from '../model/types';
 import { Icon, Sticker } from './ui';
 import { WeaponCompare } from './WeaponCompare';
+import { EnergyChart } from './EnergyChart';
 import type { RunRequest } from '../model/compare';
 
 function BillRow({ label, note, value, total }: { label: string; note?: string; value: string; total?: boolean }) {
@@ -30,7 +31,7 @@ interface Props {
   onBack: () => void;
 }
 
-type Tab = 'overview' | 'log' | 'panels' | 'compare';
+type Tab = 'overview' | 'log' | 'energy' | 'panels' | 'compare';
 const PAGE = 60;
 
 export function Report({ result, request, elapsedMs, stale, title, team, options, catalog, onBack }: Props) {
@@ -79,7 +80,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
       </div>
 
       <div className="tabs" role="tablist" aria-label="报告内容">
-        {([['overview', '概览'], ['log', '逐段伤害'], ['panels', '开场面板'], ...(request ? [['compare', '换武器对比']] : [])] as [Tab, string][]).map(([id, label]) => (
+        {([['overview', '概览'], ['log', '逐段伤害'], ['energy', '能量'], ['panels', '开场面板'], ...(request ? [['compare', '换武器对比']] : [])] as [Tab, string][]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === 'compare') setCompareOpened(true); }}>{label}</button>
         ))}
       </div>
@@ -177,6 +178,8 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
           </div>
         </section>
       )}
+
+      {tab === 'energy' && <EnergyChart result={result} catalog={catalog} />}
 
       {request && compareOpened && (
         <div hidden={tab !== 'compare'}>

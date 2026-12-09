@@ -92,6 +92,27 @@ export interface LogEntry {
   buffs: string[];
 }
 
+/** 一次能量变化；change 为 null 表示技能自己已经改过能量，只知道变化后的值。 */
+export interface EnergyEvent {
+  frame: number;
+  after: number;
+  change: number | null;
+  reason: string;
+  /** 超出能量上限、没能存下的部分。 */
+  wasted?: number;
+  /** 拾取微粒时：产出微粒的角色、个数与元素。 */
+  source?: number;
+  count?: number;
+  element?: string;
+}
+
+export interface EnergyTrack {
+  id: number;
+  max: number;
+  initial: number;
+  events: EnergyEvent[];
+}
+
 export interface BattleSummary {
   completed: boolean;
   error: string | null;
@@ -107,4 +128,6 @@ export interface BattleSummary {
   panels: Record<string, StatMap>;
   assumptions: string[];
   logs: LogEntry[];
+  /** 按队伍顺序；旧版引擎的结果里没有。 */
+  energy?: EnergyTrack[];
 }

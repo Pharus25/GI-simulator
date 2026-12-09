@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from gi_simulator.battle.config import compile_battle
 from gi_simulator.battle.hooks import load_adapter
-from gi_simulator.battle.runtime import simulate_battle
+from gi_simulator.battle.runtime import Battle, simulate_battle
 from gi_simulator.battle.timing import load_battle_timings
 from gi_simulator.data.artifacts import SUBSTAT_AVERAGES
 from gi_simulator.data.paths import genshindb_directory
@@ -32,6 +32,9 @@ COMMON_ACTIONS = ('skill', 'burst', 'normal', 'charged_attack', 'dash', 'jump')
 # plunges whose character has a ``plunge_collision`` timing accept ``collision`` (``low_plunge[collision=1]``).
 OPTIONAL_ACTIONS = ('skill_hold', 'low_plunge', 'high_plunge')
 RUN_OPTIONS = ('seed', 'damage_mode', 'max_frames', 'max_events')
+# Engine reasons for energy changes that are codes rather than in-game names.
+ENERGY_REASONS = {'particle_pickup': '拾取元素微粒', 'burst_cost': '施放元素爆发',
+                  'normal_attack_energy': '普攻回能', 'a1': '固有天赋', 'kachina.c1': '1 命'}
 
 
 def _ok(**payload):
@@ -172,13 +175,61 @@ def _summary(result):
     }
 
 
+def _run_with_energy(request):
+    """Run a battle and also return each member's energy over time.
+
+    The ``attacks`` log mode keeps damage only, so energy changes are caught by wrapping the battle's ``log``
+    instead of switching to the much larger ``full`` log. Particle pickups log one energy change per member
+    and then a ``particles_pickup`` naming the source; that source is copied back onto those changes.
+    ``battle.energy`` is wrapped too, to see how much of a gain was lost to the energy cap (``wasted``).
+    """
+    battle = Battle(request)
+    ids = [member.character.id for member in request.party]
+    tracks = {owner: {'id': owner, 'max': battle.energy_max(owner),
+                      'initial': battle.world.equipment_states[owner].energy or 0, 'events': []} for owner in ids}
+    pickups, requested = [], [None]
+    log, gain = battle.log, battle.energy
+
+    def energy(owner, amount, reason):
+        requested[0] = amount
+        try:
+            return gain(owner, amount, reason)
+        finally:
+            requested[0] = None
+
+    def record(kind, actor=None, **details):
+        if kind == 'energy' and actor in tracks:
+            reason = details.get('reason')
+            after = details.get('after', 0)
+            change = round(after - details['before'], 3) if 'before' in details else None
+            wasted = round(requested[0] - change, 3) if requested[0] is not None and requested[0] > 0 else 0
+            if change != 0 or wasted > 0:
+                event = {'frame': battle.frame, 'after': round(after, 3), 'change': change,
+                         'reason': ENERGY_REASONS.get(reason, reason)}
+                if wasted > 0:
+                    event['wasted'] = wasted
+                tracks[actor]['events'].append(event)
+                if reason == 'particle_pickup':
+                    pickups.append(event)
+        elif kind == 'particles_pickup':
+            for event in pickups:
+                event.update(source=actor, count=details.get('count'), element=ELEMENT_LABELS.get(
+                    details.get('element'), '无属性' if details.get('element') == 'neutral' else details.get('element')))
+            pickups.clear()
+        log(kind, actor, **details)
+
+    battle.log, battle.energy = record, energy
+    return battle.run(), [tracks[owner] for owner in ids]
+
+
 def simulate(team_json: str, sequence_json: str, options_json: str = '{}') -> str:
     """Run one battle from team/sequence configs (the same JSON as configs/battle)."""
     try:
         request = _request(team_json, sequence_json, json.loads(options_json))
     except (ValidationError, ValueError, KeyError, TypeError) as error:
         return _fail(error)
-    return _ok(result=_summary(simulate_battle(request)))
+    result, energy = _run_with_energy(request)
+    return _ok(result={**_summary(result), 'energy': energy})
 
 
 def brief(team_json: str, sequence_json: str, options_json: str = '{}') -> str:
