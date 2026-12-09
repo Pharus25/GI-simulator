@@ -197,6 +197,44 @@ export function renameActor(plan: Plan, from: string, to: string): Plan {
   return { rotations: plan.rotations.map((r) => ({ ...r, steps: rename(r.steps) })) };
 }
 
+// ---- 积木编辑：复制与插入 ----
+
+/** 在 index 处插入（index 等于长度时追加），返回新数组。 */
+export function insertAt<T>(list: readonly T[], index: number, ...values: T[]): T[] {
+  return [...list.slice(0, index), ...values, ...list.slice(index)];
+}
+
+/** 深拷贝一步（连同重复段里的子步骤、动作的括号组），复制出的积木与原来的互不影响。 */
+export function cloneStep(step: Step): Step {
+  return structuredClone(step);
+}
+
+export function cloneItem(item: ActionItem): ActionItem {
+  return structuredClone(item);
+}
+
+/**
+ * 在 path 指向的动作（或括号组）前面插入一个动作 name。前一个动作正好同名时只把它的次数加 1，
+ * 与在末尾添加的合并规则一致。返回新的列表和原目标插入后的新路径，方便连续往同一位置前面插。
+ */
+export function insertActionBefore(items: ActionItem[], path: number[], name: string): { items: ActionItem[]; target: number[] } {
+  const [head, ...rest] = path;
+  if (rest.length) {
+    const group = items[head];
+    if (group?.kind !== 'group') return { items, target: path };
+    const inner = insertActionBefore(group.items, rest, name);
+    return {
+      items: items.map((item, i) => (i === head ? { ...group, items: inner.items } : item)),
+      target: [head, ...inner.target],
+    };
+  }
+  const previous = items[head - 1];
+  if (previous?.kind === 'action' && previous.name === name) {
+    return { items: items.map((item, i) => (i === head - 1 ? { ...previous, count: previous.count + 1 } : item)), target: path };
+  }
+  return { items: insertAt(items, head, { kind: 'action', name, count: 1 }), target: [head + 1] };
+}
+
 /** 按帧估算不了时长，这里只统计动作数，供标题栏显示。 */
 /** 手法里第一个出手的角色（展开重复段后的第一个角色步骤）；没有角色步骤时返回 undefined。 */
 export function firstActor(plan: Plan): string | undefined {

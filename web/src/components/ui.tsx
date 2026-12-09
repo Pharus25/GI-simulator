@@ -120,6 +120,7 @@ const PATHS = {
   info: 'M9 8v5M9 5.2v.1',
   search: 'M8 13A5 5 0 1 0 8 3a5 5 0 0 0 0 10zM11.6 11.6L15 15',
   copy: 'M6 6h8v8H6zM4 12V4h8',
+  more: 'M4.2 9h.6M8.7 9h.6M13.2 9h.6',
   swap: 'M4 6.5h9.5M11 4l2.5 2.5L11 9M14 11.5H4.5M7 9l-2.5 2.5L7 14',
 } as const;
 

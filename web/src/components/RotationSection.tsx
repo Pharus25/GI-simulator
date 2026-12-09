@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { acceptedParams, acceptsCollision, actionParam, pickableActions, withActionParam } from '../model/actions';
 import { actionLabel, ELEMENT_COLORS, PARAM_LABELS } from '../model/labels';
-import { planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
+import { cloneItem, cloneStep, insertActionBefore, insertAt, planActionCount, type ActionItem, type Plan, type PlanIssue, type PlanLocation, type Step } from '../model/rotation';
 import { parseScript, printScript, ScriptError } from '../model/script';
 import type { Catalog, CatalogCharacter, Team } from '../model/types';
 import { Icon, NumberInput, Popover, Stepper } from './ui';
@@ -90,6 +90,14 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
   const editContainer = (rotation: number, container: Path, fn: (steps: Step[]) => Step[]) =>
     setRotation(rotation, { steps: updateSteps(plan.rotations[rotation].steps, container, fn) });
 
+  // 副本插在原循环下方；后面循环的下标都变了，先关掉打开的浮层。
+  const copyRotation = (index: number) => {
+    const source = plan.rotations[index];
+    const copy = { ...source, name: source.name ? `${source.name}（副本）` : '', steps: source.steps.map(cloneStep) };
+    setOpen(null);
+    onChange({ rotations: insertAt(plan.rotations, index + 1, copy) });
+  };
+
   return (
     <section aria-labelledby="rot-title" className="card card-pad">
       <div className="section-head">
@@ -120,6 +128,9 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
                 <Stepper value={rotation.repeat} max={100} label="整套重复次数" onChange={(repeat) => setRotation(r, { repeat })} />
                 <span style={{ flex: 1 }} />
                 <span className="small muted">共 {planActionCount({ rotations: [rotation] })} 个动作</span>
+                <button type="button" className="icon-btn" aria-label="复制这个循环" title="复制这个循环" onClick={() => copyRotation(r)}>
+                  <Icon name="copy" size={16} />
+                </button>
                 {plan.rotations.length > 1 && (
                   <button type="button" className="icon-btn" aria-label="删除这个循环" onClick={() => onChange({ rotations: plan.rotations.filter((_, i) => i !== r) })}>
                     <Icon name="trash" size={16} />
@@ -139,11 +150,9 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
               />
             </div>
           ))}
-          {!plan.rotations.length && (
-            <button type="button" className="btn btn-dashed" onClick={() => onChange({ rotations: [{ name: '', repeat: 1, steps: [] }] })}>
-              ＋ 新建一个循环
-            </button>
-          )}
+          <button type="button" className="btn btn-dashed" onClick={() => { setOpen(null); onChange({ rotations: [...plan.rotations, { name: '', repeat: 1, steps: [] }] }); }}>
+            ＋ 新建一个循环
+          </button>
         </>
       )}
     </section>
@@ -162,38 +171,58 @@ interface ListProps {
   editContainer: (rotation: number, container: Path, fn: (steps: Step[]) => Step[]) => void;
 }
 
+type NewStepKind = 'actor' | 'wait' | 'repeat';
+const NEW_STEP_LABELS: Record<NewStepKind, string> = { actor: '角色动作', wait: '等待', repeat: '重复一组步骤' };
+
 function StepList(props: ListProps) {
   const { steps, container, rotation, party, editContainer } = props;
   const edit = (fn: (steps: Step[]) => Step[]) => editContainer(rotation, container, fn);
-  const nextActor = () => {
-    const last = [...steps].reverse().find((s) => s.kind === 'actor');
+  // 新角色步骤默认轮到插入位置之前最后出手角色的下一位。
+  const nextActor = (at: number) => {
+    const last = steps.slice(0, at).reverse().find((s) => s.kind === 'actor');
     const index = last && last.kind === 'actor' ? party.findIndex((p) => p.key === last.actor) : -1;
     return party[(index + 1) % party.length]?.key ?? party[0]?.key;
   };
+  const newStep = (kind: NewStepKind, at: number): Step => {
+    if (kind === 'wait') return { kind: 'wait', seconds: 1 };
+    const actor: Step = { kind: 'actor', actor: nextActor(at), items: [] };
+    return kind === 'repeat' ? { kind: 'repeat', times: 2, steps: [actor] } : actor;
+  };
+  // 重复段里不能再嵌重复段；没有队员时不能加角色步骤。
+  const kinds: NewStepKind[] = [...(party.length ? ['actor' as const] : []), 'wait', ...(container.length === 0 ? ['repeat' as const] : [])];
+  const insert = (at: number, kind: NewStepKind) => edit((s) => insertAt(s, at, newStep(kind, at)));
   const containerIssues = props.issues.filter((i) => i.rotation === rotation && samePath(i.steps, container));
   return (
     <>
       <ol className="steps">
         {steps.map((step, index) => (
-          <StepRow key={index} {...props} step={step} index={index} path={[...container, index]} count={steps.length} edit={edit} />
+          <StepRow key={index} {...props} step={step} index={index} path={[...container, index]} count={steps.length} edit={edit} kinds={kinds} insert={insert} />
         ))}
       </ol>
       {container.length > 0 && containerIssues.map((issue, i) => <div key={i} className="issue">{issue.message}</div>)}
       <div className="add-row">
-        <button type="button" className="btn" onClick={() => edit((s) => [...s, { kind: 'actor', actor: nextActor(), items: [] }])} disabled={!party.length}>＋ 角色动作</button>
-        <button type="button" className="btn" onClick={() => edit((s) => [...s, { kind: 'wait', seconds: 1 }])}>＋ 等待</button>
+        <button type="button" className="btn" onClick={() => insert(steps.length, 'actor')} disabled={!party.length}>＋ 角色动作</button>
+        <button type="button" className="btn" onClick={() => insert(steps.length, 'wait')}>＋ 等待</button>
         {container.length === 0 && (
-          <button type="button" className="btn" onClick={() => edit((s) => [...s, { kind: 'repeat', times: 2, steps: [{ kind: 'actor', actor: nextActor(), items: [] }] }])}>
-            ＋ 重复一组步骤
-          </button>
+          <button type="button" className="btn" onClick={() => insert(steps.length, 'repeat')}>＋ 重复一组步骤</button>
         )}
       </div>
     </>
   );
 }
 
-function StepRow(props: ListProps & { step: Step; index: number; path: Path; count: number; edit: (fn: (steps: Step[]) => Step[]) => void }) {
-  const { step, index, path, count, edit, party, rotation, errorLocation, open, setOpen } = props;
+interface RowProps extends ListProps {
+  step: Step;
+  index: number;
+  path: Path;
+  count: number;
+  edit: (fn: (steps: Step[]) => Step[]) => void;
+  kinds: NewStepKind[];
+  insert: (at: number, kind: NewStepKind) => void;
+}
+
+function StepRow(props: RowProps) {
+  const { step, index, path, count, edit, kinds, insert, party, rotation, errorLocation, open, setOpen } = props;
   const replace = (next: Step) => edit((s) => s.map((x, i) => (i === index ? next : x)));
   const move = (delta: number) =>
     edit((s) => {
@@ -281,6 +310,30 @@ function StepRow(props: ListProps & { step: Step; index: number; path: Path; cou
         <button type="button" className="icon-btn" aria-label="上移" disabled={index === 0} onClick={() => move(-1)}><Icon name="up" size={16} /></button>
         <button type="button" className="icon-btn" aria-label="下移" disabled={index === count - 1} onClick={() => move(1)}><Icon name="down" size={16} /></button>
         <button type="button" className="icon-btn" aria-label="删除这一步" onClick={() => edit((s) => s.filter((_, i) => i !== index))}><Icon name="trash" size={16} /></button>
+        <span style={{ position: 'relative' }}>
+          <button type="button" className="icon-btn" aria-label="复制、插入步骤" aria-haspopup="dialog" aria-expanded={open === `${key}~`}
+            onClick={() => setOpen(open === `${key}~` ? null : `${key}~`)}>
+            <Icon name="more" size={16} />
+          </button>
+          {open === `${key}~` && (
+            <Popover label="复制、插入步骤" className="popover-right" onClose={() => setOpen(null)}>
+              <button type="button" className="item" onClick={() => { edit((s) => insertAt(s, index + 1, cloneStep(step))); setOpen(null); }}>
+                <Icon name="copy" size={16} />复制这一步
+              </button>
+              {([['在上方插入', index], ['在下方插入', index + 1]] as const).map(([title, at]) => (
+                <Fragment key={title}>
+                  <hr />
+                  <div className="popover-title">{title}</div>
+                  <div className="popover-chips">
+                    {kinds.map((kind) => (
+                      <button key={kind} type="button" className="chip" onClick={() => { insert(at, kind); setOpen(null); }}>{NEW_STEP_LABELS[kind]}</button>
+                    ))}
+                  </div>
+                </Fragment>
+              ))}
+            </Popover>
+          )}
+        </span>
       </div>
       {(stepIssues.length > 0 || engineHere) && (
         <div className="issue" style={{ paddingLeft: 34 }}>
@@ -316,9 +369,34 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
         const change = (fn: (item: ActionItem) => ActionItem[]) => {
           onItems((all) => updateItems(all, path, fn));
         };
+        // 「在前面插入」的动作菜单挂在目标积木上（key 末尾加 <）。插入后目标往后挪，菜单跟着它，可以连续插。
+        const inserting = openKey === `${key}<`;
+        const insertMenu = inserting && (
+          <ActionMenu
+            info={info}
+            title={`在「${item.kind === 'group' ? '这一组' : actionLabel(item.name, labels).label}」前面插入（可以连续点）`}
+            onClose={() => setOpen(null)}
+            onPick={(name) => {
+              let target = path;
+              // onItems 同步调用更新函数，这里顺便取出目标的新位置。
+              onItems((all) => {
+                const result = insertActionBefore(all, path, name);
+                target = result.target;
+                return result.items;
+              });
+              setOpen(`${keyBase}:${target.join('.')}<`);
+            }}
+          />
+        );
+        const insertButton = (
+          <button type="button" className="item" onClick={() => setOpen(`${key}<`)}>
+            <Icon name="plus" size={16} />在前面插入动作
+          </button>
+        );
         if (item.kind === 'group') {
           return (
-            <span key={index} className="group">
+            <span key={index} className="group" style={{ position: 'relative' }}>
+              {insertMenu}
               <span className="group-mark" aria-hidden="true">[</span>
               <ItemChips items={item.items} prefix={path} actions={actions} labels={labels} info={info} errorItem={errorItem} openKey={openKey} keyBase={keyBase} setOpen={setOpen} onItems={onItems} />
               <span className="group-mark" aria-hidden="true">]</span>
@@ -331,6 +409,10 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
                       <Stepper value={item.times} max={50} label="重复次数" onChange={(times) => change(() => [{ ...item, times }])} />
                     </div>
                     <hr />
+                    <button type="button" className="item" onClick={() => { change(() => [item, cloneItem(item)]); setOpen(null); }}>
+                      <Icon name="copy" size={16} />复制这一组
+                    </button>
+                    {insertButton}
                     <button type="button" className="item" onClick={() => { change(() => Array.from({ length: item.times }, () => item.items).flat()); setOpen(null); }}>
                       拆开括号
                     </button>
@@ -357,6 +439,7 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
               {detail && <span className="chip-detail">{detail}</span>}
               {item.count > 1 && <b>×{item.count}</b>}
             </button>
+            {insertMenu}
             {isOpen && (
               <Popover label={`修改「${label}」`} onClose={() => setOpen(null)}>
                 <div className="popover-title">连续做几次</div>
@@ -378,6 +461,10 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
                 <div className="popover-title">换成</div>
                 <ActionButtons actions={actions} labels={labels} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
                 <hr />
+                <button type="button" className="item" onClick={() => { change(() => [item, cloneItem(item)]); setOpen(null); }}>
+                  <Icon name="copy" size={16} />复制一个
+                </button>
+                {insertButton}
                 <button type="button" className="item danger" onClick={() => { change(() => []); setOpen(null); }}>删除</button>
               </Popover>
             )}
@@ -427,11 +514,11 @@ function ParamFields({ name, info, onChange }: { name: string; info?: CatalogCha
   );
 }
 
-function ActionMenu({ info, onPick, onClose }: { info?: CatalogCharacter; onPick: (name: string) => void; onClose: () => void }) {
+function ActionMenu({ info, onPick, onClose, title = '添加动作（可以连续点）' }: { info?: CatalogCharacter; onPick: (name: string) => void; onClose: () => void; title?: string }) {
   const [walk, setWalk] = useState(30);
   return (
     <Popover label="添加动作" className="popover-action-menu" onClose={onClose}>
-      <div className="popover-title">添加动作（可以连续点）</div>
+      <div className="popover-title">{title}</div>
       <ActionButtons actions={pickableActions(info)} labels={info?.action_labels} onPick={onPick} />
       <hr />
       <div className="popover-row">

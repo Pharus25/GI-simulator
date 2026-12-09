@@ -205,6 +205,8 @@ a:hover { color: var(--ink); }
 .popover button.item:hover { background: var(--paper-3); }
 .popover .danger { color: var(--danger); }
 .popover-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 14px; }
+.popover-right { left: auto; right: 0; }
+.popover-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px; }
 .popover-action-menu { width: min(340px, calc(100vw - 16px)); }
 .nowrap { white-space: nowrap; }
 .popover hr { border: none; border-top: 1px solid var(--paper-3); margin: 4px 0; width: 100%; }
