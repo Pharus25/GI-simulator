@@ -542,3 +542,25 @@ def test_battle_attack_speed_reads_previous_action_state():
     assert out.completed, out.error
     starts = [e.frame for e in out.logs if e.kind == 'action_start' and not e.details['background']]
     assert [b - a for a, b in zip(starts, starts[1:])] == [91, 42, 33, 33, 19, 43, 25, 26, 68, 27]
+
+
+def test_geo_infusion_is_decided_at_hit_time():
+    """gcsim itto.go Snapshot：动作开始时怒目鬼王仍在、命中前到期的一段普攻打出物理伤害。"""
+    from types import SimpleNamespace
+    from gi_simulator.models.actions import ActionRequest
+    from gi_simulator.skills.aratakiitto.mechanics import before_hit, build_effects
+
+    itto = _itto(constellation=0)
+    req = ActionRequest(party=[itto], caster_index=0, active_index=0, action=cast_burst())
+    req = apply_action_result(req, calculate_action(req))
+    started = req.model_copy(update={'action': cast_normal_attack(1)})
+    infused = build_effects(started).damages[0]
+    assert infused.element == Element.GEO
+
+    def resolve_at_hit(request):
+        resolution = SimpleNamespace(skill=infused, additive_base_damage=0.0, modifier_usages=[])
+        before_hit(request, resolution, None, None)
+        return resolution.skill.element
+
+    assert resolve_at_hit(started) == Element.GEO
+    assert resolve_at_hit(end_burst(started)) == Element.NONE

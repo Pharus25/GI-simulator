@@ -54,6 +54,11 @@ SOURCE = 'character:aratakiitto'
 NORMALS = {f'normal_attack_{step}': keys for step, keys in NORMAL_KEYS.items()}
 PLUNGES = ('plunge_collision', 'low_plunge', 'high_plunge')
 KESAGIRI_KEYS = frozenset(('kesagiri_combo_slash', 'kesagiri_final_slash'))
+# 怒目鬼王岩附魔作用的分量：普攻、重击、下落。
+INFUSABLE_KEYS = frozenset(
+    [comp for comps in NORMAL_KEYS.values() for comp in comps]
+    + ['saichimonji_slash', *KESAGIRI_KEYS, *PLUNGES]
+)
 EXPIRY_KEYS = ('stacks', 'burst', 'ushi')
 
 
@@ -188,7 +193,22 @@ def collect_buffs(request: ActionRequest, index: int) -> list[Buff]:
 def before_hit(request: ActionRequest, resolution, context, effects: ActionEffects) -> None:
     """突破四「赤鬼之血」：荒泷逆袈裟（连斩与终结，不含左一文字斩）附加防御力 35% 的基础伤害。"""
     source = resolution.skill.source
-    if source is None or source.character_id != ID or source.key not in KESAGIRI_KEYS:
+    if source is None or source.character_id != ID:
+        return
+    state = state_of(request)
+    if source.key in INFUSABLE_KEYS and state is not None and resolution.skill.reaction_damage is None:
+        # gcsim itto.go Snapshot：岩附魔在命中（快照）时按怒目鬼王是否仍在持续判定，
+        # 动作开始时仍在、命中前到期的一段打出物理伤害。
+        # 未在持续时只撤销本角色动作开始时加上的岩附魔，不动其他来源（如班尼特六命）的附魔。
+        if state.burst_active:
+            element = Element.GEO
+        elif resolution.skill.element == Element.GEO:
+            element = Element.NONE
+        else:
+            element = resolution.skill.element
+        if resolution.skill.element != element:
+            resolution.skill = resolution.skill.model_copy(update={'element': element})
+    if source.key not in KESAGIRI_KEYS:
         return
     own, member = owner(request)
     if member is None or member.character.ascension < 4:
