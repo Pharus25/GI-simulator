@@ -25,6 +25,8 @@ OUT = ROOT / 'web' / 'public' / 'py'
 ICONS = ROOT / 'web' / 'public' / 'icons'
 # genshin-db gives each in-game icon's file name; its mihoyo_* links are missing for newer entries.
 ICON_URL = 'https://enka.network/ui/{}.png'
+# genshin-db's image list lags behind new characters; Enka's character data (by id) names their side icon instead.
+ENKA_CHARACTERS = ROOT / '.enka_py' / 'assets' / 'characters.json'
 # Catalog list -> (folder, genshin-db image file, file-name field, size in px). A set uses its flower's icon.
 ICON_KINDS = {
     'characters': ('characters', 'characters', 'filename_icon', 128),
@@ -117,6 +119,18 @@ def build_catalog():
     return target
 
 
+def _enka_character_icons():
+    """Character id -> icon file name, from the side icon Enka's data names (UI_AvatarIcon_Side_X -> UI_AvatarIcon_X)."""
+    if not ENKA_CHARACTERS.is_file():
+        return {}
+    icons = {}
+    for character_id, entry in json.loads(ENKA_CHARACTERS.read_text(encoding='utf-8')).items():
+        side = entry.get('SideIconName', '')
+        if side.startswith('/ui/UI_AvatarIcon_Side_'):
+            icons[character_id] = Path(side).stem.replace('_Side_', '_', 1)
+    return icons
+
+
 def build_icons(catalog):
     """Save each catalog entry's icon as icons/<folder>/<key>.webp; the page shows text only when one is missing."""
     try:
@@ -124,8 +138,10 @@ def build_icons(catalog):
     except ImportError:
         print('Pillow not installed; skipping icons')
         return
+    enka_icons = _enka_character_icons()
     for kind, (folder, source, field, size) in ICON_KINDS.items():
         keys = [entry['key'] for entry in catalog[kind]]
+        ids = {entry['key']: str(entry.get('id')) for entry in catalog[kind]}
         directory = ICONS / folder
         directory.mkdir(parents=True, exist_ok=True)
         names = json.loads((GENSHINDB / 'image' / f'{source}.json').read_text(encoding='utf-8'))
@@ -135,6 +151,8 @@ def build_icons(catalog):
             if target.is_file():
                 continue
             filename = names.get(key, {}).get(field)
+            if not filename and kind == 'characters':
+                filename = enka_icons.get(ids[key])
             if not filename:
                 failed.append(f'{key} (no {field} in genshin-db)')
                 continue
