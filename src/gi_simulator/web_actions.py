@@ -121,6 +121,8 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
                 'starwicker': ('竹星', AUTO), 'heal_tick': ('暮集竹星·持续治疗', AUTO)},
     'xilonen': {'skill_exit': ('结束夜魂加持', AUTO), **_hits('roller_attack_', '刃轮巡猎', 4),
                 'rhythm_heal': ('欢兴律动·治疗', AUTO)},
+    'xinyan': {'shield_dot': ('热情拂扫·三级护盾持续伤害', AUTO), 'riff_dot': ('叛逆刮弦·火元素持续伤害', AUTO),
+               'c2_pulse': ('二命·护盾脉冲', AUTO)},
     'yelan': AIMED,
     'yoimiya': {**AIMED, 'aurous_blaze': ('琉金火光·爆炸', AUTO),
                 **{f'c6_kindling_{n}': (f'六命·额外焰硝矢 {n}', AUTO) for n in range(1, 6)}},
