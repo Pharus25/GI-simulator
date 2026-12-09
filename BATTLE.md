@@ -421,6 +421,7 @@ Path("attacks.txt").write_text(result.format_attacks(), encoding="utf-8")
 | `resolved`、`observe_hit`、`after_hit`、`finish` | 分别处理行动者命中时序、全队命中观察、原子命中结算后的间隔更新、动作收尾 |
 | `state_event`、`expire_state` | 前者返回 `True` 表示自行管理此次事件的生命周期，返回 `False` 继续通用到期调度；后者返回 `True` 表示已经清理该状态 |
 | `configure_period`、`refresh_period`、`allow_tick`、`expire_period` | 调整周期参数、延长已有周期、检查本次周期能否执行、清理结束状态 |
+| `next_tick` | 每跳开始时返回到下一跳的帧数（不等间隔，如露米超厉害形态三次一轮）；返回 `None` 保持固定间隔 |
 | `followup_delay` | 返回追击延迟帧数；不识别的追击返回 `None`，无人支持时明确报错 |
 | `initialize` | 战斗开始前调用一次；第二个参数表示用户是否在 `character_states` 中提供了该角色状态，未提供时可设置默认初始资源 |
 | `before_switch`、`after_switch` | 分别通知离场、入场角色及其装备 |

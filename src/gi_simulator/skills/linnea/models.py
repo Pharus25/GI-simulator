@@ -10,7 +10,7 @@ class LinneaState(OwnedCharacterState):
     """莉奈娅状态。
 
     ``lumi_active``：露米是否在场；``lumi_form``：当前形态（``'super'`` 超厉害形态 / ``'normal'`` 普通厉害形态）；
-    ``lumi_next_heavy``：有月笼时下一次超厉害形态攻击是否为加力重锤；``can_feed``：全队上一个动作是否为莉奈娅战技 ``skill``；
+    ``lumi_attack_index``：超厉害形态下一次攻击在三次一轮中的序号（0~2，序号 2 在有月笼时为加力重锤）；``can_feed``：全队上一个动作是否为莉奈娅战技 ``skill``；
     ``moondrift``：附近是否存在月笼（按帧战斗由适配器同步，显式接口可由调用方设置）；
     ``skill_level``：露米周期攻击使用的战技最终等级；``catalog_stacks``：一命「历览编录」层数（0~18）；
     ``c2_active``：二命月笼谐奏 8 秒窗口；``c4_active``：四命月笼谐奏 5 秒窗口；
@@ -20,7 +20,7 @@ class LinneaState(OwnedCharacterState):
     source_id: CharacterId = LINNEA.character_id
     lumi_active: bool = Field(default=False, strict=True)
     lumi_form: Literal['super', 'normal'] = 'super'
-    lumi_next_heavy: bool = Field(default=False, strict=True)
+    lumi_attack_index: int = Field(default=0, strict=True, ge=0, le=2)
     can_feed: bool = Field(default=False, strict=True)
     moondrift: bool = Field(default=False, strict=True)
     skill_level: int = Field(default=10, strict=True, ge=1, le=15)

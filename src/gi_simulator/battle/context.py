@@ -365,6 +365,15 @@ class BattleBindings:
         return all(adapter.allow_tick is None or adapter.allow_tick(context, effect)
                    for adapter, context in self.members[owner])
 
+    def next_tick(self, owner, effect, index):
+        """Delay in frames from the current tick of ``effect`` to the next, or None for the fixed interval."""
+        for adapter, context in self.members[owner]:
+            if adapter.next_tick is not None:
+                delay = adapter.next_tick(context, effect, index)
+                if delay is not None:
+                    return delay
+        return None
+
     def followup_delay(self, owner, followup, ordinal):
         """The source's adapters answer first; a follow-up credited to another member (e.g. 尼可的奥迹造影
         视为场上角色造成) is timed by whichever party adapter declares it."""

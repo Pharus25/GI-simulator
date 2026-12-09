@@ -69,6 +69,10 @@ class BattleAdapter:
     configure_period: Callable[[BattleContext, Execution, PeriodicEffect, PeriodTiming], None] | None = None
     refresh_period: Callable[[BattleContext, PeriodicEffect, dict | None], bool] | None = None
     allow_tick: Callable[[BattleContext, PeriodicEffect], bool] | None = None
+    # Frames from this tick to the next one, asked right after each tick starts: (ctx, effect, tick index) -> delay,
+    # or None to keep the fixed interval. Once a delay is returned, later ticks count from the tick that asked
+    # (e.g. 露米超厉害形态两次捶捶乱打后接加力重锤，间隔不等).
+    next_tick: Callable[[BattleContext, PeriodicEffect, int], float | None] | None = None
     expire_period: Callable[[BattleContext, str], None] | None = None
     followup_delay: Callable[[BattleContext, FollowupAction, int], float | None] | None = None
     # Keeps the owner's foreground action going past its release frame: (ctx, execution, next action category) ->

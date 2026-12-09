@@ -157,6 +157,24 @@ def test_skill_feed_preconditions_and_cast_kind():
     assert len(calculate_action(req.model_copy(update={'action': linnea.cast_skill_feed()})).damages) == 1
 
 
+def test_lumi_super_form_cycle_of_three():
+    # 显式接口：超厉害形态三次一轮，有月笼时第三次是加力重锤；没有月笼时三次都是捶捶乱打
+    def kinds(moondrift):
+        party = _party(allies=('columbina', 'furina'))
+        req = ActionRequest(action=linnea.cast_skill(), party=party, character_states={LID: LinneaState()})
+        req = apply_action_result(req, calculate_action(req))
+        req.character_states[LID].moondrift = moondrift
+        out = []
+        for _ in range(5):
+            tick = req.model_copy(update={'action': _action('lumi_tick')})
+            res = calculate_action(tick)
+            out.append('heavy' if res.damages[0].breakdown.reaction == Reaction.LUNAR_CRYSTALLIZE else 'pummel')
+            req = apply_action_result(tick, res)
+        return out
+    assert kinds(True) == ['pummel', 'pummel', 'heavy', 'pummel', 'pummel']
+    assert kinds(False) == ['pummel'] * 5
+
+
 def test_c1_c6_catalog_consumption_and_c2_c4_windows():
     # C1：战技获得 6 层；普通月结晶消耗 1 层（+75% 防御），百万吨重锤消耗至多 5 层（每层 +150% 防御）
     party_c1 = _party(cons=1, allies=('columbina', 'furina'))
@@ -219,21 +237,23 @@ def test_c1_c6_catalog_consumption_and_c2_c4_windows():
     assert not expired.character_states[LID].c4_active
 
 
+def _lumi_hits(result):
+    return [(e.frame, 'heavy' if '加力重锤' in e.details['skill'] else 'pummel') for e in result.logs
+            if e.kind == 'damage' and ('加力重锤' in e.details.get('skill', '') or '捶捶乱打' in e.details.get('skill', ''))]
+
+
 def test_battle_lumi_alternation_feed_and_c2_harmony():
-    # 1. 无月笼（仅莉奈娅）：超厉害形态只打出捶捶乱打（每次 2 段）
+    # 1. 无月笼（仅莉奈娅）：超厉害形态只打出捶捶乱打（每次 2 段相隔 21 帧），108 帧首次、之后每 141 帧
     no_drift = simulate_battle(BattleRequest(
         party=_party(cons=0, allies=('furina',)),
         damage_mode='expected',
         rotations=[Rotation(steps=[
             ActionCommand(action='skill'),
-            Wait(frames=400),
+            Wait(frames=600),
         ])],
     ))
     assert no_drift.completed
-    pummel_logs = [e for e in no_drift.logs if e.kind == 'damage' and '捶捶乱打' in e.details.get('skill', '')]
-    heavy_logs = [e for e in no_drift.logs if e.kind == 'damage' and '加力重锤' in e.details.get('skill', '')]
-    assert len(pummel_logs) == 8  # 60, 180, 300, 420 帧共 4 次 * 2 段
-    assert len(heavy_logs) == 0
+    assert _lumi_hits(no_drift) == [(f + d, 'pummel') for f in (108, 249, 390, 531) for d in (0, 21)]
 
     # 2. 有月笼 + 二命 + 满辉：加力重锤与捶捶乱打交替出现，且加力重锤触发月笼谐奏
     with_drift = simulate_battle(BattleRequest(
@@ -248,16 +268,20 @@ def test_battle_lumi_alternation_feed_and_c2_harmony():
             ActionCommand(action='charged_attack'),  # 第 3 次水结晶形成月笼
             Wait(frames=60),
             ActionCommand(action='skill'),
-            Wait(frames=400),
+            Wait(frames=700),
         ])],
     ))
     assert with_drift.completed
-    heavy_logs_2 = [e for e in with_drift.logs if e.kind == 'damage' and '加力重锤' in e.details.get('skill', '')]
-    assert len(heavy_logs_2) >= 1
+    # 三次一轮：捶捶乱打、141 帧后捶捶乱打、109 帧后加力重锤、61 帧后下一轮
+    cast = next(e.frame for e in with_drift.logs
+                if e.kind == 'action_start' and e.actor == LID and e.details.get('action') == 'skill')
+    expected = [(108, 'pummel'), (129, 'pummel'), (249, 'pummel'), (270, 'pummel'), (358, 'heavy'),
+                (419, 'pummel'), (440, 'pummel'), (560, 'pummel'), (581, 'pummel'), (669, 'heavy'), (730, 'pummel')]
+    assert _lumi_hits(with_drift)[:len(expected)] == [(cast + f, kind) for f, kind in expected]
     assert with_drift.final_state['characters'][str(LID)]['c2_active']
     assert any(e.kind == 'damage' and e.details.get('skill') == 'lunar_crystallize' for e in with_drift.logs)
 
-    # 3. 连续点按投喂后转为普通厉害形态（300 帧间隔），再放爆发重置持续时间不改回超厉害形态
+    # 3. 连续点按投喂后转为普通厉害形态（百万吨重锤命中后 132 帧首次、321 帧间隔），再放爆发重置持续时间不改回超厉害形态
     feed_battle = simulate_battle(BattleRequest(
         party=_party(cons=2, allies=('columbina', 'furina')),
         damage_mode='expected',
@@ -273,6 +297,9 @@ def test_battle_lumi_alternation_feed_and_c2_harmony():
     assert feed_battle.final_state['characters'][str(LID)]['lumi_form'] == 'normal'
     megaton_logs = [e for e in feed_battle.logs if e.kind == 'damage' and '百万吨重锤' in e.details.get('skill', '')]
     assert len(megaton_logs) == 1
+    megaton = megaton_logs[0].frame
+    after = [hit for hit in _lumi_hits(feed_battle) if hit[0] > megaton]
+    assert after[:4] == [(megaton + f, 'pummel') for f in (132, 153, 453, 474)]
 
     # 4. skill 之后接其他动作再 skill_feed 报错
     bad_feed = simulate_battle(BattleRequest(

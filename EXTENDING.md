@@ -338,7 +338,7 @@ register_equipment(EquipmentRegistration(
 - `prepare_inputs` / `prepare_hit`：把冷却或窗口判断转为已有动作/命中输入，交给原机制执行。
 - `sample_cast` / `roll_hit` 等：在合适阶段通过 `ctx.random()` 使用战斗 RNG，保证同种子可复现。
 - `state_event` / `expire_state`：处理窗口和层数到期；仅当适配器确实接管该处理时按接口返回 `True`，否则让其他适配器继续处理。
-- `configure_period` / `refresh_period` / `allow_tick` / `expire_period`：描述周期动作的时序、刷新与结束。
+- `configure_period` / `refresh_period` / `allow_tick` / `next_tick` / `expire_period`：描述周期动作的时序、刷新与结束；`next_tick` 用于间隔不等的周期。
 - `followup_delay`：为追加攻击给出延迟；缺少对应适配器的定时追击会报错。
 - `resolve_action` / `timing_key`：处理形态动作和帧数据映射；`normal_count` 设置真实普攻段数，随状态变化时用 `normal_count_for(state)`。
 - `attack_speed(ctx)`：返回持有者下一段普通攻击额外的攻击速度（0.08 表示 8%），与运行配置的 `attack_speed` 相加（上限 60%），只缩短普攻的衔接帧（如金流监督三层）。`party_attack_speed(ctx, actor)` 给任意队员的普攻加攻速（如莱欧斯利四命在后台时的全队攻速、重云突破一领域内近战攻速）。两者在动作开始时读取（同 gcsim `Stat(AtkSpd)`）；gcsim 只在普通攻击状态中有值的来源（金流监督、狼的武功歌、图莱杜拉的回忆、松籁响起之时、塔利雅、罗莎莉亚一命、赛诺一命、荒泷一斗爆发）用 `battle.watchers.normal_attack_ongoing(ctx)` 判断：上一个前台动作是该角色的普攻且本帧不晚于其动画结束帧（gcsim 动画在 `TimePassed > AnimationLength` 时才结束），即首段普攻不加速。重击也按攻速缩放的角色（流浪者、荒泷一斗，同 gcsim）在 `adjust_timing` 中读取 `ctx.attack_speed()`（运行配置加全部适配器来源，上限 60%）。

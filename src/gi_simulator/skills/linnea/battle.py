@@ -6,8 +6,9 @@ from gi_simulator.models.actions import PeriodicEffect
 from gi_simulator.models.battle import AttachmentConfig
 from gi_simulator.models.constellations import constellation_level
 from .definition import (
-    DEFINITION, LUMI_FIRST_ATTACK_FRAMES, LUMI_ICD_FRAMES, LUMI_ICD_HITS, LUMI_NAME,
-    LUMI_NORMAL_INTERVAL_FRAMES, LUMI_PUMMEL_SECOND_HIT_FRAMES, LUMI_SUPER_INTERVAL_FRAMES,
+    DEFINITION, LUMI_AFTER_HEAVY_FRAMES, LUMI_ATTACKS_PER_CYCLE, LUMI_FIRST_ATTACK_FRAMES, LUMI_HEAVY_DELAY_FRAMES,
+    LUMI_ICD_FRAMES, LUMI_ICD_HITS, LUMI_NAME, LUMI_NORMAL_FIRST_FRAMES, LUMI_NORMAL_INTERVAL_FRAMES,
+    LUMI_PUMMEL_SECOND_HIT_FRAMES, LUMI_SUPER_INTERVAL_FRAMES,
     PARTICLE_COUNT, PARTICLE_GATE_FRAMES,
 )
 from .mechanics import EXPIRY_KEYS, expire_in_place, gleam
@@ -20,6 +21,9 @@ TALENT_CATEGORIES = {
 }
 
 LUMI_PERIOD = 'linnea.lumi'
+# 第三次攻击的时刻按加力重锤排（第二次后 109 帧）；没有月笼、仍是捶捶乱打时，命中顺延到第二次后 141 帧。
+LUMI_LATE_PUMMEL_FRAMES = LUMI_SUPER_INTERVAL_FRAMES - LUMI_HEAVY_DELAY_FRAMES
+LAST_SLOT = LUMI_ATTACKS_PER_CYCLE - 1
 
 
 def _cons(ctx):
@@ -46,25 +50,41 @@ def battle_adapter():
         state = ctx.state
         if key != 'lumi_tick' or state is None:
             return
-        will_heavy = state.lumi_form == 'super' and ctx.moondrift is not None and state.lumi_next_heavy
-        if will_heavy:
+        last_slot = state.lumi_form == 'super' and state.lumi_attack_index == LAST_SLOT
+        if last_slot and ctx.moondrift is not None:
             timing.hit_frames = [0.0]
             timing.hit_applications = {
                 0: AttachmentConfig(aura_units=1.0, icd_group='linnea.lumi',
                                     icd_frames=float(LUMI_ICD_FRAMES), icd_hits=LUMI_ICD_HITS),
             }
         else:
-            timing.hit_frames = [0.0, float(LUMI_PUMMEL_SECOND_HIT_FRAMES)]
+            offset = float(LUMI_LATE_PUMMEL_FRAMES) if last_slot else 0.0
+            timing.hit_frames = [offset, offset + LUMI_PUMMEL_SECOND_HIT_FRAMES]
 
     def configure_period(ctx, execution, effect, period):
         if effect.effect_id != LUMI_PERIOD or ctx.state is None:
             return
         if ctx.state.lumi_form == 'normal':
-            period.first = float(LUMI_NORMAL_INTERVAL_FRAMES)
+            period.first = float(LUMI_NORMAL_FIRST_FRAMES)
             period.interval = float(LUMI_NORMAL_INTERVAL_FRAMES)
         else:
             period.first = float(LUMI_FIRST_ATTACK_FRAMES)
             period.interval = float(LUMI_SUPER_INTERVAL_FRAMES)
+
+    def next_tick(ctx, effect, index):
+        """超厉害形态三次一轮：捶捶乱打后 141 帧、第二次后 109 帧接第三次，加力重锤后 61 帧开始下一轮。
+
+        在本次攻击开始的同一帧询问，此时机制尚未推进，``lumi_attack_index`` 仍是本次攻击的序号，
+        与 adjust_timing 用同一条件判断本次是否为加力重锤。
+        """
+        state = ctx.state
+        if effect.effect_id != LUMI_PERIOD or state is None or state.lumi_form != 'super':
+            return None
+        slot = state.lumi_attack_index
+        if slot == LAST_SLOT:
+            heavy = ctx.moondrift is not None
+            return LUMI_AFTER_HEAVY_FRAMES if heavy else LUMI_LATE_PUMMEL_FRAMES + LUMI_SUPER_INTERVAL_FRAMES
+        return LUMI_HEAVY_DELAY_FRAMES if slot == LAST_SLOT - 1 else LUMI_SUPER_INTERVAL_FRAMES
 
     def refresh_period(ctx, effect, previous):
         """元素爆发在露米已出击时仅重置持续时间，不改变当前形态与攻击节奏。"""
@@ -88,7 +108,7 @@ def battle_adapter():
             ctx.moondrift_harmony(contributors)
 
     def after_hit(ctx, execution):
-        """百万吨重锤命中后（after_direct_hit 已切至普通厉害形态），按剩余持续时间重排露米周期为 300 帧间隔。"""
+        """百万吨重锤命中后（after_direct_hit 已切至普通厉害形态），按剩余持续时间重排露米周期（132 帧后首次、321 帧间隔）。"""
         if execution.actor != ctx.owner or getattr(execution.action, 'key', '') != 'skill_feed':
             return
         state = ctx.state
@@ -121,6 +141,7 @@ def battle_adapter():
         party_switch=party_switch,
         adjust_timing=adjust_timing,
         configure_period=configure_period,
+        next_tick=next_tick,
         refresh_period=refresh_period,
         resolved=resolved,
         after_hit=after_hit,

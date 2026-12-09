@@ -1,7 +1,7 @@
 """莉奈娅：露米三形态、元素爆发治疗、月结晶修正、突破天赋与命座规则；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/linnea.json、constellations/linnea.json；
-露米攻击间隔、首次攻击帧、连续投喂动作帧与爆发治疗间隔未查到，使用默认值。
+露米攻击节奏见 definition.py（LUNABASE 时间轴）；连续投喂动作帧与爆发治疗间隔未查到，使用默认值。
 露米伤害默认按命中时莉奈娅实时属性结算（PeriodicEffect 不设 snapshot=True）。
 """
 from enka.enums.gi import Element
@@ -21,7 +21,7 @@ from .definition import (
     BURST_NAME, C1_NAME, C1_STACKS, C1_DURATION, C1_MAX_STACKS, C1_DEFENSE_RATIO,
     C1_MEGATON_MAX_STACKS, C1_MEGATON_DEFENSE_RATIO, C2_NAME, C2_DURATION, C2_CRIT_DAMAGE,
     C2_MEGATON_CRIT_DAMAGE, C4_NAME, C4_DURATION, C4_DEFENSE_PERCENT, C6_NAME, C6_CONSUME_MULT,
-    C6_BONUS_MULT, C6_GLEAM_ELEVATION, CATALOG_NAME, LUMI_NAME, LUNAR_BASE_PER_100, LUNAR_BASE_MAX,
+    C6_BONUS_MULT, C6_GLEAM_ELEVATION, CATALOG_NAME, LUMI_ATTACKS_PER_CYCLE, LUMI_NAME, LUNAR_BASE_PER_100, LUNAR_BASE_MAX,
 )
 from .models import LinneaState
 
@@ -161,7 +161,7 @@ def after_direct_hit(request, resolution, context, effects, health_events):
         return
     state = request.character_states[ID]
     state.lumi_form = 'normal'
-    state.lumi_next_heavy = False
+    state.lumi_attack_index = 0
     record_rule('lumi', True, '百万吨重锤命中，露米切换至普通厉害形态')
 
 
@@ -287,7 +287,7 @@ def expire_in_place(request, key):
     if key == 'lumi':
         state.lumi_active = False
         state.lumi_form = 'super'
-        state.lumi_next_heavy = False
+        state.lumi_attack_index = 0
         state.can_feed = False
     elif key == 'c1':
         state.catalog_stacks = 0
@@ -304,6 +304,12 @@ def expire_in_place(request, key):
 
 def _has_moondrift(request, state):
     return state.moondrift or bool(getattr(request, 'moondrift', False))
+
+
+def lumi_heavy_next(request, state):
+    """超厉害形态的下一次攻击是否为加力重锤：三次一轮的第三次，且附近存在月笼。"""
+    return (state.lumi_form == 'super' and state.lumi_attack_index == LUMI_ATTACKS_PER_CYCLE - 1
+            and _has_moondrift(request, state))
 
 
 def build_effects(request: ActionRequest) -> ActionEffects:
@@ -323,7 +329,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         state.skill_level = level
         state.lumi_active = True
         state.lumi_form = 'super'
-        state.lumi_next_heavy = False
+        state.lumi_attack_index = 0
         state.can_feed = True
         effects.periodic_effects.append(PeriodicEffect(
             effect_id='linnea.lumi', source_id=ID, name=LUMI_NAME, target='enemy', duration=duration,
@@ -342,15 +348,13 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not state.lumi_active:
             raise ValueError('lumi_tick requires Lumi on the field')
         # 露米的后台攻击不是队伍动作，不打断「上一个动作是战技」的投喂前置条件。
-        if state.lumi_form == 'super' and _has_moondrift(request, state) and state.lumi_next_heavy:
-            state.lumi_next_heavy = False
+        heavy = lumi_heavy_next(request, state)
+        if state.lumi_form == 'super':
+            state.lumi_attack_index = (state.lumi_attack_index + 1) % LUMI_ATTACKS_PER_CYCLE
+        if heavy:
             effects.damages = [lunar_skill('lumi_heavy', state.skill_level)]
             record_rule('lumi', True, '露米超厉害形态·加力重锤')
         else:
-            if state.lumi_form == 'super' and _has_moondrift(request, state):
-                state.lumi_next_heavy = True
-            else:
-                state.lumi_next_heavy = False
             effects.damages = [
                 DEFINITION.damage('lumi_pummel', state.skill_level, 'final'),
                 DEFINITION.damage('lumi_pummel', state.skill_level, 'final'),
@@ -374,7 +378,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not state.lumi_active:
             state.lumi_active = True
             state.lumi_form = 'super'
-            state.lumi_next_heavy = False
+            state.lumi_attack_index = 0
             state.skill_level = skill_level
             record_rule('lumi', True, '元素爆发以超厉害形态召唤露米', duration=lumi_duration)
         else:

@@ -90,11 +90,19 @@ PARTICLE_GATE_FRAMES = 540  # 普通厉害形态按同一冷却产球（未查�
 LUMI_ICD_FRAMES = 150
 LUMI_ICD_HITS = 3
 
-# 露米攻击节奏与投喂动作帧数（未查到，使用默认值）；普攻/蓄力/施法帧借用 gcsim 同体型弓角色菲谢尔（provisional=true）。
-LUMI_FIRST_ATTACK_FRAMES = 60  # 未查到，使用默认值
-LUMI_SUPER_INTERVAL_FRAMES = 120  # 未查到，使用默认值
-LUMI_NORMAL_INTERVAL_FRAMES = 300  # 未查到，使用默认值
-LUMI_PUMMEL_SECOND_HIT_FRAMES = 10  # 未查到，使用默认值
+# 露米攻击节奏取 LUNABASE Simulator 的时间轴（sim.lunabase.wiki，hits.json / combo.json）：
+# 超厉害形态施放后 108 帧首次攻击，每次捶捶乱打 2 段相隔 21 帧，两次攻击相隔 141 帧；三次攻击一轮，
+# 有月笼时第三次换成加力重锤：第二次捶捶乱打后 109 帧命中，再过 61 帧开始下一轮；没有月笼时第三次仍是捶捶乱打，
+# 节奏不变（相隔 141 帧）。普通厉害形态在百万吨重锤命中后 132 帧首次攻击，之后每 321 帧一次。
+# 投喂动作帧数未查到，使用默认值；普攻/蓄力/施法帧借用 gcsim 同体型弓角色菲谢尔（provisional=true）。
+LUMI_FIRST_ATTACK_FRAMES = 108
+LUMI_SUPER_INTERVAL_FRAMES = 141
+LUMI_HEAVY_DELAY_FRAMES = 109
+LUMI_AFTER_HEAVY_FRAMES = 61
+LUMI_ATTACKS_PER_CYCLE = 3
+LUMI_NORMAL_FIRST_FRAMES = 132
+LUMI_NORMAL_INTERVAL_FRAMES = 321
+LUMI_PUMMEL_SECOND_HIT_FRAMES = 21
 SKILL_FEED_DURATION_FRAMES = 90  # 未查到，使用默认值
 SKILL_FEED_CANCEL_FRAMES = 80  # 未查到，使用默认值
 SKILL_FEED_HIT_FRAME = 100  # 未查到，使用默认值
@@ -110,7 +118,7 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.linnea.mechanics:prepare_reaction_damage'},
     {'id': 'character:linnea.lumi', 'name': SKILL_NAME, 'phase': 'action / battle adapter',
      'condition': '点按战技以超厉害形态召唤露米（持续 25 秒）；连续点按 skill_feed 投喂',
-     'effect': '超厉害形态周期造成 2 段捶捶乱打，有月笼时与加力重锤（直接月结晶）交替；skill_feed 造成百万吨重锤（直接月结晶）并转为普通厉害形态；伤害按命中时实时属性结算',
+     'effect': '超厉害形态周期造成 2 段捶捶乱打，三次一轮，有月笼时第三次换成加力重锤（直接月结晶）；skill_feed 造成百万吨重锤（直接月结晶）并转为普通厉害形态；伤害按命中时实时属性结算',
      'implementation': 'gi_simulator.skills.linnea.mechanics:build_effects'},
     {'id': 'character:linnea.burst', 'name': BURST_NAME, 'phase': 'action',
      'condition': '施放元素爆发',

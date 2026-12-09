@@ -128,7 +128,14 @@ class Timeline:
             if not b.bindings.allow_tick(owner, effect): return
             b.start_action(ActionCommand(actor=owner, action=effect.action), background=True, snapshot=period['snapshot'],
                            period_effect=effect)
-            next_frame = math.ceil(Fraction(str(anchor)) + Fraction(str(first)) + (n + 1) * Fraction(str(interval)))
+            delay = b.bindings.next_tick(owner, effect, n)
+            if delay is not None:
+                # 不等间隔：自本跳起算，之后的固定间隔也从这一跳顺延。
+                if not math.isfinite(delay) or delay <= 0: raise ValueError(f'Invalid next tick delay for {key}')
+                period['anchor'] = b.frame + math.ceil(delay) - (n + 1) * interval - first
+                next_frame = b.frame + math.ceil(delay)
+            else:
+                next_frame = math.ceil(Fraction(str(period['anchor'])) + Fraction(str(first)) + (n + 1) * Fraction(str(interval)))
             if count is None or n + 1 < count: b.schedule(next_frame, lambda: tick(n + 1))
         b.schedule(anchor + first, lambda: tick(0))
         b.schedule(end, lambda: self.expire_period(identity, period), priority=2)  # 晚于同帧的跳
