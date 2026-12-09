@@ -60,6 +60,12 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
               'flame_charged_attack': ('幽焰显迹·重击', AUTO), 'burst_symphony': ('雷霆交响', AUTO)},
     'ganyu': {**AIMED, **CHARGE_1},
     'jahoda': AIMED,
+    'kachina': {
+        'skill_ride': ('再按 E·搭乘冲天转转', AUTO),
+        'skill_dismount': ('再按 E·脱离冲天转转', AUTO),
+        'ride_slam': ('冲天转转·搭乘冲击', AUTO),
+        'twirly_tick': ('冲天转转·独立冲击', AUTO),
+    },
     'kaedeharakazuha': {'midare_ranzan': ('乱岚拨止', AUTO)},
     'kamisatoayaka': {'senho': ('霰步', AUTO)},
     'kamisatoayato': {**_hits('shunsuiken_normal_attack_', '瞬水剑', 3), 'water_illusion': ('水影', AUTO),

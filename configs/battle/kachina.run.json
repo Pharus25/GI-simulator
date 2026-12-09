@@ -1,0 +1,10 @@
+{
+  "team": "kachina.team.json",
+  "sequence": "kachina.sequence.json",
+  "output": "../../.cache/battle/kachina_result.json",
+  "text": "../../.cache/battle/kachina_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "full",
+  "validate_only": false
+}
