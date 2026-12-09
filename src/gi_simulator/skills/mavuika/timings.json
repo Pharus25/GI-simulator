@@ -369,6 +369,23 @@
       "persist_hits": true,
       "provisional": false
     },
+    "skill_recast": {
+      "duration_frames": 24.0,
+      "transition_frames": {
+        "normal": 13.0,
+        "charged": 13.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 12.0,
+        "jump": 13.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 60.0,
+      "cooldown_start_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
     "ring": {
       "duration_frames": 0.0,
       "transition_frames": {},

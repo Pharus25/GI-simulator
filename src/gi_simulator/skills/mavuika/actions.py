@@ -25,6 +25,11 @@ def cast_skill_hold(*, level: int = 10, level_mode: LevelMode = 'base') -> Skill
     return DEFINITION.action('skill_hold', level, level_mode)
 
 
+def cast_skill_recast() -> SkillAction:
+    """再次施放：夜魂加持中、战技冷却时切换焚曜之环 / 驰轮车，不造成伤害。"""
+    return DEFINITION.action('skill_recast', 10, 'base')
+
+
 def cast_ring() -> SkillAction:
     return DEFINITION.action('ring', 10, 'final')
 

@@ -1,8 +1,8 @@
 """玛薇卡：诸火武装（焚曜之环 / 驰轮车）、夜魂加持、战意、燔天之时与死生之炉、突破；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/mavuika.json。战意来自 NightsoulConsumeEvent（队伍消耗夜魂值）与
-队伍普通攻击命中。驰轮车重击的转圈命中与终结时机见 flamestrider.py（按帧战斗排定）；驰轮车冲刺与坠地冲击伤害、
-形态切换的再次施放与命座均未实现。
+队伍普通攻击命中。驰轮车重击的转圈命中与终结时机见 flamestrider.py（按帧战斗排定）；形态切换的再次施放
+（skill_recast）的冷却条件与帧数见 battle.py。命座未实现。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
@@ -155,11 +155,14 @@ def apply_hit_modifiers(request, resolution, context, effects):
 
 
 def after_hit(request, resolution, context, effects, health_events):
-    """队伍普通攻击命中获得 1.5 点战意（0.1 秒一次）；驰轮车普攻每次命中消耗 1 点夜魂值。"""
-    if not context.hit:
-        return
+    """队伍普通攻击命中获得 1.5 点战意（0.1 秒一次）；驰轮车普攻每次命中消耗 1 点夜魂值；焚曜之环攻击后消耗 3 点
+    （gcsim 先结算攻击再消耗，最后一次攻击仍处于夜魂加持中）。"""
     state = request.character_states.get(ID)
     if state is None:
+        return
+    if own_key(request, resolution.skill) == 'ring':
+        consume_nightsoul(state, effects, RING_COST)
+    if not context.hit:
         return
     if resolution.skill.damage_type == 'normal' and state.spirit_ready:
         state.spirit_ready = False
@@ -227,11 +230,19 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if state.form == 'ring':
             state_event(effects, 'ring', operation='activate')
         record_rule('skill', True, '召唤诸火武装', form=state.form)
+    elif key == 'skill_recast':
+        # 再次施放（gcsim skill[recast=1]）：夜魂加持中、战技冷却时切换诸火武装形态；不造成伤害、不恢复夜魂值，
+        # 不影响战技冷却。冷却中的前提与 60 帧再次施放冷却由按帧战斗检查。
+        if not state.blessing:
+            raise ValueError("Mavuika skill_recast requires Nightsoul's Blessing")
+        state.form = 'ring' if state.form == 'bike' else 'bike'
+        if state.form == 'ring':
+            state_event(effects, 'ring', operation='activate')
+        record_rule('skill_recast', True, '再次施放：切换诸火武装形态', form=state.form)
     elif key == 'ring':
         if not (state.blessing and state.form == 'ring'):
             raise ValueError('Rings of Searing Radiance require the ring form in Nightsoul\'s Blessing')
         effects.damages = [DEFINITION.damage('ring', state.skill_level, 'final')]
-        consume_nightsoul(state, effects, RING_COST)
     elif key == 'burst':
         if state.spirit < BURST_THRESHOLD:
             raise ValueError(f'Mavuika burst requires at least {BURST_THRESHOLD} Fighting Spirit')

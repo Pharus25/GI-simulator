@@ -315,3 +315,57 @@ def test_battle_flamestrider_jump_and_plunge():
     out = battle([ActionCommand(action='high_plunge'), Wait(frames=100)])
     assert out.completed, out.error
     assert [e.details['action'] for e in out.logs if e.kind == 'action_start' and e.actor == ID] == ['high_plunge']
+
+
+def test_skill_recast_switches_forms():
+    r, _ = step(request(), mv.cast_skill())
+    r, result = step(r, mv.cast_skill_recast())
+    assert state(r).form == 'bike' and state(r).nightsoul == 80 and not result.damages
+    r, _ = step(r, mv.cast_skill_recast())
+    assert state(r).form == 'ring'
+    with pytest.raises(ValueError, match="Nightsoul's Blessing"):
+        step(request(), mv.cast_skill_recast())
+
+
+def test_battle_skill_recast_frames_and_cooldowns():
+    # gcsim skill[recast=1]：点按后再次施放切到驰轮车，13 帧接普攻（驰轮车普攻）。
+    A = lambda key: ActionCommand(action=key)
+    out = battle([A('skill'), A('skill_recast'), A('normal'), Wait(frames=200)])
+    assert out.completed, out.error
+    starts = [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start' and e.actor == ID
+              and not e.details.get('background')]
+    assert starts[1:3] == [(19, 'skill_recast'), (32, 'bike_attack_1')]
+    assert not [e for e in out.logs if e.kind == 'damage' and '焚曜之环' in e.details['skill']]
+    # 长按后再次施放冷却从第 24 帧起 60 帧；切回焚曜之环接普攻 27 帧，焚曜之环从切换时重新计时。
+    out = battle([A('skill_hold'), A('skill_recast')])
+    assert not out.completed and 'skill_recast cooldown: ready at frame 84' in out.error
+    out = battle([A('skill_hold'), Wait(frames=41), A('skill_recast'), A('normal'), Wait(frames=300)])
+    assert out.completed, out.error
+    starts = [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start' and e.actor == ID
+              and not e.details.get('background')]
+    recast = next(frame for frame, key in starts if key == 'skill_recast')
+    assert recast == 84 and (recast + 27, 'normal_attack_1') in starts
+    rings = [e.frame for e in out.logs if e.kind == 'damage' and '焚曜之环' in e.details['skill']]
+    assert rings[:2] == [recast + 120, recast + 240]
+    # 驰轮车中点按刷新（死生之炉期间不消耗夜魂值，等到战技冷却结束）后 60 帧内不能再次施放。
+    out = battle([A('skill_hold'), A('burst'), Wait(frames=740), A('skill'), A('skill_recast')])
+    refresh = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'skill'
+                   and e.frame > 0)
+    assert not out.completed and f'skill_recast cooldown: ready at frame {refresh + 60}' in out.error
+    # 夜魂加持外不能再次施放。
+    out = battle([A('skill_recast')])
+    assert not out.completed and "Nightsoul's Blessing" in out.error
+    # 战技可用时（爆发进入夜魂加持）不能再次施放，与 gcsim 一样报错。
+    out = battle([A('burst'), A('skill_recast')])
+    assert not out.completed and 'Elemental Skill on cooldown' in out.error
+
+
+def test_battle_last_ring_hit_resolves_before_blessing_ends():
+    # gcsim：焚曜之环先结算攻击、再消耗 3 点夜魂值，同帧的持续消耗排在后面；最后一次攻击仍处于夜魂加持中。
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='skill_recast'), Wait(frames=53),
+                  Swap(actor='xingqiu'), Wait(frames=1500)])
+    assert out.completed, out.error
+    rings = [i for i, e in enumerate(out.logs) if e.kind == 'damage' and '焚曜之环' in e.details['skill']]
+    clear, = [i for i, e in enumerate(out.logs) if e.kind == 'state' and e.details.get('key') == 'mavuika.blessing'
+              and e.details.get('operation') == 'clear']
+    assert out.logs[rings[-1]].frame == out.logs[clear].frame and rings[-1] < clear

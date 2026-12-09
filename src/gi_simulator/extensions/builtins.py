@@ -1044,6 +1044,7 @@ def install():
         mechanisms_loader='gi_simulator.skills.mavuika.definition:MECHANISMS',
         constellation_id=10601,
         energy_max=0,  # 元素爆发消耗战意而非元素能量
+        skill_casts=('skill_recast',),  # gcsim 的再次施放同样是战技动作（触发 OnSkill）
         state_model='gi_simulator.skills.mavuika.models:MavuikaState',
         battle_adapter_loader='gi_simulator.skills.mavuika.battle:battle_adapter',
     ))

@@ -13,6 +13,13 @@ from .mechanics import ID, EXPIRY_KEYS, consume_nightsoul, exit_blessing, expire
 BIKE_JUMP_FRAMES = 42
 BIKE_JUMP_PLUNGE_FRAMES = 16
 BIKE_ACTIONS = {'charged_attack': 'bike_charged', 'dash': 'bike_dash', 'high_plunge': 'bike_high_plunge'}
+# gcsim skill[recast=1]：再次施放冷却 60 帧（skillRecastCD）。长按战技在第 24 帧、驰轮车中点按刷新在施放时也开始这段
+# 冷却。切到驰轮车的帧数在 timings.json（skillRecastFramesToBike），切回焚曜之环用下面的帧数（skillRecastFramesToRing）。
+RECAST_COOLDOWN = 60
+RECAST_HOLD_DELAY = 24
+RECAST_TO_RING_FRAMES = 38
+RECAST_TO_RING_TRANSITIONS = {'normal': 27.0, 'charged': 28.0, 'skill': 28.0, 'burst': 28.0, 'dash': 37.0,
+                              'swap': 24.0}
 
 
 def resolve_action(state, key):
@@ -35,12 +42,13 @@ def run(ctx, effects):
         ctx.run_effects(effects, '夜魂值消耗')
 
 
-def start_ring(ctx):
+def start_ring(ctx, memory):
     version = ctx.version('ring')
 
     def tick():
         if not ctx.current('ring', version) or not ctx.state.blessing or ctx.state.form != 'ring':
             return
+        memory['ring_at'] = ctx.frame
         ctx.start_action('ring')
         ctx.schedule(ctx.frame + RING_INTERVAL_FRAMES, tick)
     ctx.schedule(ctx.frame + RING_INTERVAL_FRAMES, tick)
@@ -73,7 +81,7 @@ def end_blessing(ctx):
     ctx.set_normal_step(min(3, ctx.normal_step % 5) if attacking else 0)
 
 
-def make_state_event(start_drain):
+def make_state_event(start_drain, memory):
     def state_event(ctx, event):
         if event.key == 'mavuika.blessing' and event.operation == 'clear':
             end_blessing(ctx)
@@ -83,7 +91,7 @@ def make_state_event(start_drain):
         if event.key == 'mavuika.blessing':
             start_drain(ctx)
         elif event.key == 'mavuika.ring':
-            start_ring(ctx)
+            start_ring(ctx, memory)
         elif event.key == 'mavuika.a4':
             start_a4(ctx)
         else:
@@ -92,12 +100,17 @@ def make_state_event(start_drain):
     return state_event
 
 
-def resolved(ctx, execution, skill):
-    source = skill.source
-    if (source is not None and source.character_id == ctx.owner and source.key == 'skill'
-            and ctx.ready('particles')):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
-        ctx.particles(PARTICLES, 'pyro')
+def make_resolved(memory):
+    def resolved(ctx, execution, skill):
+        source = skill.source
+        if source is None or source.character_id != ctx.owner:
+            return
+        if source.key == 'ring':
+            memory['ring_resolved'] = ctx.frame
+        if source.key == 'skill' and ctx.ready('particles'):
+            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.particles(PARTICLES, 'pyro')
+    return resolved
 
 
 def expire_state(ctx, key, target):
@@ -116,8 +129,9 @@ def battle_adapter():
     # 每场战斗一个实例。ca：进行中的驰轮车重击（gcsim ChargeState）；drain_start：夜魂值消耗计时的起点；
     # charge_until：玛薇卡自己的重击状态在该帧结束（切人等不经过动作的结束）；background：下一个后台重击动作的命中；
     # last_ca：最近一次重击（冲刺取消的锁定按它判断）；charge_cancel：上一次驰轮车冲刺要求以重击取消。
+    # ring_at / ring_resolved：最近一次焚曜之环攻击开始、命中结算的帧。
     memory = {'ca': None, 'last_ca': None, 'drain_start': 0, 'charge_until': None, 'background': [],
-              'charge_cancel': False}
+              'charge_cancel': False, 'ring_at': None, 'ring_resolved': None}
 
     def end_charge(ctx):
         ca = memory['ca']
@@ -137,8 +151,13 @@ def battle_adapter():
         version = ctx.version('blessing')
         memory['drain_start'] = ctx.frame
 
-        def drain():
+        def drain(deferrals=0):
             if not ctx.current('blessing', version) or not ctx.state.blessing:
+                return
+            if memory['ring_at'] == ctx.frame and memory['ring_resolved'] != ctx.frame and deferrals < 4:
+                # gcsim：同一帧的焚曜之环任务排入较早，先命中并消耗 3 点，再执行夜魂值消耗；本项目焚曜之环的命中
+                # 在开始之后另行排入，把这次消耗推迟到命中结算之后（同帧重新排入，命中排在前面）。
+                ctx.schedule(ctx.frame, lambda: drain(deferrals + 1))
                 return
             effects = ActionEffects()
             amount = RING_DRAIN
@@ -216,6 +235,13 @@ def battle_adapter():
         if key == 'burst':
             memory['burst_at'] = ctx.frame
             return
+        if key == 'skill_recast':
+            recast(ctx, timing, origins)
+            return
+        if key == 'skill_hold':
+            ctx.cooldown('skill_recast', ctx.frame + RECAST_HOLD_DELAY + RECAST_COOLDOWN)
+        elif key == 'skill' and state is not None and state.blessing and state.form == 'bike':
+            ctx.cooldown('skill_recast', ctx.frame + RECAST_COOLDOWN)
         if key in ('bike_spin', 'bike_final'):
             hits, memory['background'] = memory['background'], []
             timing.hit_frames = [float(frame) for frame, _ in hits]
@@ -259,6 +285,17 @@ def battle_adapter():
             src = ca.src
             ctx.schedule(segment.auto_final, lambda: auto_final(ctx, ca, src))
 
+    def recast(ctx, timing, origins):
+        """再次施放须在夜魂加持中、战技冷却时（战技可用时 gcsim 报错）；从驰轮车切回焚曜之环时动作较长。"""
+        state = ctx.state
+        if state is None or not state.blessing:
+            raise ValueError("Mavuika skill_recast requires Nightsoul's Blessing")
+        if not ctx.on_cooldown('skill'):
+            raise ValueError('Mavuika skill_recast requires the Elemental Skill on cooldown; use skill instead')
+        if state.form == 'bike' and origins.get('duration_frames') == 'builtin':
+            timing.duration_frames = float(RECAST_TO_RING_FRAMES)
+            timing.transition_frames = dict(RECAST_TO_RING_TRANSITIONS)
+
     def dash(ctx, timing):
         params = ctx.action_params
         if params.get('charge_cancel', 0) and flamestrider.lockout(memory['last_ca'], ctx.frame):
@@ -297,10 +334,11 @@ def battle_adapter():
             record_rule('form', True, '退场时驰轮车切回焚曜之环', form='ring')
             ctx.run_effects(effects, '焚曜之环')
 
-    return BattleAdapter(normal_count=5, normal_count_for=normal_count_for, resolve_action=resolve_action, state_event=make_state_event(start_drain),
-                         resolved=resolved, before_switch=before_switch, expire_state=expire_state,
+    return BattleAdapter(normal_count=5, normal_count_for=normal_count_for, resolve_action=resolve_action, state_event=make_state_event(start_drain, memory),
+                         resolved=make_resolved(memory), before_switch=before_switch, expire_state=expire_state,
                          adjust_timing=adjust_timing, hold_action=hold_action,
                          # 夜魂值提前耗尽时重击变为普通重击，参数同 gcsim 一样忽略，不致整段手法报错。
                          action_params={'bike_charged': BIKE_CHARGE_PARAMS, 'charged_attack': BIKE_CHARGE_PARAMS,
                                         'bike_dash': BIKE_DASH_PARAMS, 'dash': BIKE_DASH_PARAMS},
-                         talent_categories={**{f'bike_attack_{n}': 'normal' for n in range(1, 6)}, 'ring': 'skill'})
+                         talent_categories={**{f'bike_attack_{n}': 'normal' for n in range(1, 6)}, 'ring': 'skill',
+                                            'skill_recast': 'skill'})

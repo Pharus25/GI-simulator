@@ -7,6 +7,7 @@
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
 | `character:mavuika.skill`<br>称名之刻 | action | 点按（焚曜之环）或长按（驰轮车） | 火元素伤害，夜魂值恢复至上限并进入夜魂加持 | [build_effects](../../src/gi_simulator/skills/mavuika/mechanics.py) |
+| `character:mavuika.skill_recast`<br>称名之刻·再次施放 | action / battle | 夜魂加持中且战技处于冷却（skill_recast）；再次施放冷却 60 帧，长按战技第 24 帧、驰轮车中点按时也开始计算 | 焚曜之环与驰轮车互相切换，不造成伤害、不恢复夜魂值；切回焚曜之环时重新计时 | [build_effects](../../src/gi_simulator/skills/mavuika/mechanics.py) |
 | `character:mavuika.ring`<br>焚曜之环 | battle | 焚曜之环形态的夜魂加持 | 每 2 秒造成一次火元素伤害并消耗 3 点夜魂值 | [build_effects](../../src/gi_simulator/skills/mavuika/mechanics.py) |
 | `character:mavuika.bike`<br>驰轮车 | action | 驰轮车形态的夜魂加持 | 普通攻击转为驰轮车普攻（五段火元素伤害，每段消耗 1 点夜魂值）；退场时切回焚曜之环 | [build_effects](../../src/gi_simulator/skills/mavuika/mechanics.py) |
 | `character:mavuika.bike_dash`<br>驰轮车冲刺 | action / battle | 驰轮车形态的夜魂加持中冲刺 | 消耗 10 点夜魂值，冲刺路径上造成火元素伤害（默认第 6 帧命中）。可用 travel / collision / charge_cancel 参数 | [build_effects](../../src/gi_simulator/skills/mavuika/mechanics.py) |
