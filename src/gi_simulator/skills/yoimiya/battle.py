@@ -58,9 +58,11 @@ def _action_key(execution) -> str:
 
 
 def battle_adapter() -> BattleAdapter:
-    # 每场战斗独立的闭合状态：放箭锁面板帧采样到的庭火焰硝状态、可产球的普攻执行集合、当前普攻弹道飞行帧。
-    blazing_flags: dict[tuple[int, int], bool] = {}
-    particle_execs: set[int] = set()
+    # 每场战斗独立的闭合状态：放箭锁面板帧采样到的庭火焰硝状态、可产球的普攻执行、当前普攻弹道飞行帧。
+    # 按 id(execution) 建索引时同时保存执行对象本身并做身份比对：只存 id 的话，执行对象被回收后
+    # id 可能被之后的新执行复用（例如战技结束后的普攻），误判为庭火焰硝期间的普攻。
+    blazing_flags: dict[tuple[int, int], tuple[object, bool]] = {}
+    particle_execs: dict[int, object] = {}
     last_normal_travel = DEFAULT_TRAVEL
 
     def initialize(ctx, supplied):
@@ -104,14 +106,14 @@ def battle_adapter() -> BattleAdapter:
             step, _ = NORMALS[key]
             skill_active = bool(ctx.state is not None and ctx.state.skill_active)
             if skill_active:
-                particle_execs.add(id(execution))
+                particle_execs[id(execution)] = execution
                 if _cons(ctx) >= 6:
                     ctx.world.character_inputs[ID] = YoimiyaInputs(
                         c6_extra_arrow=ctx.random() < C6_CHANCE,
                     )
             for idx, release in enumerate(NORMAL_HITMARKS[step]):
-                def capture_blazing(eid=id(execution), hit_idx=idx):
-                    blazing_flags[(eid, hit_idx)] = bool(ctx.state is not None and ctx.state.skill_active)
+                def capture_blazing(exe=execution, hit_idx=idx):
+                    blazing_flags[(id(exe), hit_idx)] = (exe, bool(ctx.state is not None and ctx.state.skill_active))
                 ctx.schedule(execution.start + release, capture_blazing)
         elif key == 'burst':
             if ctx.member.character.ascension >= 4:
@@ -130,10 +132,9 @@ def battle_adapter() -> BattleAdapter:
             return
         damages = execution.effects.damages
         index = len(damages) - execution.remaining
-        if (id(execution), index) in blazing_flags:
-            hit_context.character_inputs[ID] = YoimiyaHitInputs(
-                blazing_arrow=blazing_flags[(id(execution), index)],
-            )
+        owner_exe, blazing = blazing_flags.get((id(execution), index), (None, False))
+        if owner_exe is execution:
+            hit_context.character_inputs[ID] = YoimiyaHitInputs(blazing_arrow=blazing)
 
     def followup_delay(ctx, followup, ordinal):
         key = followup.skill.source.key if followup.skill.source else ''
@@ -148,7 +149,7 @@ def battle_adapter() -> BattleAdapter:
         source = skill.source
         if source is None or source.character_id != ctx.owner:
             return
-        if source.key in NORMAL_HITS and id(execution) in particle_execs and ctx.ready('particles'):
+        if source.key in NORMAL_HITS and particle_execs.get(id(execution)) is execution and ctx.ready('particles'):
             ctx.gate('particles', PARTICLE_ICD_FRAMES)
             ctx.particles(PARTICLE_COUNT, 'pyro')
 

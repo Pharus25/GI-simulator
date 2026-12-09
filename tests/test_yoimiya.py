@@ -396,3 +396,33 @@ def test_battle_aimed_kindling_arrows_and_switch_clears_skill():
     # 退场再切回后庭火焰硝已解除，N1 为物理伤害
     assert dmg_logs[4].details['element'] == 'none'
     assert dmg_logs[5].details['element'] == 'none'
+
+
+def test_battle_particles_not_awarded_to_reused_execution_id(monkeypatch):
+    # 回归：可产球普攻只按 id(execution) 记录时，执行对象回收后 id 被战技结束后的新普攻复用会误产球。
+    # 把模块内 id 替换成常量，模拟每次执行都撞上同一个 id。
+    from gi_simulator.skills.yoimiya import battle as yoimiya_battle
+    monkeypatch.setattr(yoimiya_battle, 'id', lambda obj: 1, raising=False)
+    res = simulate_battle(BattleRequest(
+        party=[
+            PartyMember(character=load_character('yoimiya'), constellation=0),
+            PartyMember(character=load_character('zhongli'), constellation=0),
+        ],
+        rotations=[Rotation(steps=[
+            ActionCommand(action='skill'),
+            ActionCommand(action='normal'),
+            Swap(actor='zhongli'),
+            Wait(frames=150),
+            Swap(actor='yoimiya'),
+            ActionCommand(action='normal'),
+            Wait(frames=60),
+        ])],
+        damage_mode='expected', log_mode='full', seed=1,
+    ))
+    assert res.completed
+    yoi_particles = [e for e in res.logs if e.kind == 'particles_spawn' and e.actor == CHARACTER_ID]
+    assert len(yoi_particles) == 1
+    # 退场解除庭火焰硝后的普攻为物理伤害，也不能沿用旧执行的炽焰箭标记
+    swap_back = max(e.frame for e in res.logs if e.kind == 'damage' and e.actor == CHARACTER_ID)
+    last_hits = [e for e in res.logs if e.kind == 'damage' and e.actor == CHARACTER_ID and e.frame == swap_back]
+    assert all(e.details['element'] == 'none' for e in last_hits)
