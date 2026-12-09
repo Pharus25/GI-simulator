@@ -1,0 +1,25 @@
+{
+  "rotations": [
+    {
+      "name": "米提亚星超导示例",
+      "repeat": 1,
+      "steps": [
+        {
+          "actor": "kaeya",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "fischl",
+          "actions": ["skill"]
+        },
+        {
+          "actor": "mitya",
+          "actions": ["skill_hold", "burst", "charged_attack[beacons=3]", "normal", "normal", "normal"]
+        },
+        {
+          "wait_seconds": 4
+        }
+      ]
+    }
+  ]
+}

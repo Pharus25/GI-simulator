@@ -1,0 +1,10 @@
+{
+  "team": "mitya.team.json",
+  "sequence": "mitya.sequence.json",
+  "output": "../../.cache/battle/mitya_result.json",
+  "text": "../../.cache/battle/mitya_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "attacks",
+  "validate_only": false
+}
