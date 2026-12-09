@@ -86,6 +86,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'mona': {'torrent': ('虚实流动', AUTO)},
     'mualani': {'skill_exit': ('结束夜魂加持', AUTO), 'shark_bite': ('鲨鲨撕咬', AUTO),
                 'surging_bite': ('巨浪鲨鲨撕咬', AUTO), 'missile': ('额外鲨鲨飞弹', AUTO)},
+    'nefer': {'phantasm': ('幻戏', MANUAL)},
     'neuvillette': {'charged_attack_short': ('重击（不进入衡平推裁）', MANUAL), 'judgment_drain': ('衡平推裁·生命值消耗', AUTO),
                     'droplet_heal': ('源水之滴·治疗', AUTO)},
     'nilou': {**_hits('dance_', '剑舞步', 3), **_hits('whirl_', '旋舞步', 3)},
