@@ -508,6 +508,14 @@ class ReactionEffects:
                     operation='consume', consumed=amount, amount=self.context.verdant_dew,
                     moonridge=self.context.moonridge_dew)
 
+    def add_verdant_dew(self, owner):
+        """立即获得一枚草露（至多 3 枚，不经过月绽放的生成队列，如奈芙尔突破二蛇行）；返回是否获得。"""
+        if self.context.verdant_dew >= 3:
+            return False
+        self.context.verdant_dew += 1
+        self.output('verdant_dew', owner, operation='generate', amount=self.context.verdant_dew)
+        return True
+
     def add_moonridge_dew(self, owner):
         """获得一枚山月草露（至多 3 枚）；返回是否获得。"""
         if self.context.moonridge_dew >= 3:

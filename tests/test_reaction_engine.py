@@ -612,3 +612,10 @@ def test_verdant_dew_speed_hook_shortens_dew_interval(monkeypatch):
     fast = SimpleNamespace(verdant_dew_speed=lambda world: .25)
     monkeypatch.setattr(runtime, 'party_handlers', lambda world, hook=None, **_: iter([fast]))
     assert b.elements.effects.dew_interval() == 120  # 奈芙尔四命：获取速度 +25%
+
+
+def test_add_verdant_dew_caps_at_three():
+    b = battle([Wait(frames=0)])
+    effects = b.elements.effects
+    assert [effects.add_verdant_dew(ESCO) for _ in range(4)] == [True, True, True, False]
+    assert effects.context.verdant_dew == 3
