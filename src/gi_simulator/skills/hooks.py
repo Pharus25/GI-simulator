@@ -22,6 +22,8 @@ class CharacterHooks:
     reaction_extra_hit: Callable | None = None
     # 返回 (request, owner) 触发绽放时生成丰穰之核的寿命（帧）；None 表示普通草原核。全队取最短。
     bloom_core_lifetime: Callable | None = None
+    # 返回 (request) 草露获取速度提升（0.25 表示 +25%，生成间隔除以 1.25），None 或 0 表示无；全队取最大。
+    verdant_dew_speed: Callable | None = None
     initialize: Callable[[ActionRequest], None] | None = None
     prepare_action: Callable[[ActionRequest, ActionEffects], None] | None = None
     validate_action: Callable[[ActionRequest, list[HitContext]], None] | None = None

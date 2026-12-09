@@ -482,12 +482,21 @@ class ReactionEffects:
         if self.context.verdant_dew + self.dew_pending >= 3:
             return
         self.dew_pending += 1
-        self.dew_end = max(self.dew_end, b.frame) + VERDANT_DEW_INTERVAL
+        self.dew_end = max(self.dew_end, b.frame) + self.dew_interval()
         def fill():
             self.dew_pending -= 1
             self.context.verdant_dew = min(3, self.context.verdant_dew + 1)
             self.output('verdant_dew', owner, operation='generate', amount=self.context.verdant_dew)
         b.schedule(self.dew_end, fill)
+
+    def dew_interval(self):
+        """草露生成间隔（帧）：全队 ``verdant_dew_speed`` 声明的获取速度提升取最大值（如奈芙尔四命 +25%）。"""
+        from gi_simulator.skills.runtime import party_handlers
+        world = self.battle.world
+        bonuses = [h.verdant_dew_speed(world) for h in party_handlers(world, 'verdant_dew_speed')
+                   if h.verdant_dew_speed is not None]
+        bonus = max([v for v in bonuses if v] or [0])
+        return round(VERDANT_DEW_INTERVAL / (1 + bonus))
 
     def consume_resource(self, amount, *, owner=None):
         if type(amount) is not int or amount < 0 or amount > self.context.dew:

@@ -156,6 +156,10 @@ class BattleContext:
         shield = self.__battle.shields.get(key)
         return None if shield is None else replace(shield)
 
+    def start_polestar_field(self):
+        """Create or refresh the Polestar Field now with this character as its owner, as a Stellar-Conduct trigger
+        would (e.g. 米提亚创造递变信标时把附近区域变换为极星辉域)."""
+        self.__battle.elements.effects.start_field(self.owner)
     def dendro_cores(self):
         """Existing Dendro Cores in spawn order, as copies (identity, owner, created, expires = burst frame,
         bountiful, deceit = 诳言之核); single target: all are within range."""

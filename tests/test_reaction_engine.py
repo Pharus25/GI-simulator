@@ -602,3 +602,13 @@ def test_seeds_of_deceit_never_burst_or_transform_and_can_be_absorbed():
     assert 'hyperbloom' not in reactions(out)
     # 只有窗口外生成的普通草原核会迸发。
     assert len(reaction_damage(out, 'bloom')) == 1
+
+
+def test_verdant_dew_speed_hook_shortens_dew_interval(monkeypatch):
+    from types import SimpleNamespace
+    import gi_simulator.skills.runtime as runtime
+    b = battle([Wait(frames=0)])
+    assert b.elements.effects.dew_interval() == 150
+    fast = SimpleNamespace(verdant_dew_speed=lambda world: .25)
+    monkeypatch.setattr(runtime, 'party_handlers', lambda world, hook=None, **_: iter([fast]))
+    assert b.elements.effects.dew_interval() == 120  # 奈芙尔四命：获取速度 +25%
