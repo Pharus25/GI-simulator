@@ -45,6 +45,8 @@ class DendroCore:
     expires: int
     # 丰穰之核（如妮露突破一）：更快迸发，不能触发超绽放与烈绽放，伤害带 variant='bountiful'。
     bountiful: bool = False
+    # 诳言之核（奈芙尔突破一）：不能触发超绽放与烈绽放，也不会迸发；只能被角色吸收，或到期 / 被挤掉时无伤害消失。
+    deceit: bool = False
 
 
 @dataclass
@@ -67,6 +69,7 @@ class ReactionEffects:
         self.context = ReactionContext()
         self.cores = {}
         self.next_core = 0
+        self.deceit_until = -1  # 此帧之前触发的月绽放生成诳言之核（奈芙尔突破一）
         self.shards = {}
         self.next_shard = 0
         self.damage_windows = {}
@@ -208,7 +211,9 @@ class ReactionEffects:
             self.battle.schedule(self.battle.frame + SHARD_SPAWN_DELAY, lambda: self.crystal(owner, element))
         elif reaction in (R.BLOOM, R.LUNAR_BLOOM):
             b = self.battle
-            b.schedule(b.frame + CORE_SPAWN_DELAY, lambda: self.create_core(owner))
+            # 触发时决定核心种类：诳言之核窗口内的月绽放取代草原核与丰穰之核。
+            deceit = reaction == R.LUNAR_BLOOM and b.frame < self.deceit_until
+            b.schedule(b.frame + CORE_SPAWN_DELAY, lambda: self.create_core(owner, deceit=deceit))
             if reaction == R.LUNAR_BLOOM:
                 self.generate_dew(owner)
         elif reaction in (R.HYPERBLOOM, R.BURGEON):
@@ -309,16 +314,16 @@ class ReactionEffects:
                    assumed=False)
         return True
 
-    def create_core(self, owner):
-        """生成草原核（绽放后 CORE_SPAWN_DELAY 帧）；丰穰之核按生成时的全队声明决定。"""
+    def create_core(self, owner, *, deceit=False):
+        """生成草原核（绽放后 CORE_SPAWN_DELAY 帧）；丰穰之核按生成时的全队声明决定，诳言之核由触发时决定。"""
         b = self.battle
         if len(self.cores) == CORE_LIMIT:
             self.explode_core(min(self.cores), 'overflow')
         self.next_core += 1
-        lifetime = self.bountiful_lifetime(owner)
+        lifetime = None if deceit else self.bountiful_lifetime(owner)
         # expires 为爆炸伤害帧；核心在此之前 CORE_BURST_DELAY 帧消失（丰穰之核的寿命同样计到迸发）。
         core = DendroCore(self.next_core, owner, b.frame, b.frame + (lifetime or CORE_LIFETIME + CORE_BURST_DELAY),
-                          bountiful=lifetime is not None)
+                          bountiful=lifetime is not None, deceit=deceit)
         self.cores[core.identity] = core
         b.log('reaction_construct', owner, construct='dendro_core', operation='create', **core.__dict__)
         b.schedule(core.expires - CORE_BURST_DELAY, lambda: self.explode_core(core.identity, 'expiry'))
@@ -339,6 +344,8 @@ class ReactionEffects:
             return
         b = self.battle
         b.log('reaction_construct', core.owner, construct='dendro_core', operation=reason, identity=identity)
+        if core.deceit:
+            return  # 诳言之核无法迸发
         b.schedule(b.frame + CORE_BURST_DELAY, lambda: self.damage(
             R.BLOOM, 'dendro', core.owner, core.created, variant='bountiful' if core.bountiful else None))
 
@@ -351,13 +358,30 @@ class ReactionEffects:
         values = [v for v in values if v is not None]
         return min(values) if values else None
 
+    def deceive_cores(self, owner, duration):
+        """把现有草原核（含丰穰之核）转为诳言之核，并在 ``duration`` 帧内让月绽放改为生成诳言之核（奈芙尔突破一）。"""
+        b = self.battle
+        self.deceit_until = max(self.deceit_until, b.frame + duration)
+        for core in self.cores.values():
+            if not core.deceit:
+                core.deceit, core.bountiful = True, False
+                b.log('reaction_construct', owner, construct='dendro_core', operation='deceive', identity=core.identity)
+
+    def absorb_cores(self, owner, limit=None):
+        """``owner`` 吸收诳言之核（按生成先后，至多 ``limit`` 枚）；单目标模型里都在吸收范围内，返回吸收的数量。"""
+        taken = sorted(i for i, c in self.cores.items() if c.deceit)[:limit]
+        for identity in taken:
+            self.remove_core(identity)
+            self.battle.log('reaction_construct', owner, construct='dendro_core', operation='absorb', identity=identity)
+        return len(taken)
+
     def transform_cores(self, identities, element, owner, cast_frame):
         if element not in ('pyro', 'electro'):
             return
         reaction = R.BURGEON if element == 'pyro' else R.HYPERBLOOM
         for identity in identities:
-            if identity in self.cores and self.cores[identity].bountiful:
-                continue  # 丰穰之核不能触发超绽放与烈绽放
+            if identity in self.cores and (self.cores[identity].bountiful or self.cores[identity].deceit):
+                continue  # 丰穰之核、诳言之核不能触发超绽放与烈绽放
             core = self.remove_core(identity)
             if core is None:
                 continue

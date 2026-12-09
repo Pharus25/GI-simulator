@@ -156,6 +156,18 @@ class BattleContext:
         shield = self.__battle.shields.get(key)
         return None if shield is None else replace(shield)
 
+    def dendro_cores(self):
+        """Existing Dendro Cores in spawn order, as copies (identity, owner, created, expires = burst frame,
+        bountiful, deceit = 诳言之核); single target: all are within range."""
+        from dataclasses import replace
+        return [replace(c) for c in sorted(self.__battle.elements.effects.cores.values(), key=lambda c: c.identity)]
+    def deceive_dendro_cores(self, duration):
+        """Turn every existing Dendro Core into a Seed of Deceit (诳言之核: no Hyperbloom / Burgeon, never bursts)
+        and make Lunar-Bloom triggered in the next ``duration`` frames spawn Seeds of Deceit instead (奈芙尔突破一)."""
+        self.__battle.elements.effects.deceive_cores(self.owner, duration)
+    def absorb_seeds_of_deceit(self, limit=None):
+        """Absorb existing Seeds of Deceit (oldest first, at most ``limit``) now; returns how many were absorbed."""
+        return self.__battle.elements.effects.absorb_cores(self.owner, limit)
     def consume_verdant_dew(self, amount):
         self.__battle.elements.effects.consume_resource(amount, owner=self.owner)
     def add_moonridge_dew(self):

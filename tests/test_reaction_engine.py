@@ -579,3 +579,26 @@ def test_moonridge_dew_counts_separately_and_is_consumed_last():
     b.run()
     final = b.elements.effects.context
     assert (final.verdant_dew, final.moonridge_dew) == (0, 0)
+
+
+def test_seeds_of_deceit_never_burst_or_transform_and_can_be_absorbed():
+    # 奈芙尔突破一的引擎接口：现有核心转为诳言之核，窗口内月绽放直接生成诳言之核；不迸发、不能超绽放，只能被吸收。
+    def at(frame, command):
+        command.start_frame = frame
+        return command
+    steps = [hit('dendro', units=4), hit('hydro'), at(60, hit('electro')), at(90, hit('hydro')),
+             at(200, hit('hydro')), Wait(frames=400)]
+    b = battle(steps, variants={R.LUNAR_BLOOM})
+    effects = b.elements.effects
+    absorbed = []
+    b.schedule(40, lambda: effects.deceive_cores(ESCO, 120))
+    b.schedule(150, lambda: absorbed.append(effects.absorb_cores(ESCO, 1)))
+    out = b.run()
+    assert out.completed, out.error
+    creates = [e for e in out.logs if e.kind == 'reaction_construct' and e.details.get('operation') == 'create']
+    # 第 0 帧的核心被转化；第 90 帧（窗口内）的月绽放生成诳言之核，第 200 帧（窗口外）恢复普通草原核。
+    assert [e.details['deceit'] for e in creates] == [False, True, False]
+    assert absorbed == [1]
+    assert 'hyperbloom' not in reactions(out)
+    # 只有窗口外生成的普通草原核会迸发。
+    assert len(reaction_damage(out, 'bloom')) == 1
