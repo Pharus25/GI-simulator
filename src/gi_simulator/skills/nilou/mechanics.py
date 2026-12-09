@@ -1,8 +1,8 @@
 """妮露：七域舞步（翩转、祷月、净天水环）、远梦聆泉、金杯的丰馈与丰穰之核、命座规则；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/nilou.json、constellations/nilou.json；帧数、净天水环附着计时与丰穰之核
-迸发时间参考 gcsim。单目标：水月、净天水环始终命中。金杯的丰馈的精通提升在丰穰之核迸发时触发（gcsim 以其对角色的
-草元素自伤判定）。
+迸发时间参考 gcsim。单目标：水月、净天水环始终命中。金杯的丰馈的精通提升在草原核或丰穰之核爆炸时触发
+（gcsim 以其对前台角色的草元素自伤判定）。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import register_buff_source
@@ -156,10 +156,12 @@ def on_reaction_damage(request, event, effects):
     if state is None or member is None:
         return
     breakdown = event.result.breakdown
-    if breakdown.variant == 'bountiful':
+    # 「受到草元素攻击后」：gcsim 的草原核与丰穰之核爆炸都会命中前台角色（自伤），持有金杯的丰馈时触发；
+    # 金杯生效前生成、生效后才爆炸的普通草原核同样算数。
+    if breakdown.variant == 'bountiful' or (breakdown.reaction == Reaction.BLOOM and state.chalice):
         state.bloom_mastery = True
         state_event(effects, 'bloom_mastery', 'refresh', A1_MASTERY_DURATION)
-        record_rule('a1', True, '丰穰之核迸发，全队元素精通提升', mastery=A1_MASTERY)
+        record_rule('a1', True, '草原核爆炸命中角色，全队元素精通提升', mastery=A1_MASTERY)
     if state.chalice and cons_of(member) >= 2 and breakdown.reaction in (Reaction.BLOOM, Reaction.LUNAR_BLOOM):
         effects.applied_effects.append(c2_shred(Element.DENDRO))
 

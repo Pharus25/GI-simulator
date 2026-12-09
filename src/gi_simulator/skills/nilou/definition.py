@@ -96,7 +96,7 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.nilou.mechanics:after_own_hit'},
     {'id': 'character:nilou.a1', 'name': CHALICE_NAME, 'phase': 'action / bloom_core_lifetime',
      'condition': '突破一，队伍只有草、水角色且两种都有；完成第三段舞步',
-     'effect': '全队获得 30 秒金杯的丰馈：绽放改为生成丰穰之核（快速迸发、不能超绽放 / 烈绽放）；丰穰之核迸发后全队精通 +100（10 秒）',
+     'effect': '全队获得 30 秒金杯的丰馈：绽放改为生成丰穰之核（快速迸发、不能超绽放 / 烈绽放）；草原核或丰穰之核爆炸命中角色后全队精通 +100（10 秒）',
      'implementation': 'gi_simulator.skills.nilou.mechanics:bloom_core_lifetime'},
     {'id': 'character:nilou.a4', 'name': A4_NAME, 'phase': 'prepare_reaction_damage',
      'condition': '突破四，金杯的丰馈期间丰穰之核伤害', 'effect': '妮露生命值上限超过 30000 的部分每 1000 点提升 9%，至多 400%',

@@ -10,7 +10,7 @@ class NilouState(OwnedCharacterState):
     """妮露状态。
 
     ``pirouette`` / ``step``：翩转与已完成的舞步数（0~2）；``skill_level``：施放战技时的最终等级。
-    ``prayer``：祷月；``aura``：净天水环；``chalice``：金杯的丰馈（全队）；``bloom_mastery``：丰穰之核迸发后的精通 +100。
+    ``prayer``：祷月；``aura``：净天水环；``chalice``：金杯的丰馈（全队）；``bloom_mastery``：草原核或丰穰之核爆炸命中角色后的精通 +100。
     ``c4_active``：四命爆发增伤窗口。
     """
     owner: ClassVar[CharacterIdentity] = NILOU

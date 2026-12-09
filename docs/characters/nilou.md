@@ -10,7 +10,7 @@
 | `character:nilou.prayer`<br>祷月 | action | 以剑舞步完成第三段 | 八秒内普攻转为剑舞步，最后一击释放水月 | [finish_steps](../../src/gi_simulator/skills/nilou/mechanics.py) |
 | `character:nilou.aura`<br>净天水环 | action / periodic | 以旋舞步完成第三段 | 持续为敌人附着水元素（每 0.5 秒，按 1.9 秒附着计时） | [finish_steps](../../src/gi_simulator/skills/nilou/mechanics.py) |
 | `character:nilou.burst`<br>浮莲舞步·远梦聆泉 | action / after_hit | 施放元素爆发 | 按生命值上限的水元素伤害，命中后施加永世流沔，短暂间隔后再造成伤害 | [after_own_hit](../../src/gi_simulator/skills/nilou/mechanics.py) |
-| `character:nilou.a1`<br>金杯的丰馈 | action / bloom_core_lifetime | 突破一，队伍只有草、水角色且两种都有；完成第三段舞步 | 全队获得 30 秒金杯的丰馈：绽放改为生成丰穰之核（快速迸发、不能超绽放 / 烈绽放）；丰穰之核迸发后全队精通 +100（10 秒） | [bloom_core_lifetime](../../src/gi_simulator/skills/nilou/mechanics.py) |
+| `character:nilou.a1`<br>金杯的丰馈 | action / bloom_core_lifetime | 突破一，队伍只有草、水角色且两种都有；完成第三段舞步 | 全队获得 30 秒金杯的丰馈：绽放改为生成丰穰之核（快速迸发、不能超绽放 / 烈绽放）；草原核或丰穰之核爆炸命中角色后全队精通 +100（10 秒） | [bloom_core_lifetime](../../src/gi_simulator/skills/nilou/mechanics.py) |
 | `character:nilou.a4`<br>翩舞永世之梦 | prepare_reaction_damage | 突破四，金杯的丰馈期间丰穰之核伤害 | 妮露生命值上限超过 30000 的部分每 1000 点提升 9%，至多 400% | [prepare_reaction_damage](../../src/gi_simulator/skills/nilou/mechanics.py) |
 | `character:nilou.c1`<br>却月的轻舞 | buffs / action | 一命 | 水月伤害提升 65%；净天水环延长 6 秒 | [apply_hit_modifiers](../../src/gi_simulator/skills/nilou/mechanics.py) |
 | `character:nilou.c2`<br>星天的花雨 | after_hit / on_reaction_damage | 二命，金杯的丰馈期间 | 水元素伤害后敌人水抗 -35%；绽放 / 月绽放伤害后草抗 -35%（10 秒） | [after_own_hit](../../src/gi_simulator/skills/nilou/mechanics.py) |

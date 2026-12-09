@@ -122,6 +122,20 @@ def test_bountiful_cores_and_a4(hp, bonus):
     assert (mods[-1].damage_bonus if mods else 0) == pytest.approx(bonus)
 
 
+@pytest.mark.parametrize('variant,chalice,triggered', [
+    ('bountiful', True, True), (None, True, True), (None, False, False)])
+def test_a1_mastery_from_any_core_hitting_the_party(variant, chalice, triggered):
+    """gcsim：持有金杯的丰馈的角色受到草原核或丰穰之核爆炸（自伤）时全队精通 +100；金杯生效前生成的普通草原核也算。"""
+    from types import SimpleNamespace
+    r = request()
+    r.character_states[ID] = NilouState(chalice=chalice)
+    breakdown = SimpleNamespace(reaction=Reaction.BLOOM, variant=variant)
+    mechanics.on_reaction_damage(r, SimpleNamespace(result=SimpleNamespace(breakdown=breakdown)), ActionEffects())
+    assert state(r).bloom_mastery is triggered
+    names = {b.name for b in collect_character_buffs(r, 0)}
+    assert ('金杯的丰馈·元素精通' in names) is triggered
+
+
 def test_c4_energy_and_burst_bonus():
     r, results = run(request(4), ni.cast_skill(), ni.cast_whirl(1), ni.cast_whirl(2), ni.cast_whirl(3))
     assert [e.amount for e in results[-1].energy_events if e.reason == '挽漪的节音'] == [15]
