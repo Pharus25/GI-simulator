@@ -255,9 +255,11 @@ def battle_adapter() -> BattleAdapter:
             transitions = dict(CHARGE_TRANSITIONS[cur_slash])
             if cur_slash in CHARGE_TO_FINAL_FRAMES and next_slash(cur_slash, stacks_after, next_c6_proc) == 'final':
                 transitions['charged'] = CHARGE_TO_FINAL_FRAMES[cur_slash]
+            # gcsim charge.go：CanQueueAfter = 命中帧，攻速缩短后摇不会早于命中帧取消（同普攻）。
+            ca_hitmark = float(CHARGE_HITMARKS[cur_slash] - windup)
             for target, raw_frames in transitions.items():
                 if origins.get(f'transition_frames.{target}') in (None, 'builtin'):
-                    timing.transition_frames[target] = _atk_spd_adjust(raw_frames - windup, ca_speed)
+                    timing.transition_frames[target] = max(ca_hitmark, _atk_spd_adjust(raw_frames - windup, ca_speed))
 
         elif key in ('skill', 'skill_hold'):
             travel, ushihit = parse_skill_params(params)
