@@ -77,6 +77,7 @@ export const PARAM_LABELS: Record<string, string> = {
   stacks: '能量层数', ushihit: '阿丑受击次数（0～3）', c6_travel: '六命追加箭飞行帧数',
   pyrotechnic_travel: '礼花术弹飞行帧数', wreath: '藏蕴花矢延迟帧数',
   counter: '捉浪受击次数（0～2）',
+  beacons: '消耗递变信标数',
   nobehind: '不从背后命中（1 = 是）', no_limit: '取消 5 秒旋转上限（1 = 是）', extend: '六命爆发延长秒数（0～10）',
 };
 
