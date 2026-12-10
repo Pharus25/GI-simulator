@@ -165,7 +165,24 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
                 </button>
                 {open && (
                   <div className="log-buffs">
-                    {log.buffs.length ? <BuffGroups buffs={log.buffs} attacker={nameOf(log.actor)} names={Object.values(result.names)} colorOf={colorByName} /> : <div className="muted">这一击没有额外 Buff。</div>}
+                    {log.contributors ? (
+                      <>
+                        <div className="small muted contributor-note">
+                          这是多名角色共同触发的反应：每人按自己的面板和 Buff 各算一份，从高到低分别乘 60%、30%、5%、5% 后相加。{result.damage_mode === 'expected' && '期望伤害模式下按各自的暴击概率取平均，所以计入比例不一定正好是这几个数。'}
+                        </div>
+                        {log.contributors.map((c) => (
+                          <div key={c.id} className="contributor">
+                            <div className="contributor-head">
+                              <b>{nameOf(c.id)}</b>
+                              <span className="muted small">计入 {formatNumber(c.amount)}（{formatPercent(log.amount ? c.amount / log.amount : 0, 0)}）</span>
+                            </div>
+                            {c.buffs.length
+                              ? <BuffGroups buffs={c.buffs} attacker={nameOf(c.id)} names={Object.values(result.names)} colorOf={colorByName} />
+                              : <div className="muted">没有额外 Buff。</div>}
+                          </div>
+                        ))}
+                      </>
+                    ) : log.buffs.length ? <BuffGroups buffs={log.buffs} attacker={nameOf(log.actor)} names={Object.values(result.names)} colorOf={colorByName} /> : <div className="muted">这一击没有额外 Buff。</div>}
                   </div>
                 )}
               </div>

@@ -150,6 +150,13 @@ def _summary(result):
         skill_actor.setdefault(skill, entry.actor)
         reaction = details.get('reaction')
         usages = details.get('buff_usages') or ()
+        shares = details.get('attribution') or {}
+        # Lunar/stellar reactions settle each contributor on their own panel, then merge by rank; keep each
+        # contributor's buffs apart (by recipient), as the attacks log does, instead of one merged list.
+        contributors = [{'id': int(owner), 'amount': amount,
+                         'buffs': [format_buff_usage(u, names) for u in usages if u['recipient_id'] == int(owner)]}
+                        for owner, amount in sorted(shares.items(), key=lambda item: (-item[1], int(item[0])))
+                        ] if len(shares) > 1 else None
         logs.append({
             'frame': entry.frame, 'actor': entry.actor, 'skill': REACTION_LABELS.get(skill, skill),
             'hit': details.get('hit'), 'amount': details.get('amount', 0),
@@ -157,6 +164,7 @@ def _summary(result):
             'reaction': REACTION_LABELS.get(reaction, reaction) if reaction and reaction != skill else None,
             'critical': details.get('critical'),
             'buffs': [format_buff_usage(usage, names) for usage in usages],
+            **({'contributors': contributors} if contributors else {}),
         })
     share = lambda amount: amount / total if total else 0
     return {
