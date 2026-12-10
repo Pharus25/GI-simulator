@@ -1,0 +1,213 @@
+{
+  "character": "aloy",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 24.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        21.0,
+        34.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aloy.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 11.0,
+        "1": 24.0
+      }
+    },
+    "normal_attack_2": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 28.0,
+        "charged": 16.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aloy.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 16.0
+    },
+    "normal_attack_3": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 38.0,
+        "charged": 23.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aloy.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 23.0
+    },
+    "normal_attack_4": {
+      "duration_frames": 61.0,
+      "transition_frames": {
+        "normal": 61.0,
+        "charged": 30.0,
+        "skill": 30.0,
+        "burst": 30.0,
+        "dash": 30.0,
+        "jump": 30.0,
+        "swap": 30.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "aloy.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 30.0
+    },
+    "aimed_shot": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 15.0
+    },
+    "charged_attack": {
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "dash": 86.0,
+        "jump": 86.0
+      },
+      "hit_frames": [
+        96.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 86.0
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 47.0,
+        "burst": 48.0,
+        "jump": 47.0,
+        "dash": 49.0,
+        "swap": 66.0
+      },
+      "hit_frames": [
+        25.0,
+        31.0,
+        37.0
+      ],
+      "hit_applications": {
+        "0": {
+          "aura_units": 1.0,
+          "icd_frames": 0.0
+        },
+        "1": {
+          "aura_units": 1.0,
+          "icd_group": "aloy.skill_bomblet"
+        },
+        "2": {
+          "aura_units": 1.0,
+          "icd_group": "aloy.skill_bomblet"
+        }
+      },
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 19.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 20.0
+    },
+    "burst": {
+      "duration_frames": 117.0,
+      "transition_frames": {
+        "normal": 101.0,
+        "charged": 101.0,
+        "skill": 101.0,
+        "dash": 101.0,
+        "jump": 100.0,
+        "swap": 117.0
+      },
+      "hit_frames": [
+        100.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 40.0,
+      "energy_frame": 2.0,
+      "aura_units": 2.0,
+      "icd_group": "aloy.burst",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    }
+  }
+}

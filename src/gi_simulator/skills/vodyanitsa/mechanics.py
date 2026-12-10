@@ -23,19 +23,18 @@ from .models import (
     VodyanitsaState,
     StellarDamageEvent,
     StellarModifier,
-    LEAD_CHARGES,
-    CHORUS_CHARGES,
 )
 from . import actions as a
-from .definition import CHARACTER_ID, DEFINITION
+from .definition import CHARACTER_ID, DEFINITION, SONG_NAME, LEAD_NAME, CHORUS_NAME
+from .definition import (
+    LEAD_CHARGES, CHORUS_CHARGES, CHARGE_DURATION, HP_THRESHOLD, HP_CAP, ELEMENTAL_PER_HP,
+    STELLAR_PER_HP, ANEMO_SHRED, ANEMO_SHRED_DURATION, RADIANCE_EXTENSION,
+    VORTEX_AFTERGLOW_DURATION, C1_DURATION, C2_DURATION, C2_STELLAR_CRIT_DAMAGE,
+    C2_SONG_EXTENSION, C4_HEALTH_THRESHOLD, C4_HEALING_BONUS, C4_HP_PERCENT, C4_DURATION,
+    C4_MAX_LAYERS, C6_ELEVATION,
+)
 
 ID = CHARACTER_ID
-HP_THRESHOLD = 40_000
-HP_CAP = 65_000
-ELEMENTAL_PER_HP = 0.14
-STELLAR_PER_HP = 0.26
-CHARGE_DURATION = 30
-VORTEX_AFTERGLOW_DURATION = 5
 
 
 def owner(request):
@@ -47,8 +46,6 @@ def initialize_state(request):
     if member is None:
         return
     state = request.character_states.setdefault(ID, VodyanitsaState())
-    if not isinstance(state, VodyanitsaState):
-        raise ValueError('Invalid Vodyanitsa state')
     cons = constellation_level(member.character, member.constellation)
     if (state.c2_active and cons < 2) or (state.c4_layers and cons < 4):
         raise ValueError('Vodyanitsa state requires its constellation')
@@ -109,7 +106,7 @@ def build_effects(request):
     if key == 'skill':
         start_eternal_song(request, effects, state, member, cons, level)
     elif key == 'healing_tick':
-        effects.healings.append(HealingEffect(target='active', healing=Healing(name='遥久之歌', scaling_stat='hp',
+        effects.healings.append(HealingEffect(target='active', healing=Healing(name=SONG_NAME, scaling_stat='hp',
             multiplier=DEFINITION.named_parameter('heal_percent', level) * 100,
             flat=DEFINITION.named_parameter('heal_flat', level))))
     else:
@@ -126,12 +123,12 @@ def consume(request, index, effects, *, stellar=False):
         record_rule('song_charge', False, '未解锁突破四天赋')
         return 0
     if stellar_mode(state) != stellar:
-        record_rule('song_charge', False, '当前漩涡状态不适用本次伤害类型')
+        record_rule('song_charge', False, '当前风旋状态不适用本次伤害类型')
         return 0
     field = 'lead_remaining' if index == request.active_index else 'chorus_remaining'
     count = getattr(state, field)
     if not count:
-        record_rule('song_charge', False, '对应领唱或合唱次数已用尽')
+        record_rule('song_charge', False, '对应领唱或重唱次数已用尽')
         return 0
     from gi_simulator.engine.member_stats import resolve_member_stats
     hp = resolve_member_stats(request, source_index)['hp']
@@ -141,7 +138,7 @@ def consume(request, index, effects, *, stellar=False):
     record_rule(
         'song_charge',
         True,
-        '领唱或合唱消耗次数并加入基础伤害',
+        '领唱或重唱消耗次数并加入基础伤害',
         stellar=stellar,
         additive_base_damage=addition,
         remaining=count-1
@@ -170,10 +167,17 @@ def apply_song_burst_bonus(request, resolution, context, effects):
 
 
 def consume_elemental_song_charge(request, resolution, context, effects):
-    """水冰伤害消耗领唱或合唱次数并加入生命值超额倍率。"""
+    """水冰伤害消耗领唱或重唱次数并加入生命值超额倍率。"""
     skill = resolution.skill
-    if skill.element in (Element.HYDRO, Element.CRYO) and skill.damage_type in ('normal', 'charged', 'plunge', 'skill', 'burst'):
-        resolution.additive_base_damage += consume(request, request.caster_index, effects)
+    if not skill.reaction_damage and skill.element in (Element.HYDRO, Element.CRYO) and skill.damage_type in ('normal', 'charged', 'plunge', 'skill', 'burst'):
+        addition = consume(request, request.caster_index, effects)
+        resolution.additive_base_damage += addition
+        if addition:
+            from gi_simulator.models.trace import BuffUsage, BuffOrigin
+            resolution.modifier_usages.append(BuffUsage(name=f'{SONG_NAME}·{LEAD_NAME}/{CHORUS_NAME}',
+                origin=BuffOrigin(source='character:vodyanitsa', mechanism_id='character:vodyanitsa.song_charge', owner_id=ID),
+                recipient_id=request.party[request.caster_index].character.id,
+                values={'additive_base_damage': addition}, category='modifier'))
 
 
 def resolve_hit_triggers(request, resolution, context, effects, health_events):
@@ -190,8 +194,8 @@ def resolve_hit_triggers(request, resolution, context, effects, health_events):
           semantic_parameter('water_ice_shred_duration', level), 'water_ice_shred')
     if skill.source.key == 'horn_tick' and constellation_level(member.character, member.constellation) >= 2:
         state.c2_active = True
-        record_rule('c2_duet', True, '谐律号角命中刷新黑与白的双音')
-        state_event(effects, 'c2', 'refresh', duration=5)
+        record_rule('c2_duet', True, '唤春角笛命中刷新黑与白的双音')
+        state_event(effects, 'c2', 'refresh', duration=C2_DURATION)
 
 
 def healing_snapshot(request):
@@ -220,9 +224,9 @@ def grant_spotlight_attack(request, phase, effects):
         record_rule('c1_spotlight', False, '未解锁一命')
         return
     if cons >= 1:
-        record_rule('c1_spotlight', True, '疗愈之水治疗后赋予全队攻击力')
+        record_rule('c1_spotlight', True, '遥久之歌治疗治疗后赋予全队攻击力')
         effects.applied_effects.extend(AppliedEffect(effect_id='vodyanitsa.c1', source_id=ID,
-            target='member', target_index=i, duration=5,
+            target='member', target_index=i, duration=C1_DURATION,
             buff=spotlight_attack_bonus(hp),
             origin=BuffOrigin(
                 source='character:vodyanitsa',
@@ -239,28 +243,28 @@ def grant_healing_hp_layer(request, phase, effects):
     if cons < 4:
         record_rule('c4_hp_layer', False, '未解锁四命')
         return
-    if ratio < .4:
+    if ratio < C4_HEALTH_THRESHOLD:
         record_rule('c4_hp_layer', False, '治疗前目标生命值低于四成，使用治疗强化分支')
         return
-    if ratio >= .4:
+    if ratio >= C4_HEALTH_THRESHOLD:
         record_rule('c4_hp_layer', True, '治疗前目标生命值不低于四成，获得一层生命上限加成')
         state = request.character_states[ID]
         layer = state.next_layer_id
         state.next_layer_id += 1
-        if len(state.c4_layers) == 3:
+        if len(state.c4_layers) == C4_MAX_LAYERS:
             expired = state.c4_layers.pop(0)
             state_event(effects, f'c4.{expired}', 'clear')
         state.c4_layers.append(layer)
-        state_event(effects, f'c4.{layer}', 'activate', duration=6, amount=20)
+        state_event(effects, f'c4.{layer}', 'activate', duration=C4_DURATION, amount=C4_HP_PERCENT)
 
 
 def create_vortex(request, effects):
     state = request.character_states[ID]
-    record_rule('vortex_create', True, '生成流转漩涡并降低风元素抗性')
+    record_rule('vortex_create', True, '生成流荡风旋并降低风元素抗性')
     state.vortex_present = True
     state.starlight_present = False
     state_event(effects, 'vortex', 'activate')
-    shred(effects, ('anemo',), 35, 6, 'anemo_shred')
+    shred(effects, ('anemo',), ANEMO_SHRED, ANEMO_SHRED_DURATION, 'anemo_shred')
 
 
 def resolve_combat_event(request, event, effects):
@@ -295,15 +299,9 @@ def statuses(request):
                          key='interruption_resistance')] if state and state.song_active else []
 
 
-@explained('expiry')
-def expire_vodyanitsa(request, effect, *, layer_id=None):
-    """Caller confirms elapsed time; expiring song does not expire 30s charges."""
-    updated = request.model_copy(deep=True)
-    from gi_simulator.models.registered import normalize_extensions
-    normalize_extensions(updated)
-    updated.validate_context()
-    initialize_state(updated)
-    state = updated.character_states.get(ID)
+def expire_effect_in_place(request, effect, *, layer_id=None):
+    """Clear an owned effect without copying, scheduling or emitting events."""
+    state = request.character_states.get(ID)
     if state is None:
         raise ValueError('Vodyanitsa must belong to the party')
     if effect in ('song', 'c2', 'vortex', 'vortex_afterglow', 'starlight'):
@@ -317,7 +315,7 @@ def expire_vodyanitsa(request, effect, *, layer_id=None):
             raise ValueError('Expire one C4 layer using its positive layer_id')
         state.c4_layers = [i for i in state.c4_layers if i != layer_id]
     elif effect in ('c1', 'water_ice_shred', 'anemo_shred'):
-        for entries in [updated.enemy_buffs, *(m.buffs for m in updated.party)]:
+        for entries in [request.enemy_buffs, *(m.buffs for m in request.party)]:
             entries[:] = [
                 b for b in entries if not (
                     isinstance(b, AppliedEffect) and b.source_id == ID and b.effect_id == f'vodyanitsa.{effect}'
@@ -325,6 +323,17 @@ def expire_vodyanitsa(request, effect, *, layer_id=None):
             ]
     else:
         raise ValueError(f'Unknown Vodyanitsa effect: {effect}')
+
+
+@explained('expiry')
+def expire_vodyanitsa(request, effect, *, layer_id=None):
+    """Caller confirms elapsed time; expiring song does not expire 30s charges."""
+    updated = request.model_copy(deep=True)
+    from gi_simulator.models.registered import normalize_extensions
+    normalize_extensions(updated)
+    updated.validate_context()
+    initialize_state(updated)
+    expire_effect_in_place(updated, effect, layer_id=layer_id)
     from gi_simulator.engine.health import sync_health
     sync_health(updated)
     record_rule('window_expire', True, '按调用方确认清除指定效果或独立层数', effect=effect, layer_id=layer_id)
@@ -338,10 +347,10 @@ def capture_healing_snapshot(request, phase, effects):
 
 def apply_low_health_healing(request, phase, healing, target_index, effects):
     snapshot = phase.snapshots.get(ID)
-    if snapshot is not None and snapshot[1] is not None and snapshot[1] < .4:
-        healing.amount *= 1.5
+    if snapshot is not None and snapshot[1] is not None and snapshot[1] < C4_HEALTH_THRESHOLD:
+        healing.amount *= 1 + C4_HEALING_BONUS / 100
         record_rule('c4_low_health_heal', True, '治疗前目标生命值低于四成，本次治疗提高一半')
-        state_event(effects, 'c4.healing', 'activate', amount=50,
+        state_event(effects, 'c4.healing', 'activate', amount=C4_HEALING_BONUS,
                     target_id=request.party[target_index].character.id)
 
 
@@ -354,18 +363,18 @@ def record_rule(key, applied, message, **details):
 
 
 def start_eternal_song(request, effects, state, member, cons, level):
-    """施放战技：开启遥久之歌，设置号角与治疗周期，并获得领唱合唱次数。"""
+    """施放战技：开启遥久之歌，设置唤春角笛与治疗周期，并获得领唱重唱次数。"""
     state.song_active = True
-    record_rule('song_start', True, '开启遥久之歌，安排谐律号角与疗愈之水周期，二命延长持续时间')
+    record_rule('song_start', True, '开启遥久之歌，安排唤春角笛与遥久之歌治疗周期，二命延长持续时间')
     state.skill_level = level
-    duration = semantic_parameter('song_duration', level) + (9 if cons >= 2 else 0)
+    duration = semantic_parameter('song_duration', level) + (C2_SONG_EXTENSION if cons >= 2 else 0)
     state_event(effects, 'song', 'refresh', duration=duration)
     if member.character.ascension >= 4:
         state.lead_remaining, state.chorus_remaining = LEAD_CHARGES, CHORUS_CHARGES
         record_rule(
             'song_charge_grant',
             True,
-            '突破四获得领唱与合唱次数',
+            '突破四获得领唱与重唱次数',
             lead=LEAD_CHARGES,
             chorus=CHORUS_CHARGES
         )
@@ -388,27 +397,73 @@ def start_eternal_song(request, effects, state, member, cons, level):
 def describe_stellar_damage(request, event, effects, state, cons):
     """为外部星扩散提供附加基础伤害、暴伤、擢升与减抗快照。"""
     index = next(i for i, m in enumerate(request.party) if m.character.id == event.source_id)
+    modifier = stellar_modifier(request, event.source_id, event.base_damage, effects, state, cons)
+    effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(modifier)
+    effects.report_log.append(f'星扩散[{request.party[index].character.name}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
+        f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
+
+
+def stellar_modifier(request, source_id, base_damage, effects, state, cons):
+    """Single consumable-modifier service for reports and real reaction damage."""
+    index = next(i for i, m in enumerate(request.party) if m.character.id == source_id)
     from gi_simulator.engine.effects import active_buffs
     anemo_shred = sum(
         b.elemental_resistance_shred.get(Element.ANEMO, 0) for b in active_buffs(request.enemy_buffs)
     )
-    effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(StellarModifier(source_id=event.source_id, base_damage=event.base_damage,
+    modifier = StellarModifier(source_id=source_id, base_damage=base_damage,
         additive_base_damage=consume(request, index, effects, stellar=True),
-        crit_damage_bonus=.6 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
-        elevation=.25 if cons >= 6 and state.song_active else 0,
-        anemo_resistance_shred=anemo_shred))
-    modifier = effects.character_reports[ID].stellar_modifiers[-1]
+        crit_damage_bonus=C2_STELLAR_CRIT_DAMAGE / 100 if state.c2_active and stellar_mode(state) and (cons >= 6 or index == request.active_index) else 0,
+        elevation=C6_ELEVATION / 100 if cons >= 6 and state.song_active else 0,
+        anemo_resistance_shred=anemo_shred)
     record_rule(
         'stellar_modifier',
         bool(
             modifier.additive_base_damage or modifier.crit_damage_bonus or modifier.elevation or modifier.anemo_resistance_shred
         ),
-        '结算星扩散的领唱合唱附加、二命暴伤与六命擢升',
+        '结算星扩散的领唱重唱附加、二命暴伤与六命擢升',
         crit_damage_bonus=modifier.crit_damage_bonus,
         elevation=modifier.elevation
     )
-    effects.report_log.append(f'星扩散[{request.party[index].character.name}] 外部基础={modifier.base_damage:g} 附加基础={modifier.additive_base_damage:g}'
-        f' 暴伤增量={modifier.crit_damage_bonus:.0%} 擢升={modifier.elevation:.0%}')
+    return modifier
+
+
+def prepare_reaction_damage(request, damage, effects):
+    if damage.reaction != Reaction.STELLAR_SWIRL:
+        return
+    from gi_simulator.models.reactions import ReactionModifier
+    state = request.character_states[ID]
+    _, member = owner(request)
+    cons = constellation_level(member.character, member.constellation)
+    # Each shared pool is consumed once per realized ranked hit.
+    cached = {}
+    for contribution in damage.contributors:
+        active = contribution.source_id == request.party[request.active_index].character.id
+        if active not in cached:
+            cached[active] = stellar_modifier(request, contribution.source_id, contribution.base_damage, effects, state, cons)
+        modifier = cached[active].model_copy(update={'source_id': contribution.source_id, 'base_damage': contribution.base_damage})
+        contribution.modifiers.append(ReactionModifier(name=f'{SONG_NAME}·星扩散修正', reactions={Reaction.STELLAR_SWIRL},
+            additive_base_damage=modifier.additive_base_damage,
+            crit_damage=modifier.crit_damage_bonus * 100, elevation=modifier.elevation * 100))
+        effects.character_reports.setdefault(ID, VodyanitsaReport()).stellar_modifiers.append(modifier)
+
+
+def reaction_state(request, event, effects):
+    state = request.character_states[ID]
+    _, member = owner(request)
+    if event.kind == 'vortex_created':
+        if state.song_active and member.character.ascension >= 1:
+            if not state.vortex_present:
+                create_vortex(request, effects)
+        else:
+            state.starlight_present = True
+    elif event.kind == 'vortex_detonated':
+        if state.vortex_present:
+            detonate_vortex(state, effects)
+        state.starlight_present = False
+    elif event.kind == 'radiance_entered' and event.reaction == Reaction.STELLAR_SWIRL:
+        extend_radiance(state, member, event, effects)
+        if state.song_active and member.character.ascension >= 1:
+            event.duration_frames += RADIANCE_EXTENSION * 60
 
 
 def detonate_vortex(state, effects):
@@ -416,10 +471,10 @@ def detonate_vortex(state, effects):
         raise ValueError('No drifting vortex to detonate')
     state.vortex_present = False
     state.vortex_afterglow = True
-    record_rule('vortex_detonate', True, '引爆流转漩涡，进入余辉并刷新风元素减抗')
+    record_rule('vortex_detonate', True, '引爆流荡风旋，进入余辉并刷新风元素减抗')
     state_event(effects, 'vortex', 'clear')
     state_event(effects, 'vortex_afterglow', 'refresh', duration=VORTEX_AFTERGLOW_DURATION)
-    shred(effects, ('anemo',), 35, 6, 'anemo_shred')
+    shred(effects, ('anemo',), ANEMO_SHRED, ANEMO_SHRED_DURATION, 'anemo_shred')
 
 
 def extend_radiance(state, member, event, effects):
@@ -429,7 +484,7 @@ def extend_radiance(state, member, event, effects):
     if member.character.ascension < 1:
         record_rule('radiance_extension', False, '未解锁突破一天赋')
         return
-    state_event(effects, 'radiance_extension', 'activate', duration=4, amount=4,
+    state_event(effects, 'radiance_extension', 'activate', duration=RADIANCE_EXTENSION, amount=RADIANCE_EXTENSION,
                 target_id=event.source_id)
-    record_rule('radiance_extension', True, '遥久之歌中进入辉耀，延长对应角色辉耀四秒',
+    record_rule('radiance_extension', True, '遥久之歌中进入辉映，延长对应角色辉映四秒',
                 target_id=event.source_id)

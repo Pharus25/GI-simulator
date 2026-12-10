@@ -24,7 +24,7 @@ from gi_simulator.equipment.types import EquipmentEffect, EquipmentEffects, Stat
 from gi_simulator.extensions.registry import characters, equipment
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
-ID = 10000015  # Kaeya's base data, with a test-only handwritten implementation.
+ID = 10000005  # Aether's base data, with a test-only handwritten implementation.
 WEAPON = 'weapon:testweapon'
 ARTIFACT = 'artifact:testartifact'
 
@@ -169,7 +169,7 @@ def extension(monkeypatch):
     artifacts = artifacts_from_stats(main_stats=dict(sands='hp_percent', goblet='hp_percent', circlet='hp_percent'),
                                      substats={}, sets={'testartifact': 4})
     request = ActionRequest(action=SkillAction(character_key='testrole', character_id=ID, key='cast'),
-        party=[PartyMember(character=load_character('kaeya'), weapon=weapon),
+        party=[PartyMember(character=load_character('aether'), weapon=weapon),
                PartyMember(character=load_character('xingqiu'), weapon=weapon, artifacts=artifacts)],
         active_index=0, character_inputs={ID: RoleInput(ready=True)},
         equipment_inputs={owner: {WEAPON: EffectInput()} for owner in (ID, 10000025)},
@@ -277,6 +277,8 @@ def forbidden(path, *args, **kwargs):
     return original(path, *args, **kwargs)
 Path.read_text = forbidden
 import gi_simulator
+from gi_simulator.battle.timing import load_battle_timings
+assert load_battle_timings.cache_info().currsize == 0
 from gi_simulator.extensions.registry import characters, equipment
 assert len(characters()) >= 4 and len(equipment()) >= 9
 '''
@@ -318,7 +320,11 @@ def test_registered_weapon_secondary_stats(extension, monkeypatch, main_stat, fi
     panel = resolve_combat_stats(character, weapon=weapon).stats
     naked = resolve_combat_stats(character).stats
     if field == 'attack':
-        assert panel[field] == pytest.approx((naked[field] + attack) * (1 + specialized))
+        base = character.stats[FightPropType.FIGHT_PROP_BASE_ATTACK].value
+        own = character.stats.get(FightPropType.FIGHT_PROP_ATTACK_PERCENT)  # Aether ascends ATK%
+        own = own.value if own else 0
+        assert naked[field] == pytest.approx(base * (1 + own))
+        assert panel[field] == pytest.approx((base + attack) * (1 + own + specialized))
     elif field == 'defense':
         base = character.stats[FightPropType.FIGHT_PROP_BASE_DEFENSE].value
         assert panel[field] == pytest.approx(naked[field] + base * specialized)
@@ -331,3 +337,138 @@ def test_registered_weapon_secondary_stats(extension, monkeypatch, main_stat, fi
     summary = weapon.to_display_dict()
     key = {'attack': 'attack_percent', 'defense': 'defense_percent'}.get(field, field)
     assert summary[key] == pytest.approx(specialized if field == 'elemental_mastery' else specialized * 100)
+
+
+class TimedRoleState(StrictModel):
+    stance: str = 'normal'
+    active: bool = False
+    observations: int = 0
+    reactions: int = 0
+
+
+def test_registered_battle_adapters_use_existing_combat_effects(extension, monkeypatch):
+    """A new role and weapon need only registration, not scheduler branches."""
+    from dataclasses import replace
+    from gi_simulator import BattleRequest, Rotation, ActionCommand, ActionTiming, Wait, Swap, simulate_battle
+    from gi_simulator.battle.hooks import BattleAdapter
+    from gi_simulator.models.actions import PeriodicEffect, FollowupAction
+    from gi_simulator.models.events import StateEvent, ReactionEvent
+    from gi_simulator.models.battle import ScheduledEvent
+    from gi_simulator.models.enums import Reaction
+
+    request, calls, registration = extension
+    factories = []
+
+    def initialize(request):
+        request.character_states.setdefault(ID, TimedRoleState())
+
+    def observe(request, event, effects):
+        request.character_states[ID].observations += 1
+
+    def build(request):
+        state = request.character_states[ID]
+        key = request.action.key
+        if key == 'enter':
+            state.stance = 'alternate'
+            state.active = True
+            return ActionEffects(
+                state_events=[StateEvent(source_id=ID, key='test.active', operation='refresh', duration=.5)],
+                periodic_effects=[PeriodicEffect(effect_id='test.pulse', source_id=ID, name='pulse', target='enemy',
+                    duration=.8, interval=.25, action=SkillAction(character_key='testrole', character_id=ID, key='tick'))],
+                followups=[FollowupAction(source_id=ID, skill=Skill(name='test chained', multiplier=100, element='cryo'), reason='test', phase='after_cast')])
+        return ActionEffects(damages=[Skill(name=key, multiplier=100, element='cryo', damage_type='normal')])
+
+    def expire(ctx, key, target):
+        if key != 'test.active': return False
+        ctx.state.active = False
+        ctx.log('test_role_expire')
+        return True
+
+    def before_switch(ctx):
+        ctx.state.stance = 'normal'
+
+    def role_adapter():
+        factories.append('role')
+        observations = []
+        def reaction(ctx, event):
+            if isinstance(event, ReactionEvent):
+                observations.append(event)
+                ctx.state.reactions += 1
+                # An identically named gate in the weapon must not collide.
+                ctx.gate('test.gate', 60)
+                ctx.log('test_role_reaction', count=len(observations))
+        return BattleAdapter(normal_count=2,
+            resolve_action=lambda state, key: 'alternate_' + key if key.startswith('normal_attack') and state.stance == 'alternate' else key,
+            expire_state=expire, before_switch=before_switch, on_event=reaction,
+            followup_delay=lambda ctx, followup, ordinal: 3 if followup.skill.name == 'test chained' else None)
+
+    def weapon_adapter():
+        factories.append('weapon')
+        def prepare(ctx, execution):
+            # Use the existing input model and effect reducer.
+            ctx.world.equipment_inputs.setdefault(ctx.owner, {})[WEAPON] = EffectInput(ready=True)
+        def reaction(ctx, event):
+            if isinstance(event, ReactionEvent):
+                ctx.log('test_weapon_reaction', ready=ctx.ready('test.gate'))
+                ctx.schedule(ctx.frame + 5, lambda: setattr(ctx.equipment_state(), 'charges', 0), priority=0)
+        return BattleAdapter(prepare_inputs=prepare, on_event=reaction)
+
+    monkeypatch.delitem(characters(), registration.key)
+    register_character(replace(registration, action_loader=build, state_model=TimedRoleState,
+        hooks_loader=lambda: CharacterHooks(initialize=initialize, on_party_damage=observe),
+        battle_adapter_loader=role_adapter))
+    weapon_registration = equipment()[WEAPON]
+    monkeypatch.delitem(equipment(), WEAPON)
+    register_equipment(replace(weapon_registration, battle_adapter_loader=weapon_adapter))
+    actor = request.party[0]
+    battle_request = BattleRequest(party=[actor, PartyMember(character=load_character('furina'))],
+        rotations=[Rotation(steps=[
+            ActionCommand(action='enter', timing=ActionTiming(duration_frames=10, hit_frames=[])),
+            *[ActionCommand(action='normal', timing=ActionTiming(duration_frames=6, hit_frames=[0])) for _ in range(3)],
+            Swap(actor='furina'), Wait(frames=50),
+        ])],
+        timing_profile={'testrole.tick': ActionTiming(duration_frames=0, hit_frames=[0])},
+        external_events=[ScheduledEvent(frame=50, event=ReactionEvent(source_id='furina', reaction=Reaction.FREEZE,
+                                                                    elements=['hydro', 'cryo']))])
+    before = battle_request.model_copy(deep=True)
+    first, second = simulate_battle(battle_request), simulate_battle(battle_request)
+    assert first.completed, first.error
+    assert first.model_dump() == second.model_dump()
+    assert battle_request == before
+    assert factories == ['role', 'weapon', 'role', 'weapon']
+    actions = [e.details['action'] for e in first.logs if e.kind == 'action_start' and not e.details['background']]
+    assert actions == ['enter', 'alternate_normal_attack_1', 'alternate_normal_attack_2', 'alternate_normal_attack_1']
+    state = first.final_state['characters'][str(ID)]
+    assert state['stance'] == 'normal' and not state['active'] and state['reactions'] == 1
+    damage_hits = [e for e in first.logs if e.kind == 'damage']
+    assert state['observations'] == len(damage_hits) == 7  # 3 normals + 3 ticks + 1 follow-up
+    assert sum(c[0] == 'weapon.damage' for c in calls) == 2 * len(damage_hits)
+    assert first.final_state['equipment'][str(ID)]['effects'][WEAPON]['charges'] == 0
+    assert [(e.frame, e.details['count']) for e in first.logs if e.kind == 'test_role_reaction'] == [(50, 1)]
+    assert [e.details['ready'] for e in first.logs if e.kind == 'test_weapon_reaction'] == [True]
+    assert [e.frame for e in first.logs if e.kind == 'test_role_expire'] == [30]
+    assert [e.details['hit_frame'] for e in first.logs if e.kind == 'followup'] == [3]
+
+
+@pytest.mark.parametrize('pieces,expected', [(2, 0), (4, 1)])
+def test_battle_only_loads_equipped_active_set_adapters(extension, monkeypatch, pieces, expected):
+    from dataclasses import replace
+    from gi_simulator import BattleRequest, Rotation, Wait
+    from gi_simulator.battle.runtime import Battle
+    from gi_simulator.battle.hooks import BattleAdapter
+
+    request, _, _ = extension
+    loaded = []
+    def adapter():
+        loaded.append(True)
+        return BattleAdapter()
+    registration = equipment()[ARTIFACT]
+    monkeypatch.delitem(equipment(), ARTIFACT)
+    register_equipment(replace(registration, battle_adapter_loader=adapter))
+    assert not loaded  # Registration itself stays lazy.
+    artifacts = request.party[1].artifacts.model_copy(deep=True)
+    artifacts.sets = {'testartifact': pieces}
+    member = request.party[0].model_copy(update={'artifacts': artifacts})
+    battle = Battle(BattleRequest(party=[member], rotations=[Rotation(steps=[Wait(frames=1)])]))
+    assert battle.run().completed
+    assert len(loaded) == expected

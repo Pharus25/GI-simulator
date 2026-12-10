@@ -16,7 +16,9 @@ class DamageComponent:
     scaling_stat: str = 'attack'
     damage_type: str | None = None
     fixed_multiplier: float | None = None  # Percentage points, like Skill input.
-    name: str | None = None
+    name: str | None = None  # Display name; required with fixed_multiplier, optional override otherwise.
+    ratio: float = 1.0  # Scales the talent multiplier, e.g. 1.35 for a hit dealing 135% of another hit.
+    nightsoul: bool = False  # 具有夜魂性质的伤害（gcsim AttackTagNightsoul），见 Skill.nightsoul。
 
     @property
     def rule(self):
@@ -41,19 +43,27 @@ class CharacterDefinition:
         return SkillAction(character_key=self.key, character_id=self.character_id,
                            key=key, level=level, level_mode=level_mode)
 
-    def talent_level(self, combat, level, constellation, mode, *, team_bonus=0):
+    def talent_level(self, combat, level, constellation, mode, *, team_bonus=0, normal_bonus=0):
+        """``team_bonus`` raises the Elemental Skill (combat2), ``normal_bonus`` the Normal Attack (combat1)."""
         if mode == 'final':
             return level
         threshold = self.talent_upgrades.get(combat)
-        return min(15, level + (team_bonus if combat == 'combat2' else 0)
-                   + (3 if threshold is not None and constellation >= threshold else 0))
+        party = team_bonus if combat == 'combat2' else normal_bonus if combat == 'combat1' else 0
+        return min(15, level + party + (3 if threshold is not None and constellation >= threshold else 0))
 
     def action_level(self, request, combat):
-        from . import team_skill_bonus
+        """Final level of ``combat`` for the current action; a member's declared talents beat the action's own level."""
+        from gi_simulator.models.actions import TALENT_OF_COMBAT
+        from . import team_normal_bonus, team_skill_bonus
         caster = request.party[request.caster_index]
-        return self.talent_level(combat, request.action.level,
-            constellation_level(caster.character, caster.constellation), request.action.level_mode,
-            team_bonus=team_skill_bonus(request))
+        mode = request.action.level_mode
+        level = request.action.level
+        if mode == 'base' and caster.talents is not None and combat in TALENT_OF_COMBAT:
+            level = getattr(caster.talents, TALENT_OF_COMBAT[combat])
+        return self.talent_level(combat, level,
+            constellation_level(caster.character, caster.constellation), mode,
+            team_bonus=team_skill_bonus(request),
+            normal_bonus=team_normal_bonus(request) if combat == 'combat1' and mode == 'base' else 0)
 
     def parameter(self, combat, parameter, level, *, directory=None):
         if type(level) is not int or not 1 <= level <= 15:
@@ -101,15 +111,18 @@ class CharacterDefinition:
             skill = Skill(name=component.name, multiplier=component.fixed_multiplier,
                           element=component.element, scaling_stat=component.scaling_stat)
         else:
-            skill = read_damage_skill(self.key, component.rule, level=level)
+            skill = read_damage_skill(self.key, component.rule, level=level, name=component.name)
+        if component.ratio != 1:
+            # Skill stores the multiplier as a ratio; bypass the percent-point input validator.
+            skill = skill.model_copy(update={'multiplier': skill.multiplier * component.ratio})
         skill.source, skill.damage_type = source, component.damage_type
+        skill.nightsoul = component.nightsoul
         return skill
 
     def effective_level(self, skill, character, override=None):
         source = skill.source
         if source is None or source.character_id != character.id or source.character_key != self.key:
             return None
-        SkillSource.model_validate(source.model_dump())
         component = self.components[source.key]
         if component.fixed_multiplier is not None:
             return None
@@ -126,6 +139,6 @@ class CharacterDefinition:
     def validate_components(self, directory):
         for component in self.components.values():
             if component.fixed_multiplier is None:
-                read_damage_skill(self.key, component.rule, directory=directory)
+                read_damage_skill(self.key, component.rule, directory=directory, name=component.name)
         for name in self.extra_parameters:
             self.named_parameter(name, 1, directory=directory)

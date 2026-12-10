@@ -51,6 +51,8 @@ MECHANISMS = (
     },
     {
         'id': 'artifact:goldentroupe.reserve_skill',
+        # gcsim 中为命中时结算的攻击修正：锁面板的持续伤害（如奥兹）也按命中时是否在后台判断。
+        'snapshot': 'live',
         'name': '后台战技加成',
         'phase': 'collect',
         'condition': '本次为战技伤害且装备者在后台或登场2秒内',

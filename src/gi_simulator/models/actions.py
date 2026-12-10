@@ -1,12 +1,13 @@
 """Stateless action requests, effect descriptions and calculation results."""
-from typing import Literal
+from functools import cache
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
 from enka.models.gi import Character
 
 from .base import StrictModel
-from .trace import TraceEntry, BuffOrigin
+from .trace import TraceEntry, BuffOrigin, BuffUsage
 from gi_simulator.catalog.references import CharacterId, CharacterMap
 from .health import HealthState, HealthEvent
 from .buffs import Buff
@@ -14,7 +15,8 @@ from gi_simulator.equipment.models import EquipmentState
 from .events import CombatEvent, CombatStatus, StateEvent, EnergyEvent
 from .damage import DamageResult
 from .enemy import Enemy
-from .enums import AmplifyingReaction
+from .enums import HitReaction
+from .reactions import ReactionDamageResult
 from .skill import Skill
 from .healing import Healing, TargetHealingResult
 from .artifacts import ArtifactBuild, validate_artifact_target
@@ -29,12 +31,22 @@ from .registered import (CharacterStates, CharacterInputs, CharacterHitInputs,
                          CharacterReports, EquipmentInputs, EquipmentHitInputs, EquipmentStates)
 
 
+@cache
+def _adapter(schema):
+    """A validator per schema, built once; registered payload models are still looked up when validating."""
+    from pydantic import TypeAdapter
+    return TypeAdapter(schema)
+
+
 class HitContext(StrictModel):
     """Explicit confirmation of hit and timing gates, one entry per damage component."""
     hit: bool = True
     critical: bool = False
     character_inputs: CharacterHitInputs = Field(default_factory=dict)
     equipment_inputs: EquipmentHitInputs = Field(default_factory=dict)
+    # Enemy elemental state for this hit (after its own application), e.g. ['cryo', 'frozen'].
+    # None means unknown; timed battles fill it from the elemental system.
+    enemy_auras: list[Literal['pyro', 'hydro', 'electro', 'cryo', 'dendro', 'frozen', 'quicken', 'burning']] | None = None
 
 
 
@@ -44,6 +56,8 @@ class SkillAction(StrictModel):
     character_id: CharacterId
     key: str
     level: int = Field(default=10, ge=1, le=15, strict=True)
+    # 动作参数（gcsim 写法 ``key[name=value]``），只接受角色适配器声明的名称（``BattleAdapter.action_params``）。
+    params: dict[str, int] = Field(default_factory=dict)
 
 
 class AppliedEffect(StrictModel):
@@ -75,19 +89,65 @@ class AppliedEffect(StrictModel):
         return self.source_id, self.effect_id, self.target, self.target_index
 
 
+TalentLevel = Annotated[int, Field(ge=1, le=15, strict=True)]
+TALENT_OF_COMBAT = {'combat1': 'normal', 'combat2': 'skill', 'combat3': 'burst'}
+
+
+class Talents(StrictModel):
+    """普通攻击 / 元素战技 / 元素爆发的基础天赋等级（不含命座与队伍加成）。"""
+    normal: TalentLevel = 10
+    skill: TalentLevel = 10
+    burst: TalentLevel = 10
+
+
 class PartyMember(StrictModel):
+    """``talents`` 给出时，按基础等级（``level_mode='base'``）结算的招式一律按伤害所属天赋取等级，
+    不再看动作自带的 ``level``：普攻键位打出的战技倍率（如七相一闪、鲨鲨撕咬）与后台追加动作都依此取等级。
+
+    ``revelation``：使用该角色的「启示」强化版技能（gcsim ``revelation=1``，如八重神子、七七、莱欧斯利的星超导强化）；
+    只有注册时声明 ``revelation=True`` 的角色可以开启，默认使用本地数据对应的原版技能。"""
     constellation: ConstellationLevel | None = None
     character: Character
     artifacts: ArtifactBuild | None = None
     weapon: WeaponBuild | None = None
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
+    talents: Talents | None = None
+    revelation: bool = False
 
     @model_validator(mode='after')
     def check_equipment(self):
         constellation_level(self.character, self.constellation)
         validate_artifact_target(self.character, self.artifacts)
         validate_weapon_target(self.character, self.weapon)
+        if self.revelation:
+            from gi_simulator.extensions.registry import character_registration
+            try:
+                supported = character_registration(self.character.id).revelation
+            except ValueError:
+                supported = False
+            if not supported:
+                raise ValueError(f'Character {self.character.id} has no implemented Revelation variant')
         return self
+
+
+class SnapshotBuff(StrictModel):
+    """One caster-side modifier frozen by a stat snapshot, with the provider it had when captured."""
+    buff: Buff
+    origin: BuffOrigin = Field(default_factory=lambda: BuffOrigin(source='external'))
+
+
+class StatSnapshot(StrictModel):
+    """锁面板：技能开始时冻结的施法者进攻属性输入（角色、队伍、装备增益与装备状态）。
+
+    使用时，该角色自身的属性读取（伤害、直接月/星反应、按其面板计算的附加伤害与治疗）都改用这份记录；
+    敌人减抗、减防仍按实时状态，命中级条件增益（如冰风迷途的勇士、粉碎之冰）仍在命中时判断。
+    """
+    source_id: CharacterId
+    buffs: list[SnapshotBuff] = Field(default_factory=list)
+    equipment_state: EquipmentState = Field(default_factory=EquipmentState)
+    off_field: bool = False
+    # Mechanism ids that are never frozen; they are read live at each hit (for example a field buff).
+    dynamic_mechanisms: list[str] = Field(default_factory=list)
 
 
 class FollowupAction(StrictModel):
@@ -118,7 +178,21 @@ class ActionRequest(StrictModel):
     enemy: Enemy = Field(default_factory=Enemy)
     enemy_buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     hit: bool = True
-    reaction: AmplifyingReaction | None = None
+    reaction: HitReaction | None = None
+    # Elemental resonance for a full party of four (see engine/resonance.py); False disables it.
+    elemental_resonance: bool = True
+    # Moonsign from upstream 「月兆祝赐」 passives of party members (see skills/lunar.py); False disables it.
+    auto_moonsign: bool = True
+    # The active character is protected by a shield (Geo resonance). Timed battles derive it from the shield
+    # system (battle/shields.py); explicit callers set it themselves.
+    shielded: bool = False
+    # Moondrifts formed by Lunar-Crystallize are nearby (single target: whenever one exists); Geo resonance and
+    # effects that count Geo constructs read it. Timed battles derive it from the reaction system; explicit callers
+    # set it themselves.
+    moondrift: bool = False
+    # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
+    # cleared by apply_action_result.
+    stat_snapshot: StatSnapshot | None = None
 
     @model_validator(mode='after')
     def validate_context(self):
@@ -144,16 +218,17 @@ class ActionRequest(StrictModel):
         if not 0 <= self.caster_index < len(self.party) or not 0 <= self.active_index < len(self.party):
             raise ValueError('Caster and active indices must refer to party members')
         ids = [member.character.id for member in self.party]
+        if self.stat_snapshot is not None and self.stat_snapshot.source_id not in ids:
+            raise ValueError('Stat snapshot source must belong to the party')
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
         for event in self.combat_events:
             type(event).model_validate(event.model_dump())
             if event.source_id not in ids:
                 raise ValueError('Combat event source must belong to the party')
-        from pydantic import TypeAdapter
         for field, schema in (('character_states', CharacterStates), ('character_inputs', CharacterInputs),
                               ('equipment_inputs', EquipmentInputs)):
-            checked = TypeAdapter(schema).validate_python(getattr(self, field))
+            checked = _adapter(schema).validate_python(getattr(self, field))
             if set(checked) - set(ids):
                 raise ValueError('Payload source must belong to the party')
         def check_equipment(owners):
@@ -169,13 +244,13 @@ class ActionRequest(StrictModel):
         check_equipment(self.equipment_inputs)
         check_equipment({owner: state.effects for owner, state in self.equipment_states.items()})
         for context in self.hit_contexts or []:
-            TypeAdapter(CharacterHitInputs).validate_python(context.character_inputs)
-            TypeAdapter(EquipmentHitInputs).validate_python(context.equipment_inputs)
+            _adapter(CharacterHitInputs).validate_python(context.character_inputs)
+            _adapter(EquipmentHitInputs).validate_python(context.equipment_inputs)
             if set(context.character_inputs) - set(ids):
                 raise ValueError('Hit input source must belong to the party')
             check_equipment(context.equipment_inputs)
         if self.followup is not None:
-            TypeAdapter(CharacterInputs).validate_python(self.followup.character_inputs)
+            _adapter(CharacterInputs).validate_python(self.followup.character_inputs)
             if set(self.followup.character_inputs) - {self.followup.source_id}:
                 raise ValueError('Follow-up input must match its source')
         for identity, state in self.character_states.items():
@@ -187,7 +262,7 @@ class ActionRequest(StrictModel):
                 raise ValueError('Health source must belong to party')
             HealthState.model_validate(state.model_dump())
         for identity, state in self.equipment_states.items():
-            TypeAdapter(EquipmentStates).validate_python(state.effects)
+            _adapter(EquipmentStates).validate_python(state.effects)
             EquipmentState.model_validate(state.model_dump())
             if identity not in ids:
                 raise ValueError('Equipment state source must belong to the party')
@@ -228,7 +303,15 @@ class ActionRequest(StrictModel):
 class HealingEffect(StrictModel):
     scaling_owner: Literal['caster', 'target'] = 'caster'
     healing: Healing
-    target: Literal['party', 'active', 'caster']
+    # 'member' heals ``target_index`` (e.g. 雅珂达协调器对生命值最低角色的额外治疗).
+    target: Literal['party', 'active', 'caster', 'member']
+    target_index: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode='after')
+    def check_target(self):
+        if (self.target == 'member') != (self.target_index is not None):
+            raise ValueError("target_index is required for, and only allowed with, target='member'")
+        return self
 
 
 class PeriodicEffect(StrictModel):
@@ -241,6 +324,12 @@ class PeriodicEffect(StrictModel):
     interval_multiplier: float = Field(default=1, gt=0, allow_inf_nan=False)
     interval: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     action: SkillAction
+    # True: ticks use the caster's stats frozen when the effect starts (锁面板). The engine fills
+    # stat_snapshot; explicit callers pass it as ActionRequest.stat_snapshot when running a tick.
+    snapshot: bool = False
+    stat_snapshot: StatSnapshot | None = None
+    # With snapshot=True: mechanism ids that stay live instead of being frozen.
+    dynamic_mechanisms: list[str] = Field(default_factory=list)
 
 
 class ActionEffects(StrictModel):
@@ -253,11 +342,14 @@ class ActionEffects(StrictModel):
     report_log: list[str] = Field(default_factory=list)
     incoming_damage_multiplier: float = 1
     resource_multiplier: float = 0
+    damage_modifier_usages: list[BuffUsage] = Field(default_factory=list)
     damages: list[Skill] = Field(default_factory=list)
     healings: list[HealingEffect] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)
     immediate_effects: list[AppliedEffect] = Field(default_factory=list)
+    # Engine-dispatched notifications produced by role rules (e.g. ShieldEvent); not user input.
+    emitted_events: list[CombatEvent] = Field(default_factory=list)
     healing_multiplier: float = 1
 
 
@@ -276,7 +368,7 @@ class ActionResult(StrictModel):
     incoming_damage_after_reduction: float | None = None
 
     buff_log: list[str] = Field(default_factory=list)
-    damages: list[DamageResult] = Field(default_factory=list)
+    damages: list[DamageResult | ReactionDamageResult] = Field(default_factory=list)
     healings: list[TargetHealingResult] = Field(default_factory=list)
     applied_effects: list[AppliedEffect] = Field(default_factory=list)
     periodic_effects: list[PeriodicEffect] = Field(default_factory=list)

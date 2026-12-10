@@ -139,10 +139,10 @@ def test_party_talent_bonus_matches_single_hit_and_action(monkeypatch, level, mo
     from gi_simulator.skills.escoffier import actions as escoffier
     import gi_simulator.extensions.registry as registry
     monkeypatch.setattr(registry, 'CHARACTERS', dict(registry.characters()))
-    register_character(CharacterRegistration('bonus_provider', 10000015,
+    register_character(CharacterRegistration('bonus_provider', 10000005,
         hooks_loader=lambda: CharacterHooks(skill_level_bonuses=lambda request: [2])))
     party = [PartyMember(character=load_character('escoffier'), constellation=0),
-             PartyMember(character=load_character('kaeya'), constellation=0)]
+             PartyMember(character=load_character('aether'), constellation=0)]
     results = [calculate_action(ActionRequest(action=action, party=party)).damages[0]
                for action in (escoffier.skill_initial(level=level, level_mode=mode),
                               escoffier.cast_skill(level=level, level_mode=mode))]

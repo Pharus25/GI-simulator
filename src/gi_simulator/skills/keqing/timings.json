@@ -1,0 +1,258 @@
+{
+  "character": "keqing",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 19.0,
+      "transition_frames": {
+        "normal": 15.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 24.0,
+      "transition_frames": {
+        "normal": 16.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "skill": 21.0,
+        "burst": 21.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 21.0
+      },
+      "hit_frames": [
+        11.0,
+        21.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        21.0,
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack_thunderclap": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        21.0,
+        21.0,
+        24.0,
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "normal",
+      "hit_applications": {
+        "1": {
+          "aura_units": 2.0,
+          "icd_group": "keqing.skill_art"
+        },
+        "3": {
+          "aura_units": 2.0,
+          "icd_group": "keqing.skill_art"
+        }
+      },
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 73.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "skill": 57.0,
+        "burst": 58.0,
+        "dash": 46.0,
+        "swap": 60.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 48.0,
+        "walk": 73.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 37.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "skill": 35.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 450.0,
+      "cooldown_start_frame": 20.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "keqing.skill_stiletto"
+    },
+    "skill_recast": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 42.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 2.0,
+      "icd_group": "keqing.skill_art",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 124.0,
+      "transition_frames": {
+        "normal": 123.0,
+        "skill": 123.0,
+        "swap": 122.0
+      },
+      "hit_frames": [
+        56.0,
+        82.0,
+        93.0,
+        104.0,
+        115.0,
+        126.0,
+        137.0,
+        148.0,
+        159.0,
+        197.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 52.0,
+      "energy_frame": 55.0,
+      "energy_cost": 40.0,
+      "aura_units": 1.0,
+      "icd_group": "burst",
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 8.0
+  }
+}

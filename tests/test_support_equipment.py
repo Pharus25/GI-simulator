@@ -169,6 +169,16 @@ def test_reaction_validation_and_non_owner_does_not_trigger_scroll():
         record_combat_events(r, [NightsoulBurstEvent(source_id=1)])
 
 
+@pytest.mark.parametrize('ongoing,triggered', [(False, True), (True, False)])
+def test_scroll_ignores_ongoing_burning(ongoing, triggered):
+    """gcsim 只在燃烧开始时发出 OnBurning：燃烧进行中的再次附着不触发绘卷四件套。"""
+    r = ActionRequest(action=Skill(name='hit', element='pyro', multiplier=100, damage_type='skill'),
+        party=[PartyMember(character=load_character('xiangling'), artifacts=artifacts('烬城勇者绘卷')),
+               PartyMember(character=load_character('nahida'))])
+    event = ReactionEvent(source_id='xiangling', reaction='burning', elements=['pyro', 'dendro'], ongoing=ongoing)
+    assert bool(record_combat_events(r, [event]).applied_effects) is triggered
+
+
 @pytest.mark.parametrize('key', ['favoniussword', 'thrillingtalesofdragonslayers'])
 @pytest.mark.parametrize('mutation', ['rarity', 'refinement', 'description'])
 def test_new_weapon_records_fail_closed(tmp_path, key, mutation):

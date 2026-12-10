@@ -1,5 +1,11 @@
 # GI Simulator
 
+开发扩展请先阅读根目录的 [角色、武器与圣遗物扩展指南](EXTENDING.md)，其中包含模块职责、注册方式、事件与时间适配、数据校验及验收清单，供维护者和后续 agent 使用。
+
+按帧战斗支持七元素附着、普通反应、三种月反应与星超导/星扩散，包含共存附着、持续伤害、草原核、反应资源及多人贡献结算。配置说明见 [BATTLE.md](BATTLE.md)，规则、公式与角色接入接口见 [元素反应文档](REACTIONS.md)。单次伤害/动作计算仍使用显式反应输入，不自动维护敌人附着。运行 `python -m examples.reactions` 可执行普通、草、月、星四组示例。
+
+按帧战斗支持独立队伍配装和简洁动作顺序配置。在 IDE 中直接运行 `scripts/run_battle.py`，自动读取 `configs/battle/run.json`；手法写在 `configs/battle/sequence.json`，配装与天赋写在 `configs/battle/team.json`。模拟器自动切人并读取内置动作帧，输出位置、随机种子和日志开关在运行配置中设置。使用方法和精度边界见 [BATTLE.md](BATTLE.md)。
+
 机制文档按 [角色](docs/characters/)、[武器](docs/weapons/)、[圣遗物](docs/artifacts/) 分类，每个条目单独生成。运行 `python scripts/generate_mechanism_docs.py` 更新文档，运行 `python scripts/generate_mechanism_docs.py --check` 检查是否同步；`docs/` 仅存放生成文件，重新生成时会清理过期 Markdown。角色、武器、圣遗物统一拆为 `definition / buffs / mechanics / hooks / models / validation`；`collect_buffs()` 负责收集当前生效的增益，公开计算入口负责结算。
 
 源码按职责放在 `src/gi_simulator/`：`catalog/` 管理角色身份与名称解析，`extensions/` 管理机制注册，`engine/` 负责计算与状态访问，`data/` 负责数据加载和资源路径。模型、角色机制、装备与外部服务分别位于 `models/`、`skills/`、`equipment/`、`integrations/`。公开接口继续通过 `from gi_simulator import ...` 导入。
@@ -8,7 +14,7 @@
 
 原神伤害、治疗与显式队伍动作计算工具。支持未暴击/暴击/期望伤害、配装、命座效果、生命值变化和逐段 Buff 日志。
 
-本页以**爱可菲**为例说明项目功能。角色机制见 [爱可菲](docs/characters/escoffier.md)、[丝柯克](docs/characters/skirk.md)、[芙宁娜](docs/characters/furina.md)、[沃雅妮莎](docs/characters/vodyanitsa.md)。加载其他角色基础属性不代表已经实现其技能机制。
+本页以**爱可菲**为例说明项目功能。角色机制见 [爱可菲](docs/characters/escoffier.md)、[丝柯克](docs/characters/skirk.md)、[芙宁娜](docs/characters/furina.md)、[沃雅妮莎](docs/characters/vodyanitsa.md)、[申鹤](docs/characters/shenhe.md)、[茜特菈莉](docs/characters/citlali.md)、[夜兰](docs/characters/yelan.md)、[行秋](docs/characters/xingqiu.md)、[枫原万叶](docs/characters/kaedeharakazuha.md)、[奥黛塔](docs/characters/odette.md)、[桑多涅](docs/characters/sandrone.md)、[薇斯纳](docs/characters/vesna.md)、[法尔伽](docs/characters/varka.md)、[砂糖](docs/characters/sucrose.md)、[神里绫华](docs/characters/kamisatoayaka.md)、[珊瑚宫心海](docs/characters/sangonomiyakokomi.md)、[香菱](docs/characters/xiangling.md)、[班尼特](docs/characters/bennett.md)、[伊涅芙](docs/characters/ineffa.md)、[菲林斯](docs/characters/flins.md)、[爱诺](docs/characters/aino.md)、[菈乌玛](docs/characters/lauma.md)、[哥伦比娅](docs/characters/columbina.md)、[雷电将军](docs/characters/raidenshogun.md)、[纳西妲](docs/characters/nahida.md)、[妮露](docs/characters/nilou.md)、[白术](docs/characters/baizhu.md)、[久岐忍](docs/characters/kukishinobu.md)、[玛拉妮](docs/characters/mualani.md)、[夏沃蕾](docs/characters/chevreuse.md)、[菲谢尔](docs/characters/fischl.md)、[艾尔海森](docs/characters/alhaitham.md)、[阿蕾奇诺](docs/characters/arlecchino.md)、[达达利亚](docs/characters/tartaglia.md)、[莱欧斯利](docs/characters/wriothesley.md)、[克洛琳德](docs/characters/clorinde.md)、[八重神子](docs/characters/yaemiko.md)、[恰斯卡](docs/characters/chasca.md)、[欧洛伦](docs/characters/ororon.md)、[娜维娅](docs/characters/navia.md)、[基尼奇](docs/characters/kinich.md)、[艾梅莉埃](docs/characters/emilie.md)、[尼可](docs/characters/nicole.md)、[塔利雅](docs/characters/dahlia.md)、[蓝砚](docs/characters/lanyan.md)、[兹白](docs/characters/zibai.md)、[莉奈娅](docs/characters/linnea.md)、[卡齐娜](docs/characters/kachina.md)、[瓦列里](docs/characters/valeriy.md)、[米提亚](docs/characters/mitya.md)、[洛恩](docs/characters/lohen.md)、[奈芙尔](docs/characters/nefer.md)、[叶洛亚](docs/characters/illuga.md)、[雅珂达](docs/characters/jahoda.md)、[阿罗夏](docs/characters/alyosha.md)、[布伦妮](docs/characters/prune.md)、[琴](docs/characters/jean.md)、[迪卢克](docs/characters/diluc.md)、[刻晴](docs/characters/keqing.md)、[可莉](docs/characters/klee.md)、[莫娜](docs/characters/mona.md)、[七七](docs/characters/qiqi.md)、[温迪](docs/characters/venti.md)、[阿贝多](docs/characters/albedo.md)、[魈](docs/characters/xiao.md)、[优菈](docs/characters/eula.md)、[宵宫](docs/characters/yoimiya.md)、[埃洛伊](docs/characters/aloy.md)、[荒泷一斗](docs/characters/aratakiitto.md)、[神里绫人](docs/characters/kamisatoayato.md)、[梦见月瑞希](docs/characters/yumemizukimizuki.md)、[提纳里](docs/characters/tighnari.md)、[赛诺](docs/characters/cyno.md)、[流浪者](docs/characters/wanderer.md)、[迪希雅](docs/characters/dehya.md)、[林尼](docs/characters/lyney.md)、[闲云](docs/characters/xianyun.md)、[千织](docs/characters/chiori.md)、[瓦雷莎](docs/characters/varesa.md)、[希格雯](docs/characters/sigewinne.md)、[杜林](docs/characters/durin.md)、[芭芭拉](docs/characters/barbara.md)、[安柏](docs/characters/amber.md)、[凯亚](docs/characters/kaeya.md)、[丽莎](docs/characters/lisa.md)、[诺艾尔](docs/characters/noelle.md)、[雷泽](docs/characters/razor.md)、[米卡](docs/characters/mika.md)、[罗莎莉亚](docs/characters/rosaria.md)、[迪奥娜](docs/characters/diona.md)、[北斗](docs/characters/beidou.md)、[重云](docs/characters/chongyun.md)、[云堇](docs/characters/yunjin.md)、[辛焱](docs/characters/xinyan.md)、[嘉明](docs/characters/gaming.md)、[烟绯](docs/characters/yanfei.md)、[凝光](docs/characters/ningguang.md)、[瑶瑶](docs/characters/yaoyao.md)。加载其他角色基础属性不代表已经实现其技能机制。
 
 ## 1. 安装与准备数据
 
@@ -36,7 +42,7 @@ python scripts/update_game_data.py --genshindb-ref 49a6544a6c6ae36089cb42fa591fc
 python scripts/update_game_data.py --skip-enka
 ```
 
-所有文件使用同一上游提交，版本和来源链接写入 `manifest.json`。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
+所有文件使用同一版本下载。下载失败、目录列表不完整、JSON 损坏或机制校验失败时保留原有数据。
 
 使用自定义资源目录时，在更新和计算前都设置：
 
@@ -47,7 +53,7 @@ python scripts/update_game_data.py --skip-enka
 
 数据会写入该目录下的 `genshindb/`。
 
-技能参数查询按资源文件的完整路径和版本复用 JSON 解析结果，只复制所需角色或系数的数据。每次查询都会检查文件时间、大小和文件标识；修改或替换文件后自动重新加载，切换 `GI_SIMULATOR_ASSETS` 也会读取对应目录的数据。返回的字典和列表相互独立，修改查询结果不会影响后续计算。需要主动释放缓存，或手工编辑时保留了文件元数据，可调用 `from gi_simulator import clear_data_cache; clear_data_cache()`。更新脚本成功完成后也会清空缓存。
+游戏数据文件在一个进程内只解析一次，技能参数、武器、套装和命座查询都共享同一份结果；切换 `GI_SIMULATOR_ASSETS` 会读取对应目录的数据。查询返回的字典和列表是只读的，修改会抛出 `TypeError`，需要改动时先用 `copy.deepcopy()` 复制（得到普通的 `dict` / `list`）。进程运行期间手工修改了资源文件，调用 `from gi_simulator import clear_data_cache; clear_data_cache()` 后才会重新读取；更新脚本成功完成后会自动清空缓存。
 
 ## 2. 选择角色、武器和圣遗物
 
@@ -71,29 +77,83 @@ artifacts = artifacts_from_stats(
 
 血量、角色/装备状态、触发输入及外部事件的角色参数也接受英文键，例如 `"furina"`、`"skirk"`、`"kaeya"`；也支持数字 ID 和 JSON 中的数字字符串。入口统一转换为整数 ID，结果和序列化中的角色标识保持 ID。同一容器同时传角色名和对应 ID 会报重复来源错误。`resolve_character_id("kaeya")` 可显式取得 ID；已注册角色无需读取资源，其他英文键按需读取本地角色元数据。
 
-目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷，`sets={}` 表示散件。
+目前武器支持香韵奏者、苍耀、静水流涌之辉、西风剑、讨龙英杰谭、息灾、祭星者之望、若水、祭礼剑、苍古自由之誓；套装支持黄金剧团、深廊终曲、千岩牢固、烬城勇者绘卷、冰风迷途的勇士、昔日宗室之仪、翠绿之影、绝缘之旗印、沉沦之心，`sets={}` 表示散件。
 
-手工圣遗物按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
+`artifacts_from_stats()` 按五件五星满级构建：花和羽固定提供生命与攻击，沙杯冠显式指定。`substats` 只填副词条汇总，不含主词条、基础面板或套装效果。固定属性输入数值，百分比输入百分数：`crit_rate=33.05` 表示增加 33.05 个百分点。
 
-### 按有效词条数量生成
+配装支持以下两种填写方式（另有 Enka 导入），均返回同一种 `ArtifactBuild`，可用于伤害、治疗和战斗模拟：
+
+| 输入方式 | Python 入口 | 队伍 JSON 的 `mode` |
+| --- | --- | --- |
+| 选择主词条并输入副词条合计 | `artifacts_from_stats()` | `manual` |
+| 手动输入圣遗物主副词条合计 | `artifacts_from_totals()` | `totals` |
+
+当前示例使用 `manual` 格式。队伍 JSON 的具体写法见 [BATTLE.md](BATTLE.md#圣遗物输入方式)。
+
+Python 也可直接将同一份 JSON 配装字典交给统一入口 `build_artifacts()`：
 
 ```python
-from gi_simulator import artifacts_from_rolls
+from gi_simulator import build_artifacts
 
-roll_build = artifacts_from_rolls(
-    main_stats=main_stats,
-    effective_stats=["attack_percent", "crit_rate", "crit_damage"],
-    total_rolls=30,
-    weights={"crit_damage": 2},
-    sets={"黄金剧团": 4},
-)
-print(roll_build.roll_counts)
-print(roll_build.substats)
+artifacts = build_artifacts({
+    "mode": "manual",
+    "main_stats": main_stats,
+    "substats": {"attack_percent": 49.55, "crit_rate": 33.05, "crit_damage": 66.05},
+    "sets": {"黄金剧团": 4},
+})
 ```
 
-未指定权重默认 1；按权重分配整数条数，总条数不变。这是理论汇总属性，不模拟单件强化、词条冲突或自动优化。
+`artifacts_from_stats()` 和 `artifacts_from_totals()` 是这套入口的便捷封装；`ArtifactBuild` 直接加载 JSON 时也使用同一套输入转换与校验。Enka 导入保留单件校验及副词条汇总，套装名称和 ID 统一转换为英文键。配装在构造时校验一次，之后计算直接使用；构造后再原地修改嵌套的字典或列表不会被重新检查，需要时用 `build_artifacts(existing_build)` 重新校验并得到独立副本。
 
 常用词条键为 `flat_hp`、`flat_attack`、`flat_defense`、`hp_percent`、`attack_percent`、`defense_percent`、`crit_rate`、`crit_damage`、`elemental_mastery`、`energy_recharge`。主词条还支持相应伤害杯及 `healing_bonus` 冠。
+
+### 手动输入总圣遗物属性
+
+```python
+from gi_simulator import artifacts_from_totals
+
+total_build = artifacts_from_totals(
+    total_stats={
+        "flat_hp": 4780,
+        "flat_attack": 311,
+        "attack_percent": 96.15,
+        "cryo_damage_bonus": 46.6,
+        "crit_rate": 33.05,
+        "crit_damage": 128.25,
+    },
+    sets={"黄金剧团": 4},
+)
+```
+
+这里填写所有圣遗物的**主词条＋副词条合计**，包含花、羽的主词条；不会再自动补主词条。只填圣遗物自身贡献，不含角色基础值、突破、武器、套装效果或其他 Buff。例如圣遗物增加50%充能时填 `energy_recharge=50`，不填角色最终面板的150。套装效果仍通过 `sets` 自动结算，不能预先计入 `total_stats`；此模式最多指定五件套装归属，不校验合计值能否由实际单件组成。
+
+各种模式均可通过 `.stat_totals` 查看主副词条合计，通过 `.to_display_dict()` 查看属性与套装说明；保存和恢复使用 `model_dump_json()` 与 `ArtifactBuild.model_validate_json()`。
+
+### 从圣遗物面板贡献转换
+
+如果已知的是“圣遗物使攻击增加1197”，其中已经包含攻击百分比按角色与武器基础攻击的换算，应使用独立入口 `artifacts_from_contributions()`。`contributions` 只填写圣遗物带来的面板增加值，包含主词条，不含角色基础值、突破、武器自身属性、套装效果或 Buff。
+
+```python
+from gi_simulator import artifacts_from_contributions, load_character, load_weapon
+
+contribution_character = load_character("escoffier", level=100, ascension=6)
+contribution_weapon = load_weapon("symphonistofscents", refinement=5)
+contribution_build = artifacts_from_contributions(
+    character=contribution_character,
+    weapon=contribution_weapon,
+    main_stats=dict(sands="attack_percent", goblet="cryo_damage_bonus", circlet="crit_damage"),
+    contributions={
+        "hp": 4780, "attack": 1197, "defense": 16,
+        "crit_rate": 58.3, "crit_damage": 135.2,
+        "energy_recharge": 27.9, "cryo_damage_bonus": 46.6,
+    },
+    sets={"黄金剧团": 4},
+)
+```
+
+`hp`、`attack`、`defense` 是换算后的增加值；不能与 `flat_attack`、`attack_percent` 等原始词条键混用。其他百分比仍按百分点填写。入口保留所选五星满级主词条，将未知副词条组合表示为等效固定属性，再交给统一配装入口处理；输入不足以覆盖主词条或包含所选主词条无法提供的额外伤害加成时会报错。
+
+这不能反推出真实副词条比例，所得配装只适用于转换时的角色基础属性和武器。更换角色、等级或武器后，应重新提供对应配装的面板贡献。返回值是普通 `manual` 配装，可保存为 JSON 后用于队伍配置；队伍 JSON 中不直接接受 `contributions`。爱可菲示例使用此入口。
 
 ### 从 Enka 导入圣遗物
 
@@ -131,7 +191,7 @@ print(result.non_critical, result.critical, result.expected)
 print(result.to_display_json())
 ```
 
-`off_field=True` 指明后台；`resistance=10` 表示 10% 抗性。已装备武器和套装的自动效果由计算器加入，不要手动重复添加。普通 Buff 列表按属性累加，同名不会自动去重。
+`off_field=True` 指明后台；`resistance=10` 表示所有元素 10% 抗性，按元素区分时写 `Enemy(resistance={'default': 10, 'cryo': 50, 'physical': 30})`，未列出的元素使用 `default`。已装备武器和套装的自动效果由计算器加入，不要手动重复添加。普通 Buff 列表按属性累加，同名不会自动去重。
 
 自定义技能、限定伤害类型或显式反应：
 
@@ -147,7 +207,7 @@ custom_result = calculate_damage(SimulationRequest(
 ))
 ```
 
-倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。反应支持显式蒸发/融化，不自动模拟元素附着。
+倍率 `250` 表示 250%，缩放属性可选 `attack`、`hp`、`defense`、`elemental_mastery`；伤害类型可选 `normal`、`charged`、`plunge`、`skill`、`burst`。限定伤害类型的 Buff 不用于治疗。单次命中 `reaction` 支持显式蒸发/融化/超激化/蔓激化；`Skill.reaction_damage` 标记直接月/星伤害，与普通攻击类型分开。自动附着使用 `simulate_battle`，独立反应公式使用 `calculate_reaction_damage`，见 [接口与示例](REACTIONS.md)。
 
 单段接口适合指定条件的计算；角色状态变化、命座触发和队伍联动使用下一节的动作接口。
 
@@ -174,13 +234,14 @@ request = apply_action_result(request, next_result)
 ```
 
 - `caster_index` 是施法者，`active_index` 是前台角色；队伍最多四人，角色不能重复。
+- 满四人时自动应用元素共鸣，`elemental_resonance=False` 关闭；规则见 [BATTLE.md](BATTLE.md#元素共鸣)。
 - `calculate_action()` 不修改输入，返回伤害、治疗、新效果与状态。
 - `apply_action_result()` 将增益、命座、角色、装备和生命值状态传给后续动作。只调用 `apply_effects()` 会仅应用增益，不携带其他状态。
 - 施放时、命中后、治疗后触发的效果按各自时机生效；后触发的增益不会倒灌到此前的伤害或治疗。
 
 `hit=False` 跳过伤害命中，但不一定取消施放效果或治疗。多段动作可通过 `hit_contexts=[HitContext(hit=True), HitContext(hit=False)]` 指定每段命中，列表长度必须匹配伤害段数；具体角色的额外触发字段见角色文档。
 
-持续效果由 `periodic_effects` 提供后续动作、时长和可能的间隔；调用方在相应时间执行 `effect.action`。`interval=None` 表示没有提供间隔，不能据此计算自动攻击频率。动作结果的 `followups` 如需执行，应逐项使用 `make_followup_request()` 构造请求，并在每次执行后应用结果；它不会自动执行追加攻击。
+持续效果由 `periodic_effects` 提供后续动作、时长和可能的间隔；调用方在相应时间执行 `effect.action`。`effect.snapshot=True` 表示锁面板：结果里已附带施放时冻结的 `effect.stat_snapshot`，执行每次 tick 时把它赋给 `request.stat_snapshot`；`apply_action_result()` 会清除这个字段，规则见 [BATTLE.md](BATTLE.md#运行和结算顺序)。`interval=None` 表示没有提供间隔，不能据此计算自动攻击频率。动作结果的 `followups` 如需执行，应逐项使用 `make_followup_request()` 构造请求，并在每次执行后应用结果；它不会自动执行追加攻击。
 
 ## 5. 命座、天赋等级与说明数据
 
@@ -319,7 +380,11 @@ restored_weapon = WeaponBuild.model_validate_json(weapon.model_dump_json())
 
 `calculate_action()` 默认不打印，`buff_log` 始终可读取；`print_buffs=True` 打印每段伤害和治疗实际使用的增益，以及状态变化、新效果和回能事件。基础面板与武器基础属性不作为 Buff 重复列出。
 
-日志生成、角色名称显示和运行追踪统一在 `engine/action_log.py` 中实现；`models/trace.py` 仅定义追踪记录 `TraceEntry` 和增益来源 `BuffOrigin`。
+战斗日志支持 `BattleRequest.log_mode="attacks"`，只记录每段对敌伤害和实际使用的 Buff，包含独立反应伤害。JSON 保存这些记录，`result.format_attacks()` 返回可读文本；运行配置可用 `text` 指定文本文件。`full` 保留完整事件，`none` 关闭事件日志；不填写 `log_mode` 时保持旧 `detailed_log` 行为。详见 [攻击日志配置与示例](BATTLE.md#只看攻击与本击-buff)。
+
+普通伤害结果的 `buff_usages` 和反应贡献者的同名字段保存独立 `BuffUsage` 快照，包含来源、受益角色、实际字段值与锁定/实时标记；不会读取命中后的状态来回填。基础面板、武器基础属性和圣遗物主副词条不重复列出，装备被动与套装增益保留。旧结果缺少快照时显示“Buff 明细未记录”。
+
+日志生成、角色名称显示和运行追踪统一在 `engine/action_log.py` 中实现；`models/trace.py` 定义 `TraceEntry`、`BuffOrigin` 和 `BuffUsage`。
 
 `to_display_json()`/`to_display_dict()` 用于阅读；`model_dump()` 是原始结构。保存武器和圣遗物配置使用 `model_dump_json()`，不要拿包含额外说明字段的展示摘要反向构造配置。
 
@@ -332,7 +397,7 @@ python -m examples.furina
 python -m examples.vodyanitsa
 ```
 
-角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md)。示例代码位于 `examples/` 对应角色文件中。
+角色机制：[爱可菲](docs/characters/escoffier.md) · [丝柯克](docs/characters/skirk.md) · [芙宁娜](docs/characters/furina.md) · [沃雅妮莎](docs/characters/vodyanitsa.md) · [申鹤](docs/characters/shenhe.md) · [茜特菈莉](docs/characters/citlali.md) · [夜兰](docs/characters/yelan.md) · [行秋](docs/characters/xingqiu.md) · [枫原万叶](docs/characters/kaedeharakazuha.md) · [奥黛塔](docs/characters/odette.md) · [桑多涅](docs/characters/sandrone.md) · [薇斯纳](docs/characters/vesna.md) · [法尔伽](docs/characters/varka.md) · [砂糖](docs/characters/sucrose.md) · [神里绫华](docs/characters/kamisatoayaka.md) · [珊瑚宫心海](docs/characters/sangonomiyakokomi.md) · [香菱](docs/characters/xiangling.md) · [班尼特](docs/characters/bennett.md) · [伊涅芙](docs/characters/ineffa.md) · [菲林斯](docs/characters/flins.md) · [爱诺](docs/characters/aino.md) · [菈乌玛](docs/characters/lauma.md) · [哥伦比娅](docs/characters/columbina.md) · [雷电将军](docs/characters/raidenshogun.md) · [纳西妲](docs/characters/nahida.md) · [妮露](docs/characters/nilou.md) · [白术](docs/characters/baizhu.md) · [久岐忍](docs/characters/kukishinobu.md)、[玛拉妮](docs/characters/mualani.md)、[夏沃蕾](docs/characters/chevreuse.md)、[菲谢尔](docs/characters/fischl.md)、[艾尔海森](docs/characters/alhaitham.md)、[阿蕾奇诺](docs/characters/arlecchino.md)、[达达利亚](docs/characters/tartaglia.md)、[莱欧斯利](docs/characters/wriothesley.md)、[克洛琳德](docs/characters/clorinde.md)、[八重神子](docs/characters/yaemiko.md)、[恰斯卡](docs/characters/chasca.md)、[欧洛伦](docs/characters/ororon.md)、[娜维娅](docs/characters/navia.md)、[基尼奇](docs/characters/kinich.md)、[艾梅莉埃](docs/characters/emilie.md)、[尼可](docs/characters/nicole.md)、[塔利雅](docs/characters/dahlia.md)、[蓝砚](docs/characters/lanyan.md)、[兹白](docs/characters/zibai.md)、[莉奈娅](docs/characters/linnea.md)、[卡齐娜](docs/characters/kachina.md)、[瓦列里](docs/characters/valeriy.md)、[米提亚](docs/characters/mitya.md)、[洛恩](docs/characters/lohen.md)、[奈芙尔](docs/characters/nefer.md)、[叶洛亚](docs/characters/illuga.md)、[雅珂达](docs/characters/jahoda.md)、[阿罗夏](docs/characters/alyosha.md)、[布伦妮](docs/characters/prune.md) · [琴](docs/characters/jean.md) · [迪卢克](docs/characters/diluc.md) · [刻晴](docs/characters/keqing.md) · [可莉](docs/characters/klee.md) · [莫娜](docs/characters/mona.md) · [七七](docs/characters/qiqi.md) · [温迪](docs/characters/venti.md) · [阿贝多](docs/characters/albedo.md) · [魈](docs/characters/xiao.md) · [优菈](docs/characters/eula.md) · [宵宫](docs/characters/yoimiya.md) · [埃洛伊](docs/characters/aloy.md) · [荒泷一斗](docs/characters/aratakiitto.md) · [神里绫人](docs/characters/kamisatoayato.md) · [梦见月瑞希](docs/characters/yumemizukimizuki.md) · [提纳里](docs/characters/tighnari.md) · [赛诺](docs/characters/cyno.md) · [流浪者](docs/characters/wanderer.md) · [迪希雅](docs/characters/dehya.md) · [林尼](docs/characters/lyney.md) · [闲云](docs/characters/xianyun.md) · [千织](docs/characters/chiori.md) · [瓦雷莎](docs/characters/varesa.md) · [希格雯](docs/characters/sigewinne.md) · [杜林](docs/characters/durin.md) · [芭芭拉](docs/characters/barbara.md) · [安柏](docs/characters/amber.md) · [凯亚](docs/characters/kaeya.md) · [丽莎](docs/characters/lisa.md) · [诺艾尔](docs/characters/noelle.md) · [雷泽](docs/characters/razor.md) · [米卡](docs/characters/mika.md) · [罗莎莉亚](docs/characters/rosaria.md) · [迪奥娜](docs/characters/diona.md) · [北斗](docs/characters/beidou.md) · [重云](docs/characters/chongyun.md) · [云堇](docs/characters/yunjin.md) · [辛焱](docs/characters/xinyan.md) · [嘉明](docs/characters/gaming.md) · [烟绯](docs/characters/yanfei.md) · [凝光](docs/characters/ningguang.md) · [瑶瑶](docs/characters/yaoyao.md)。示例代码位于 `examples/` 对应角色文件中。
 
 丝柯克示例直接修改文件顶部的 `CONSTELLATION`（命座）、`REFINEMENT`（武器精炼）和 `PRINT_BUFFS`（日志开关），无需命令行参数。爱可菲、丝柯克和沃雅妮莎示例通过 `calculate_action(..., print_buffs=True)` 的公共入口输出动作日志；爱可菲示例同时保留伤害与治疗对照表，芙宁娜示例输出气氛值、伤害和生命变化摘要。
 

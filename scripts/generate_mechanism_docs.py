@@ -54,7 +54,11 @@ def main() -> int:
     args = parser.parse_args()
     directory = ROOT / 'docs'
     documents = {directory / path: content for path, content in render().items()}
-    stale = set(directory.rglob('*.md')) - documents.keys()
+    # docs/ holds only generated files: the three mechanism-reference directories
+    # belong to this generator; hand-written guides live in the repository root.
+    generated = {path for folder in ('characters', 'weapons', 'artifacts')
+                 for path in (directory / folder).glob('*.md')}
+    stale = generated - documents.keys()
     if args.check:
         if stale or any(not path.exists() or path.read_text(encoding='utf-8') != content
                         for path, content in documents.items()):
@@ -64,7 +68,7 @@ def main() -> int:
         for path, content in documents.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding='utf-8')
-        # docs/ is exclusively generated; remove references to deleted registrations.
+        # Remove references to deleted registrations inside owned directories.
         for path in stale:
             path.unlink()
     return 0

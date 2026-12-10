@@ -203,5 +203,3449 @@
         "attack": 116.7
       }
     ]
+  },
+  "calamityqueller": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.036
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "starcallerswatch": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 57.6
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "aquasimulacra": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "sacrificialsword": {
+    "base": {
+      "attack": 41.0671,
+      "specialized": 0.133333
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_204",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "freedomsworn": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 43.2
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "hymnofthemaelstrom": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "beyondthechrysalis": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "ateaspoonoftranscendence": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "astralvulturescrimsonplumage": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "sunnymorningsleepin": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 57.6
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "favoniuslance": {
+    "base": {
+      "attack": 43.7349,
+      "specialized": 0.066667
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_202",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "favoniuscodex": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.1
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "sacrificialfragments": {
+    "base": {
+      "attack": 41.0671,
+      "specialized": 48
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_204",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "mistsplitterreforged": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "fleuvecendreferryman": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.1
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "wolffang": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.06
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "thewidsith": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.12
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "prototypeamber": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.09
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "thecatch": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.1
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "everlastingmoonglow": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "skywardblade": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.12
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "fracturedhalo": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "bloodsoakedruins": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "nightweaverslookingglass": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 57.6
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "nocturnescurtaincall": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "engulfinglightning": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.12
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "athousandfloatingdreams": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 57.6
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "keyofkhajnisut": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "ironsting": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 36
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "amosbow": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "staffofhoma": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "peakpatrolsong": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.18
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_DEFENSE_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "tomeoftheeternalflow": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "athousandblazingsuns": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.024
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "surfsup": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "thestringless": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 36
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "lightoffoliarincision": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "crimsonmoonssemblance": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "thunderingpulse": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "cashflowsupervision": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "absolution": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "kagurasverity": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "verdict": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "fangofthemountainking": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.024
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "lumidouceelegy": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "favoniuswarbow": {
+    "base": {
+      "attack": 41.0671,
+      "specialized": 0.133333
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_204",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "lightbearingmoonshard": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "primordialjadecutter": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "urakumisugiri": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "harangeppakufutsu": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "summitshaper": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "aquilafavonia": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.09
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_PHYSICAL_ADD_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "exaiphanesblade": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "athameartis": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "whitelakefrostfeather": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "skywardpride": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.08
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "wolfsgravestone": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "theunforged": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "songofbrokenpines": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.045
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_PHYSICAL_ADD_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "redhornstonethresher": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "beaconofthereedsea": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "gestofthemightywolf": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "primordialjadewingedspear": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "skywardspine": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.08
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "vortexvanquisher": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "staffofthescarletsands": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "disasterandremorse": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "skywardharp": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.048
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "elegyfortheend": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.12
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "polarstar": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "hunterspath": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "thefirstgreatmagic": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "silvershowerheartstrings": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.144
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "thedaybreakchronicles": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "goldenfrostboundoath": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "lostprayertothesacredwinds": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "skywardatlas": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.072
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "memoryofdust": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "tulaytullahsremembrance": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "jadefallssplendor": {
+    "base": {
+      "attack": 45.9364,
+      "specialized": 0.108
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_301",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_HP_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "cranesechoingcall": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.036
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "vividnotions": {
+    "base": {
+      "attack": 47.537,
+      "specialized": 0.096
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_302",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "reliquaryoftruth": {
+    "base": {
+      "attack": 44.3358,
+      "specialized": 0.192
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_304",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_CRITICAL_HURT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
+  },
+  "angelosheptades": {
+    "base": {
+      "attack": 49.1377,
+      "specialized": 0.036
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_303",
+      "specialized": "GROW_CURVE_CRITICAL_301"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 31.1
+      },
+      {
+        "maxlevel": 50,
+        "attack": 62.2
+      },
+      {
+        "maxlevel": 60,
+        "attack": 93.4
+      },
+      {
+        "maxlevel": 70,
+        "attack": 124.5
+      },
+      {
+        "maxlevel": 80,
+        "attack": 155.6
+      },
+      {
+        "maxlevel": 90,
+        "attack": 186.7
+      }
+    ]
   }
 }

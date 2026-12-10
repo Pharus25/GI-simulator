@@ -1,0 +1,18 @@
+{"name": "wriothesley freeze", "party": [
+ {"key": "wriothesley", "cons": 0, "weapon": ["cashflowsupervision", 1], "sets": {"marechausseehunter": 4},
+  "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 30, "crit_damage": 40, "energy_recharge": 10}, "gcsim_char": "+params=[revelation=0]"},
+ {"key": "furina", "cons": 0, "weapon": ["favoniussword", 5], "sets": {"goldentroupe": 4},
+  "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "crit_damage"},
+  "subs": {"hp_percent": 20, "energy_recharge": 30, "crit_damage": 30}},
+ {"key": "kaedeharakazuha", "cons": 0, "weapon": ["freedomsworn", 1], "sets": {"viridescentvenerer": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+  "subs": {"elemental_mastery": 80, "energy_recharge": 30}},
+ {"key": "shenhe", "cons": 0, "weapon": ["calamityqueller", 1], "sets": {"noblesseoblige": 4},
+  "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "attack_percent"},
+  "subs": {"attack_percent": 20, "energy_recharge": 30}}],
+ "rotation": [["furina", "skill", "burst"], ["shenhe", "skill", "burst"], ["kaedeharakazuha", "skill", "high_plunge", "burst"],
+              ["wriothesley", "skill", "burst", "normal", "normal", "normal", "normal", "charged_attack",
+               "normal", "normal", "normal", "normal", "charged_attack", "normal", "normal", "normal", "normal",
+               "charged_attack", "normal", "normal", "normal", "normal", "charged_attack"],
+              ["wait", 120]]}

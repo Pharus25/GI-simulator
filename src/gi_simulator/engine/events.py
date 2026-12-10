@@ -20,6 +20,8 @@ def dispatch_events(request, events, effects):
         with trace_scope(phase='on_event', hit_index=None):
             dispatch_party_hook(request, 'on_event', event, effects)
             apply_equipment_changes(request, on_event(request, event), effects)
+            from .resonance import reaction_effects
+            effects.applied_effects.extend(reaction_effects(request, event))
         if len(effects.applied_effects) > first:
             apply_effects_in_place(request, effects.applied_effects[first:])
     return request

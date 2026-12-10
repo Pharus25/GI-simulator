@@ -1,0 +1,161 @@
+{
+  "character": "vodyanitsa",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "normal_attack_2": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "normal_attack_3": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "normal_attack_4": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "skill": 30.0,
+        "burst": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 0.0,
+      "energy_cost": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 960.0,
+      "energy_cost": 0.0,
+      "particle_count": 0.0,
+      "persist_hits": true,
+      "provisional": true,
+      "icd_group": "vodyanitsa.skill"
+    },
+    "burst": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "energy_cost": 60.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true,
+      "aura_units": 2.0
+    },
+    "horn_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "icd_group": "vodyanitsa.skill"
+    },
+    "healing_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

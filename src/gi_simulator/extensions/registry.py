@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
+import sys
 from typing import Callable, Literal, TYPE_CHECKING
 from gi_simulator.catalog.characters import CharacterIdentity
 
@@ -10,12 +11,15 @@ if TYPE_CHECKING:
     from gi_simulator.skills.definitions import CharacterDefinition
     from gi_simulator.skills.hooks import CharacterHooks
     from gi_simulator.equipment.types import EquipmentEffect
+    from gi_simulator.battle.hooks import BattleAdapter
 
 
 def resolve(reference):
     if isinstance(reference, str):
         module, name = reference.split(':')
-        return getattr(import_module(module), name)
+        # Called for every hook and payload lookup: read loaded modules directly.
+        loaded = sys.modules.get(module)
+        return getattr(loaded if loaded is not None else import_module(module), name)
     return reference
 
 
@@ -33,8 +37,19 @@ class CharacterRegistration:
     report_model: str | type['BaseModel'] | None = None
     validate_data: str | Callable | None = None
     energy_max: float | None = None
+    # 'none': the burst uses another resource (for example Skirk's subtlety); energy is always 0.
+    energy_resource: Literal['energy', 'none'] = 'energy'
     constellation_id: int | None = None
     mechanisms_loader: str | Callable | None = None
+    battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
+    # Extra CombatEvent models (StrictModel with a Literal ``kind``) owned by this character.
+    event_models: tuple[str | type['BaseModel'], ...] = ()
+    # Action keys, besides 'skill' / 'skill_hold', that cast the Elemental Skill (for example a recast form
+    # such as Vesna's Windborne Sword). Equipment reads them through equipment.common.cast_kind.
+    skill_casts: tuple[str, ...] = ()
+    # The character implements its "Revelation" variant (gcsim ``revelation``); members opt in with
+    # ``PartyMember.revelation``. Mechanics read the flag from the party member, never from a global.
+    revelation: bool = False
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):
@@ -85,6 +100,7 @@ class EquipmentRegistration:
     summary_builder: str | Callable | None = None
     mechanisms_loader: str | Callable | None = None
     artifact_rules_loader: str | Callable | None = None
+    battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
 
     def rules(self) -> dict:
         """Load the set rules from their canonical definition."""
@@ -119,6 +135,10 @@ def register_character(registration: CharacterRegistration):
         raise ValueError('Character registration requires a valid key and positive integer ID')
     if registration.key in CHARACTERS or any(r.character_id == registration.character_id for r in CHARACTERS.values()):
         raise ValueError(f'Duplicate character registration: {registration.key}')
+    if registration.energy_resource not in ('energy', 'none'):
+        raise ValueError("energy_resource must be 'energy' or 'none'")
+    if registration.energy_resource == 'none' and registration.energy_max not in (None, 0):
+        raise ValueError("energy_resource='none' requires energy_max to be 0 or None")
     CHARACTERS[registration.key] = registration
 
 

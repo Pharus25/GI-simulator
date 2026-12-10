@@ -222,7 +222,18 @@ def test_miss_and_arkhe_do_not_consume_c6():
     assert req.character_states[ID].c6_remaining == 6 and not result.damages
     req, result = step(req, furina.cast_arkhe(), hit=True, character_inputs={10000089: FurinaTriggers(arkhe_ready=True)})
     assert req.character_states[ID].c6_remaining == 6
-    assert result.damages[0].breakdown.additive_base_damage == 0
+    hp = resolve_member_stats(req, 0)["hp"]
+    assert result.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)
+
+
+def test_c6_arkhe_never_gets_pneuma_extra_bonus():
+    req = request(6)
+    req.character_states[ID].alignment = "pneuma"
+    req, _ = step(req, furina.cast_skill())
+    hp = resolve_member_stats(req, 0)["hp"]
+    req, result = step(req, furina.cast_arkhe(), character_inputs={ID: FurinaTriggers(arkhe_ready=True, c6_ready=True)})
+    assert result.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)
+    assert req.character_states[ID].c6_remaining == 6
 
 
 def test_singer_and_target_scaled_passive():
@@ -314,3 +325,35 @@ def test_troupe_off_field_only_changes_skill_bonus():
     assert back.damages[0].breakdown.damage_bonus_multiplier - front.damages[
         0
     ].breakdown.damage_bonus_multiplier == pytest.approx(0.25)
+
+
+def test_c6_pneuma_extra_bonus_requires_trigger_gate():
+    req = request(6)
+    req.character_states[ID].alignment = "pneuma"
+    req, _ = step(req, furina.cast_skill())
+    hp = resolve_member_stats(req, 0)["hp"]
+    _, ready = step(req, furina.cast_normal_attack_1(), character_inputs={ID: FurinaTriggers(c6_ready=True)})
+    _, gated = step(req, furina.cast_normal_attack_1(), character_inputs={ID: FurinaTriggers(c6_ready=False)})
+    assert ready.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .43)
+    assert gated.damages[0].breakdown.additive_base_damage == pytest.approx(hp * .18)
+
+
+def test_battle_singer_tick_skips_when_arkhe_switches_on_its_frame(tmp_path):
+    # 回归：歌者治疗在第二次重击切回荒性的同一帧开始时，生效前改为跳过而不是报错。
+    import json
+    from gi_simulator import run_battle_config
+    furina = {'character': 'furina', 'weapon': {'key': 'splendoroftranquilwaters', 'refinement': 1},
+              'artifacts': {'mode': 'totals', 'sets': {'goldentroupe': 4}, 'total_stats': {
+                  'flat_hp': 4780, 'flat_attack': 311, 'hp_percent': 113.2, 'energy_recharge': 10.0,
+                  'crit_rate': 56.1, 'crit_damage': 70.0}}}
+    actions = ['skill', 'burst', 'normal', 'normal', 'normal', 'normal', 'charged_attack',
+               'normal', 'normal', 'normal', 'normal', 'charged_attack']
+    (tmp_path / 'team.json').write_text(json.dumps(
+        {'party': [furina, *({'character': k} for k in ('escoffier', 'shenhe', 'skirk'))]}))
+    (tmp_path / 'seq.json').write_text(json.dumps(
+        {'rotations': [{'steps': [{'actor': 'furina', 'actions': actions}, {'wait_seconds': 1}]}]}))
+    (tmp_path / 'run.json').write_text(json.dumps(
+        {'team': 'team.json', 'sequence': 'seq.json', 'output': None, 'text': None, 'log_mode': 'full'}))
+    result = run_battle_config(tmp_path / 'run.json')
+    assert result.completed, result.error
+    assert any(e.kind == 'tick_skipped' for e in result.logs)

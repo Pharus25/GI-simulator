@@ -1,0 +1,10 @@
+{
+  "team": "lohen.team.json",
+  "sequence": "lohen.sequence.json",
+  "output": "../../.cache/battle/lohen_result.json",
+  "text": "../../.cache/battle/lohen_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "attacks",
+  "validate_only": false
+}

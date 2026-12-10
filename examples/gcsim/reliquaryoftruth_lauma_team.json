@@ -1,0 +1,133 @@
+{
+ "name": "reliquaryoftruth lauma lunar-bloom team",
+ "party": [
+  {
+   "key": "lauma",
+   "cons": 0,
+   "weapon": [
+    "reliquaryoftruth",
+    1
+   ],
+   "sets": {
+    "silkenmoonsserenade": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "crit_damage": 40,
+    "energy_recharge": 20
+   }
+  },
+  {
+   "key": "columbina",
+   "cons": 0,
+   "weapon": [
+    "nocturnescurtaincall",
+    1
+   ],
+   "sets": {
+    "aubadeofmorningstarandmoon": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "sacrificialsword",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "sucrose",
+   "cons": 0,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "lauma",
+   "skill",
+   "burst"
+  ],
+  [
+   "columbina",
+   "skill",
+   "burst"
+  ],
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "sucrose",
+   "skill"
+  ],
+  [
+   "xingqiu",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "columbina",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "lauma",
+   "skill_hold"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}

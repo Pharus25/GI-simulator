@@ -1,0 +1,18 @@
+{"name": "navia crystallize", "party": [
+ {"key": "navia", "cons": 0, "weapon": ["verdict", 1], "sets": {"nighttimewhispersintheechoingwoods": 4},
+  "main": {"sands": "attack_percent", "goblet": "geo_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 20, "crit_damage": 40}},
+ {"key": "xiangling", "cons": 6, "weapon": ["thecatch", 5], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"energy_recharge": 30, "crit_damage": 30}},
+ {"key": "bennett", "cons": 6, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+  "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+  "subs": {"energy_recharge": 30, "hp_percent": 20}},
+ {"key": "zhongli", "cons": 0, "weapon": ["favoniuslance", 5], "sets": {"tenacityofthemillelith": 4},
+  "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+  "subs": {"hp_percent": 30, "energy_recharge": 30}}],
+ "team": {"character_states": {"xiangling": {"chili_pickup": false}}},
+ "rotation": [["zhongli", "skill_hold"], ["xiangling", "burst", "skill"], ["bennett", "burst", "skill"],
+              ["navia", "burst", "walk_90"], ["pick_up_crystallize", "pyro"], ["navia", "skill"],
+              ["navia", "normal", "normal", "normal", "normal"], ["wait", 30], ["pick_up_crystallize", "pyro"],
+              ["navia", "normal", "normal", "normal"], ["wait", 120]]}

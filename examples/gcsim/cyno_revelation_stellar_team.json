@@ -1,0 +1,28 @@
+{
+ "name": "cyno revelation stellar-conduct team (cyno / odette / sandrone / citlali)",
+ "party": [
+  {"key": "cyno", "cons": 0, "weapon": ["staffofhoma", 1], "sets": {"gildeddreams": 4}, "revelation": true,
+   "main": {"sands": "elemental_mastery", "goblet": "electro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 20, "crit_rate": 25, "crit_damage": 50, "elemental_mastery": 40}},
+  {"key": "odette", "cons": 0, "weapon": ["beyondthechrysalis", 1], "sets": {"disenchantmentindeepshadow": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 10}},
+  {"key": "sandrone", "cons": 0, "weapon": ["ateaspoonoftranscendence", 1], "sets": {"celestialgift": 4},
+   "main": {"sands": "attack_percent", "goblet": "cryo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}},
+  {"key": "citlali", "cons": 0, "weapon": ["thrillingtalesofdragonslayers", 5], "sets": {"tenacityofthemillelith": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+   "subs": {"elemental_mastery": 80, "energy_recharge": 30}}
+ ],
+ "rotation": [
+  ["citlali", "skill", "burst"],
+  ["odette", "skill", "burst", "skill"],
+  ["sandrone", "skill", "charged_attack", "burst"],
+  ["cyno", "skill", "burst",
+   "normal", "normal", "normal", "normal", "normal",
+   "normal", "normal", "normal", "skill",
+   "normal", "normal", "normal", "normal", "normal",
+   "normal", "normal", "skill"],
+  ["wait", 120]
+ ]
+}

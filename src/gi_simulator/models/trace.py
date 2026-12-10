@@ -22,3 +22,14 @@ class BuffOrigin(StrictModel):
     source: str
     mechanism_id: str | None = None
     owner_id: int | None = None
+
+
+class BuffUsage(StrictModel):
+    """Detached calculation inputs; values use result units, never input percentages."""
+    name: str
+    origin: BuffOrigin = Field(default_factory=lambda: BuffOrigin(source='external'))
+    recipient_id: int
+    values: dict[str, float] = Field(default_factory=dict)
+    element: str | None = None
+    timing: Literal['dynamic', 'snapshot'] = 'dynamic'
+    category: Literal['buff', 'modifier'] = 'buff'

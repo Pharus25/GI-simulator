@@ -1,6 +1,7 @@
 """Local artifact constants and supported genshin-db set records."""
 from copy import deepcopy
 
+from .json_cache import cached_data
 from .upstream import read_json
 
 # 固定属性按数值，百分比按百分数保存。
@@ -30,8 +31,14 @@ SLOT_TYPES = {
 
 
 def read_artifact_set(key: str, directory=None) -> dict:
+    """Validated set record; cached per file version and registration."""
     if key not in ARTIFACT_SETS:
         raise ValueError(f'Unsupported artifact set: {key}; use a registered set or sets={{}}')
+    return _read_artifact_set(key, directory)
+
+
+@cached_data(context=lambda key, directory=None: equipment_registration(f'artifact:{key}'))
+def _read_artifact_set(key: str, directory=None) -> dict:
     data = read_json(f'ChineseSimplified/artifacts/{key}.json', directory)
     try:
         if type(data['id']) is not int or data['id'] != equipment_registration(f'artifact:{key}').identity:
@@ -59,15 +66,22 @@ def validate_artifact_data(directory=None):
         read_artifact_set(key, directory)
 
 
+@cached_data(context=lambda: tuple(equipment_registration(f'artifact:{key}') for key in ARTIFACT_SETS))
+def _set_aliases() -> dict[str, str]:
+    # Every build validation needs this table; rebuild it only when the registrations change.
+    aliases = {}
+    for key in ARTIFACT_SETS:
+        data = read_artifact_set(key)
+        aliases.update({key.casefold(): key, str(data['id']): key, data['name'].casefold(): key})
+    return aliases
+
+
 def normalize_sets(sets, *, max_pieces=5) -> dict[str, int]:
     if not isinstance(sets, dict):
         raise ValueError('sets must map set names/IDs to counts')
     if not sets:
         return {}
-    aliases = {}
-    for key in ARTIFACT_SETS:
-        data = read_artifact_set(key)
-        aliases.update({key.casefold(): key, str(data['id']): key, data['name'].casefold(): key})
+    aliases = _set_aliases()
     result = {}
     for name, count in sets.items():
         if type(name) not in (str, int) or type(count) is not int or not 1 <= count <= 5:

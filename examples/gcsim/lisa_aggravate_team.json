@@ -1,0 +1,47 @@
+{
+  "name": "lisa aggravate team (lisa / fischl / nahida / kukishinobu)",
+  "party": [
+    {
+      "key": "lisa",
+      "cons": 0,
+      "weapon": ["kagurasverity", 1],
+      "sets": {"thunderingfury": 4},
+      "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"attack_percent": 30, "crit_damage": 40}
+    },
+    {
+      "key": "fischl",
+      "cons": 6,
+      "weapon": ["thestringless", 5],
+      "sets": {"goldentroupe": 4},
+      "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"attack_percent": 30, "crit_damage": 40},
+      "gcsim_char": "+params=[hexerei=0]"
+    },
+    {
+      "key": "nahida",
+      "cons": 0,
+      "weapon": ["athousandfloatingdreams", 1],
+      "sets": {"deepwoodmemories": 4},
+      "main": {"sands": "elemental_mastery", "goblet": "dendro_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"elemental_mastery": 60, "crit_damage": 40}
+    },
+    {
+      "key": "kukishinobu",
+      "cons": 0,
+      "weapon": ["ironsting", 5],
+      "sets": {"flowerofparadiselost": 4},
+      "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+      "subs": {"elemental_mastery": 80, "energy_recharge": 20}
+    }
+  ],
+  "rotation": [
+    ["nahida", "skill", "burst"],
+    ["fischl", "skill", "normal", "normal"],
+    ["kukishinobu", "skill"],
+    ["lisa", "skill", "skill", "charged_attack", "skill_hold", "burst", "normal", "normal", "normal", "normal"],
+    ["fischl", "burst", "normal", "normal"],
+    ["lisa", "normal", "normal", "normal", "normal"],
+    ["wait", 600]
+  ]
+}

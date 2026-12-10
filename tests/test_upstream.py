@@ -119,5 +119,7 @@ def test_description_edits_do_not_block_numeric_validation(tmp_path, character):
     record = json.loads(path.read_text(encoding='utf-8'))
     record[character]['combat2']['param1'] = []
     path.write_text(json.dumps(record), encoding='utf-8')
+    from gi_simulator import clear_data_cache
+    clear_data_cache()
     with pytest.raises(ValueError):
         validate(tmp_path)

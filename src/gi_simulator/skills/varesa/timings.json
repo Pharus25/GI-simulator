@@ -1,0 +1,464 @@
+{
+  "character": "varesa",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 27.0,
+        "charged": 17.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "walk": 43.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "charged": 17.0,
+        "skill": 7.0,
+        "burst": 7.0,
+        "dash": 7.0,
+        "jump": 7.0,
+        "swap": 7.0,
+        "walk": 28.0
+      },
+      "hit_frames": [
+        7.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "normal": 45.0,
+        "charged": 32.0,
+        "skill": 33.0,
+        "burst": 33.0,
+        "dash": 33.0,
+        "jump": 33.0,
+        "swap": 33.0,
+        "walk": 59.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_normal_attack_1": {
+      "duration_frames": 39.0,
+      "transition_frames": {
+        "normal": 29.0,
+        "charged": 31.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "walk": 39.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_normal_attack_2": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 25.0,
+        "skill": 29.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0,
+        "walk": 47.0
+      },
+      "hit_frames": [
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_normal_attack_3": {
+      "duration_frames": 63.0,
+      "transition_frames": {
+        "normal": 63.0,
+        "charged": 37.0,
+        "skill": 37.0,
+        "burst": 37.0,
+        "dash": 37.0,
+        "jump": 37.0,
+        "swap": 37.0,
+        "walk": 63.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 143.0,
+      "transition_frames": {
+        "normal": 142.0,
+        "charged": 141.0,
+        "skill": 142.0,
+        "burst": 143.0,
+        "dash": 143.0,
+        "jump": 143.0,
+        "walk": 142.0,
+        "swap": 139.0,
+        "high_plunge": 77.0
+      },
+      "hit_frames": [
+        69.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_charged_attack": {
+      "duration_frames": 143.0,
+      "transition_frames": {
+        "normal": 142.0,
+        "charged": 143.0,
+        "skill": 141.0,
+        "burst": 141.0,
+        "dash": 142.0,
+        "jump": 143.0,
+        "walk": 141.0,
+        "swap": 138.0,
+        "high_plunge": 81.0
+      },
+      "hit_frames": [
+        69.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 75.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "charged": 39.0,
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 37.0,
+        "jump": 50.0,
+        "swap": 38.0,
+        "walk": 72.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_low_plunge": {
+      "duration_frames": 91.0,
+      "transition_frames": {
+        "normal": 46.0,
+        "charged": 45.0,
+        "skill": 45.0,
+        "burst": 46.0,
+        "dash": 40.0,
+        "jump": 76.0,
+        "swap": 46.0,
+        "walk": 91.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 72.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "charged": 47.0,
+        "skill": 40.0,
+        "burst": 40.0,
+        "dash": 40.0,
+        "jump": 51.0,
+        "swap": 37.0,
+        "walk": 72.0
+      },
+      "hit_frames": [
+        37.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_high_plunge": {
+      "duration_frames": 90.0,
+      "transition_frames": {
+        "normal": 47.0,
+        "charged": 46.0,
+        "skill": 47.0,
+        "burst": 47.0,
+        "dash": 40.0,
+        "jump": 79.0,
+        "swap": 45.0,
+        "walk": 90.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 22.0,
+        "skill": 43.0,
+        "burst": 22.0,
+        "dash": 37.0,
+        "jump": 37.0,
+        "swap": 21.0,
+        "walk": 43.0
+      },
+      "hit_frames": [
+        5.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_skill": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "charged": 23.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 38.0,
+        "jump": 39.0,
+        "swap": 21.0,
+        "walk": 52.0
+      },
+      "hit_frames": [
+        2.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_skill_free": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "charged": 23.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 38.0,
+        "jump": 39.0,
+        "swap": 21.0,
+        "walk": 52.0
+      },
+      "hit_frames": [
+        2.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 122.0,
+      "transition_frames": {
+        "normal": 93.0,
+        "charged": 122.0,
+        "skill": 90.0,
+        "burst": 122.0,
+        "dash": 93.0,
+        "jump": 122.0,
+        "walk": 101.0,
+        "swap": 90.0
+      },
+      "hit_frames": [
+        88.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 70.0,
+      "energy_frame": 9.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "fiery_burst": {
+      "duration_frames": 122.0,
+      "transition_frames": {
+        "normal": 93.0,
+        "charged": 122.0,
+        "skill": 90.0,
+        "burst": 122.0,
+        "dash": 93.0,
+        "jump": 122.0,
+        "walk": 101.0,
+        "swap": 90.0
+      },
+      "hit_frames": [
+        88.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 70.0,
+      "energy_frame": 9.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst_kablam": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 46.0,
+        "charged": 47.0,
+        "skill": 45.0,
+        "burst": 47.0,
+        "dash": 43.0,
+        "jump": 47.0,
+        "walk": 47.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        42.0
+      ],
+      "effect_frame": 0.0,
+      "energy_cost": 30.0,
+      "energy_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "varesa.combat_cycle",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 34,
+    "yelan": 4
+  },
+  "coordinated_variants": {
+    "blessing": {
+      "xingqiu": 23,
+      "yelan": 5
+    }
+  }
+}

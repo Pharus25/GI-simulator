@@ -1,0 +1,46 @@
+{
+ "name": "ningguang triple geo (zhongli / albedo / bennett / ningguang)",
+ "party": [
+  {
+   "key": "zhongli",
+   "cons": 0,
+   "weapon": ["favoniuslance", 5],
+   "sets": {"tenacityofthemillelith": 4},
+   "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+   "subs": {"hp_percent": 30, "energy_recharge": 20},
+   "gcsim_actions": {"skill_hold[nostele=1]": "skill[hold_nostele=1]"}
+  },
+  {
+   "key": "albedo",
+   "cons": 0,
+   "weapon": ["peakpatrolsong", 1],
+   "sets": {"goldentroupe": 4},
+   "main": {"sands": "defense_percent", "goblet": "geo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"defense_percent": 30, "crit_damage": 40}
+  },
+  {
+   "key": "bennett",
+   "cons": 6,
+   "weapon": ["skywardblade", 1],
+   "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "healing_bonus"},
+   "subs": {"energy_recharge": 40, "hp_percent": 20}
+  },
+  {
+   "key": "ningguang",
+   "cons": 0,
+   "weapon": ["kagurasverity", 1],
+   "sets": {"nighttimewhispersintheechoingwoods": 4},
+   "main": {"sands": "attack_percent", "goblet": "geo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 30, "crit_damage": 40, "energy_recharge": 20}
+  }
+ ],
+ "rotation": [
+  ["zhongli", "skill_hold[nostele=1]"],
+  ["bennett", "skill", "burst"],
+  ["albedo", "skill", "normal", "normal", "normal"],
+  ["ningguang", "skill", "dash", "burst", "normal", "normal", "charged_attack", "normal", "normal", "charged_attack"],
+  ["albedo", "skill"],
+  ["wait", 180]
+ ]
+}

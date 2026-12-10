@@ -1,0 +1,33 @@
+{
+  "rotations": [
+    {
+      "name": "瓦列里星超导示例",
+      "repeat": 1,
+      "steps": [
+        {
+          "actor": "odette",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "fischl",
+          "actions": ["skill"]
+        },
+        {
+          "actor": "valeriy",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "clorinde",
+          "actions": ["skill", "normal", "normal", "normal", "skill"]
+        },
+        {
+          "actor": "valeriy",
+          "actions": ["charged_attack"]
+        },
+        {
+          "wait_seconds": 3
+        }
+      ]
+    }
+  ]
+}

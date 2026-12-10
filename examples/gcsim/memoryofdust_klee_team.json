@@ -1,0 +1,50 @@
+{
+ "name": "klee mono pyro with zhongli (klee / xiangling / bennett / zhongli)",
+ "party": [
+  {
+   "key": "zhongli",
+   "cons": 0,
+   "weapon": ["favoniuslance", 5],
+   "sets": {"tenacityofthemillelith": 4},
+   "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+   "subs": {"hp_percent": 30, "crit_rate": 30},
+   "gcsim_char": "+params=[nostele=1]"
+  },
+  {
+   "key": "bennett",
+   "cons": 5,
+   "weapon": ["skywardblade", 1],
+   "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"energy_recharge": 40, "crit_damage": 30},
+   "gcsim_char": "+params=[hexerei=0]"
+  },
+  {
+   "key": "xiangling",
+   "cons": 6,
+   "weapon": ["thecatch", 5],
+   "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 30, "energy_recharge": 30, "crit_damage": 40}
+  },
+  {
+   "key": "klee",
+   "cons": 0,
+   "weapon": ["memoryofdust", 1],
+   "sets": {"crimsonwitchofflames": 4},
+   "main": {"sands": "attack_percent", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 30, "crit_damage": 40}
+  }
+ ],
+ "team": {"character_states": {"xiangling": {"chili_pickup": false}}},
+ "rotation": [
+  ["zhongli", "skill_hold"],
+  ["bennett", "skill", "burst"],
+  ["xiangling", "burst", "skill"],
+  ["klee", "skill[release=0]", "burst", "skill", "skill", "normal", "charged_attack", "jump",
+   "normal", "normal", "charged_attack", "dash", "normal", "jump", "normal", "charged_attack", "jump"],
+  ["bennett", "skill", "normal", "normal"],
+  ["klee", "normal", "charged_attack", "jump", "normal", "normal", "normal"],
+  ["wait", 180]
+ ]
+}

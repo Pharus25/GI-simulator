@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Built by ../scripts/build_web.py (npm run py)
+public/py/
+# Downloaded by ../scripts/build_web.py
+public/icons/

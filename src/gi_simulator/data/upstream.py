@@ -1,10 +1,11 @@
 """Read native genshin-db files and adapt attributes to Enka property IDs."""
 import json
 import math
+from pathlib import Path
 from importlib.resources import files
 from enka.enums.gi import FightPropType
 from gi_simulator.data.paths import genshindb_directory
-from .json_cache import read_cached_json
+from .json_cache import cached_data, read_cached_json
 
 
 ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
@@ -12,10 +13,10 @@ ELEMENTS = {'NONE': 'None', 'PYRO': 'Fire', 'HYDRO': 'Water', 'ANEMO': 'Wind',
 
 
 def read_json(path, directory=None, *, keys=None):
-    """Read JSON, optionally sharing snapshots for repeated subtree queries.
+    """Read JSON; with ``keys`` return a shared, read-only cached subtree.
 
-    Keys select a cached subtree before copying it. Full-file consumers retain fresh
-    reads, avoiding the overhead of copying large character/stat snapshots.
+    Without keys the file is parsed again into a fresh mutable object; that path is meant
+    for validation and update scripts, while repeated lookups should pass ``keys``.
     """
     root = directory or genshindb_directory()
     try:
@@ -40,25 +41,36 @@ def read_skill_parameters(character_key, directory=None):
     return definition.export_parameters(values)
 
 
-def read_character_metadata(character_id, *, name=None):
-    """Read weapon/artifact eligibility metadata without loading stats or growth curves."""
+@cached_data(maxsize=512)
+def character_record_path(character_id, *, name=None):
+    """Path of the character record with this ID, preferring the display-name index."""
     root = genshindb_directory()
     if not root.is_dir():
         raise FileNotFoundError(
             f'Missing asset {root}; run python scripts/update_game_data.py --skip-enka')
     index = root / 'index/ChineseSimplified/characters.json'
     if name is not None and index.is_file():
-        names = read_cached_json(index, keys=('names',))
-        key = names.get(name)
+        key = read_cached_json(index, keys=('names',)).get(name)
         if key is not None:
-            record = read_json(f'ChineseSimplified/characters/{key}.json', keys=())
-            if record['id'] == character_id:
-                return record
+            if read_json(f'ChineseSimplified/characters/{key}.json', keys=('id',)) == character_id:
+                return str(root / 'ChineseSimplified' / 'characters' / f'{key}.json')
     # Resolve by stable ID when no display name is supplied or the name has changed.
     for path in (root / 'ChineseSimplified/characters').glob('*.json'):
         if read_cached_json(path, keys=('id',)) == character_id:
-            return read_cached_json(path)
+            return str(path)
     return None
+
+
+def read_character_metadata(character_id, *, name=None):
+    """Read weapon/artifact eligibility metadata without loading stats or growth curves."""
+    path = character_record_path(character_id, name=name)
+    return None if path is None else read_cached_json(Path(path))
+
+
+def read_character_weapon_type(character_id, *, name=None):
+    """Weapon type of a character record, without copying the whole record."""
+    path = character_record_path(character_id, name=name)
+    return None if path is None else read_cached_json(Path(path), keys=('weaponType',))
 
 
 def read_character_data(directory=None):
@@ -88,6 +100,28 @@ def validate_skill_arrays(parameters):
             raise ValueError('Expected 15 finite non-negative talent level values')
     for values in parameters.values():
         check(values)
+
+
+def validate_character_names(character_key, directory=None, *, talents=None,
+                             constellations=None, terms=None):
+    """Check display names used by an implementation against upstream records.
+
+    ``talents`` / ``constellations`` map a record part (``combat2``, ``c1``...)
+    to its expected name. ``terms`` maps a term used in logs or buffs to the
+    ``(kind, part)`` whose description must mention it.
+    """
+    records = {kind: read_json(f'ChineseSimplified/{kind}/{character_key}.json', directory)
+               for kind in ('talents', 'constellations')}
+    for kind, names in (('talents', talents or {}), ('constellations', constellations or {})):
+        for part, expected in names.items():
+            actual = records[kind][part]['name']
+            if actual != expected:
+                raise ValueError(f'{character_key} {part} name changed upstream: {actual!r} '
+                                 f'(definition.py expects {expected!r})')
+    for term, (kind, part) in (terms or {}).items():
+        if term not in records[kind][part]['description']:
+            raise ValueError(f'{character_key} {part} description no longer mentions {term!r}; '
+                             'review definition.py names')
 
 
 def character_properties(snapshot, key, level, ascension):

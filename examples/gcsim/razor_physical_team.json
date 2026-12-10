@@ -1,0 +1,57 @@
+{
+  "name": "razor physical team (zhongli / fischl / bennett / razor)",
+  "party": [
+    {
+      "key": "zhongli",
+      "cons": 0,
+      "weapon": ["favoniuslance", 5],
+      "sets": {"tenacityofthemillelith": 4},
+      "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+      "subs": {"hp_percent": 30, "energy_recharge": 20},
+      "gcsim_actions": {"skill_hold[nostele=1]": "skill[hold_nostele=1]"}
+    },
+    {
+      "key": "fischl",
+      "cons": 6,
+      "weapon": ["thestringless", 5],
+      "sets": {"goldentroupe": 4},
+      "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_rate"},
+      "subs": {"attack_percent": 25, "crit_rate": 25, "crit_damage": 45},
+      "gcsim_char": "+params=[hexerei=0]"
+    },
+    {
+      "key": "bennett",
+      "cons": 6,
+      "weapon": ["skywardblade", 1],
+      "sets": {"noblesseoblige": 4},
+      "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "healing_bonus"},
+      "subs": {"energy_recharge": 40, "hp_percent": 20}
+    },
+    {
+      "key": "razor",
+      "cons": 0,
+      "weapon": ["theunforged", 1],
+      "sets": {"paleflame": 4},
+      "main": {"sands": "attack_percent", "goblet": "physical_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"attack_percent": 25, "crit_rate": 30, "crit_damage": 60, "energy_recharge": 20},
+      "gcsim_char": "+params=[hexerei=0]"
+    }
+  ],
+  "rotation": [
+    ["zhongli", "skill_hold[nostele=1]"],
+    ["fischl", "skill"],
+    ["bennett", "skill", "burst"],
+    [
+      "razor",
+      "skill",
+      "burst",
+      "skill",
+      "normal", "normal", "normal", "normal",
+      "dash",
+      "normal", "normal", "normal", "normal",
+      "skill_hold",
+      "normal", "normal"
+    ],
+    ["wait", 60]
+  ]
+}

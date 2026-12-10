@@ -1,0 +1,273 @@
+{
+  "character": "mona",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 29.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "charged": 29.0,
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.water",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "charged": 30.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.water",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 54.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 54.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.water",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "normal": 67.0,
+        "charged": 67.0,
+        "skill": 27.0,
+        "burst": 27.0,
+        "dash": 27.0,
+        "jump": 27.0,
+        "swap": 27.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.water",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 113.0,
+      "transition_frames": {
+        "normal": 113.0,
+        "charged": 105.0,
+        "skill": 92.0,
+        "burst": 68.0,
+        "dash": 72.0,
+        "jump": 64.0,
+        "swap": 54.0
+      },
+      "hit_frames": [
+        66.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "torrent": {
+      "duration_frames": 500.0,
+      "transition_frames": {
+        "normal": 42.0,
+        "charged": 36.0,
+        "skill": 35.0,
+        "burst": 21.0,
+        "dash": 30.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.dash",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 50.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "charged": 46.0,
+        "skill": 50.0,
+        "burst": 28.0,
+        "dash": 36.0,
+        "jump": 28.0,
+        "swap": 43.0
+      },
+      "hit_frames": [
+        86.0,
+        145.0,
+        204.0,
+        263.0,
+        329.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 24.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.skill",
+      "hit_applications": {
+        "4": {
+          "aura_units": 1.0,
+          "icd_frames": 0.0
+        }
+      },
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "skill_hold": {
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "normal": 80.0,
+        "charged": 76.0,
+        "skill": 80.0,
+        "burst": 58.0,
+        "dash": 66.0,
+        "jump": 59.0,
+        "swap": 73.0
+      },
+      "hit_frames": [
+        101.0,
+        160.0,
+        219.0,
+        278.0,
+        344.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 24.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.skill",
+      "hit_applications": {
+        "4": {
+          "aura_units": 1.0,
+          "icd_frames": 0.0
+        }
+      },
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "a1_explosion": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 127.0,
+      "transition_frames": {
+        "normal": 121.0,
+        "charged": 118.0,
+        "skill": 115.0,
+        "burst": 127.0,
+        "dash": 115.0,
+        "jump": 104.0,
+        "swap": 127.0
+      },
+      "hit_frames": [
+        107.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 5.0,
+      "energy_cost": 60.0,
+      "aura_units": 1.0,
+      "icd_group": "mona.burst",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst_explosion": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 2.0,
+      "icd_group": "mona.burst",
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

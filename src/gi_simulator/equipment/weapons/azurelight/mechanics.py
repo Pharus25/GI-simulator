@@ -1,7 +1,7 @@
 """Skill activation and zero-energy qualification are separate rules."""
-from gi_simulator.models import SkillAction
 from gi_simulator.models.events import StateEvent
 from ...common import current_energy
+from ...common import cast_kind
 from ...types import EquipmentEffects, StateChange
 from ...explanation import explain, collected, observe
 from ..builds import resolve_weapon_properties
@@ -39,9 +39,7 @@ def collect_passive_buffs(context):
 
 
 def activate_skill_window(context, request):
-    cast = request.cast_type
-    if isinstance(request.action, SkillAction):
-        cast = 'skill' if request.action.key in ('skill', 'skill_hold') else None
+    cast = cast_kind(request)
     if cast != 'skill' or request.followup is not None:
         explain(
             SOURCE,

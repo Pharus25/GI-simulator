@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from gi_simulator import CharacterIdentity, CharacterRegistration, load_skill_parameters, register_character
+from gi_simulator import CharacterIdentity, clear_data_cache, CharacterRegistration, load_skill_parameters, register_character
 from gi_simulator.data.upstream import read_skill_parameters
 from gi_simulator.skills.definitions import CharacterDefinition, DamageComponent
 
@@ -49,10 +49,11 @@ def test_unseen_role_shares_named_parameters_with_public_query(custom_role, leve
             definition.key, level=level)[name]
 
 
-def test_query_results_do_not_mutate_later_exports(custom_role):
+def test_query_results_are_read_only(custom_role):
     definition, _, _ = custom_role
     arrays = read_skill_parameters(definition.key)
-    arrays['heal_flat'][9] = -1
+    with pytest.raises(TypeError, match='read-only'):
+        arrays['heal_flat'][9] = -1
     assert load_skill_parameters(definition.key)['heal_flat'] == 1010
 
 
@@ -61,6 +62,7 @@ def test_extra_parameters_are_validated_in_staged_data(custom_role):
     definition.validate_components(root)
     raw['combat2']['param3'] = [1000] * 14
     (root / 'stats/talents.json').write_text(json.dumps({definition.key: raw}), encoding='utf-8')
+    clear_data_cache()
     with pytest.raises(ValueError, match='15 finite'):
         definition.validate_components(root)
 

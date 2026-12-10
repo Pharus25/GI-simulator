@@ -1,0 +1,18 @@
+{"name": "yaoyao nilou bloom", "party": [
+ {"key": "nilou", "cons": 0, "weapon": ["keyofkhajnisut", 1], "sets": {"vourukashasglow": 4},
+  "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+  "subs": {"hp_percent": 30, "crit_damage": 30}},
+ {"key": "nahida", "cons": 0, "weapon": ["athousandfloatingdreams", 1], "sets": {"deepwoodmemories": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "dendro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"elemental_mastery": 80, "crit_damage": 40, "energy_recharge": 20}},
+ {"key": "sangonomiyakokomi", "cons": 0, "weapon": ["everlastingmoonglow", 1], "sets": {"flowerofparadiselost": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+  "subs": {"elemental_mastery": 80, "energy_recharge": 20}},
+ {"key": "yaoyao", "cons": 0, "weapon": ["staffofthescarletsands", 1], "sets": {"gildeddreams": 4},
+  "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "healing_bonus"},
+  "subs": {"hp_percent": 30, "energy_recharge": 30}}],
+ "rotation": [["nahida", "skill", "burst"], ["sangonomiyakokomi", "skill"],
+              ["nilou", "skill", "skill", "skill", "skill", "burst"],
+              ["yaoyao", "skill", "burst"], ["nahida", "skill"],
+              ["sangonomiyakokomi", "normal", "normal", "normal", "normal", "normal", "normal"],
+              ["wait", 300]]}

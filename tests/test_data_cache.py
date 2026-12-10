@@ -1,7 +1,7 @@
-"""Repeated parameter queries share reads without leaking mutations or stale data."""
+"""Data files are parsed once per process into shared read-only values."""
 from collections import Counter
+from copy import deepcopy
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -52,15 +52,24 @@ def test_parameter_and_damage_queries_share_one_read_per_file(monkeypatch, tmp_p
     assert reads[description.resolve()] == 1
 
 
-def test_returned_subtrees_and_full_records_are_independent(tmp_path):
+def test_cached_subtrees_are_shared_read_only_and_full_reads_are_fresh(tmp_path):
     write_talents(tmp_path, 2.5)
     keys = ('test_role', 'combat2', 'param1')
     values = read_json('stats/talents.json', tmp_path, keys=keys)
-    values[9] = 999
-    values.append(123)
+    assert values is read_json('stats/talents.json', tmp_path, keys=keys)
+    with pytest.raises(TypeError, match='read-only'):
+        values[9] = 999
+    with pytest.raises(TypeError, match='read-only'):
+        values.append(123)
     whole = read_json('stats/talents.json', tmp_path, keys=())
-    whole['test_role']['combat2']['param1'].clear()
-    whole['test_role']['combat2']['param2'][9] = 999
+    with pytest.raises(TypeError, match='read-only'):
+        whole['test_role']['combat2']['param2'][9] = 999
+    copied = deepcopy(whole)
+    copied['test_role']['combat2']['param2'][9] = 999
+    assert type(copied) is dict and type(copied['test_role']['combat2']['param2']) is list
+    assert json.loads(json.dumps(whole)) == whole
+    fresh = read_json('stats/talents.json', tmp_path)
+    fresh['test_role']['combat2']['param2'][9] = 999
     assert read_json('stats/talents.json', tmp_path, keys=keys) == [2.5] * 15
     assert read_json('stats/talents.json', tmp_path)['test_role']['combat2']['param2'][9] == 3.5
 
@@ -80,37 +89,20 @@ def test_resource_overrides_and_staging_directories_stay_isolated(monkeypatch, t
     assert read_json('stats/talents.json', keys=keys)[9] == 1
 
 
-def test_modified_file_is_reloaded(monkeypatch, tmp_path):
+def test_files_are_parsed_once_until_the_cache_is_cleared(monkeypatch, tmp_path):
     path = write_talents(tmp_path, 1)
     reads = watch_reads(monkeypatch)
     keys = ('test_role', 'combat2', 'param1')
     assert read_json('stats/talents.json', tmp_path, keys=keys)[9] == 1
-    old = path.stat()
     write_talents(tmp_path, 2)
-    os.utime(path, ns=(old.st_atime_ns, old.st_mtime_ns + 1_000_000_000))
+    assert read_json('stats/talents.json', tmp_path, keys=keys)[9] == 1
+    clear_data_cache()
     assert read_json('stats/talents.json', tmp_path, keys=keys)[9] == 2
     assert reads[path.resolve()] == 2
 
 
-def test_atomic_replacement_with_same_size_and_mtime_is_reloaded(tmp_path):
+def test_missing_and_invalid_files_are_not_cached(tmp_path):
     path = tmp_path / 'record.json'
-    path.write_text('{"value": 1}', encoding='utf-8')
-    old = path.stat()
-    assert read_json('record.json', tmp_path, keys=('value',)) == 1
-    replacement = tmp_path / 'replacement.json'
-    replacement.write_text('{"value": 2}', encoding='utf-8')
-    os.utime(replacement, ns=(old.st_atime_ns, old.st_mtime_ns))
-    replacement.replace(path)
-    assert path.stat().st_size == old.st_size
-    assert path.stat().st_mtime_ns == old.st_mtime_ns
-    assert read_json('record.json', tmp_path, keys=('value',)) == 2
-
-
-def test_missing_and_invalid_new_versions_do_not_return_old_values(tmp_path):
-    path = tmp_path / 'record.json'
-    path.write_text('{"value": 1}', encoding='utf-8')
-    assert read_json('record.json', tmp_path, keys=('value',)) == 1
-    path.unlink()
     with pytest.raises(FileNotFoundError, match='update_game_data'):
         read_json('record.json', tmp_path, keys=('value',))
     path.write_text('{bad json', encoding='utf-8')

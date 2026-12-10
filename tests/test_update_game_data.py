@@ -191,7 +191,7 @@ def test_unsafe_upstream_paths_are_rejected(path):
         updater.related_json(path)
 
 
-def test_full_update_installs_all_files_with_provenance(upstream_files, monkeypatch, tmp_path):
+def test_full_update_installs_all_files_without_provenance(upstream_files, monkeypatch, tmp_path):
     output = tmp_path / 'data'
     output.mkdir()
     marker = output / 'manifest.json'
@@ -209,14 +209,9 @@ def test_full_update_installs_all_files_with_provenance(upstream_files, monkeypa
                         '--genshindb-ref', 'ab' * 20, '--output', str(output)])
     updater.main()
     assert validated == [True]
-    manifest = json.loads(marker.read_text(encoding='utf-8'))
-    assert manifest['ref'] == 'ab' * 20
-    assert [item['path'] for item in manifest['sources']] == sorted(upstream_files)
-    for source in manifest['sources']:
-        raw = (output / source['path']).read_bytes()
-        assert raw == upstream_files[source['path']]
-        assert set(source) == {'path', 'url'}
-        assert f'/{"ab" * 20}/src/data/{source["path"]}' in source['url']
+    assert marker.read_text(encoding='utf-8') == 'old manifest'
+    for path, raw in upstream_files.items():
+        assert (output / path).read_bytes() == raw
 
 
 @pytest.mark.parametrize('failure', ['invalid_json', 'network', 'validation'])
@@ -275,6 +270,6 @@ def test_downloaded_data_passes_real_validators(tmp_path, monkeypatch, upstream_
     monkeypatch.setattr(updater.sys, 'argv', ['update_game_data.py', '--skip-enka',
                         '--genshindb-ref', 'ab' * 20, '--output', str(tmp_path)])
     updater.main()
-    manifest = json.loads((tmp_path / 'manifest.json').read_text(encoding='utf-8'))
-    assert [source['path'] for source in manifest['sources']] == sorted(paths)
+    assert not (tmp_path / 'manifest.json').exists()
+    assert all((tmp_path / path).is_file() for path in paths)
     updater.validate_data(tmp_path)

@@ -1,0 +1,44 @@
+{
+  "name": "silvershowerheartstrings neuvillette sigewinne furina kazuha",
+  "party": [
+    {
+      "key": "neuvillette",
+      "cons": 0,
+      "weapon": ["tomeoftheeternalflow", 1],
+      "sets": {"marechausseehunter": 4},
+      "main": {"sands": "hp_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"hp_percent": 20, "crit_damage": 40, "energy_recharge": 10}
+    },
+    {
+      "key": "sigewinne",
+      "cons": 0,
+      "weapon": ["silvershowerheartstrings", 1],
+      "sets": {"emblemofseveredfate": 4},
+      "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+      "subs": {"hp_percent": 30, "flat_hp": 1000, "energy_recharge": 30, "crit_damage": 30}
+    },
+    {
+      "key": "furina",
+      "cons": 0,
+      "weapon": ["favoniussword", 5],
+      "sets": {"goldentroupe": 4},
+      "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "crit_damage"},
+      "subs": {"hp_percent": 20, "energy_recharge": 30, "crit_damage": 30}
+    },
+    {
+      "key": "kaedeharakazuha",
+      "cons": 0,
+      "weapon": ["freedomsworn", 1],
+      "sets": {"viridescentvenerer": 4},
+      "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+      "subs": {"elemental_mastery": 80, "energy_recharge": 30}
+    }
+  ],
+  "rotation": [
+    ["furina", "skill", "burst"],
+    ["sigewinne", "skill[hold=2]", "burst"],
+    ["kaedeharakazuha", "skill", "high_plunge", "burst"],
+    ["neuvillette", "skill", "burst", "charged_attack", "charged_attack", "charged_attack"],
+    ["wait", 120]
+  ]
+}

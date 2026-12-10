@@ -284,3 +284,20 @@ def test_party_skill_bonus_does_not_accumulate_in_periodic_actions():
     assert first.damages[0].breakdown.effective_talent_level==14
     second=calculate_action(apply_action_result(req,first))
     assert second.damages[0].breakdown.effective_talent_level==14
+
+
+def test_battle_starts_with_full_subtlety_unless_state_given():
+    from gi_simulator import ActionCommand, BattleRequest, PartyMember, Rotation, Wait, load_character, simulate_battle
+
+    def run(**kwargs):
+        return simulate_battle(BattleRequest(party=[PartyMember(character=load_character('skirk'))], log_mode='full',
+                                             rotations=[Rotation(steps=[ActionCommand(action='burst'), Wait(frames=60)])],
+                                             **kwargs))
+    # 与默认满能量一致：蛇之狡谋从 100 开始，开场即可施放极恶技·灭（需要至少 50 点）。
+    out = run()
+    assert out.completed, out.error
+    assert any(e.kind == 'resource' and e.details.get('reason') == 'initial' and e.details['value'] == 100
+               for e in out.logs)
+    # 用户提供的状态保持不变。
+    failed = run(character_states={'skirk': {'subtlety': 0}})
+    assert not failed.completed and '50' in failed.error

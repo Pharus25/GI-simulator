@@ -1,0 +1,352 @@
+{
+  "character": "wanderer",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 35,
+      "transition_frames": {
+        "normal": 26,
+        "charged": 24,
+        "skill": 12,
+        "burst": 12,
+        "dash": 12,
+        "jump": 11,
+        "swap": 11
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        16
+      ],
+      "snapshot_frame": 11,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_2": {
+      "duration_frames": 39,
+      "transition_frames": {
+        "normal": 18,
+        "charged": 27,
+        "skill": 5,
+        "burst": 5,
+        "dash": 6,
+        "jump": 5,
+        "swap": 5
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        11
+      ],
+      "snapshot_frame": 6,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_3": {
+      "duration_frames": 76,
+      "transition_frames": {
+        "normal": 64,
+        "charged": 50,
+        "skill": 33,
+        "burst": 33,
+        "dash": 34,
+        "jump": 34,
+        "swap": 33
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        37,
+        46
+      ],
+      "hit_snapshot_frames": {
+        "0": 32,
+        "1": 41
+      },
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "charged_attack": {
+      "duration_frames": 69,
+      "transition_frames": {
+        "normal": 51,
+        "charged": 50,
+        "skill": 49,
+        "burst": 49,
+        "dash": 37,
+        "jump": 37,
+        "swap": 47
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        34
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0
+    },
+    "windfavored_normal_1": {
+      "duration_frames": 43,
+      "transition_frames": {
+        "normal": 30,
+        "charged": 31,
+        "skill": 15,
+        "burst": 15,
+        "dash": 15,
+        "jump": 15,
+        "swap": 15
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        20
+      ],
+      "snapshot_frame": 15,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "windfavored_normal_2": {
+      "duration_frames": 34,
+      "transition_frames": {
+        "normal": 17,
+        "charged": 23,
+        "skill": 4,
+        "burst": 6,
+        "dash": 5,
+        "jump": 5,
+        "swap": 3
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        8
+      ],
+      "snapshot_frame": 3,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "windfavored_normal_3": {
+      "duration_frames": 70,
+      "transition_frames": {
+        "normal": 54,
+        "charged": 53,
+        "skill": 33,
+        "burst": 33,
+        "dash": 40,
+        "jump": 33,
+        "swap": 40
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        37,
+        45
+      ],
+      "hit_snapshot_frames": {
+        "0": 32,
+        "1": 40
+      },
+      "aura_units": 1.0,
+      "icd_group": "wanderer.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "windfavored_charged": {
+      "duration_frames": 70,
+      "transition_frames": {
+        "normal": 49,
+        "charged": 49,
+        "skill": 38,
+        "burst": 38,
+        "dash": 38,
+        "jump": 38
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        36
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0
+    },
+    "skill": {
+      "duration_frames": 28,
+      "persist_hits": true,
+      "hit_frames": [
+        2
+      ],
+      "effect_frame": 0,
+      "cooldown_frames": 0,
+      "aura_units": 1.0,
+      "icd_frames": 0
+    },
+    "skill_exit": {
+      "duration_frames": 26,
+      "transition_frames": {
+        "low_plunge": 7
+      },
+      "hit_frames": [],
+      "effect_frame": 0
+    },
+    "windfavored_dash": {
+      "duration_frames": 24,
+      "transition_frames": {
+        "normal": 21,
+        "charged": 21,
+        "skill": 5,
+        "dash": 22,
+        "jump": 22,
+        "walk": 22
+      },
+      "persist_hits": true,
+      "hit_frames": [],
+      "effect_frame": 0
+    },
+    "windfavored_jump": {
+      "duration_frames": 46,
+      "transition_frames": {
+        "normal": 22,
+        "charged": 22,
+        "skill": 5,
+        "burst": 5,
+        "dash": 5,
+        "walk": 45
+      },
+      "hit_frames": [],
+      "effect_frame": 0
+    },
+    "burst": {
+      "duration_frames": 101,
+      "transition_frames": {
+        "normal": 94,
+        "charged": 96,
+        "skill": 95,
+        "dash": 97,
+        "jump": 96,
+        "swap": 94
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        92,
+        98,
+        104,
+        110,
+        116
+      ],
+      "snapshot_frame": 55,
+      "effect_frame": 0,
+      "cooldown_frames": 900,
+      "energy_cost": 60,
+      "energy_frame": 5,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "windfavored_burst": {
+      "duration_frames": 145,
+      "transition_frames": {
+        "normal": 117,
+        "charged": 119,
+        "dash": 119,
+        "jump": 119,
+        "walk": 117
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        92,
+        98,
+        104,
+        110,
+        116
+      ],
+      "snapshot_frame": 55,
+      "effect_frame": 0,
+      "cooldown_frames": 900,
+      "energy_cost": 60,
+      "energy_frame": 5,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "plunge_collision": {
+      "duration_frames": 0,
+      "persist_hits": true,
+      "hit_frames": [
+        36
+      ],
+      "aura_units": 0.0,
+      "icd_frames": 0
+    },
+    "low_plunge": {
+      "duration_frames": 72,
+      "transition_frames": {
+        "normal": 65,
+        "charged": 64,
+        "burst": 65,
+        "dash": 41,
+        "swap": 57
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        41
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0
+    },
+    "high_plunge": {
+      "duration_frames": 72,
+      "transition_frames": {
+        "normal": 65,
+        "charged": 64,
+        "burst": 65,
+        "dash": 41,
+        "swap": 57
+      },
+      "persist_hits": true,
+      "hit_frames": [
+        41
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0,
+      "provisional": true
+    },
+    "a4_arrow": {
+      "duration_frames": 0,
+      "persist_hits": true,
+      "hit_frames": [
+        30
+      ],
+      "snapshot_frame": 0,
+      "aura_units": 1.0,
+      "icd_group": "wanderer.a4",
+      "icd_frames": 60,
+      "icd_sequence": [
+        1
+      ]
+    },
+    "c6_extra": {
+      "duration_frames": 0,
+      "persist_hits": true,
+      "hit_frames": [
+        0
+      ],
+      "aura_units": 1.0,
+      "icd_group": "wanderer.c6",
+      "icd_frames": 120,
+      "icd_sequence": [
+        1
+      ]
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 0
+  },
+  "coordinated_variants": {
+    "windfavored": {
+      "xingqiu": 12
+    }
+  }
+}

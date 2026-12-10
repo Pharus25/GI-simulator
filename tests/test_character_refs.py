@@ -31,17 +31,17 @@ def test_registered_references_need_no_assets(monkeypatch, reference):
 def test_unregistered_keys_read_only_metadata_and_follow_asset_override(monkeypatch, tmp_path):
     metadata = tmp_path / 'genshindb/ChineseSimplified/characters'
     metadata.mkdir(parents=True)
-    (metadata / 'kaeya.json').write_text(json.dumps({'id': 10000015}), encoding='utf-8')
+    (metadata / 'aether.json').write_text(json.dumps({'id': 10000005}), encoding='utf-8')
     monkeypatch.setenv('GI_SIMULATOR_ASSETS', str(tmp_path))
-    assert resolve_character_id(' KAEYA ') == 10000015
+    assert resolve_character_id(' AETHER ') == 10000005
     # No global cache: data-root changes and newly registered extensions stay visible.
-    (metadata / 'kaeya.json').write_text(json.dumps({'id': 12345}), encoding='utf-8')
-    assert resolve_character_id('kaeya') == 12345
+    (metadata / 'aether.json').write_text(json.dumps({'id': 12345}), encoding='utf-8')
+    assert resolve_character_id('aether') == 12345
     with pytest.raises(ValueError, match='Unknown character'):
         resolve_character_id('unknowncharacter')
 
 
-@pytest.mark.parametrize('reference', [True, False, 0, -1, 1.5, None, '', '0', '-1', '１２', '../kaeya'])
+@pytest.mark.parametrize('reference', [True, False, 0, -1, 1.5, None, '', '0', '-1', '１２', '../aether'])
 def test_invalid_character_references(reference):
     with pytest.raises(ValueError):
         resolve_character_id(reference)
@@ -50,7 +50,7 @@ def test_invalid_character_references(reference):
 def test_missing_assets_explain_how_to_download(monkeypatch, tmp_path):
     monkeypatch.setenv('GI_SIMULATOR_ASSETS', str(tmp_path / 'missing'))
     with pytest.raises(FileNotFoundError, match='update_game_data'):
-        resolve_character_id('kaeya')
+        resolve_character_id('aether')
     assert resolve_character_id('furina') == 10000089
     assert resolve_character_id(12345678) == 12345678
 
@@ -63,7 +63,7 @@ def test_late_extension_registration_is_resolved_without_assets(monkeypatch):
 
 
 def test_existing_loaders_accept_normalized_english_keys():
-    assert load_character(' KAEYA ').id == 10000015
+    assert load_character(' AETHER ').id == 10000005
     assert load_character(' 芙宁娜 ').id == 10000089
     assert load_character('10000005-504').id == 10000005
     assert load_skill_parameters(' FURINA ') == load_skill_parameters(10000089)
@@ -74,16 +74,16 @@ def test_character_and_equipment_payload_keys_are_canonicalized():
     entries = TypeAdapter(CharacterInputs).validate_python({' FURINA ': FurinaTriggers(c4_ready=True)})
     assert list(entries) == [10000089]
     context = HitContext(character_inputs={'skirk': SkirkHitInputs(wither_ready=True)},
-        equipment_inputs={'kaeya': {'weapon:favoniussword': FavoniusInputs(ready=True)}})
+        equipment_inputs={'aether': {'weapon:favoniussword': FavoniusInputs(ready=True)}})
     assert list(context.character_inputs) == [10000114]
-    assert list(context.equipment_inputs) == [10000015]
+    assert list(context.equipment_inputs) == [10000005]
     encoded = context.model_dump_json()
     assert HitContext.model_validate_json(encoded) == context
 
 
 @pytest.mark.parametrize('schema, payload', [
     (CharacterStates, {'furina': FurinaState(), 10000089: FurinaState()}),
-    (EquipmentInputs, {'kaeya': {}, 10000015: {}}),
+    (EquipmentInputs, {'aether': {}, 10000005: {}}),
 ])
 def test_duplicate_name_and_id_owners_are_rejected(schema, payload):
     with pytest.raises(ValidationError, match='Duplicate'):
@@ -94,7 +94,7 @@ def request():
     return ActionRequest(action=furina.cast_burst(), party=[
         PartyMember(character=load_character('furina'), constellation=4,
                     weapon=load_weapon('splendoroftranquilwaters')),
-        PartyMember(character=load_character('kaeya')),
+        PartyMember(character=load_character('aether')),
     ], character_states={'furina': FurinaState()},
        equipment_states={'furina': EquipmentState(energy=0)})
 
@@ -105,15 +105,15 @@ def test_health_names_defaults_changes_and_lookup():
     assert original.health_states == {}
     hp = get_health_state(updated, 'furina')
     assert hp.current / hp.maximum == pytest.approx(0.5)
-    teammate = get_health_state(updated, 'kaeya')
+    teammate = get_health_state(updated, 'aether')
     assert teammate.current == teammate.maximum
     updated.equipment_inputs = {'furina': {
         'weapon:splendoroftranquilwaters': SplendorTriggers(teammate_ready=False)}}
     changed, events, _ = apply_health_changes(updated, [
-        HealthChange(source_id='furina', target_id='kaeya', amount=-100, reason='damage')])
-    assert events[0].source_id == 10000089 and events[0].target_id == 10000015
-    assert get_health_state(changed, 'kaeya').current == teammate.maximum - 100
-    assert get_health_state(updated, 'kaeya').current == teammate.maximum
+        HealthChange(source_id='furina', target_id='aether', amount=-100, reason='damage')])
+    assert events[0].source_id == 10000089 and events[0].target_id == 10000005
+    assert get_health_state(changed, 'aether').current == teammate.maximum - 100
+    assert get_health_state(updated, 'aether').current == teammate.maximum
     for ratios, message in [({'furina': 0.5, 10000089: 0.6}, 'Duplicate'),
                             ({'skirk': 0.5}, 'Unknown health target')]:
         with pytest.raises(ValueError, match=message):
@@ -161,13 +161,13 @@ def test_named_copy_updates_match_numeric_execution_without_mutating_input():
 
 def test_nested_named_hit_input_is_validated_and_consumed_on_engine_copy():
     snapshot = ActionRequest(action=Skill(name='hit', multiplier=100, element='cryo', damage_type='skill'),
-        party=[PartyMember(character=load_character('kaeya'), weapon=load_weapon('favoniussword'))],
+        party=[PartyMember(character=load_character('aether'), weapon=load_weapon('favoniussword'))],
         hit_contexts=[HitContext(critical=True)])
-    snapshot.hit_contexts[0].equipment_inputs['kaeya'] = {
+    snapshot.hit_contexts[0].equipment_inputs['aether'] = {
         'weapon:favoniussword': FavoniusInputs(ready=True, proc=True)}
     original = snapshot.model_dump(warnings=False)
     result = calculate_action(snapshot)
-    assert result.energy_events[0].source_id == 10000015
+    assert result.energy_events[0].source_id == 10000005
     assert snapshot.model_dump(warnings=False) == original
 
 
@@ -186,7 +186,7 @@ def test_switch_preserves_named_equipment_cooldown_from_copy_update():
         'weapon:thrillingtalesofdragonslayers': ThrillingTalesState(ready=False)})
     snapshot = ActionRequest(action=Skill(name='test', multiplier=100, element='hydro'), party=[
         PartyMember(character=load_character('barbara'), weapon=load_weapon('thrillingtalesofdragonslayers')),
-        PartyMember(character=load_character('kaeya')),
+        PartyMember(character=load_character('aether')),
     ]).model_copy(update={'equipment_states': {'barbara': state}})
     switched, events = switch_active_member(snapshot, 1)
     assert events == [] and switched.party[1].buffs == []
@@ -199,7 +199,7 @@ def test_party_and_equipment_checks_still_apply_to_named_inputs():
     snapshot = request()
     for field, value, message in [
         ('character_inputs', {'skirk': {}}, 'source'),
-        ('equipment_inputs', {'kaeya': {'weapon:splendoroftranquilwaters': SplendorTriggers()}}, 'equipped'),
+        ('equipment_inputs', {'aether': {'weapon:splendoroftranquilwaters': SplendorTriggers()}}, 'equipped'),
         ('equipment_inputs', {'furina': {}, 10000089: {}}, 'Duplicate'),
     ]:
         invalid = snapshot.model_copy(deep=True, update={field: value})
@@ -222,9 +222,9 @@ def test_external_event_sources_are_numeric_and_party_checked(event):
 
 
 def test_skirk_sources_retain_uniqueness_and_owner_checks():
-    assert SkirkState(crossing_sources=['escoffier', 'kaeya']).crossing_sources == [10000112, 10000015]
+    assert SkirkState(crossing_sources=['escoffier', 'aether']).crossing_sources == [10000112, 10000005]
     with pytest.raises(ValidationError, match='unique'):
-        SkirkState(crossing_sources=['kaeya', 10000015])
+        SkirkState(crossing_sources=['aether', 10000005])
     with pytest.raises(ValidationError, match='herself'):
         SkirkState(crossing_sources=['skirk'])
 
@@ -237,7 +237,7 @@ def test_expiry_and_report_helpers_use_names():
     assert get_equipment_state(expired, 'furina').effect('weapon:splendoroftranquilwaters').skill_stacks == 0
     assert get_equipment_state(snapshot, 'furina').effect('weapon:splendoroftranquilwaters').skill_stacks == 3
     with pytest.raises(ValueError, match='equipped holder'):
-        expire_splendor(snapshot, 'kaeya', 'skill')
+        expire_splendor(snapshot, 'aether', 'skill')
     result = calculate_action(ActionRequest(action=escoffier.cast_skill(), party=[
         PartyMember(character=load_character('escoffier'), constellation=6)]))
     assert get_character_report(result, 'escoffier') is result.character_reports[10000112]

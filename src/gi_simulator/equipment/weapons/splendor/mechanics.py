@@ -88,6 +88,16 @@ def stack_health_change_bonuses(context, request, events):
     return effects
 
 
+def expire_window_in_place(state, window):
+    """Clear one owned stack window; the caller handles health synchronization."""
+    if window == 'skill':
+        state.skill_stacks = 0
+    elif window == 'hp':
+        state.hp_stacks = 0
+    else:
+        raise ValueError('Unknown Splendor window')
+
+
 def _expire_splendor(request, source_id, window):
     from gi_simulator.catalog.references import resolve_character_id
     from gi_simulator.models.registered import normalize_extensions
@@ -98,12 +108,7 @@ def _expire_splendor(request, source_id, window):
     if member is None or member.weapon is None or member.weapon.key != 'splendoroftranquilwaters':
         raise ValueError('Splendor expiry requires its equipped holder')
     state = updated.equipment_states.setdefault(source_id, EquipmentState()).effect('weapon:splendoroftranquilwaters')
-    if window == 'skill':
-        state.skill_stacks = 0
-    elif window == 'hp':
-        state.hp_stacks = 0
-    else:
-        raise ValueError('Unknown Splendor window')
+    expire_window_in_place(state, window)
     from gi_simulator.engine.health import sync_health
     explain(SOURCE, 'expiry', owner_id=source_id, window=window, state_after=state.model_dump())
     sync_health(updated)

@@ -1,0 +1,226 @@
+{
+  "character": "durin",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 29,
+      "transition_frames": {
+        "normal": 19,
+        "charged": 21,
+        "skill": 11,
+        "burst": 11,
+        "dash": 11,
+        "jump": 11,
+        "swap": 11
+      },
+      "hit_frames": [11],
+      "aura_units": 1,
+      "icd_group": "normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_2": {
+      "duration_frames": 30,
+      "transition_frames": {
+        "normal": 14,
+        "charged": 21,
+        "skill": 9,
+        "burst": 9,
+        "dash": 9,
+        "jump": 9,
+        "swap": 9
+      },
+      "hit_frames": [9],
+      "aura_units": 1,
+      "icd_group": "normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_3": {
+      "duration_frames": 55,
+      "transition_frames": {
+        "normal": 48,
+        "charged": 43,
+        "skill": 37,
+        "burst": 37,
+        "dash": 37,
+        "jump": 37,
+        "swap": 37
+      },
+      "hit_frames": [14, 37],
+      "aura_units": 1,
+      "icd_group": "normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_4": {
+      "duration_frames": 66,
+      "transition_frames": {
+        "normal": 38,
+        "charged": 38,
+        "skill": 38,
+        "burst": 38,
+        "dash": 38,
+        "jump": 38,
+        "walk": 65,
+        "swap": 38
+      },
+      "hit_frames": [38],
+      "aura_units": 1,
+      "icd_group": "normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "charged_attack": {
+      "duration_frames": 58,
+      "transition_frames": {
+        "normal": 53,
+        "skill": 52,
+        "burst": 52,
+        "dash": 17,
+        "jump": 17,
+        "swap": 51
+      },
+      "hit_frames": [17],
+      "aura_units": 1,
+      "icd_group": "normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "plunge_collision": {
+      "duration_frames": 0,
+      "hit_frames": [35],
+      "aura_units": 0,
+      "icd_frames": 0,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 69,
+      "transition_frames": {
+        "normal": 54,
+        "skill": 53,
+        "burst": 54,
+        "dash": 44,
+        "swap": 56
+      },
+      "hit_frames": [41],
+      "aura_units": 1,
+      "icd_frames": 0,
+      "blunt": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 75,
+      "transition_frames": {
+        "normal": 58,
+        "skill": 57,
+        "burst": 58,
+        "dash": 48,
+        "swap": 60
+      },
+      "hit_frames": [45],
+      "aura_units": 1,
+      "icd_frames": 0,
+      "blunt": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 49,
+      "transition_frames": {
+        "normal": 16,
+        "skill": 15,
+        "burst": 4,
+        "dash": 14,
+        "jump": 14,
+        "swap": 13
+      },
+      "hit_frames": [],
+      "effect_frame": 0,
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 720
+    },
+    "skill_white": {
+      "duration_frames": 83,
+      "transition_frames": {
+        "normal": 62,
+        "skill": 53,
+        "burst": 50,
+        "dash": 46,
+        "jump": 47,
+        "swap": 48
+      },
+      "hit_frames": [35],
+      "effect_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "skill",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "skill_black": {
+      "duration_frames": 67,
+      "transition_frames": {
+        "normal": 64,
+        "skill": 48,
+        "burst": 45,
+        "dash": 42,
+        "jump": 41,
+        "swap": 43
+      },
+      "hit_frames": [32, 37, 42],
+      "effect_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "durin_skill",
+      "icd_frames": 18,
+      "icd_sequence": [1, 0, 0]
+    },
+    "burst": {
+      "duration_frames": 104,
+      "transition_frames": {
+        "normal": 103,
+        "skill": 103,
+        "dash": 102,
+        "jump": 104,
+        "walk": 102,
+        "swap": 102
+      },
+      "hit_frames": [97, 121, 154],
+      "effect_frame": 97,
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 1080,
+      "energy_frame": 10,
+      "energy_cost": 70,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "durin_burst_tornado",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "burst_white_dot": {
+      "duration_frames": 0,
+      "hit_frames": [0],
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "durin_burst_white",
+      "icd_frames": 90,
+      "icd_sequence": [1, 0]
+    },
+    "burst_black_dot": {
+      "duration_frames": 0,
+      "hit_frames": [9],
+      "snapshot_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "durin_burst_black",
+      "icd_frames": 120,
+      "icd_sequence": [1, 0]
+    }
+  },
+  "periods": {
+    "durin.burst_white": [155.2, 58.8],
+    "durin.burst_black": [175.4, 73.6]
+  },
+  "coordinated_delays": {
+    "xingqiu": 11
+  }
+}

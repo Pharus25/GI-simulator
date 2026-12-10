@@ -1,0 +1,145 @@
+{
+ "name": "nicole international team",
+ "party": [
+  {
+   "key": "tartaglia",
+   "cons": 0,
+   "weapon": [
+    "thunderingpulse",
+    1
+   ],
+   "sets": {
+    "nymphsdream": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "crit_damage": 40,
+    "energy_recharge": 10
+   }
+  },
+  {
+   "key": "xiangling",
+   "cons": 6,
+   "weapon": [
+    "thecatch",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "crit_damage": 40,
+    "elemental_mastery": 40
+   }
+  },
+  {
+   "key": "nicole",
+   "cons": 2,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "attack_percent",
+    "circlet": "crit_rate"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "energy_recharge": 30,
+    "crit_rate": 20
+   }
+  },
+  {
+   "key": "kaedeharakazuha",
+   "cons": 0,
+   "weapon": [
+    "freedomsworn",
+    1
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "team": {
+  "character_states": {
+   "xiangling": {
+    "chili_pickup": false
+   }
+  }
+ },
+ "rotation": [
+  [
+   "tartaglia",
+   "burst"
+  ],
+  [
+   "nicole",
+   "skill",
+   "burst"
+  ],
+  [
+   "kaedeharakazuha",
+   "skill",
+   "high_plunge"
+  ],
+  [
+   "xiangling",
+   "burst",
+   "skill"
+  ],
+  [
+   "kaedeharakazuha",
+   "burst"
+  ],
+  [
+   "tartaglia",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "charged_attack",
+   "normal",
+   "normal",
+   "normal",
+   "charged_attack",
+   "normal",
+   "normal",
+   "normal",
+   "charged_attack",
+   "normal",
+   "normal",
+   "normal",
+   "charged_attack",
+   "skill"
+  ],
+  [
+   "wait",
+   120
+  ]
+ ]
+}

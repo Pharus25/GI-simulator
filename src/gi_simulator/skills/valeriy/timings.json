@@ -1,0 +1,230 @@
+{
+  "character": "valeriy",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 30.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "normal_attack_2": {
+      "duration_frames": 25.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 25.0,
+        "skill": 9.0,
+        "burst": 9.0,
+        "dash": 9.0,
+        "jump": 9.0,
+        "swap": 9.0
+      },
+      "hit_frames": [
+        9.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "normal_attack_3": {
+      "duration_frames": 47.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 47.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "charged_attack": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 55.0,
+        "skill": 37.0,
+        "burst": 36.0,
+        "dash": 25.0,
+        "jump": 24.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "mortar_shot": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 55.0,
+        "skill": 37.0,
+        "burst": 36.0,
+        "dash": 25.0,
+        "jump": 24.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        39.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 74.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 74.0,
+        "skill": 55.0,
+        "burst": 55.0,
+        "dash": 45.0,
+        "jump": 74.0,
+        "walk": 73.0,
+        "swap": 64.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "aura_units": 0.0,
+      "blunt": true,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 77.0,
+      "transition_frames": {
+        "normal": 56.0,
+        "charged": 77.0,
+        "skill": 57.0,
+        "burst": 56.0,
+        "dash": 47.0,
+        "jump": 77.0,
+        "walk": 75.0,
+        "swap": 67.0
+      },
+      "hit_frames": [
+        47.0
+      ],
+      "aura_units": 0.0,
+      "blunt": true,
+      "effect_frame": 0.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 31.0,
+        "skill": 31.0,
+        "burst": 31.0,
+        "dash": 23.0,
+        "jump": 25.0,
+        "walk": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 18.0,
+      "cooldown_start_frame": 18.0,
+      "cooldown_frames": 600.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "burst": {
+      "duration_frames": 61.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 57.0,
+        "skill": 59.0,
+        "burst": 61.0,
+        "dash": 57.0,
+        "jump": 57.0,
+        "walk": 61.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        59.0
+      ],
+      "snapshot_frame": 43.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 43.0,
+      "cooldown_start_frame": 4.0,
+      "cooldown_frames": 900.0,
+      "energy_frame": 4.0,
+      "energy_cost": 60.0,
+      "periodic_first_frame": 60.0,
+      "periodic_interval_frames": 60.0,
+      "periodic_duration_frames": 720.0,
+      "persist_hits": false,
+      "provisional": true
+    },
+    "salvo_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 120.0,
+      "icd_sequence": [
+        1
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    }
+  },
+  "periods": {
+    "valeriy.burst_salvo": [
+      60.0,
+      60.0
+    ]
+  },
+  "coordinated_delays": {
+    "xingqiu": 6.0
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "rotations": [
+    {
+      "name": "三轮队伍循环",
+      "repeat": 3,
+      "steps": [
+        {
+          "actor": "furina",
+          "actions": [
+            "skill",
+            "burst"
+          ]
+        },
+        {
+          "actor": "escoffier",
+          "actions": [
+            "skill",
+            "burst"
+          ]
+        },
+        {
+          "actor": "vodyanitsa",
+          "actions": [
+            "skill"
+          ]
+        },
+        {
+          "actor": "skirk",
+          "actions": [
+            "skill",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "burst",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "charged_attack",
+            "dash",
+            "normal",
+            "normal",
+            "normal",
+            "walk_1",
+            "normal",
+            "normal",
+            "dash",
+            "normal",
+            "normal",
+            "normal"
+          ]
+        },
+        {
+          "wait_seconds": 2.5
+        }
+      ]
+    }
+  ]
+}

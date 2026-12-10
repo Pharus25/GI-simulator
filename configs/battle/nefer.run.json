@@ -1,0 +1,10 @@
+{
+  "team": "nefer.team.json",
+  "sequence": "nefer.sequence.json",
+  "output": "../../.cache/battle/nefer_result.json",
+  "text": "../../.cache/battle/nefer_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "full",
+  "validate_only": false
+}

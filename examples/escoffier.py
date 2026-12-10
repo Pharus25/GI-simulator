@@ -7,17 +7,14 @@ Each action prints its buffs through the shared calculate_action logger.
 """
 import argparse
 
-from enka.enums.gi import FightPropType
-
 from gi_simulator import (
-    ActionRequest, Buff, Enemy, PartyMember, apply_action_result, artifacts_from_stats,
+    ActionRequest, Buff, Enemy, PartyMember, apply_action_result, artifacts_from_contributions,
     calculate_action, load_character, load_weapon, get_character_state, resolve_character_id,
 )
-from gi_simulator.engine.stats import fight_value
 from gi_simulator.skills.escoffier import actions as escoffier
 
 
-ARTIFACT_TOTALS = {
+ARTIFACT_CONTRIBUTIONS = {
     'hp': 4780, 'attack': 1197, 'defense': 16, 'crit_rate': 58.3,
     'crit_damage': 135.2, 'energy_recharge': 27.9, 'cryo_damage_bonus': 46.6,
 }
@@ -26,23 +23,10 @@ ARTIFACT_TOTALS = {
 def make_request(*, enemy_level=110, resistance=10, cryo_aura=False):
     character = load_character('escoffier', level=100, ascension=6)
     weapon = load_weapon('symphonistofscents', level=90, ascension=6, refinement=5)
-    base_attack = (fight_value(character, FightPropType.FIGHT_PROP_BASE_ATTACK)
-                   + weapon.to_display_dict()['base_attack'])
-    # The supplied 1197 is an already converted ATK contribution, not 1197 flat
-    # substat ATK. Keep the actual mains, and represent the unknown remainder as
-    # equivalent flat ATK for THIS fixed character/weapon base ATK. This does not
-    # reconstruct actual substat rolls; recompute if the level/weapon changes.
-    remaining_attack = ARTIFACT_TOTALS['attack'] - 311 - base_attack * .466
-    artifacts = artifacts_from_stats(
+    artifacts = artifacts_from_contributions(
+        character=character, weapon=weapon,
         main_stats={'sands': 'attack_percent', 'goblet': 'cryo_damage_bonus', 'circlet': 'crit_damage'},
-        substats={
-            'flat_hp': ARTIFACT_TOTALS['hp'] - 4780,
-            'flat_attack': remaining_attack,
-            'flat_defense': ARTIFACT_TOTALS['defense'],
-            'crit_rate': ARTIFACT_TOTALS['crit_rate'],
-            'crit_damage': ARTIFACT_TOTALS['crit_damage'] - 62.2,
-            'energy_recharge': ARTIFACT_TOTALS['energy_recharge'],
-        },
+        contributions=ARTIFACT_CONTRIBUTIONS,
         sets={'goldentroupe': 4},
     )
     # Conditional attack CR must not raise the character's panel CR or the C4
@@ -159,7 +143,7 @@ def main(argv=None):
     base = make_request(enemy_level=args.enemy_level, resistance=args.resistance, cryo_aura=args.cryo_aura)
     print('100级爱可菲 / 6命 / 天赋基础10-10-10，实际10-13-13')
     print('90级精5香韵奏者 / 黄金剧团4件 / 攻击沙、冰伤杯、爆伤头（五星+20）')
-    print('圣遗物主副词条合计：', ARTIFACT_TOTALS)
+    print('圣遗物对当前配装的面板贡献：', ARTIFACT_CONTRIBUTIONS)
     print('1197为圣遗物攻击总贡献；代码按固定基础攻击等效还原，未重复计算主词条。')
     print(f'敌人{args.enemy_level}级，物理/冰基础抗性均为{args.resistance:g}%；无反应、食物或队友技能。')
     print('队伍：爱可菲、凯亚、重云、芭芭拉（3冰1水；普攻无附魔）。')

@@ -1,0 +1,10 @@
+{
+  "team": "valeriy.team.json",
+  "sequence": "valeriy.sequence.json",
+  "output": "../../.cache/battle/valeriy_result.json",
+  "text": "../../.cache/battle/valeriy_attacks.txt",
+  "seed": 0,
+  "damage_mode": "expected",
+  "log_mode": "full",
+  "validate_only": false
+}

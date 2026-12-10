@@ -21,7 +21,7 @@ def test_shared_reaction_and_json_roundtrip(value):
         ReactionEvent(source_id=1, reaction=Reaction.FREEZE, elements=['pyro', 'cryo'])
 
 
-@pytest.mark.parametrize('reaction', [r for r in Reaction if r not in (Reaction.VAPORIZE, Reaction.MELT)])
+@pytest.mark.parametrize('reaction', [r for r in Reaction if r not in (Reaction.VAPORIZE, Reaction.MELT, Reaction.AGGRAVATE, Reaction.SPREAD)])
 def test_event_only_reactions_are_rejected_by_both_damage_requests(reaction):
     character = make_character()
     skill = Skill(name='hit', element='pyro', multiplier=100)

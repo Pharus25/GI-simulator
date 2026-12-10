@@ -1,0 +1,25 @@
+{
+ "name": "lunar-charged team (flins / columbina / jahoda / ineffa; ineffa last avoids gcsim fractured halo party-order issue)",
+ "party": [
+  {"key": "flins", "cons": 0, "weapon": ["bloodsoakedruins", 1], "sets": {"nightoftheskysunveiling": 4},
+   "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}},
+  {"key": "columbina", "cons": 0, "weapon": ["nocturnescurtaincall", 1], "sets": {"aubadeofmorningstarandmoon": 4},
+   "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "crit_damage"},
+   "subs": {"hp_percent": 20, "crit_damage": 40}},
+  {"key": "jahoda", "cons": 0, "weapon": ["favoniuswarbow", 5], "sets": {"silkenmoonsserenade": 4},
+   "main": {"sands": "attack_percent", "goblet": "anemo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "energy_recharge": 30, "crit_damage": 40},
+   "gcsim_actions": {"charged_attack": "aim"}},
+  {"key": "ineffa", "cons": 0, "weapon": ["fracturedhalo", 1], "sets": {"silkenmoonsserenade": 4},
+   "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}}
+ ],
+ "rotation": [
+  ["ineffa", "skill", "burst"],
+  ["columbina", "skill", "burst"],
+  ["jahoda", "skill", "burst"],
+  ["flins", "burst", "skill", "normal", "normal", "normal", "skill", "normal", "normal", "normal", "normal"],
+  ["wait", 300]
+ ]
+}

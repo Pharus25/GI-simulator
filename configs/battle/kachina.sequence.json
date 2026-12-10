@@ -1,0 +1,25 @@
+{
+  "rotations": [
+    {
+      "name": "卡齐娜夜魂结晶示例",
+      "repeat": 1,
+      "steps": [
+        {
+          "actor": "furina",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "zhongli",
+          "actions": ["skill_hold"]
+        },
+        {
+          "actor": "kachina",
+          "actions": ["skill_hold", "normal", "normal", "skill", "burst"]
+        },
+        {
+          "wait_seconds": 13
+        }
+      ]
+    }
+  ]
+}

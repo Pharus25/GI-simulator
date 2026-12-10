@@ -46,6 +46,11 @@ def grant_reaction_bonuses(context, request, event):
     reason = None
     if not isinstance(event, ReactionEvent):
         reason = 'not_reaction_event'
+    elif event.ongoing:
+        # gcsim 只在燃烧开始时发出 OnBurning；燃烧进行中的再次附着不触发。
+        reason = 'burning_already_active'
+    elif event.reaction.value == 'shatter':
+        reason = 'shatter_has_no_elemental_participation'
     elif event.source_id != identity:
         reason = 'reaction_not_from_holder'
     elif context.artifacts.sets[KEY] < 4:

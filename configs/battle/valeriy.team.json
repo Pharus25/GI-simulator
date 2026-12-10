@@ -1,0 +1,145 @@
+{
+  "party": [
+    {
+      "constellation": 6,
+      "character": {
+        "id": "valeriy",
+        "level": 90,
+        "ascension": 6
+      },
+      "weapon": {
+        "key": "favoniussword",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "electro_damage_bonus",
+          "circlet": "crit_rate"
+        },
+        "substats": {
+          "attack_percent": 30,
+          "crit_rate": 25,
+          "crit_damage": 50,
+          "energy_recharge": 30
+        },
+        "sets": {
+          "noblesseoblige": 4
+        }
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "clorinde",
+        "level": 90,
+        "ascension": 6
+      },
+      "weapon": {
+        "key": "favoniussword",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "electro_damage_bonus",
+          "circlet": "crit_damage"
+        },
+        "substats": {
+          "attack_percent": 20,
+          "crit_rate": 30,
+          "crit_damage": 60
+        },
+        "sets": {
+          "gladiatorsfinale": 4
+        }
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "odette",
+        "level": 90,
+        "ascension": 6
+      },
+      "weapon": {
+        "key": "favoniussword",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "cryo_damage_bonus",
+          "circlet": "crit_rate"
+        },
+        "substats": {
+          "attack_percent": 20,
+          "crit_rate": 25,
+          "crit_damage": 50
+        },
+        "sets": {
+          "noblesseoblige": 4
+        }
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 6,
+      "character": {
+        "id": "fischl",
+        "level": 90,
+        "ascension": 6
+      },
+      "weapon": {
+        "key": "favoniuswarbow",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "electro_damage_bonus",
+          "circlet": "crit_damage"
+        },
+        "substats": {
+          "attack_percent": 20,
+          "crit_rate": 25,
+          "crit_damage": 50
+        },
+        "sets": {
+          "goldentroupe": 4
+        }
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    }
+  ]
+}

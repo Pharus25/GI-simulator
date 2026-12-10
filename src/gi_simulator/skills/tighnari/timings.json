@@ -1,0 +1,277 @@
+{
+  "character": "tighnari",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "charged": 14.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 14.0
+    },
+    "normal_attack_2": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 23.0,
+        "charged": 12.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 12.0
+    },
+    "normal_attack_3": {
+      "duration_frames": 37.0,
+      "transition_frames": {
+        "normal": 37.0,
+        "charged": 25.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        23.0,
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 13.0,
+        "1": 25.0
+      }
+    },
+    "normal_attack_4": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 68.0,
+        "charged": 28.0,
+        "skill": 28.0,
+        "burst": 28.0,
+        "dash": 28.0,
+        "jump": 28.0,
+        "swap": 28.0
+      },
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 28.0
+    },
+    "aimed_shot": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "dash": 14.0,
+        "jump": 14.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 14.0
+    },
+    "charged_attack_1": {
+      "duration_frames": 94.0,
+      "transition_frames": {
+        "dash": 86.0,
+        "jump": 86.0
+      },
+      "hit_frames": [
+        96.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 86.0
+    },
+    "charged_attack": {
+      "duration_frames": 183.0,
+      "transition_frames": {
+        "dash": 175.0,
+        "jump": 175.0
+      },
+      "hit_frames": [
+        185.0,
+        220.0,
+        220.0,
+        220.0,
+        220.0
+      ],
+      "hit_snapshot_frames": {
+        "0": 175.0,
+        "1": 185.0,
+        "2": 185.0,
+        "3": 185.0,
+        "4": 185.0
+      },
+      "hit_applications": {
+        "0": {
+          "aura_units": 1.0,
+          "icd_frames": 0.0
+        },
+        "1": {
+          "aura_units": 1.0,
+          "icd_group": "tighnari.clusterbloom",
+          "icd_frames": 150.0,
+          "icd_sequence": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+        },
+        "2": {
+          "aura_units": 1.0,
+          "icd_group": "tighnari.clusterbloom",
+          "icd_frames": 150.0,
+          "icd_sequence": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+        },
+        "3": {
+          "aura_units": 1.0,
+          "icd_group": "tighnari.clusterbloom",
+          "icd_frames": 150.0,
+          "icd_sequence": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+        },
+        "4": {
+          "aura_units": 1.0,
+          "icd_group": "tighnari.clusterbloom",
+          "icd_frames": 150.0,
+          "icd_sequence": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+        }
+      },
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 20.0,
+        "charged": 20.0,
+        "swap": 21.0,
+        "burst": 22.0,
+        "dash": 23.0,
+        "jump": 23.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "effect_frame": 13.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 13.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 15.0
+    },
+    "burst": {
+      "duration_frames": 118.0,
+      "transition_frames": {
+        "normal": 114.0,
+        "charged": 114.0,
+        "swap": 115.0,
+        "skill": 117.0,
+        "dash": 117.0
+      },
+      "hit_frames": [
+        112.0,
+        117.0,
+        120.0,
+        121.0,
+        126.0,
+        128.0,
+        147.0,
+        153.0,
+        160.0,
+        161.0,
+        171.0,
+        175.0
+      ],
+      "hit_snapshot_frames": {
+        "0": 77.0,
+        "1": 77.0,
+        "2": 77.0,
+        "3": 77.0,
+        "4": 77.0,
+        "5": 77.0,
+        "6": 112.0,
+        "7": 117.0,
+        "8": 120.0,
+        "9": 121.0,
+        "10": 126.0,
+        "11": 128.0
+      },
+      "effect_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 40.0,
+      "energy_frame": 7.0,
+      "aura_units": 1.0,
+      "icd_group": "tighnari.burst",
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

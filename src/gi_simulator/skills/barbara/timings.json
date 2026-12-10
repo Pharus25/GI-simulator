@@ -1,0 +1,241 @@
+{
+  "character": "barbara",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 23.0,
+      "transition_frames": {
+        "normal": 15.0,
+        "charged": 18.0,
+        "skill": 6.0,
+        "burst": 6.0,
+        "dash": 6.0,
+        "jump": 6.0,
+        "swap": 6.0
+      },
+      "hit_frames": [
+        6.0
+      ],
+      "aura_units": 1.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 28.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 24.0,
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "aura_units": 1.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 30.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 28.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "aura_units": 1.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "charged": 60.0,
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 2.0,
+        "jump": 3.0,
+        "swap": 2.0
+      },
+      "hit_frames": [
+        32.0
+      ],
+      "aura_units": 1.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 89.0,
+      "transition_frames": {
+        "normal": 89.0,
+        "charged": 88.0,
+        "skill": 88.0,
+        "burst": 87.0,
+        "dash": 56.0,
+        "jump": 56.0,
+        "swap": 55.0
+      },
+      "hit_frames": [
+        55.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        38.0
+      ],
+      "aura_units": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 46.0,
+        "skill": 44.0,
+        "burst": 44.0,
+        "dash": 44.0,
+        "jump": 66.0,
+        "swap": 48.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "charged": 49.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 45.0,
+        "jump": 67.0,
+        "swap": 50.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "dash": {
+      "duration_frames": 21.0,
+      "transition_frames": {
+        "charged": 20.0,
+        "skill": 2.0,
+        "burst": 1.0,
+        "swap": 20.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 54.0,
+        "charged": 54.0,
+        "skill": 54.0,
+        "burst": 55.0,
+        "dash": 4.0,
+        "jump": 5.0,
+        "swap": 53.0
+      },
+      "hit_frames": [
+        42.0,
+        78.0
+      ],
+      "snapshot_frame": 5.0,
+      "effect_frame": 3.0,
+      "cooldown_start_frame": 3.0,
+      "cooldown_frames": 1920.0,
+      "aura_units": 1.0,
+      "icd_group": "skill",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 195.0,
+      "transition_frames": {
+        "normal": 141.0,
+        "charged": 140.0,
+        "skill": 141.0,
+        "burst": 195.0,
+        "dash": 160.0,
+        "jump": 160.0,
+        "swap": 195.0
+      },
+      "hit_frames": [],
+      "healing_frame": 77.0,
+      "effect_frame": 0.0,
+      "cooldown_start_frame": 1.0,
+      "cooldown_frames": 1200.0,
+      "energy_frame": 6.0,
+      "energy_cost": 80.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "self_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "healing_frame": 0.0,
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "melody_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "aura_units": 1.0,
+      "icd_group": "skill",
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "periods": {
+    "barbara.self_tick": [
+      3,
+      300
+    ],
+    "barbara.melody_tick": [
+      3,
+      90
+    ]
+  }
+}

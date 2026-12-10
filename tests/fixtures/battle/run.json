@@ -1,0 +1,9 @@
+{
+  "team": "team.json",
+  "sequence": "sequence.json",
+  "seed": 3,
+  "damage_mode": "expected",
+  "detailed_log": true,
+  "log_mode": "attacks",
+  "validate_only": false
+}

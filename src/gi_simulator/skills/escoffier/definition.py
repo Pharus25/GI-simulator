@@ -15,7 +15,8 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
     'high_plunge': DamageComponent('combat1', 'param9', 'none', 'attack', 'plunge'),
     'skill_initial': DamageComponent('combat2', 'param1', 'ice', 'attack', 'skill'),
     'skill_tick': DamageComponent('combat2', 'param2', 'ice', 'attack', 'skill'),
-    'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', None),
+    # 流涌之刃视为元素战技伤害。
+    'arkhe': DamageComponent('combat2', 'param4', 'ice', 'attack', 'skill'),
     'burst': DamageComponent('combat3', 'param1', 'ice', 'attack', 'burst'),
     'c6_followup': DamageComponent(
         None,
@@ -23,7 +24,7 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
         'ice',
         damage_type='skill',
         fixed_multiplier=500,
-        name='特级冻霜芭菲'
+        name='特级冻霜芭菲'  # 与 PARFAIT_NAME 一致
     ),
 }, extra_parameters={
     'burst_heal_percent': ('combat3', 'param2'),
@@ -31,6 +32,23 @@ DEFINITION = CharacterDefinition.for_character(ESCOFFIER, {
 })
 
 talent_level = DEFINITION.talent_level
+
+# 日志、治疗与 Buff 使用的上游中文名称；validation.validate_data 核对它们与数据一致。
+SKILL_NAME = '低温烹饪'  # combat2
+BURST_NAME = '花刀技法'  # combat3
+RECOVERY_NAME = '美食胜过良药'  # passive1
+INSPIRATION_NAME = '灵感浸入调味'  # passive2
+C1_NAME = '味蕾绽放的餐前旋舞'  # c1
+TALENT_NAMES = {'combat2': SKILL_NAME, 'combat3': BURST_NAME,
+                'passive1': RECOVERY_NAME, 'passive2': INSPIRATION_NAME}
+CONSTELLATION_NAMES = {'c1': C1_NAME}
+# 描述中的效果名称，日志与 Buff 使用；校验它们仍出现在对应描述中。
+COLD_STORAGE_NAME = '低温冷藏模式'
+RECOVERY_EFFECT_NAME = '康复食疗'
+COLD_COOK_NAME = '冷煮'
+PARFAIT_NAME = '特级冻霜芭菲'
+TERMS = {COLD_STORAGE_NAME: ('talents', 'combat2'), RECOVERY_EFFECT_NAME: ('talents', 'passive1'),
+         COLD_COOK_NAME: ('constellations', 'c2'), PARFAIT_NAME: ('constellations', 'c6')}
 
 RECOVERY_PERCENT = 138.24
 
@@ -42,8 +60,26 @@ RESISTANCE_SHRED = (5, 10, 15, 55)
 
 SHRED_DURATION = 12
 
+# 命座描述给出的机制数值；业务代码只引用这些名称。
+C1_CRIT_DAMAGE = 60
+C1_DURATION = 15
+C2_STACKS = 5
+C2_DURATION = 15
+C2_ATTACK_RATIO = 2.4  # 冷煮追加爱可菲攻击力的 240%
+C4_RECOVERY_EXTENSION = 6
+C4_USES = 7
+C4_HEALING_MULTIPLIER = 2  # 治疗量提升 100%
+C4_ENERGY = 2
+C6_USES = 6
+C6_INTERVAL = 0.5
+COLD_STORAGE_TICKS = 21  # 按帧战斗：一次低温冷藏模式的冻霜芭菲次数
+ARKHE_HITMARK_FRAMES = 83  # 按帧战斗：施放点按战技后流涌之刃出手的帧数
+
 # 业务代码只引用语义名，上游 param 位置集中维护。
-PARAMETERS = {'cold_storage_duration': ('combat2', 'param3')}
+PARAMETERS = {
+    'cold_storage_duration': ('combat2', 'param3'),
+    'arkhe_interval': ('combat2', 'param5'),
+}
 
 def parameter(name: str, level: int) -> float:
     combat, upstream_name = PARAMETERS[name]
@@ -64,15 +100,15 @@ MECHANISMS = (
     },
     {
         'id': 'character:escoffier.c2_grant',
-        'name': '二命冷冻甜品备餐',
+        'name': '二命冷煮备餐',
         'phase': 'prepare_action',
         'condition': '二命施放战技',
-        'effect': '获得五次十五秒冷冻甜品增伤机会',
+        'effect': '获得五次十五秒冷煮增伤机会',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:c2_on_skill',
     },
     {
         'id': 'character:escoffier.c2_consume',
-        'name': '二命冷冻甜品增伤',
+        'name': '二命冷煮增伤',
         'phase': 'before_hit',
         'condition': '其他前台角色造成适用的冰元素命中且有剩余次数',
         'effect': '消耗一次，追加爱可菲攻击力百分之二百四十的基础伤害',
@@ -80,17 +116,17 @@ MECHANISMS = (
     },
     {
         'id': 'character:escoffier.c4_grant',
-        'name': '四命复苏次数',
+        'name': '四命康复食疗次数',
         'phase': 'prepare_action',
         'condition': '四命且突破一，施放元素爆发',
-        'effect': '获得七次复苏强化机会',
+        'effect': '获得七次康复食疗强化机会',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:c4_on_burst',
     },
     {
         'id': 'character:escoffier.c4_recovery',
-        'name': '四命复苏强化',
+        'name': '四命康复食疗强化',
         'phase': 'prepare_action',
-        'condition': '复苏治疗且有剩余次数，使用已确认触发或期望模式',
+        'condition': '康复食疗治疗且有剩余次数，使用已确认触发或期望模式',
         'effect': '治疗翻倍并回能，或按暴击率计算期望值',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:c4_on_recovery',
     },
@@ -112,7 +148,7 @@ MECHANISMS = (
     },
     {
         'id': 'character:escoffier.inspiration',
-        'name': '灵感浸渍的调味',
+        'name': '灵感浸入调味',
         'phase': 'action',
         'condition': '突破四，战技或爆发适用命中，队伍有水冰角色',
         'effect': '按水冰角色人数施加水冰抗性降低',
@@ -120,25 +156,33 @@ MECHANISMS = (
     },
     {
         'id': 'character:escoffier.cold_storage',
-        'name': '低温烹饪冷冻柜',
+        'name': '低温冷藏模式厨艺机关',
         'phase': 'action',
         'condition': '施放元素战技',
-        'effect': '安排冷冻柜持续冰元素攻击，间隔由调用方推进',
+        'effect': '安排低温冷藏模式厨艺机关持续冰元素攻击，间隔由调用方推进',
+        'implementation': 'gi_simulator.skills.escoffier.mechanics:build_effects',
+    },
+    {
+        'id': 'character:escoffier.arkhe',
+        'name': '始基力：荒性流涌之刃',
+        'phase': 'action',
+        'condition': '点按施放低温烹饪且流涌之刃冷却就绪；显式动作由调用方执行 arkhe，按帧战斗按上游冷却间隔自动触发',
+        'effect': '造成荒性冰元素范围伤害，视为元素战技伤害',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:build_effects',
     },
     {
         'id': 'character:escoffier.burst_recovery',
-        'name': '即席料理与复苏',
+        'name': '花刀技法与康复食疗',
         'phase': 'action',
         'condition': '施放元素爆发',
-        'effect': '治疗全队；突破一安排复苏前台治疗，四命延长持续时间',
+        'effect': '治疗全队；突破一安排康复食疗前台治疗，四命延长持续时间',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:prepare_burst_recovery',
     },
     {
         'id': 'character:escoffier.recovery_heal',
-        'name': '复苏持续治疗',
+        'name': '康复食疗持续治疗',
         'phase': 'action',
-        'condition': '突破一且调用方执行复苏治疗周期',
+        'condition': '突破一且调用方执行康复食疗治疗周期',
         'effect': '按爱可菲攻击力治疗当前前台角色',
         'implementation': 'gi_simulator.skills.escoffier.mechanics:build_effects',
     },

@@ -1,0 +1,126 @@
+{
+  "party": [
+    {
+      "constellation": 2,
+      "character": {
+        "id": "nefer",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "elemental_mastery",
+          "goblet": "elemental_mastery",
+          "circlet": "crit_damage"
+        },
+        "substats": {
+          "elemental_mastery": 200,
+          "crit_rate": 30,
+          "crit_damage": 60,
+          "energy_recharge": 30
+        },
+        "sets": {
+          "nightoftheskysunveiling": 4
+        }
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "lauma",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "elemental_mastery",
+          "circlet": "elemental_mastery"
+        },
+        "substats": {
+          "elemental_mastery": 150,
+          "energy_recharge": 40
+        },
+        "sets": {}
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 6,
+      "character": {
+        "id": "xingqiu",
+        "level": 90,
+        "ascension": 6
+      },
+      "weapon": {
+        "key": "favoniussword",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "hydro_damage_bonus",
+          "circlet": "crit_rate"
+        },
+        "substats": {
+          "crit_rate": 25,
+          "crit_damage": 50,
+          "energy_recharge": 40
+        },
+        "sets": {}
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "columbina",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "hp_percent",
+          "circlet": "crit_rate"
+        },
+        "substats": {
+          "hp_percent": 30,
+          "crit_rate": 25,
+          "crit_damage": 50,
+          "energy_recharge": 40
+        },
+        "sets": {}
+      },
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    }
+  ],
+  "active_index": 0,
+  "enemy": {
+    "level": 90,
+    "resistance": 10
+  }
+}

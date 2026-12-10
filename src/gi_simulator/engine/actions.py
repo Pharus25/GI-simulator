@@ -4,6 +4,7 @@ from gi_simulator.engine.action_log import (
 )
 from gi_simulator.models.actions import ActionRequest, ActionResult, HitContext
 from gi_simulator.models.damage import SimulationRequest
+from gi_simulator.models.enums import Reaction
 from gi_simulator.models.healing import HealingRequest, TargetHealingResult
 from .damage import calculate_damage
 from .effects import active_buffs, apply_effects_in_place, apply_equipment_changes
@@ -35,7 +36,11 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     effects = _phase_call('resolve_action', resolve_action, request)
     if effects.immediate_effects:
         apply_effects_in_place(request, effects.immediate_effects)
-    apply_equipment_changes(request, _phase_call('on_cast', on_cast, request), effects)
+    cast_effects = _phase_call('on_cast', on_cast, request)
+    apply_equipment_changes(request, cast_effects, effects)
+    # Cast-time equipment effects apply before this action's hits, as in timed battles.
+    if cast_effects.applied_effects:
+        apply_effects_in_place(request, cast_effects.applied_effects)
     caster = request.party[request.caster_index]
     contexts = request.hit_contexts
     if contexts is not None and len(contexts) != len(effects.damages):
@@ -48,26 +53,15 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     with trace_scope(phase='healing'):
         healings, healing_traces, health_changes, healing_phase = _resolve_healing_phase(request, effects, caster)
     buff_log = action_buff_log(request, effects, healings, damage_logs=damage_logs, healing_traces=healing_traces)
-    healing_health_events = settle_health(request, health_changes, effects) if health_changes else []
-    health_events.extend(healing_health_events)
-    _dispatch_hook(request, 'after_healing', healing_phase, effects)
-    _dispatch_hook(request, 'after_action', effects)
-    sync_health(request)
-    apply_equipment_changes(request, _phase_call('after_healing', after_healing, request, healings), effects)
-    if healings:
-        from gi_simulator.models.events import HealingResolvedEvent
-        from gi_simulator.equipment.runtime import party_dispatch
-        observation = HealingResolvedEvent(source_id=caster.character.id,
-            active_id=request.party[request.active_index].character.id,
-            healings=[h.model_copy(deep=True) for h in healings],
-            health_events=[e.model_copy(deep=True) for e in healing_health_events] if request.health_states else None)
-        _phase_call('on_party_healing', observe_party, request, 'on_party_healing', observation, effects)
-        apply_equipment_changes(request, _phase_call('on_party_healing', party_dispatch, request, 'on_party_healing', observation), effects)
+    health_events.extend(_settle_healing_phase(request, effects, healings, health_changes, healing_phase, caster))
     from .events import dispatch_events
-    request = dispatch_events(request, request.combat_events, effects)
+    # Caller-supplied events first, then notifications emitted by this action's rules.
+    request = dispatch_events(request, [*request.combat_events, *effects.emitted_events], effects)
     sync_health(request)
     _dispatch_hook(request, 'finalize_action', effects)
     effects.combat_statuses = collect_party_values(request, 'statuses')
+    from .snapshots import attach_periodic_snapshots
+    attach_periodic_snapshots(request, effects.periodic_effects)
     buff_log.extend(event_log(effects, request))
     result = ActionResult(
         health_states=request.health_states, health_events=health_events,
@@ -94,33 +88,83 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     return result
 
 
-def _resolve_damage_phase(request, effects, contexts, health_events):
+def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=None, on_prepared=None, on_resolved=None):
     from gi_simulator.skills.runtime import observe_party, HitResolution
     from gi_simulator.skills import collect_character_buffs
     from gi_simulator.equipment import after_damage
     caster = request.party[request.caster_index]
     damages, damage_logs = [], []
     for index, (skill, context) in enumerate(zip(effects.damages, contexts, strict=True)):
+        if indices is not None and index not in indices:
+            continue
         with trace_scope(phase='damage', hit_index=index):
             if not context.hit:
                 emit_trace('hit_skipped', str(caster.character.id), status='skipped', reason='hit context confirms no hit')
                 continue
-            resolution = HitResolution(skill)
-            _dispatch_hook(request, 'before_hit', resolution, context, effects)
+            resolution = HitResolution(skill, reaction=request.reaction)
+            _before_hit(request, resolution, context, effects)
+            if on_prepared is not None:
+                on_prepared(index, resolution, context)
+            from gi_simulator.equipment.runtime import collect_hit_buffs, collect_party_hit_modifiers
+            resolution.buffs.extend(collect_hit_buffs(request, resolution.skill, context))
+            from .resonance import cryo_buffs, shielded_buffs
+            resolution.buffs.extend(cryo_buffs(request, context.enemy_auras))
+            resolution.buffs.extend(shielded_buffs(request))
             skill = resolution.skill
-            damage_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index), *active_buffs(request.enemy_buffs)]
+            if skill.reaction_damage is None:
+                for modifier in collect_party_hit_modifiers(request, skill, context):
+                    resolution.additive_base_damage += modifier.additive_base_damage
+                    resolution.modifier_usages.extend(modifier.usages)
+                    apply_equipment_changes(request, modifier.effects, effects)
             buff_trace = []
+            if skill.reaction_damage is not None:
+                from .reaction_runtime import build_reaction_request, prepare_reaction_damage, observe_reaction_damage
+                from gi_simulator.skills import resolve_damage_skill
+                direct_skill = resolve_damage_skill(skill, caster.character, caster.constellation)
+                if resolution.talent_multiplier != 1:
+                    # Talent multipliers scale the direct reaction's skill-based base damage too.
+                    direct_skill = direct_skill.model_copy(update={
+                        'multiplier': direct_skill.multiplier * resolution.talent_multiplier})
+                direct = build_reaction_request(request, direct_skill.reaction_damage, direct_skill.element,
+                    {caster.character.id}, origin='direct', skill=direct_skill,
+                    coefficient=resolution.reaction_coefficient, extra_buffs=resolution.buffs)
+                prepared = prepare_reaction_damage(request, direct)
+                damage = prepared.result
+                prepared.commit(request, effects)
+                if on_resolved is not None:
+                    on_resolved(index, skill, damage, context)
+                damages.append(damage)
+                damage_logs.append(damage_buff_line(skill, damage, index, None, []))
+                observe_reaction_damage(request, caster.character.id, damage, effects)
+                _dispatch_hook(request, 'after_direct_hit', resolution, context, effects, health_events)
+                continue
+            from .snapshots import member_inputs
+            caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)
+            damage_buffs = [*caster_buffs, *active_buffs(request.enemy_buffs)]
+            reaction_mastery, live_state, live_off_field = None, None, None
+            if snapshotted:
+                live_state = request.equipment_states.get(caster.character.id)
+                live_off_field = request.caster_index != request.active_index
+            if snapshotted and resolution.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
+                # 锁面板的命中：激化加算按施法者实时的元素精通结算（gcsim 同）。
+                from .member_stats import resolve_member_stats
+                live = request.model_copy(update={'stat_snapshot': None})
+                reaction_mastery = resolve_member_stats(live, request.caster_index)['elemental_mastery']
             damage = calculate_damage(SimulationRequest(
+                modifier_usages=[*effects.damage_modifier_usages, *resolution.modifier_usages],
                 character=caster.character, skill=skill, buffs=[*damage_buffs, *resolution.buffs],
                 constellation=caster.constellation,
                 additive_base_damage=resolution.additive_base_damage,
                 resource_multiplier=effects.resource_multiplier, talent_multiplier=resolution.talent_multiplier,
-                artifacts=caster.artifacts, equipment_state=request.equipment_states.get(caster.character.id),
-                weapon=caster.weapon, off_field=request.caster_index != request.active_index,
-                enemy=request.enemy, reaction=request.reaction,
+                artifacts=caster.artifacts, equipment_state=caster_state,
+                weapon=caster.weapon, off_field=caster_off_field, equipment_snapshot=snapshotted,
+                enemy=request.enemy, reaction=resolution.reaction, reaction_mastery=reaction_mastery,
+                live_equipment_state=live_state, live_off_field=live_off_field,
             ), buff_trace=buff_trace)
+            if on_resolved is not None:
+                on_resolved(index, skill, damage, context)
             damages.append(damage)
-            damage_logs.append(damage_buff_line(skill, damage, index, request.reaction, buff_trace))
+            damage_logs.append(damage_buff_line(skill, damage, index, resolution.reaction, buff_trace))
             from gi_simulator.models.events import DamageResolvedEvent
             observation = DamageResolvedEvent(source_id=caster.character.id,
                 active_id=request.party[request.active_index].character.id, hit_index=index,
@@ -146,19 +190,21 @@ def _resolve_healing_phase(request, effects, caster):
     health_changes = []
     healing_phase = HealingPhase()
     _dispatch_hook(request, 'prepare_healing', healing_phase, effects)
-    caster_buffs = [*active_buffs(caster.buffs), *collect_character_buffs(request, request.caster_index)]
+    from .snapshots import member_inputs
+    caster_buffs, caster_state, caster_off_field, _ = member_inputs(request, request.caster_index)
     for effect in effects.healings:
         targets = range(len(request.party)) if effect.target == 'party' else [
-            request.active_index if effect.target == 'active' else request.caster_index]
+            request.active_index if effect.target == 'active' else
+            effect.target_index if effect.target == 'member' else request.caster_index]
         for index in targets:
             target = request.party[index]
             healing = calculate_healing(HealingRequest(
                 caster=caster.character, target=target.character, healing=effect.healing, scaling_owner=effect.scaling_owner,
                 caster_artifacts=caster.artifacts, target_artifacts=target.artifacts,
                 caster_weapon=caster.weapon, target_weapon=target.weapon,
-                caster_equipment_state=request.equipment_states.get(caster.character.id),
+                caster_equipment_state=caster_state,
                 target_equipment_state=request.equipment_states.get(target.character.id),
-                caster_off_field=request.caster_index != request.active_index,
+                caster_off_field=caster_off_field,
                 target_off_field=index != request.active_index,
                 caster_buffs=caster_buffs, target_buffs=[*active_buffs(target.buffs), *collect_character_buffs(request,index)],
             ), trace=healing_traces)
@@ -178,6 +224,57 @@ def _dispatch_hook(request, hook, *args):
         return dispatch_party_hook(request, hook, *args)
 
 
+def _before_hit(request, resolution, context, effects):
+    """``before_hit`` with attribution: a character hook that changes the hit's talent multiplier or additive base
+    damage without recording a ``BuffUsage`` for it gets a generic one under that character, so the damage log names
+    the provider instead of showing an unattributed external input."""
+    from gi_simulator.skills.runtime import party_handlers
+    from gi_simulator.extensions.registry import character_registration
+    from gi_simulator.models.trace import BuffOrigin, BuffUsage
+    recipient = request.party[request.caster_index].character.id
+    with trace_scope(phase='before_hit'):
+        for handler, owner in party_handlers(request, 'before_hit', with_owner=True):
+            if handler.before_hit is None:
+                continue
+            multiplier, addition = resolution.talent_multiplier, resolution.additive_base_damage
+            recorded = len(resolution.modifier_usages)
+            handler.before_hit(request, resolution, context, effects)
+            covered = {key for usage in resolution.modifier_usages[recorded:] for key in usage.values}
+            values = {}
+            if resolution.talent_multiplier != multiplier and multiplier and 'talent_multiplier' not in covered:
+                values['talent_multiplier'] = resolution.talent_multiplier / multiplier
+            if resolution.additive_base_damage != addition and 'additive_base_damage' not in covered:
+                values['additive_base_damage'] = resolution.additive_base_damage - addition
+            for key, value in values.items():
+                source = f'character:{character_registration(owner).key}'
+                resolution.modifier_usages.append(BuffUsage(
+                    name='倍率修正' if key == 'talent_multiplier' else '附加伤害',
+                    origin=BuffOrigin(source=source, mechanism_id=f'{source}.before_hit', owner_id=owner),
+                    recipient_id=recipient, values={key: value}, category='modifier'))
+
+
 def _phase_call(phase, function, *args):
     with trace_scope(phase=phase):
         return function(*args)
+
+
+def _settle_healing_phase(request, effects, healings, health_changes, healing_phase, caster):
+    """Shared atomic healing batch and its observers, used by both execution modes."""
+    from .health import settle_health, sync_health
+    from gi_simulator.equipment import after_healing
+    from gi_simulator.skills.runtime import observe_party
+    healing_health_events = settle_health(request, health_changes, effects) if health_changes else []
+    _dispatch_hook(request, 'after_healing', healing_phase, effects)
+    _dispatch_hook(request, 'after_action', effects)
+    sync_health(request)
+    apply_equipment_changes(request, _phase_call('after_healing', after_healing, request, healings), effects)
+    if healings:
+        from gi_simulator.models.events import HealingResolvedEvent
+        from gi_simulator.equipment.runtime import party_dispatch
+        observation = HealingResolvedEvent(source_id=caster.character.id,
+            active_id=request.party[request.active_index].character.id,
+            healings=[h.model_copy(deep=True) for h in healings],
+            health_events=[e.model_copy(deep=True) for e in healing_health_events] if request.health_states else None)
+        _phase_call('on_party_healing', observe_party, request, 'on_party_healing', observation, effects)
+        apply_equipment_changes(request, _phase_call('on_party_healing', party_dispatch, request, 'on_party_healing', observation), effects)
+    return healing_health_events

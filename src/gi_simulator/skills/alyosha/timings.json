@@ -1,0 +1,219 @@
+{
+  "character": "alyosha",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0,
+        "normal": 18.0,
+        "charged": 24.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0,
+        "normal": 23.0,
+        "charged": 26.0
+      },
+      "hit_frames": [
+        14.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 32.0,
+        "jump": 32.0,
+        "swap": 32.0,
+        "normal": 53.0,
+        "charged": 54.0
+      },
+      "hit_frames": [
+        17.0,
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 62.0,
+      "transition_frames": {
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0,
+        "normal": 56.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 63.0,
+      "transition_frames": {
+        "normal": 63.0,
+        "skill": 62.0,
+        "burst": 62.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 61.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "provisional": true,
+      "persist_hits": true
+    },
+    "skill": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 30.0,
+        "burst": 30.0,
+        "dash": 30.0,
+        "walk": 30.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        18.0
+      ],
+      "effect_frame": 16.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 16.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_hold": {
+      "duration_frames": 142.0,
+      "transition_frames": {
+        "normal": 138.0,
+        "burst": 138.0,
+        "dash": 138.0,
+        "jump": 138.0,
+        "swap": 137.0
+      },
+      "hit_frames": [
+        113.0
+      ],
+      "effect_frame": 111.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 111.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 54.0,
+        "skill": 53.0,
+        "walk": 54.0,
+        "swap": 52.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 1.0,
+      "energy_frame": 7.0,
+      "energy_cost": 70.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "field_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "alyosha.burst",
+      "icd_frames": 96.0,
+      "icd_sequence": [
+        1.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "tugarin": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "alyosha.burst",
+      "icd_frames": 96.0,
+      "icd_sequence": [
+        1.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 14
+  }
+}

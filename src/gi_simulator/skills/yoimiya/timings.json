@@ -1,0 +1,294 @@
+{
+  "character": "yoimiya",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 35.0,
+        "charged": 24.0,
+        "skill": 24.0,
+        "burst": 24.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 24.0
+      },
+      "hit_frames": [
+        25.0,
+        34.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 15.0,
+        "1": 24.0
+      }
+    },
+    "normal_attack_2": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "charged": 17.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 17.0
+    },
+    "normal_attack_3": {
+      "duration_frames": 39.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 25.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 25.0
+    },
+    "normal_attack_4": {
+      "duration_frames": 44.0,
+      "transition_frames": {
+        "normal": 44.0,
+        "charged": 26.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        21.0,
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "hit_snapshot_frames": {
+        "0": 11.0,
+        "1": 26.0
+      }
+    },
+    "normal_attack_5": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "charged": 17.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 17.0
+    },
+    "aimed_shot": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "dash": 15.0,
+        "jump": 15.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 15.0
+    },
+    "charged_attack": {
+      "duration_frames": 97.0,
+      "transition_frames": {
+        "dash": 86.0,
+        "jump": 86.0
+      },
+      "hit_frames": [
+        96.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 86.0
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 22.0,
+        "charged": 22.0,
+        "burst": 23.0,
+        "jump": 32.0,
+        "swap": 31.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 11.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 113.0,
+      "transition_frames": {
+        "skill": 112.0,
+        "dash": 111.0,
+        "jump": 112.0,
+        "swap": 109.0
+      },
+      "hit_frames": [
+        75.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "energy_cost": 60.0,
+      "energy_frame": 5.0,
+      "aura_units": 2.0,
+      "blunt": true,
+      "icd_group": "yoimiya.burst",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "aurous_blaze": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "blunt": true,
+      "icd_group": "yoimiya.burst",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "c6_kindling_1": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "c6_kindling_2": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "c6_kindling_3": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "c6_kindling_4": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "c6_kindling_5": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "yoimiya.normal",
+      "persist_hits": true,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 17.0
+  }
+}

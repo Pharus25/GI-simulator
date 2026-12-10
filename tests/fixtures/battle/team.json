@@ -1,0 +1,159 @@
+{
+  "party": [
+    {
+      "constellation": 2,
+      "character": {
+        "id": "furina",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "hp_percent",
+          "circlet": "crit_rate"
+        },
+        "substats": {
+          "hp_percent": 29.73,
+          "crit_rate": 26.44,
+          "crit_damage": 52.84,
+          "energy_recharge": 74.04
+        },
+        "sets": {
+          "scrolloftheheroofcindercity": 4
+        }
+      },
+      "weapon": {
+        "key": "favoniussword",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 6,
+      "character": {
+        "id": "escoffier",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "energy_recharge",
+          "goblet": "cryo_damage_bonus",
+          "circlet": "crit_damage"
+        },
+        "substats": {
+          "attack_percent": 9.91,
+          "crit_rate": 26.44,
+          "crit_damage": 33.025,
+          "energy_recharge": 90
+        },
+        "sets": {
+          "goldentroupe": 4
+        }
+      },
+      "weapon": {
+        "key": "symphonistofscents",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 5
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "vodyanitsa",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "hp_percent",
+          "goblet": "hp_percent",
+          "circlet": "hp_percent"
+        },
+        "substats": {
+          "flat_hp": 5078.8,
+          "hp_percent": 49.55
+        },
+        "sets": {
+          "tenacityofthemillelith": 4
+        }
+      },
+      "weapon": {
+        "key": "hymnofthemaelstrom",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    },
+    {
+      "constellation": 0,
+      "character": {
+        "id": "skirk",
+        "level": 90,
+        "ascension": 6
+      },
+      "artifacts": {
+        "mode": "manual",
+        "main_stats": {
+          "sands": "attack_percent",
+          "goblet": "cryo_damage_bonus",
+          "circlet": "crit_damage"
+        },
+        "substats": {
+          "attack_percent": 39.64,
+          "crit_rate": 53.05,
+          "crit_damage": 79.26
+        },
+        "sets": {
+          "finaleofthedeepgalleries": 4
+        }
+      },
+      "weapon": {
+        "key": "azurelight",
+        "level": 90,
+        "ascension": 6,
+        "refinement": 1
+      },
+      "buffs": [],
+      "talents": {
+        "normal": 10,
+        "skill": 10,
+        "burst": 10
+      }
+    }
+  ],
+  "active_index": 0,
+  "enemy": {
+    "level": 90,
+    "resistance": 10.0
+  },
+  "freeze_immune": false,
+  "attack_speed": {},
+  "health_states": {},
+  "character_states": {},
+  "equipment_states": {}
+}

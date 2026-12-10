@@ -1,0 +1,279 @@
+{
+  "character": "beidou",
+  "coordinated_delays": {
+    "xingqiu": 22
+  },
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 31.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "charged": 36.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 54.0,
+      "transition_frames": {
+        "normal": 54.0,
+        "charged": 54.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 45.0,
+        "jump": 45.0,
+        "swap": 45.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "charged": 36.0,
+        "skill": 25.0,
+        "burst": 25.0,
+        "dash": 25.0,
+        "jump": 25.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 96.0,
+      "transition_frames": {
+        "normal": 96.0,
+        "charged": 96.0,
+        "skill": 43.0,
+        "burst": 43.0,
+        "dash": 43.0,
+        "jump": 43.0,
+        "swap": 43.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "charged_attack_final": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 45.0,
+      "transition_frames": {
+        "normal": 44.0,
+        "charged": 45.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 44.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_start_frame": 4.0,
+      "cooldown_frames": 450.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_hold": {
+      "duration_frames": 45.0,
+      "transition_frames": {
+        "normal": 44.0,
+        "charged": 45.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 24.0,
+        "jump": 24.0,
+        "swap": 44.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_start_frame": 4.0,
+      "cooldown_frames": 450.0,
+      "aura_units": 2.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "normal": 55.0,
+        "charged": 58.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 48.0,
+        "jump": 48.0,
+        "swap": 46.0
+      },
+      "hit_frames": [
+        28.0
+      ],
+      "effect_frame": 0.0,
+      "energy_cost": 80.0,
+      "energy_frame": 6.0,
+      "cooldown_start_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "aura_units": 4.0,
+      "icd_frames": 0.0,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "lightning": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.burst",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "c4_electro": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "snapshot_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "beidou.burst",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": false,
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

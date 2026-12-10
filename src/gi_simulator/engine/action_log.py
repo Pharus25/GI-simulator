@@ -1,21 +1,28 @@
 """Action logs, ordered execution traces, and readable character labels."""
 from contextlib import contextmanager
 from contextvars import ContextVar
+from enum import Enum
 from functools import wraps
 from inspect import Parameter, signature
 import json
 from typing import Any, Literal
 
-from gi_simulator.models.trace import TraceEntry
+from gi_simulator.models.trace import TraceEntry, BuffUsage
 
 
 class TraceCollector:
-    def __init__(self, mode: Literal['triggered', 'full'] = 'triggered', *, context=None):
+    def __init__(self, mode: Literal['triggered', 'full'] = 'triggered', *, context=None, keep_entries=True):
         if mode not in ('triggered', 'full'):
             raise ValueError("Trace mode must be 'triggered' or 'full'")
         self.mode = mode
         self.entries: list[TraceEntry] = []
+        # ``keep_entries=False`` only tracks buff provenance and counts triggered mechanism entries
+        # (``mechanism_triggers``); battles use it when no log mode shows the trace.
+        self.keep_entries = keep_entries
+        self.mechanism_triggers = 0
         self.buff_sources: dict[int, tuple[Any, str, str | None, int | None]] = {}
+        # Buffs read from a stat snapshot (锁面板); keyed by id with the object kept alive.
+        self.snapshot_buffs: dict[int, Any] = {}
         members = getattr(context, 'party', None)
         characters = [member.character for member in members] if members is not None else []
         self.party = [character.name for character in characters] if members is not None else None
@@ -98,11 +105,46 @@ def trace_scope(explanation=None, *, phase=_INHERIT, hit_index=_INHERIT):
         _context.reset(token)
 
 
+def trace_recording():
+    """Whether the active collector keeps trace entries; callers skip building costly details otherwise."""
+    collector = _context.get()[0]
+    return collector is not None and collector.keep_entries
+
+
+def count_trace(status='triggered', mechanism_id=None):
+    """What ``emit_trace`` records in a collector that keeps no entries."""
+    collector = _context.get()[0]
+    if collector is not None and mechanism_id and status == 'triggered':
+        collector.mechanism_triggers += 1
+
+
+ATOMIC_TYPES = (str, int, float, bool, type(None), Enum)
+
+
 def emit_trace(kind, source='', message='', *, status='triggered', **details):
+    _emit(kind, source, message, status, details, owned=False)
+
+
+def emit_owned_trace(kind, source='', message='', *, status='triggered', **details):
+    """``emit_trace`` for details built for this entry alone and never changed afterwards: kept without copying."""
+    _emit(kind, source, message, status, details, owned=True)
+
+
+def _emit(kind, source, message, status, details, *, owned):
     collector, phase, hit_index = _context.get()
+    if collector is not None and not collector.keep_entries:
+        if status == 'triggered' and details.get('mechanism_id'):
+            collector.mechanism_triggers += 1
+        return
     if collector is not None and (status != 'skipped' or collector.mode == 'full'):
-        collector.record(TraceEntry(kind=kind, source=str(source), message=message,
-            mechanism_id=details.pop('mechanism_id', None),
+        mechanism_id = details.pop('mechanism_id', None)
+        if owned or all(isinstance(value, ATOMIC_TYPES) for value in details.values()):
+            # Nothing else refers to these details, so the deep copy in ``record`` would change nothing.
+            collector.entries.append(TraceEntry(sequence=len(collector.entries), kind=kind, source=str(source),
+                message=message, mechanism_id=mechanism_id, status=status, phase=phase, hit_index=hit_index,
+                details=details))
+            return
+        collector.record(TraceEntry(kind=kind, source=str(source), message=message, mechanism_id=mechanism_id,
             status=status, phase=phase, hit_index=hit_index, details=details))
 
 
@@ -116,9 +158,10 @@ def explained(phase):
                 effective = TraceCollector()
             with trace_scope(effective, phase=phase) as collector:
                 start = len(collector.entries) if collector is not None else 0
-                names = TraceCollector(context=args[0] if args else kwargs.get('request'))
-                emit_trace('operation', phase, status='info',
-                           display_names={'names': names.names, 'party': names.party})
+                if collector is None or collector.keep_entries:
+                    names = TraceCollector(context=args[0] if args else kwargs.get('request'))
+                    emit_trace('operation', phase, status='info',
+                               display_names={'names': names.names, 'party': names.party})
                 result = function(*args, **kwargs)
                 if hasattr(result, 'trace') and collector is not None:
                     result.trace = [e.model_copy(deep=True) for e in collector.entries[start:]]
@@ -159,10 +202,126 @@ def copy_buff_source(original, copied):
     source, mechanism_id = buff_source(original)
     if source != 'external':
         register_buff_source(copied, source, mechanism_id, owner_id=buff_owner(original))
+    if is_snapshot_buff(original):
+        mark_snapshot_buff(copied)
     return copied
 
 
+def mark_snapshot_buff(buff):
+    """Record that this exact object comes from a stat snapshot, so its usage is shown as locked."""
+    collector = _context.get()[0]
+    if collector is not None:
+        collector.snapshot_buffs[id(buff)] = buff
+    return buff
+
+
+def is_snapshot_buff(buff):
+    collector = _context.get()[0]
+    return collector is not None and collector.snapshot_buffs.get(id(buff)) is buff
+
+
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
+SOURCE_LABELS = {'resonance': '元素共鸣', 'moonsign': '月兆', 'reaction': '元素反应'}
+
+VALUE_LABELS = {
+    'attack_percent': '攻击力', 'flat_attack': '固定攻击力', 'hp_percent': '生命值', 'flat_hp': '固定生命值',
+    'defense_percent': '防御力', 'flat_defense': '固定防御力', 'elemental_mastery': '元素精通',
+    'crit_rate': '暴击率', 'crit_damage': '暴击伤害', 'elemental_crit_damage': '元素暴击伤害',
+    'damage_bonus': '伤害加成', 'elemental_damage_bonus': '元素伤害加成',
+    'all_elemental_damage_bonus': '全元素伤害加成', 'resistance_shred': '敌人全抗降低',
+    'elemental_resistance_shred': '敌人元素抗性降低', 'defense_shred': '敌人防御降低', 'defense_ignore': '无视防御',
+    'reaction_bonus': '增幅反应加成', 'talent_multiplier': '天赋倍率修正',
+    'additive_base_damage': '附加基础伤害', 'resource_multiplier': '资源附加倍率',
+    'reaction.damage_bonus': '反应伤害加成', 'reaction.base_damage_bonus': '反应基础提升',
+    'reaction.additive_base_damage': '反应附加基础伤害', 'reaction.crit_rate': '反应暴击率',
+    'reaction.crit_damage': '反应暴击伤害', 'reaction.elevation': '擢升',
+    'reaction.fixed_crit_rate': '固定反应暴击率', 'reaction.fixed_crit_damage': '固定反应暴击伤害',
+    'reaction.allow_crit': '允许反应暴击',
+}
+ELEMENT_LABELS = dict(pyro='火', hydro='水', cryo='冰', electro='雷', dendro='草', anemo='风', geo='岩', none='物理')
+REACTION_LABELS = dict(vaporize='蒸发', melt='融化', aggravate='超激化', spread='蔓激化',
+    overloaded='超载', electro_charged='感电', superconduct='超导', swirl='扩散', burning='燃烧',
+    bloom='绽放', hyperbloom='超绽放', burgeon='烈绽放', shatter='碎冰',
+    lunar_charged='月感电', lunar_bloom='月绽放', lunar_crystallize='月结晶',
+    stellar_conduct='星超导', stellar_swirl='星扩散')
+
+
+def format_buff_usage(usage, names=None):
+    """Shared atomic-action and battle rendering of detached numeric inputs."""
+    usage = usage if isinstance(usage, BuffUsage) else BuffUsage.model_validate(usage)
+    names = names if names is not None else getattr(_context.get()[0], 'names', {})
+    owner = usage.origin.owner_id
+    provider = names.get(owner, names.get(str(owner))) if owner is not None else None
+    if usage.origin.source == 'external':
+        provider = '外部输入' + (f'（{provider}）' if provider else '')
+    elif usage.origin.source in SOURCE_LABELS:
+        # Team-wide sources (resonance, moonsign, reactions) keep their own label even when the applied effect
+        # records the member whose hit or cast created it (e.g. Geo resonance's shred from the attacker).
+        provider = SOURCE_LABELS[usage.origin.source]
+    else:
+        provider = provider or usage.origin.source
+    values = []
+    for key, value in usage.values.items():
+        label = VALUE_LABELS.get(key, key)
+        if key.startswith('elemental_') and key != 'elemental_mastery' and usage.element:
+            label = label.replace('元素', ELEMENT_LABELS.get(usage.element, usage.element))
+        if key == 'talent_multiplier':
+            amount = f'×{value:g}'
+        elif key == 'reaction.allow_crit':
+            amount = '是' if value else '否'
+        elif key in FLAT_FIELDS or key in ('additive_base_damage', 'reaction.additive_base_damage'):
+            amount = f'{value:+g}'
+        else:
+            amount = f'{value * 100:+g}%'
+        values.append(f'{label} {amount}')
+    timing = ' [锁定快照]' if usage.timing == 'snapshot' else ''
+    category = ' [本击修正]' if usage.category == 'modifier' else ''
+    return f'{provider} / {usage.name}{timing}{category}：' + '；'.join(values)
+
+
+def format_attacks(entries, names=None):
+    """One header per booked damage, including ranked reaction contributions."""
+    names = names or {}
+    def name(owner):
+        return names.get(owner, names.get(str(owner), f'角色({owner})'))
+    lines = []
+    for entry in entries:
+        if entry.kind != 'damage':
+            continue
+        details = entry.details
+        element = ELEMENT_LABELS.get(details.get('element'), details.get('element', '元素未记录'))
+        hit = f" · 第{details['hit'] + 1}段" if 'hit' in details else ''
+        critical = '期望值' if details.get('damage_mode') == 'expected' else '暴击' if details.get('critical') else '未暴击'
+        reaction = details.get('reaction')
+        skill = details.get('skill', '未知攻击')
+        skill_label = REACTION_LABELS.get(skill, skill)
+        suffix = f' · {REACTION_LABELS.get(reaction, reaction)}' if reaction and reaction != skill else ''
+        lines.append(f'[{entry.frame / 60:.3f}s / {entry.frame}帧] {name(entry.actor)} · '
+                     f"{skill_label}{hit} · {element}伤 · {critical}{suffix} · "
+                     f"伤害 {details.get('amount', 0):.6f}")
+        usages = details.get('buff_usages')
+        shares = details.get('attribution', {})
+        if len(shares) > 1:
+            # Preserve realized rank, with stable IDs for equal contributions.
+            for owner, amount in sorted(shares.items(), key=lambda item: (-item[1], int(item[0]))):
+                lines.append(f'  贡献者 {name(int(owner))}：{amount:.6f}')
+                selected = [u for u in usages or () if u['recipient_id'] == int(owner)]
+                lines.extend('    ' + format_buff_usage(u, names) for u in selected)
+                if not selected:
+                    lines.append('    Buff 明细未记录' if usages is None else '    本击 Buff：无')
+        elif usages is None:
+            lines.append('  Buff 明细未记录')
+        elif not usages:
+            lines.append('  本击 Buff：无')
+        else:
+            lines.append('  本击 Buff：')
+            lines.extend('    ' + format_buff_usage(u, names) for u in usages)
+    return '\n'.join(lines)
+
+
+def _stat_fields(stat):
+    """缩放属性对应的 Buff 字段；元素精通只有固定值字段。"""
+    return ['elemental_mastery'] if stat == 'elemental_mastery' else [f'{stat}_percent', f'flat_{stat}']
 
 
 def describe(buffs, fields, *, damage_type=None, element=None):
@@ -186,9 +345,21 @@ def describe(buffs, fields, *, damage_type=None, element=None):
 
 
 def damage_buff_line(skill, result, index, reaction, buff_trace):
-    fields = [f'{skill.scaling_stat.value}_percent', f'flat_{skill.scaling_stat.value}',
+    from gi_simulator.models.reactions import ReactionDamageResult
+    if isinstance(result, ReactionDamageResult):
+        usages = [u for c in result.contributions for u in c.buff_usages or ()]
+        details = '；'.join(format_buff_usage(u) for u in usages) or '无'
+        return f'伤害段 {index + 1}「{skill.name}」：{result.breakdown.reaction.value} 直接反应伤害；期望 {result.expected:g}；本击 Buff：{details}'
+    if result.buff_usages is not None:
+        details = '；'.join(format_buff_usage(u) for u in result.buff_usages) or '无'
+        if result.breakdown.additive_reaction_damage:
+            details += f'；反应加算基础伤害 {result.breakdown.additive_reaction_damage:g}'
+        if result.breakdown.effective_talent_level is not None:
+            details += f'；天赋等级 {result.breakdown.effective_talent_level}'
+        return f'伤害段 {index + 1}「{skill.name}」：{details}；实际倍率 {result.breakdown.skill_multiplier:.4%}'
+    fields = [*_stat_fields(skill.scaling_stat.value),
               'crit_rate', 'crit_damage', 'elemental_crit_damage', 'damage_bonus',
-              'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred']
+              'elemental_damage_bonus', 'resistance_shred', 'elemental_resistance_shred', 'defense_shred', 'defense_ignore']
     if skill.element.name != 'NONE':
         fields.append('all_elemental_damage_bonus')
     if reaction is not None:
@@ -218,10 +389,10 @@ def action_buff_log(request, effects, healings, *, damage_logs, healing_traces):
         # Healing effects expand to targets in the same order as calculation.
         target = request.party[item.target_index]
         stat = effect.healing.scaling_stat.value
-        details = describe(caster_buffs, [f'{stat}_percent', f'flat_{stat}', 'healing_bonus'])
+        details = describe(caster_buffs, [*_stat_fields(stat), 'healing_bonus'])
         if effect.scaling_owner == 'target':
             details = describe(caster_buffs, ['healing_bonus'])
-            details += '；目标属性 ' + describe(target_buffs, [f'{stat}_percent', f'flat_{stat}'])
+            details += '；目标属性 ' + describe(target_buffs, _stat_fields(stat))
         incoming = describe(target_buffs, ['incoming_healing_bonus'])
         baseline = (item.healing.scaling_stat_value * item.healing.multiplier + item.healing.flat) * max(0, 1 + item.healing.healing_bonus + item.healing.incoming_healing_bonus)
         if baseline and abs(item.healing.amount / baseline - 1) > 1e-12:
@@ -319,4 +490,26 @@ def format_trace(entries, *, include_details: bool = False) -> str:
                                           if field in buff}
         if details:
             lines.append('  ' + json.dumps(names.display(details), ensure_ascii=False, default=str))
+    return '\n'.join(lines)
+
+
+_PANEL_FLAT = (('hp', '生命'), ('attack', '攻击'), ('defense', '防御'), ('elemental_mastery', '精通'))
+_PANEL_PERCENT = (('energy_recharge', '充能'), ('crit_rate', '暴击'), ('crit_damage', '暴伤'))
+
+
+def format_panels(panels, names=None):
+    """开场面板：每名角色一行，固定值取整，百分比保留一位小数。"""
+    names = names or {}
+    lines = ['开场面板（含元素共鸣与开场时生效的被动）：']
+    for owner, panel in panels.items():
+        parts = [f'{label} {panel[key]:.0f}' for key, label in _PANEL_FLAT]
+        parts += [f'{label} {panel[key] * 100:.1f}%' for key, label in _PANEL_PERCENT]
+        for key, value in panel.items():
+            if key.endswith('_damage_bonus'):
+                element = key.removesuffix('_damage_bonus')
+                label = '物理伤' if element == 'physical' else f'{ELEMENT_LABELS.get(element, element)}伤'
+                parts.append(f'{label} {value * 100:.1f}%')
+        if 'healing_bonus' in panel:
+            parts.append(f'治疗加成 {panel["healing_bonus"] * 100:.1f}%')
+        lines.append(f'  {names.get(owner, owner)}：' + '  '.join(parts))
     return '\n'.join(lines)

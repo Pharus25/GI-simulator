@@ -2,6 +2,7 @@
 import math
 import re
 
+from .json_cache import cached_data
 from .upstream import read_json
 
 
@@ -21,6 +22,10 @@ WEAPON_PATHS = weapon_paths()
 
 
 def resolve_weapon(key):
+    if type(key) is str and key in WEAPONS:
+        # Registered keys are lower-case ASCII and never equal another weapon's ID or Chinese name,
+        # so an exact key resolves to itself without scanning the catalog.
+        return key
     for name, identity in WEAPONS.items():
         if type(key) in (str, int) and str(key).casefold() in (name.casefold(), WEAPON_IDENTITIES[name][0].casefold(), str(identity)):
             return name
@@ -80,7 +85,13 @@ def read_weapon_data(key, directory=None):
 
 
 def weapon_properties(key, level, ascension, refinement, directory=None):
+    """Metadata, base attack, main stat and passive values; cached and read-only."""
     validate_progression(level, ascension, refinement)
+    return _weapon_properties(resolve_weapon(key), level, ascension, refinement, directory)
+
+
+@cached_data(context=lambda key, *_, **__: equipment_registration(f'weapon:{key}'))
+def _weapon_properties(key, level, ascension, refinement, directory=None):
     meta, record, curves, ranks = read_weapon_data(key, directory)
     growth = curves[str(level)]
     attack = record['base']['attack'] * growth[record['curve']['attack']] + record['promotion'][ascension]['attack']

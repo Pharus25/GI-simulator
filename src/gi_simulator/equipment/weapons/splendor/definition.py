@@ -9,6 +9,7 @@ def passive_summary(ranks):
 STACK_DURATION = 6
 SKILL_STACK_LIMIT = 3
 HP_STACK_LIMIT = 2
+TRIGGER_INTERVAL = 0.2  # 两类叠层各自每 0.2 秒至多触发一次
 TRIGGER_INTERVAL = 0.2
 
 PARAMETER_SEMANTICS = ('skill_bonus_per_stack', 'hp_percent_per_stack')

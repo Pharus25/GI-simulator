@@ -22,9 +22,8 @@ def load_weapon(key: str | int, *, level: int = 90, ascension: int = 6, refineme
 
 
 def resolve_weapon_properties(build: WeaponBuild):
-    """Validate a build and resolve its metadata, base stats and passive values."""
-    checked = WeaponBuild.model_validate(build.model_dump())
-    return weapon_properties(checked.key, checked.level, checked.ascension, checked.refinement)
+    """Resolve a build's metadata, base stats and passive values."""
+    return weapon_properties(build.key, build.level, build.ascension, build.refinement)
 
 
 def weapon_stats(character, build):

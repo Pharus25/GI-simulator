@@ -1,0 +1,36 @@
+{
+  "rotations": [
+    {
+      "name": "奈芙尔月绽放示例",
+      "repeat": 1,
+      "steps": [
+        {
+          "actor": "xingqiu",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "columbina",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "lauma",
+          "actions": ["skill", "burst"]
+        },
+        {
+          "actor": "nefer",
+          "actions": ["skill"]
+        },
+        {
+          "wait_seconds": 3
+        },
+        {
+          "actor": "nefer",
+          "actions": ["charged_attack", "charged_attack", "skill", "burst"]
+        },
+        {
+          "wait_seconds": 3
+        }
+      ]
+    }
+  ]
+}

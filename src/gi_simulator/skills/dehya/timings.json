@@ -1,0 +1,273 @@
+{
+  "character": "dehya",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 31.0,
+        "charged": 22.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 34.0,
+        "charged": 26.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 43.0,
+      "transition_frames": {
+        "normal": 43.0,
+        "charged": 26.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 85.0,
+      "transition_frames": {
+        "normal": 85.0,
+        "charged": 41.0,
+        "skill": 41.0,
+        "burst": 41.0,
+        "dash": 41.0,
+        "jump": 41.0,
+        "swap": 41.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "dash": 30.0,
+        "jump": 30.0,
+        "swap": 30.0
+      },
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.normal",
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        32.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 80.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "skill": 51.0,
+        "burst": 50.0,
+        "dash": 38.0,
+        "walk": 79.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 83.0,
+      "transition_frames": {
+        "normal": 54.0,
+        "skill": 55.0,
+        "burst": 53.0,
+        "dash": 41.0,
+        "walk": 82.0,
+        "swap": 64.0
+      },
+      "hit_frames": [
+        41.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 39.0,
+      "transition_frames": {
+        "normal": 39.0,
+        "charged": 39.0,
+        "skill": 30.0,
+        "burst": 29.0,
+        "dash": 26.0,
+        "jump": 28.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        20.0
+      ],
+      "snapshot_frame": 0.0,
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 18.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_recast": {
+      "duration_frames": 74.0,
+      "transition_frames": {
+        "normal": 74.0,
+        "charged": 74.0,
+        "skill": 45.0,
+        "burst": 45.0,
+        "dash": 45.0,
+        "jump": 49.0,
+        "swap": 44.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_field": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 105.0,
+      "transition_frames": {
+        "normal": 105.0,
+        "charged": 105.0,
+        "skill": 105.0,
+        "burst": 105.0,
+        "dash": 105.0,
+        "jump": 105.0,
+        "swap": 105.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "energy_cost": 70.0,
+      "energy_frame": 15.0,
+      "cooldown_frames": 1080.0,
+      "cooldown_start_frame": 1.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "flame_manes_fist": {
+      "duration_frames": 27.0,
+      "hit_frames": [
+        27.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "dehya.burst",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "incineration_drive": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 76.0,
+        "charged": 76.0,
+        "skill": 71.0,
+        "burst": 76.0,
+        "dash": 73.0,
+        "jump": 73.0,
+        "swap": 46.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 22.0,
+    "yelan": 22.0
+  }
+}

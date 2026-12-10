@@ -1,0 +1,213 @@
+{
+  "character": "xingqiu",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 18.0,
+        "skill": 10.0,
+        "burst": 10.0,
+        "dash": 10.0,
+        "jump": 10.0,
+        "swap": 10.0
+      },
+      "hit_frames": [
+        10.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 29.0,
+      "transition_frames": {
+        "normal": 24.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
+      },
+      "hit_frames": [
+        13.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 35.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "skill": 19.0,
+        "burst": 19.0,
+        "dash": 19.0,
+        "jump": 19.0,
+        "swap": 19.0
+      },
+      "hit_frames": [
+        9.0,
+        19.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 28.0,
+        "skill": 17.0,
+        "burst": 17.0,
+        "dash": 17.0,
+        "jump": 17.0,
+        "swap": 17.0
+      },
+      "hit_frames": [
+        17.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_5": {
+      "duration_frames": 66.0,
+      "transition_frames": {
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0
+      },
+      "hit_frames": [
+        18.0,
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 58.0,
+      "transition_frames": {
+        "skill": 32.0,
+        "burst": 32.0,
+        "dash": 20.0,
+        "jump": 20.0,
+        "swap": 31.0
+      },
+      "hit_frames": [
+        8.0,
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        24.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 67.0,
+      "transition_frames": {
+        "skill": 65.0,
+        "dash": 31.0,
+        "jump": 34.0
+      },
+      "hit_frames": [
+        12.0,
+        31.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1260.0,
+      "cooldown_start_frame": 10.0,
+      "particle_frame": 12.0,
+      "particle_count": 5.0,
+      "particle_delay_frames": 100.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 40.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "skill": 33.0,
+        "dash": 33.0,
+        "jump": 33.0
+      },
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "energy_frame": 3.0,
+      "energy_cost": 80.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "sword_rain": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        20.0,
+        20.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "aura_units": 1.0,
+      "provisional": false,
+      "snapshot_frame": 0.0
+    },
+    "orbital": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "aura_units": 1.0,
+      "provisional": false
+    },
+    "rain_sword_heal": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 7.0
+  }
+}

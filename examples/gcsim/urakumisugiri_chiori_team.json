@@ -1,0 +1,47 @@
+{
+  "name": "chiori double geo (zhongli / bennett / chiori / navia)，chiori 换urakumisugiri",
+  "party": [
+    {
+      "key": "zhongli",
+      "cons": 0,
+      "weapon": ["favoniuslance", 5],
+      "sets": {"tenacityofthemillelith": 4},
+      "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"},
+      "subs": {"hp_percent": 30, "energy_recharge": 30}
+    },
+    {
+      "key": "chiori",
+      "cons": 0,
+      "weapon": ["urakumisugiri", 1],
+      "sets": {"goldentroupe": 4},
+      "main": {"sands": "defense_percent", "goblet": "geo_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"defense_percent": 30, "crit_damage": 60, "attack_percent": 15}
+    },
+    {
+      "key": "bennett",
+      "cons": 5,
+      "weapon": ["skywardblade", 1],
+      "sets": {"noblesseoblige": 4},
+      "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+      "subs": {"energy_recharge": 30, "hp_percent": 20}
+    },
+    {
+      "key": "navia",
+      "cons": 0,
+      "weapon": ["verdict", 1],
+      "sets": {"nighttimewhispersintheechoingwoods": 4},
+      "main": {"sands": "attack_percent", "goblet": "geo_damage_bonus", "circlet": "crit_damage"},
+      "subs": {"attack_percent": 25, "crit_damage": 50}
+    }
+  ],
+  "rotation": [
+    ["zhongli", "skill_hold"],
+    ["chiori", "skill", "skill"],
+    ["bennett", "burst", "skill"],
+    ["navia", "burst", "skill", "normal", "normal", "normal", "normal"],
+    ["pick_up_crystallize", "pyro"],
+    ["navia", "skill"],
+    ["chiori", "burst", "normal", "normal", "normal", "normal"],
+    ["wait", 180]
+  ]
+}

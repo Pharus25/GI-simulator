@@ -6,6 +6,7 @@ from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.base import StrictModel
 from gi_simulator.models.events import EnergyEvent
 from gi_simulator.models.events import StateEvent
+from gi_simulator.models.health import HealthChange
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,8 @@ class EquipmentEffects:
     state_events: list[StateEvent] = field(default_factory=list)
     applied_effects: list[AppliedEffect] = field(default_factory=list)
     energy_events: list[EnergyEvent] = field(default_factory=list)
+    # 生命值或生命之契变化（如赤月之形赋予生命之契）；须先初始化生命值，否则跳过。
+    health_changes: list[HealthChange] = field(default_factory=list)
 
     def extend(self, other):
         self.state_changes.extend(other.state_changes)
@@ -47,6 +50,15 @@ class EquipmentEffects:
         self.state_events.extend(other.state_events)
         self.applied_effects.extend(other.applied_effects)
         self.energy_events.extend(other.energy_events)
+        self.health_changes.extend(other.health_changes)
+
+
+@dataclass
+class HitModifier:
+    """A party member's equipment changing another member's current hit (for example Song of Days Past)."""
+    additive_base_damage: float = 0
+    usages: list = field(default_factory=list)  # BuffUsage entries for the damage log
+    effects: EquipmentEffects = field(default_factory=EquipmentEffects)  # applied before this hit's damage
 
 
 class EquipmentEffect:
@@ -54,7 +66,32 @@ class EquipmentEffect:
     def collect_buffs(self, context: EquipmentContext) -> list[Buff]:
         return []
 
+    def hit_buffs(self, context, request, skill, hit_context) -> list[Buff]:
+        """Read-only buffs for the holder's current hit (e.g. enemy-aura conditions in ``hit_context``)."""
+        return []
+
+    def party_hit(self, context, request, skill, hit_context) -> 'HitModifier | None':
+        """Called for every party member's hit (``request.caster_index`` is the attacker); may consume state."""
+        return None
+
+    def party_buffs(self, context, request, index) -> list[Buff]:
+        """Read-only buffs this holder's equipment grants party member ``index`` (e.g. the active one)."""
+        return []
+
+    def prepare_reaction_damage(self, context, request, damage):
+        """Return per-contributor scoped modifiers without mutating inputs."""
+        return {}
+
+    def on_reaction_damage(self, context, request, event) -> EquipmentEffects:
+        return EquipmentEffects()
+
     def on_cast(self, context, request) -> EquipmentEffects:
+        return EquipmentEffects()
+
+    def on_party_cast(self, context, request) -> EquipmentEffects:
+        """Called for every party member's equipment when any member starts an action (``request.caster_index`` is
+        the caster), after the caster's ``on_cast``; e.g. a teammate's Elemental Skill cast. Both hooks read the state
+        from before the cast, so one effect should implement only one of them."""
         return EquipmentEffects()
 
     def after_damage(self, context, skill, result) -> EquipmentEffects:

@@ -1,0 +1,350 @@
+{
+  "character": "xianyun",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 34.0,
+      "transition_frames": {
+        "normal": 17.0,
+        "charged": 17.0,
+        "skill": 12.0,
+        "burst": 12.0,
+        "dash": 12.0,
+        "jump": 12.0,
+        "swap": 12.0
+      },
+      "hit_frames": [
+        22.0
+      ],
+      "snapshot_frame": 12.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xianyun.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 38.0,
+      "transition_frames": {
+        "normal": 24.0,
+        "charged": 23.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [
+        24.0
+      ],
+      "snapshot_frame": 14.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xianyun.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 40.0,
+        "charged": 40.0,
+        "skill": 34.0,
+        "burst": 34.0,
+        "dash": 34.0,
+        "jump": 34.0,
+        "swap": 34.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "snapshot_frame": 34.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xianyun.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 93.0,
+      "transition_frames": {
+        "normal": 91.0,
+        "charged": 93.0,
+        "skill": 38.0,
+        "burst": 38.0,
+        "dash": 38.0,
+        "jump": 38.0,
+        "swap": 38.0
+      },
+      "hit_frames": [
+        48.0
+      ],
+      "snapshot_frame": 38.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xianyun.normal",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 73.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 61.0,
+        "skill": 62.0,
+        "burst": 61.0,
+        "dash": 56.0,
+        "jump": 56.0,
+        "swap": 56.0
+      },
+      "hit_frames": [
+        66.0
+      ],
+      "snapshot_frame": 56.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        38.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 56.0,
+        "charged": 50.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 44.0,
+        "swap": 48.0
+      },
+      "hit_frames": [
+        44.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 68.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "charged": 54.0,
+        "skill": 59.0,
+        "burst": 59.0,
+        "dash": 46.0,
+        "walk": 67.0,
+        "swap": 51.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 244.0,
+      "transition_frames": {
+        "normal": 221.0,
+        "skill": 14.0,
+        "burst": 40.0,
+        "dash": 39.0,
+        "jump": 41.0,
+        "walk": 43.0,
+        "swap": 36.0,
+        "high_plunge": 14.0,
+        "low_plunge": 14.0
+      },
+      "hit_frames": [
+        3.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_start_frame": 0.0,
+      "cooldown_frames": 720.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_2": {
+      "duration_frames": 243.0,
+      "transition_frames": {
+        "skill": 15.0,
+        "burst": 60.0,
+        "dash": 60.0,
+        "jump": 60.0,
+        "walk": 66.0,
+        "swap": 59.0,
+        "high_plunge": 15.0,
+        "low_plunge": 15.0
+      },
+      "hit_frames": [
+        3.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_3": {
+      "duration_frames": 178.0,
+      "transition_frames": {
+        "skill": 128.0,
+        "burst": 126.0,
+        "dash": 130.0,
+        "jump": 129.0,
+        "walk": 125.0,
+        "swap": 126.0,
+        "high_plunge": 18.0,
+        "low_plunge": 18.0
+      },
+      "hit_frames": [
+        3.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "driftcloud_wave_1": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 49.0,
+        "skill": 56.0,
+        "burst": 54.0,
+        "dash": 51.0,
+        "jump": 56.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "driftcloud_wave_2": {
+      "duration_frames": 70.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "charged": 54.0,
+        "skill": 55.0,
+        "burst": 61.0,
+        "dash": 55.0,
+        "jump": 62.0,
+        "swap": 53.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "driftcloud_wave_3": {
+      "duration_frames": 76.0,
+      "transition_frames": {
+        "normal": 66.0,
+        "charged": 60.0,
+        "skill": 64.0,
+        "burst": 67.0,
+        "dash": 63.0,
+        "jump": 68.0,
+        "swap": 62.0
+      },
+      "hit_frames": [
+        46.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 103.0,
+      "transition_frames": {
+        "normal": 101.0,
+        "charged": 102.0,
+        "skill": 101.0,
+        "dash": 101.0,
+        "walk": 101.0,
+        "swap": 99.0
+      },
+      "hit_frames": [
+        75.0
+      ],
+      "effect_frame": 75.0,
+      "healing_frame": 75.0,
+      "cooldown_start_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "energy_frame": 18.0,
+      "energy_cost": 70.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "heal_tick": {
+      "duration_frames": 0.0,
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "healing_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "starwicker": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "xianyun.burst",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "periods": {
+    "xianyun.burst_heal": [
+      79.0,
+      150.0
+    ]
+  }
+}

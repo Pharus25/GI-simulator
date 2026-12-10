@@ -36,6 +36,8 @@ def modify_healing(request, phase, healing, target_index, effects):
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
     return CharacterHooks(order=HOOK_ORDER,
+        prepare_reaction_damage=mechanics.prepare_reaction_damage,
+        on_reaction_state=mechanics.reaction_state,
         after_healing=after_healing,
         after_hit=after_hit,
         before_hit=before_hit,

@@ -5,8 +5,8 @@ from pathlib import Path
 
 from enka.models.gi import Character
 
-from gi_simulator.data.artifacts import normalize_sets
-from gi_simulator.models.artifacts import ArtifactBuild, ArtifactPiece, MAIN_STATS
+from gi_simulator.equipment.artifacts.builds import build_artifacts
+from gi_simulator.models.artifacts import ArtifactBuild, MAIN_STATS
 from gi_simulator.catalog.references import resolve_character_id
 
 
@@ -47,7 +47,7 @@ def artifacts_from_enka(character: Character, *, sets: dict[str | int, int] | No
     if not artifacts:
         raise ValueError('Selected Enka character has no artifacts')
     items = _enka_items()
-    pieces, totals, original_sets = [], {}, Counter()
+    pieces, original_sets = [], Counter()
     for artifact in artifacts:
         try:
             set_id = items[str(artifact.id)]['SetId']
@@ -63,15 +63,12 @@ def artifacts_from_enka(character: Character, *, sets: dict[str | int, int] | No
             if key in subs:
                 raise ValueError(f'Duplicate Enka substat: {key}')
             subs[key] = amount
-            totals[key] = totals.get(key, 0) + amount
-        pieces.append(ArtifactPiece(slot=slot, main_stat=stat, main_value=value,
-                                    rarity=artifact.rarity, level=artifact.level,
-                                    original_set_id=set_id, substats=subs))
+        pieces.append(dict(slot=slot, main_stat=stat, main_value=value,
+                           rarity=artifact.rarity, level=artifact.level,
+                           original_set_id=set_id, substats=subs))
         if set_id:
             original_sets[str(set_id)] += 1
-    return ArtifactBuild(pieces=pieces, substats=totals, mode='enka',
-                         sets=normalize_sets(dict(original_sets) if sets is None else sets,
-                                             max_pieces=len(pieces)))
+    return build_artifacts(dict(mode='enka', pieces=pieces, sets=dict(original_sets) if sets is None else sets))
 
 
 def select_enka_character(characters: list[Character], character: str | int) -> Character:
