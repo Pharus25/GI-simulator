@@ -84,7 +84,8 @@ C6_CONSUME_MULT = 2
 C6_BONUS_MULT = 1.5
 C6_GLEAM_ELEVATION = 25
 
-# ellen.wiki：命中时 3 个岩元素微粒，产球冷却 9 秒；三种形态共用 1U / 3 hits / 2.5s 标准 ICD。
+# ellen.wiki：命中时 3 个岩元素微粒，产球冷却 9 秒；捶捶乱打 1U / 3 hits / 2.5s 标准 ICD。
+# 加力重锤、百万吨重锤为直接月结晶，0U、不计 ICD（Fandom Advanced Properties；ellen.wiki 究极厉害形态元素量为空）。
 PARTICLE_COUNT = 3
 PARTICLE_GATE_FRAMES = 540  # 普通厉害形态按同一冷却产球（未查到，使用默认值）
 LUMI_ICD_FRAMES = 150
@@ -94,7 +95,8 @@ LUMI_ICD_HITS = 3
 # 超厉害形态施放后 108 帧首次攻击，每次捶捶乱打 2 段相隔 21 帧，两次攻击相隔 141 帧；三次攻击一轮，
 # 有月笼时第三次换成加力重锤：第二次捶捶乱打后 109 帧命中，再过 61 帧开始下一轮；没有月笼时第三次仍是捶捶乱打，
 # 节奏不变（相隔 141 帧）。普通厉害形态在百万吨重锤命中后 132 帧首次攻击，之后每 321 帧一次。
-# 投喂动作帧数未查到，使用默认值；普攻/蓄力/施法帧借用 gcsim 同体型弓角色菲谢尔（provisional=true）。
+# 投喂动作帧数取实测：连续点按 60 帧，完成后即可取消/切人并锁定面板，露米约在第 100 帧命中百万吨重锤；
+# 连续点按期间露米停止攻击，这 60 帧不计入露米持续时间（实测）。普攻/蓄力/施法帧借用 gcsim 同体型弓角色菲谢尔（provisional=true）。
 LUMI_FIRST_ATTACK_FRAMES = 108
 LUMI_SUPER_INTERVAL_FRAMES = 141
 LUMI_HEAVY_DELAY_FRAMES = 109
@@ -103,9 +105,11 @@ LUMI_ATTACKS_PER_CYCLE = 3
 LUMI_NORMAL_FIRST_FRAMES = 132
 LUMI_NORMAL_INTERVAL_FRAMES = 321
 LUMI_PUMMEL_SECOND_HIT_FRAMES = 21
-SKILL_FEED_DURATION_FRAMES = 90  # 未查到，使用默认值
-SKILL_FEED_CANCEL_FRAMES = 80  # 未查到，使用默认值
-SKILL_FEED_HIT_FRAME = 100  # 未查到，使用默认值
+SKILL_FEED_DURATION_FRAMES = 60  # 实测
+SKILL_FEED_CANCEL_FRAMES = 60  # 实测：点按完成即可取消/切人
+SKILL_FEED_SNAPSHOT_FRAME = 60  # 实测：点按完成时锁定面板，之后切人仍按锁定时（含前台）的增益结算
+SKILL_FEED_HIT_FRAME = 100  # 实测约 100 帧
+SKILL_FEED_WINDOW_FRAMES = 30  # 实测：战技动作结束后 30 帧内开始连续点按才能投喂
 BURST_HEAL_INTERVAL_FRAMES = 60  # 未查到，使用默认值
 
 MECHANISMS = (
@@ -117,8 +121,8 @@ MECHANISMS = (
      'effect': '基于莉奈娅防御力，每 100 点提升 0.7% 基础伤害，至多 14%',
      'implementation': 'gi_simulator.skills.linnea.mechanics:prepare_reaction_damage'},
     {'id': 'character:linnea.lumi', 'name': SKILL_NAME, 'phase': 'action / battle adapter',
-     'condition': '点按战技以超厉害形态召唤露米（持续 25 秒）；连续点按 skill_feed 投喂',
-     'effect': '超厉害形态周期造成 2 段捶捶乱打，三次一轮，有月笼时第三次换成加力重锤（直接月结晶）；skill_feed 造成百万吨重锤（直接月结晶）并转为普通厉害形态；伤害按命中时实时属性结算',
+     'condition': '点按战技以超厉害形态召唤露米（持续 25 秒）；战技动作结束后 30 帧内连续点按 skill_feed 投喂',
+     'effect': '超厉害形态周期造成 2 段捶捶乱打，三次一轮，有月笼时第三次换成加力重锤（直接月结晶）；加力重锤与百万吨重锤不附着元素；skill_feed 连续点按期间露米停止攻击且不消耗持续时间，百万吨重锤（直接月结晶）按点按完成时锁定的面板结算，命中后转为普通厉害形态；其余攻击按命中时实时属性结算',
      'implementation': 'gi_simulator.skills.linnea.mechanics:build_effects'},
     {'id': 'character:linnea.burst', 'name': BURST_NAME, 'phase': 'action',
      'condition': '施放元素爆发',

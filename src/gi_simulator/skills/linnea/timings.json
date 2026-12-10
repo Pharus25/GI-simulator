@@ -133,30 +133,23 @@
       "provisional": true
     },
     "skill_feed": {
-      "duration_frames": 90.0,
+      "duration_frames": 60.0,
       "transition_frames": {
-        "normal": 80.0,
-        "charged": 80.0,
-        "skill": 80.0,
-        "burst": 80.0,
-        "dash": 80.0,
-        "jump": 80.0,
-        "swap": 80.0
+        "normal": 60.0,
+        "charged": 60.0,
+        "skill": 60.0,
+        "burst": 60.0,
+        "dash": 60.0,
+        "jump": 60.0,
+        "swap": 60.0
       },
       "hit_frames": [
         100.0
       ],
       "effect_frame": 0.0,
-      "icd_group": "linnea.lumi",
-      "icd_frames": 150.0,
-      "icd_hits": 3,
-      "hit_applications": {
-        "0": {
-          "aura_units": 1.0
-        }
-      },
       "persist_hits": true,
-      "provisional": true
+      "provisional": false,
+      "snapshot_frame": 60.0
     },
     "lumi_tick": {
       "duration_frames": 0.0,

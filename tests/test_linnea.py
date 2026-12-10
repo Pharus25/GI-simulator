@@ -298,8 +298,9 @@ def test_battle_lumi_alternation_feed_and_c2_harmony():
     megaton_logs = [e for e in feed_battle.logs if e.kind == 'damage' and '百万吨重锤' in e.details.get('skill', '')]
     assert len(megaton_logs) == 1
     megaton = megaton_logs[0].frame
-    after = [hit for hit in _lumi_hits(feed_battle) if hit[0] > megaton]
-    assert after[:4] == [(megaton + f, 'pummel') for f in (132, 153, 453, 474)]
+    # 连续点按期间露米停止攻击：百万吨重锤之前没有任何露米攻击
+    assert [hit for hit in _lumi_hits(feed_battle) if hit[0] < megaton] == []
+    assert _lumi_hits(feed_battle)[:4] == [(megaton + f, 'pummel') for f in (132, 153, 453, 474)]
 
     # 4. skill 之后接其他动作再 skill_feed 报错
     bad_feed = simulate_battle(BattleRequest(
@@ -320,3 +321,83 @@ def test_battle_lumi_alternation_feed_and_c2_harmony():
     assert any(e.kind == 'state' and e.details.get('key') == 'linnea.c2' for e in cfg_result.logs)
     assert any(e.kind == 'damage' and e.details.get('skill') == 'lunar_crystallize' for e in cfg_result.logs)
     assert cfg_result.final_state['characters'][str(LID)]['lumi_form'] == 'normal'
+
+
+def _run(steps, cons=2, allies=('columbina', 'furina')):
+    return simulate_battle(BattleRequest(party=_party(cons=cons, allies=allies), damage_mode='expected',
+                                         log_mode='full', rotations=[Rotation(steps=steps)]))
+
+
+def _frame_of(result, action):
+    return next(e.frame for e in result.logs if e.kind == 'action_start' and e.details.get('action') == action)
+
+
+def test_battle_feed_window_pause_and_snapshot():
+    # 1. 投喂须在战技动作结束后 30 帧内（含）开始
+    ok = _run([ActionCommand(action='skill'), Wait(frames=30), ActionCommand(action='skill_feed'), Wait(frames=120)],
+              cons=0, allies=('furina',))
+    assert ok.completed
+    late = _run([ActionCommand(action='skill'), Wait(frames=31), ActionCommand(action='skill_feed')],
+                cons=0, allies=('furina',))
+    assert not late.completed and 'skill_feed' in (late.error or '')
+
+    # 2. 连按 60 帧不计入露米持续时间：结束时刻顺延 60 帧，突破一减抗同步顺延；点按完成时锁定面板，第 100 帧命中
+    fed = _run([ActionCommand(action='skill'), ActionCommand(action='skill_feed'), Wait(frames=200)])
+    cast, feed = _frame_of(fed, 'skill'), _frame_of(fed, 'skill_feed')
+    summons = [e.details['end_frame'] for e in fed.logs if e.kind == 'summon' and e.details.get('effect') == 'linnea.lumi']
+    assert summons == [cast + 1500, cast + 1560]
+    shred = [e.details['duration'] for e in fed.logs
+             if e.kind == 'buff' and e.details.get('effect') == 'linnea.a1_shred' and e.details.get('operation') == 'refresh']
+    assert shred[-1] == pytest.approx((cast + 1560 - feed) / 60)
+    assert any(e.kind == 'stat_snapshot' and e.frame == feed + 60 and e.details.get('action') == 'skill_feed'
+               for e in fed.logs)
+    megaton = next(e for e in fed.logs if e.kind == 'damage' and '百万吨重锤' in e.details.get('skill', ''))
+    assert megaton.frame == feed + 100
+
+    # 3. 点按完成后切到月兆角色：百万吨重锤沿用锁定时莉奈娅在前台的突破四精通，之后普通厉害形态按实时增益结算
+    swapped = _run([ActionCommand(action='skill'), ActionCommand(action='skill_feed'), Swap(actor='columbina'),
+                    Wait(frames=200)])
+    hits = [e for e in swapped.logs if e.kind == 'damage' and '露米' in e.details.get('skill', '')]
+    a4 = lambda e: [u['timing'] for u in e.details['buff_usages'] if u['name'] == '万类博物图鉴']
+    assert '百万吨重锤' in hits[0].details['skill'] and a4(hits[0]) == ['snapshot']
+    assert hits[0].details['expected'] == pytest.approx(megaton.details['expected'])
+    assert '捶捶乱打' in hits[1].details['skill'] and a4(hits[1]) == []
+
+    # 4. 投喂中放元素爆发：从爆发起算持续时间，不再额外顺延，形态仍转为普通厉害形态
+    bursted = _run([ActionCommand(action='skill'), ActionCommand(action='skill_feed'), ActionCommand(action='burst'),
+                    Wait(frames=200)])
+    assert bursted.completed
+    burst = _frame_of(bursted, 'burst')
+    ends = [e.details['end_frame'] for e in bursted.logs if e.kind == 'summon' and e.details.get('effect') == 'linnea.lumi']
+    assert ends[-1] == burst + 1500
+    assert bursted.final_state['characters'][str(LID)]['lumi_form'] == 'normal'
+
+
+def test_battle_direct_lunar_hits_do_not_apply_geo():
+    # 月笼存在时的加力重锤与百万吨重锤为 0U：命中时不附着、不触发反应；捶捶乱打仍附着岩元素
+    steps = [Swap(actor='furina'), ActionCommand(action='skill'), Swap(actor='linnea'),
+             ActionCommand(action='charged_attack'), Wait(frames=60), ActionCommand(action='charged_attack'),
+             Wait(frames=60), ActionCommand(action='charged_attack'), Wait(frames=60),
+             ActionCommand(action='skill'), Wait(frames=700)]
+    result = _run(steps)
+    heavy = {e.frame for e in result.logs if e.kind == 'damage' and '加力重锤' in e.details.get('skill', '')}
+    pummel = {e.frame for e in result.logs if e.kind == 'damage' and '捶捶乱打' in e.details.get('skill', '')}
+    assert heavy and pummel
+    geo = lambda frames: [e for e in result.logs if e.kind == 'aura' and e.actor == LID
+                          and e.details.get('element') == 'geo' and e.frame in frames]
+    assert geo(heavy) == []
+    assert geo(pummel)
+
+    fed = _run([ActionCommand(action='skill'), ActionCommand(action='skill_feed'), Wait(frames=200)])
+    megaton = {e.frame for e in fed.logs if e.kind == 'damage' and '百万吨重锤' in e.details.get('skill', '')}
+    assert megaton and [e for e in fed.logs if e.kind == 'aura' and e.frame in megaton] == []
+
+
+def test_expire_lumi_removes_a1_shred():
+    party = _party(cons=0, allies=('furina',))
+    req = ActionRequest(action=linnea.cast_skill(), party=party, character_states={LID: LinneaState()})
+    req = apply_action_result(req, calculate_action(req))
+    assert any(getattr(b, 'effect_id', None) == 'linnea.a1_shred' for b in req.enemy_buffs)
+    req = expire_linnea(req, 'lumi')
+    assert not req.character_states[LID].lumi_active
+    assert not any(getattr(b, 'effect_id', None) == 'linnea.a1_shred' for b in req.enemy_buffs)

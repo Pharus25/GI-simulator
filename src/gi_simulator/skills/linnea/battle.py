@@ -1,17 +1,16 @@
-"""莉奈娅的时间相关特例：露米形态与周期切换、投喂前置校验、产球冷却、满辉二命谐奏与到期。"""
+"""莉奈娅的时间相关特例：露米形态与周期切换、投喂窗口与暂停、产球冷却、满辉二命谐奏与到期。"""
 import math
 from enka.enums.gi import Element
 from gi_simulator.battle.hooks import BattleAdapter
-from gi_simulator.models.actions import PeriodicEffect
-from gi_simulator.models.battle import AttachmentConfig
+from gi_simulator.models.actions import ActionEffects, PeriodicEffect
 from gi_simulator.models.constellations import constellation_level
 from .definition import (
     DEFINITION, LUMI_AFTER_HEAVY_FRAMES, LUMI_ATTACKS_PER_CYCLE, LUMI_FIRST_ATTACK_FRAMES, LUMI_HEAVY_DELAY_FRAMES,
-    LUMI_ICD_FRAMES, LUMI_ICD_HITS, LUMI_NAME, LUMI_NORMAL_FIRST_FRAMES, LUMI_NORMAL_INTERVAL_FRAMES,
+    LUMI_NAME, LUMI_NORMAL_FIRST_FRAMES, LUMI_NORMAL_INTERVAL_FRAMES,
     LUMI_PUMMEL_SECOND_HIT_FRAMES, LUMI_SUPER_INTERVAL_FRAMES,
-    PARTICLE_COUNT, PARTICLE_GATE_FRAMES,
+    PARTICLE_COUNT, PARTICLE_GATE_FRAMES, SKILL_FEED_WINDOW_FRAMES,
 )
-from .mechanics import EXPIRY_KEYS, expire_in_place, gleam
+from .mechanics import EXPIRY_KEYS, apply_lumi_shred, expire_in_place, gleam
 
 TALENT_CATEGORIES = {
     'aimed_shot': 'normal',
@@ -30,6 +29,22 @@ def _cons(ctx):
     return constellation_level(ctx.member.character, ctx.member.constellation)
 
 
+def _pause_for_feed(ctx, execution):
+    """连续点按期间不消耗露米持续时间：露米与突破一减抗的结束时刻各顺延点按的帧数。
+
+    在投喂动作生效（露米转为究极厉害形态）之后的同一帧执行，不在 prepare_inputs 中结算，以免替换当前动作上下文。
+    """
+    state = ctx.state
+    period = ctx.get_period(LUMI_PERIOD)
+    if state is None or state.lumi_form != 'ultimate' or period is None or ctx.frame > period['end']:
+        return
+    period['end'] += math.ceil(execution.timing.duration_frames)
+    ctx.schedule(period['end'], lambda: ctx.expire_period(LUMI_PERIOD, period), priority=2)
+    effects = ActionEffects()
+    apply_lumi_shred(ctx.world, effects, ctx.member, (period['end'] - ctx.frame) / 60)
+    ctx.run_effects(effects, LUMI_NAME)
+
+
 def battle_adapter():
     def prepare_inputs(ctx, execution):
         state = ctx.state
@@ -39,7 +54,19 @@ def battle_adapter():
         if not execution.background:
             if not (execution.actor == ctx.owner and key in ('skill', 'skill_feed')):
                 state.can_feed = False
-        if execution.actor == ctx.owner and key == 'lumi_tick':
+        own = execution.actor == ctx.owner
+        starting = ctx.frame == execution.start
+        if own and key == 'skill' and starting:
+            # 投喂须在战技动作结束后 SKILL_FEED_WINDOW_FRAMES 帧内（含）开始。
+            ctx.gate('feed_window', execution.timing.duration_frames + SKILL_FEED_WINDOW_FRAMES + 1)
+        if own and key == 'skill_feed' and starting:
+            if ctx.ready('feed_window'):
+                state.can_feed = False
+            elif ctx.ready('feed_pause'):
+                # 同一动作开始帧可能多次调用 prepare_inputs，只顺延一次。
+                ctx.gate('feed_pause', 1)
+                ctx.schedule(ctx.frame, lambda: _pause_for_feed(ctx, execution), priority=2)
+        if own and key == 'lumi_tick':
             state.moondrift = ctx.moondrift is not None
 
     def party_switch(ctx, previous, current):
@@ -52,14 +79,16 @@ def battle_adapter():
             return
         last_slot = state.lumi_form == 'super' and state.lumi_attack_index == LAST_SLOT
         if last_slot and ctx.moondrift is not None:
+            # 加力重锤是直接月结晶：0U、不计 ICD（引擎对直接月伤害默认不附着，不继承动作级 aura_units）。
             timing.hit_frames = [0.0]
-            timing.hit_applications = {
-                0: AttachmentConfig(aura_units=1.0, icd_group='linnea.lumi',
-                                    icd_frames=float(LUMI_ICD_FRAMES), icd_hits=LUMI_ICD_HITS),
-            }
         else:
             offset = float(LUMI_LATE_PUMMEL_FRAMES) if last_slot else 0.0
             timing.hit_frames = [offset, offset + LUMI_PUMMEL_SECOND_HIT_FRAMES]
+
+    def allow_tick(ctx, effect):
+        """究极厉害形态（投喂中、百万吨重锤命中前）露米不进行周期攻击；命中后由 after_hit 重排周期。"""
+        state = ctx.state
+        return effect.effect_id != LUMI_PERIOD or state is None or state.lumi_form != 'ultimate'
 
     def configure_period(ctx, execution, effect, period):
         if effect.effect_id != LUMI_PERIOD or ctx.state is None:
@@ -140,6 +169,7 @@ def battle_adapter():
         prepare_inputs=prepare_inputs,
         party_switch=party_switch,
         adjust_timing=adjust_timing,
+        allow_tick=allow_tick,
         configure_period=configure_period,
         next_tick=next_tick,
         refresh_period=refresh_period,

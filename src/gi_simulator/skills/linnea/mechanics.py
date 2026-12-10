@@ -155,11 +155,14 @@ def apply_hit_modifiers(request, resolution, context, effects):
 
 
 def after_direct_hit(request, resolution, context, effects, health_events):
-    """百万吨重锤命中后，露米切换至普通厉害形态（持续时间不变）。"""
+    """百万吨重锤命中后，露米从究极厉害形态切换至普通厉害形态（持续时间不变）；露米已离场时不改形态。"""
     skill = resolution.skill
     if not _own_skill(request, skill) or not context.hit or skill.source.key != 'lumi_megaton':
         return
     state = request.character_states[ID]
+    if not state.lumi_active:
+        record_rule('lumi', False, '百万吨重锤命中时露米已离场，不切换形态')
+        return
     state.lumi_form = 'normal'
     state.lumi_attack_index = 0
     record_rule('lumi', True, '百万吨重锤命中，露米切换至普通厉害形态')
@@ -285,6 +288,9 @@ def expire_in_place(request, key):
     if state is None:
         return
     if key == 'lumi':
+        # 突破一减抗只在露米在场时生效，随露米一起移除。
+        request.enemy_buffs[:] = [entry for entry in request.enemy_buffs
+                                  if not isinstance(entry, AppliedEffect) or entry.effect_id != 'linnea.a1_shred']
         state.lumi_active = False
         state.lumi_form = 'super'
         state.lumi_attack_index = 0
@@ -339,8 +345,11 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         record_rule('lumi', True, '以超厉害形态召唤露米', duration=duration, level=level)
     elif key == 'skill_feed':
         if not state.lumi_active or state.lumi_form != 'super' or not state.can_feed:
-            raise ValueError('skill_feed requires Lumi in super form and Linnea skill as the immediately preceding action')
+            raise ValueError('skill_feed requires Lumi in super form and Linnea skill as the immediately preceding action '
+                             '(within 30 frames after it ends)')
         state.can_feed = False
+        # 连续点按期间露米处于究极厉害形态，不进行周期攻击；百万吨重锤命中后转为普通厉害形态。
+        state.lumi_form = 'ultimate'
         level = DEFINITION.action_level(request, 'combat2')
         effects.damages = [lunar_skill('lumi_megaton', level)]
         record_rule('lumi', True, '连续点按投喂，露米发动百万吨重锤')
