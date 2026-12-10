@@ -254,8 +254,12 @@ def format_buff_usage(usage, names=None):
     provider = names.get(owner, names.get(str(owner))) if owner is not None else None
     if usage.origin.source == 'external':
         provider = '外部输入' + (f'（{provider}）' if provider else '')
+    elif usage.origin.source in SOURCE_LABELS:
+        # Team-wide sources (resonance, moonsign, reactions) keep their own label even when the applied effect
+        # records the member whose hit or cast created it (e.g. Geo resonance's shred from the attacker).
+        provider = SOURCE_LABELS[usage.origin.source]
     else:
-        provider = provider or SOURCE_LABELS.get(usage.origin.source, usage.origin.source)
+        provider = provider or usage.origin.source
     values = []
     for key, value in usage.values.items():
         label = VALUE_LABELS.get(key, key)
