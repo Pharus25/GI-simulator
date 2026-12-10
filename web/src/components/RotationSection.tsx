@@ -316,7 +316,7 @@ function StepRow(props: RowProps) {
             <Icon name="more" size={16} />
           </button>
           {open === `${key}~` && (
-            <Popover label="复制、插入步骤" className="popover-right" onClose={() => setOpen(null)}>
+            <Popover label="复制、插入步骤" className="popover-right popover-wide" onClose={() => setOpen(null)}>
               <button type="button" className="item" onClick={() => { edit((s) => insertAt(s, index + 1, cloneStep(step))); setOpen(null); }}>
                 <Icon name="copy" size={16} />复制这一步
               </button>
@@ -463,7 +463,7 @@ function ItemChips({ items, prefix, actions, labels, info, errorItem, openKey, k
             </button>
             {insertMenu}
             {isOpen && (
-              <Popover label={`修改「${label}」`} onClose={() => setOpen(null)}>
+              <Popover label={`修改「${label}」`} className="popover-wide" onClose={() => setOpen(null)}>
                 <div className="popover-title">连续做几次</div>
                 <div className="popover-row">
                   <Stepper value={item.count} max={50} label="次数" onChange={(count) => change(() => [{ ...item, count }])} />
