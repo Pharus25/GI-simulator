@@ -103,7 +103,7 @@ def record_rule(key: str, applied: bool, message: str, **details) -> None:
 
 
 def origin(rule: str) -> BuffOrigin:
-    return BuffOrigin(source=SOURCE, mechanism_id=f'{SOURCE}.{rule}')
+    return BuffOrigin(source=SOURCE, mechanism_id=f'{SOURCE}.{rule}', owner_id=ID)
 
 
 def _buff(rule: str, *, name: str, **fields) -> Buff:

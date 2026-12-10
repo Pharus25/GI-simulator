@@ -221,7 +221,7 @@ def is_snapshot_buff(buff):
 
 
 FLAT_FIELDS = {'flat_attack', 'flat_hp', 'flat_defense', 'elemental_mastery'}
-SOURCE_LABELS = {'resonance': '元素共鸣'}
+SOURCE_LABELS = {'resonance': '元素共鸣', 'moonsign': '月兆', 'reaction': '元素反应'}
 
 VALUE_LABELS = {
     'attack_percent': '攻击力', 'flat_attack': '固定攻击力', 'hp_percent': '生命值', 'flat_hp': '固定生命值',

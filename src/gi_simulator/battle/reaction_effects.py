@@ -14,6 +14,7 @@ from gi_simulator.models.enums import Reaction as R
 from gi_simulator.models.reactions import ReactionContext, ReactionModifier, ReactionStateEvent
 from gi_simulator.models.actions import ActionEffects, AppliedEffect
 from gi_simulator.models.buffs import Buff
+from gi_simulator.models.trace import BuffOrigin
 from gi_simulator.engine.member_stats import resolve_member_snapshot
 from gi_simulator.engine.reaction_runtime import (
     build_reaction_request, prepare_reaction_damage, observe_reaction_damage,
@@ -256,7 +257,7 @@ class ReactionEffects:
     def physical_shred(self, owner, duration):
         self.battle.apply_effect(AppliedEffect(effect_id='reaction.superconduct',
             exclusive_group='reaction.physical_shred', strength=40, source_id=owner,
-            target='enemy', duration=duration,
+            target='enemy', duration=duration, origin=BuffOrigin(source='reaction', mechanism_id='reaction.superconduct'),
             buff=Buff(name='超导', elemental_resistance_shred={'none': 40})))
 
     def crystal(self, owner, element):
@@ -601,7 +602,8 @@ class ReactionEffects:
         for i, member in enumerate(b.world.party):
             b.apply_effect(AppliedEffect(effect_id='reaction.polestar', source_id=state['owner'],
                 target='member', target_index=i, duration=duration,
-                buff=Buff(name='Polestar Field', elemental_damage_bonus={
+                origin=BuffOrigin(source='reaction', mechanism_id='reaction.polestar'),
+                buff=Buff(name='极星辉域', elemental_damage_bonus={
                     'cryo': 20 if not count else 28 + count, 'electro': 20 if not count else 28 + count})))
         self.enter_radiance(R.STELLAR_CONDUCT, POLESTAR_INTERVAL + 1)
         b.log('reaction_construct', state['owner'], construct='polestar', operation='buff_update', stacks=count)
@@ -724,6 +726,7 @@ class ReactionEffects:
         for i in range(len(b.ids)):
             b.apply_effect(AppliedEffect(effect_id='reaction.moonsign', source_id=b.ids[0],
                 target='member', target_index=i, duration=frames / 60,
+                origin=BuffOrigin(source='moonsign', mechanism_id='reaction.moonsign_gleam'),
                 buff=Buff(name='月兆·满辉', reaction_modifiers=[ReactionModifier(
                     reactions={R.LUNAR_CHARGED, R.LUNAR_BLOOM, R.LUNAR_CRYSTALLIZE}, damage_bonus=bonus * 100)])))
 

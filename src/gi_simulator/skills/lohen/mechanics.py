@@ -150,7 +150,7 @@ def hit_input_of(context, char_id: int, model):
 
 
 def _origin(rule: str) -> BuffOrigin:
-    return BuffOrigin(source=f'character:{ID}', mechanism_id=f'character:lohen.{rule}')
+    return BuffOrigin(source=f'character:{ID}', mechanism_id=f'character:lohen.{rule}', owner_id=ID)
 
 
 def _buff(rule: str, **fields) -> Buff:

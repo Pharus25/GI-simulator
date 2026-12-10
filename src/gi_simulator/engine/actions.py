@@ -102,7 +102,7 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 emit_trace('hit_skipped', str(caster.character.id), status='skipped', reason='hit context confirms no hit')
                 continue
             resolution = HitResolution(skill, reaction=request.reaction)
-            _dispatch_hook(request, 'before_hit', resolution, context, effects)
+            _before_hit(request, resolution, context, effects)
             if on_prepared is not None:
                 on_prepared(index, resolution, context)
             from gi_simulator.equipment.runtime import collect_hit_buffs, collect_party_hit_modifiers
@@ -222,6 +222,35 @@ def _dispatch_hook(request, hook, *args):
     from gi_simulator.skills.runtime import dispatch_party_hook
     with trace_scope(phase=hook):
         return dispatch_party_hook(request, hook, *args)
+
+
+def _before_hit(request, resolution, context, effects):
+    """``before_hit`` with attribution: a character hook that changes the hit's talent multiplier or additive base
+    damage without recording a ``BuffUsage`` for it gets a generic one under that character, so the damage log names
+    the provider instead of showing an unattributed external input."""
+    from gi_simulator.skills.runtime import party_handlers
+    from gi_simulator.extensions.registry import character_registration
+    from gi_simulator.models.trace import BuffOrigin, BuffUsage
+    recipient = request.party[request.caster_index].character.id
+    with trace_scope(phase='before_hit'):
+        for handler, owner in party_handlers(request, 'before_hit', with_owner=True):
+            if handler.before_hit is None:
+                continue
+            multiplier, addition = resolution.talent_multiplier, resolution.additive_base_damage
+            recorded = len(resolution.modifier_usages)
+            handler.before_hit(request, resolution, context, effects)
+            covered = {key for usage in resolution.modifier_usages[recorded:] for key in usage.values}
+            values = {}
+            if resolution.talent_multiplier != multiplier and multiplier and 'talent_multiplier' not in covered:
+                values['talent_multiplier'] = resolution.talent_multiplier / multiplier
+            if resolution.additive_base_damage != addition and 'additive_base_damage' not in covered:
+                values['additive_base_damage'] = resolution.additive_base_damage - addition
+            for key, value in values.items():
+                source = f'character:{character_registration(owner).key}'
+                resolution.modifier_usages.append(BuffUsage(
+                    name='倍率修正' if key == 'talent_multiplier' else '附加伤害',
+                    origin=BuffOrigin(source=source, mechanism_id=f'{source}.before_hit', owner_id=owner),
+                    recipient_id=recipient, values={key: value}, category='modifier'))
 
 
 def _phase_call(phase, function, *args):
