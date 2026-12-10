@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from gi_simulator import web
 from gi_simulator.battle.config import load_battle_config
@@ -90,6 +91,28 @@ def test_simulate_reports_energy_over_time(tmp_path):
     # 爱可菲开场满能量，先捡到的微粒全部溢出：没有变化，但记下浪费了多少。
     full_pickup = next(e for e in escoffier['events'] if e['reason'] == '拾取元素微粒')
     assert full_pickup['change'] == 0 and full_pickup['wasted'] > 0 and full_pickup['after'] == 60
+
+
+def test_lunar_reaction_logs_each_contributor():
+    root = Path(__file__).parents[1] / 'configs' / 'battle'
+    team, sequence = (root / 'linnea.team.json').read_text(), (root / 'linnea.sequence.json').read_text()
+    for mode in ('expected', 'sampled'):
+        result = json.loads(web.simulate(team, sequence, json.dumps({'seed': 1, 'damage_mode': mode})))['result']
+        shared = [log for log in result['logs'] if log.get('contributors')]
+        assert shared
+        totals = {}
+        for log in result['logs']:
+            for c in log.get('contributors') or [{'id': log['actor'], 'amount': log['amount']}]:
+                totals[c['id']] = totals.get(c['id'], 0) + c['amount']
+        # 筛选某个角色时各行计入的伤害之和，等于概览里该角色的总伤害。
+        assert all(abs(totals[c['id']] - c['damage']) <= 1e-6 * c['damage'] for c in result['characters'])
+        for log in shared:
+            people = log['contributors']
+            assert abs(sum(c['amount'] for c in people) - log['amount']) <= 1e-6 * log['amount']
+            assert [c['amount'] for c in people] == sorted((c['amount'] for c in people), reverse=True)
+            assert all(c['own'] >= c['amount'] and c['buffs'] for c in people)
+            assert [c['rank'] for c in people] == ([None] * len(people) if mode == 'expected'
+                                                  else list(range(1, len(people) + 1)))
 
 
 def test_brief_matches_simulate_totals():

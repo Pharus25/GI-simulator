@@ -90,8 +90,11 @@ export interface LogEntry {
   reaction: string | null;
   critical: boolean | null;
   buffs: string[];
-  /** 月曜、星耀等多人贡献的反应：每名贡献者计入的伤害（从高到低）和各自吃到的 Buff；旧版结果里没有。 */
-  contributors?: { id: number; amount: number; buffs: string[] }[];
+  /**
+   * 月曜、星耀等多人贡献的反应，按计入的伤害从高到低：amount 是计入这名角色的伤害，own 是其按自己面板结算的伤害
+   * （期望模式为暴击期望），rank 是排名（只有随机模式有）；旧版结果里没有，旧版的贡献者也没有 own / rank。
+   */
+  contributors?: { id: number; amount: number; own?: number | null; rank?: number | null; buffs: string[] }[];
 }
 
 /** 一次能量变化；change 为 null 表示技能自己已经改过能量，只知道变化后的值。 */

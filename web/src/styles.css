@@ -344,6 +344,7 @@ a:hover { color: var(--ink); }
 .contributor-note { margin-bottom: 8px; line-height: 1.6; }
 .contributor { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .contributor + .contributor { margin-top: 8px; }
+.contributor-self { border-color: var(--ice); box-shadow: 0 0 0 1px var(--ice); }
 .contributor-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 14px; }
 table.panels { width: 100%; border-collapse: collapse; }
 table.panels th, table.panels td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--paper-3); font-size: 14px; white-space: nowrap; }

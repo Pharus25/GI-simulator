@@ -138,6 +138,32 @@ def _request(team_json, sequence_json, options, log_mode='attacks'):
     return compile_battle(team, sequence, settings, source='sequence')
 
 
+def _contributors(details, usages, names):
+    """Lunar/stellar reactions settle each contributor on their own panel, then merge by rank (gcsim weights).
+
+    Per contributor, highest first: ``amount`` is the damage booked to them (their attribution), ``own`` what they
+    settled on their own panel before the rank weight (expected over crits in expected mode; the realized hit in
+    sampled mode), ``rank`` their 1-based place (sampled mode only: in expected mode it varies with the crit
+    outcome), and ``buffs`` the usages they received, grouped by recipient as the attacks log does.
+    """
+    shares = {int(owner): amount for owner, amount in details['attribution'].items()}
+    reaction = details.get('reaction_damage') or {}
+    weights = (reaction.get('breakdown') or {}).get('weights') or []
+    settled = {c['source_id']: c for c in reaction.get('contributions') or ()}
+    order = sorted(shares, key=lambda owner: (-shares[owner], owner))
+    expected = details.get('damage_mode') == 'expected'
+    if expected:
+        # The rank changes with each crit outcome, so there is no single rank to show.
+        own = {owner: c['non_critical'] * (1 - c['crit_rate']) + c['critical'] * c['crit_rate']
+               for owner, c in settled.items() if owner in shares}
+    else:
+        own = {owner: shares[owner] / weights[rank] for rank, owner in enumerate(order)
+               if rank < len(weights) and weights[rank]}
+    return [{'id': owner, 'amount': shares[owner], 'own': own.get(owner), 'rank': None if expected else rank + 1,
+             'buffs': [format_buff_usage(u, names) for u in usages if u['recipient_id'] == owner]}
+            for rank, owner in enumerate(order)]
+
+
 def _summary(result):
     names = {int(key): value for key, value in result.character_names.items()}
     total = result.total_damage or 0
@@ -151,12 +177,7 @@ def _summary(result):
         reaction = details.get('reaction')
         usages = details.get('buff_usages') or ()
         shares = details.get('attribution') or {}
-        # Lunar/stellar reactions settle each contributor on their own panel, then merge by rank; keep each
-        # contributor's buffs apart (by recipient), as the attacks log does, instead of one merged list.
-        contributors = [{'id': int(owner), 'amount': amount,
-                         'buffs': [format_buff_usage(u, names) for u in usages if u['recipient_id'] == int(owner)]}
-                        for owner, amount in sorted(shares.items(), key=lambda item: (-item[1], int(item[0])))
-                        ] if len(shares) > 1 else None
+        contributors = _contributors(details, usages, names) if len(shares) > 1 else None
         logs.append({
             'frame': entry.frame, 'actor': entry.actor, 'skill': REACTION_LABELS.get(skill, skill),
             'hit': details.get('hit'), 'amount': details.get('amount', 0),

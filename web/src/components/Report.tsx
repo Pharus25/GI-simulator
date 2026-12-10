@@ -39,7 +39,9 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
   const [who, setWho] = useState<number | 'all'>('all');
   const [openRow, setOpenRow] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE);
-  const logs = useMemo(() => result.logs.filter((l) => who === 'all' || l.actor === who), [result, who]);
+  // 筛选某个角色时，多人共同触发的反应按贡献者匹配（不论记在谁名下），这样各行计入的伤害加起来等于该角色的总伤害。
+  const logs = useMemo(() => result.logs.filter((l) => who === 'all'
+    || (l.contributors ? l.contributors.some((c) => c.id === who) : l.actor === who)), [result, who]);
   const colorById = useMemo(() => new Map(result.characters.map((c, i) => [c.id, shareColor(c.id, catalog, i)])), [result, catalog]);
   const colorByName = useMemo(() => new Map(result.characters.map((c) => [c.name, colorById.get(c.id)!])), [result, colorById]);
   const top = result.skills.slice(0, 12);
@@ -140,14 +142,17 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
       {tab === 'log' && (
         <section className="card" style={{ padding: '8px 0' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '10px 20px', alignItems: 'center' }}>
-            <span className="small muted" style={{ flex: 1 }}>每一行是一次对敌伤害，点开看这一击吃到了哪些 Buff。</span>
-            <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); }}>
+            <span className="small muted" style={{ flex: 1 }}>
+              每一行是一次对敌伤害，点开看这一击吃到了哪些 Buff。{who !== 'all' && '多人共同触发的反应只显示计入这名角色的部分。'}
+            </span>
+            <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); setOpenRow(null); }}>
               <option value="all">全部角色</option>
               {result.characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           {logs.slice(0, shown).map((log, i) => {
             const open = openRow === i;
+            const mine = who !== 'all' ? log.contributors?.find((c) => c.id === who) : undefined;
             return (
               <div key={i}>
                 <button type="button" className="log-row" aria-expanded={open} onClick={() => setOpenRow(open ? null : i)}>
@@ -159,8 +164,11 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
                     {log.reaction && <span className="small" style={{ color: 'var(--gold-ink)' }}> · {log.reaction}</span>}
                     {log.element && <span className="small muted"> · {log.element}</span>}
                     {result.damage_mode === 'sampled' && log.critical && <span className="small" style={{ color: 'var(--danger)' }}> · 暴击</span>}
+                    {log.contributors && (
+                      <span className="small muted"> · {mine ? `共同触发，总伤害 ${formatNumber(log.amount)}` : `${log.contributors.length} 人共同触发`}</span>
+                    )}
                   </span>
-                  <span className="serif" style={{ textAlign: 'right', fontWeight: 600 }}>{formatNumber(log.amount)}</span>
+                  <span className="serif" style={{ textAlign: 'right', fontWeight: 600 }}>{formatNumber(mine ? mine.amount : log.amount)}</span>
                   <span style={{ color: 'var(--ice)' }} aria-hidden="true">{open ? '−' : '+'}</span>
                 </button>
                 {open && (
@@ -168,13 +176,17 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
                     {log.contributors ? (
                       <>
                         <div className="small muted contributor-note">
-                          这是多名角色共同触发的反应：每人按自己的面板和 Buff 各算一份，从高到低分别乘 60%、30%、5%、5% 后相加。{result.damage_mode === 'expected' && '期望伤害模式下按各自的暴击概率取平均，所以计入比例不一定正好是这几个数。'}
+                          多名角色共同触发：每人按自己的面板和 Buff 各结算一份，总伤害是各人计入之和；结算越低排名越靠后，计入的比例越小。
                         </div>
-                        {log.contributors.map((c) => (
-                          <div key={c.id} className="contributor">
+                        {[...log.contributors].sort((a, b) => Number(b.id === who) - Number(a.id === who)).map((c) => (
+                          <div key={c.id} className={`contributor${c.id === who ? ' contributor-self' : ''}`}>
                             <div className="contributor-head">
                               <b>{nameOf(c.id)}</b>
-                              <span className="muted small">计入 {formatNumber(c.amount)}（{formatPercent(log.amount ? c.amount / log.amount : 0, 0)}）</span>
+                              <span className="muted small">
+                                {c.own != null && `自身结算 ${formatNumber(c.own)}${result.damage_mode === 'expected' ? '（期望）' : ''} · `}
+                                {c.rank != null && `排第 ${c.rank} · `}
+                                计入 {formatNumber(c.amount)}（占 {formatPercent(log.amount ? c.amount / log.amount : 0, 0)}）
+                              </span>
                             </div>
                             {c.buffs.length
                               ? <BuffGroups buffs={c.buffs} attacker={nameOf(c.id)} names={Object.values(result.names)} colorOf={colorByName} />
