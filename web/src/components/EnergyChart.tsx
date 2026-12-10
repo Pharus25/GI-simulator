@@ -6,7 +6,7 @@ import type { BattleSummary, Catalog, EnergyEvent, EnergyTrack } from '../model/
 
 const HEIGHT = 92;
 const PAD = { left: 34, right: 14, top: 10, bottom: 8 };
-const AXIS = 22; // 最后一张图下方的时间刻度
+const AXIS = 18; // 每张图下方的时间刻度
 const SNAP = 8; // 指针离事件多少像素内算「指着这次变化」
 
 function useWidth() {
@@ -54,13 +54,14 @@ function wastedNote(event: EnergyEvent): string {
   return event.wasted ? `溢出 ${formatNumber(event.wasted, 1)}` : '';
 }
 
-/** 获得的能量按来源汇总：微粒按产出者，其他按原因。 */
+/** 获得的能量按来源汇总（含溢出的部分，满能量时也能看出来源）：微粒按产出者，其他按原因。 */
 function sources(track: EnergyTrack, nameOf: (id: number) => string): [string, number][] {
   const totals = new Map<string, number>();
   for (const event of track.events) {
-    if (!event.change || event.change <= 0) continue;
+    const amount = Math.max(0, event.change ?? 0) + (event.wasted ?? 0);
+    if (amount <= 0) continue;
     const key = event.source !== undefined && event.source !== null ? `${nameOf(event.source)}的微粒` : event.reason;
-    totals.set(key, (totals.get(key) ?? 0) + event.change);
+    totals.set(key, (totals.get(key) ?? 0) + amount);
   }
   return [...totals].sort((a, b) => b[1] - a[1]);
 }
@@ -73,18 +74,17 @@ interface PanelProps {
   duration: number;
   rotationStarts: number[];
   ticks: number[];
-  showAxis: boolean;
   hover: number | null;
   onHover: (frame: number | null) => void;
   nameOf: (id: number) => string;
 }
 
-function EnergyPanel({ track, name, color, width, duration, rotationStarts, ticks, showAxis, hover, onHover, nameOf }: PanelProps) {
+function EnergyPanel({ track, name, color, width, duration, rotationStarts, ticks, hover, onHover, nameOf }: PanelProps) {
   const [open, setOpen] = useState(false);
   const plotW = Math.max(1, width - PAD.left - PAD.right);
   const x = (frame: number) => PAD.left + (frame / Math.max(1, duration)) * plotW;
   const y = (energy: number) => PAD.top + (1 - energy / track.max) * (HEIGHT - PAD.top - PAD.bottom);
-  const totalH = HEIGHT + (showAxis ? AXIS : 0);
+  const totalH = HEIGHT + AXIS;
 
   let line = `M${x(0)},${y(track.initial)}`;
   for (const event of track.events) line += `H${x(event.frame)}V${y(event.after)}`;
@@ -125,6 +125,9 @@ function EnergyPanel({ track, name, color, width, duration, rotationStarts, tick
       </div>
       <div style={{ position: 'relative' }}>
         <svg width={width} height={totalH} role="img" aria-label={`${name}的能量变化，上限 ${track.max}，爆发 ${bursts.length} 次`} style={{ display: 'block' }}>
+          {ticks.map((s) => (
+            <line key={s} x1={x(s * 60)} x2={x(s * 60)} y1={PAD.top} y2={y(0) + 4} stroke="var(--line)" strokeOpacity={0.6} />
+          ))}
           {rotationStarts.map((frame) => (
             <line key={frame} x1={x(frame)} x2={x(frame)} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="var(--line)" strokeDasharray="2 3" />
           ))}
@@ -137,8 +140,8 @@ function EnergyPanel({ track, name, color, width, duration, rotationStarts, tick
           {bursts.map((event, i) => (
             <circle key={i} cx={x(event.frame)} cy={y(event.after - (event.change ?? 0))} r={4} fill={color.solid} stroke="white" strokeWidth={2} />
           ))}
-          {showAxis && ticks.map((s) => (
-            <text key={s} x={x(s * 60)} y={HEIGHT + 14} textAnchor="middle" className="energy-tick">{s} 秒</text>
+          {ticks.map((s) => (
+            <text key={s} x={x(s * 60)} y={y(0) + 16} textAnchor="middle" className="energy-tick">{s} 秒</text>
           ))}
           {shownFrame !== null && value !== null && (
             <>
@@ -162,7 +165,7 @@ function EnergyPanel({ track, name, color, width, duration, rotationStarts, tick
         )}
       </div>
       <div className="small muted energy-foot">
-        {from.length ? <>来源：{from.slice(0, 4).map(([label, amount]) => `${label} ${formatNumber(amount, 1)}`).join(' · ')}</> : wasted > 0 ? '能量一直是满的，获得的能量全部溢出。' : '这场战斗里没有获得能量。'}
+        {from.length ? <>来源{wasted > 0 && '（含溢出）'}：{from.slice(0, 4).map(([label, amount]) => `${label} ${formatNumber(amount, 1)}`).join(' · ')}</> : '这场战斗里没有获得能量。'}
         {track.events.length > 0 && (
           <> · <button type="button" className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起明细' : `明细（${track.events.length} 条）`}</button></>
         )}
@@ -204,12 +207,12 @@ export function EnergyChart({ result, catalog }: { result: BattleSummary; catalo
       </div>
       {!tracks.length && <div className="muted">这份报告没有能量数据，重新模拟一次即可看到。</div>}
       <div ref={ref}>
-        {width > 0 && charted.map((track, i) => {
+        {width > 0 && charted.map((track) => {
           const element = catalog?.characters.find((c) => c.id === track.id)?.element;
           const color = element ? ELEMENT_COLORS[element] : { solid: '#8A8F9C', tint: '#E9E6DF' };
           return (
             <EnergyPanel key={track.id} track={track} name={nameOf(track.id)} color={color} width={width} duration={duration}
-              rotationStarts={rotationStarts} ticks={ticks} showAxis={i === charted.length - 1} hover={hover} onHover={setHover} nameOf={nameOf} />
+              rotationStarts={rotationStarts} ticks={ticks} hover={hover} onHover={setHover} nameOf={nameOf} />
           );
         })}
       </div>
