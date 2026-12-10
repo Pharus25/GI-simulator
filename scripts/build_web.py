@@ -93,7 +93,7 @@ def build_wheel():
 
 
 def build_assets():
-    if not (GENSHINDB / 'manifest.json').is_file():
+    if not (GENSHINDB / 'stats' / 'characters.json').is_file():
         raise SystemExit(f'Missing {GENSHINDB}; run python scripts/update_game_data.py --skip-enka first')
     target = OUT / 'assets.zip'
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
