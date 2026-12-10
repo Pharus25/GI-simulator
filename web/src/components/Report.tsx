@@ -41,6 +41,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
   const [shown, setShown] = useState(PAGE);
   const logs = useMemo(() => result.logs.filter((l) => who === 'all' || l.actor === who), [result, who]);
   const colorById = useMemo(() => new Map(result.characters.map((c, i) => [c.id, shareColor(c.id, catalog, i)])), [result, catalog]);
+  const colorByName = useMemo(() => new Map(result.characters.map((c) => [c.name, colorById.get(c.id)!])), [result, colorById]);
   const top = result.skills.slice(0, 12);
   const topShare = top.reduce((sum, s) => sum + s.share, 0);
   const maxSkill = top[0]?.damage || 1;
@@ -164,7 +165,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
                 </button>
                 {open && (
                   <div className="log-buffs">
-                    {log.buffs.length ? log.buffs.map((b, j) => <div key={j}>{b}</div>) : <div className="muted">这一击没有额外 Buff。</div>}
+                    {log.buffs.length ? <BuffGroups buffs={log.buffs} attacker={nameOf(log.actor)} names={Object.values(result.names)} colorOf={colorByName} /> : <div className="muted">这一击没有额外 Buff。</div>}
                   </div>
                 )}
               </div>
@@ -219,5 +220,34 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * 一击吃到的 Buff 按提供者分组：引擎给的每条是「提供者 / Buff 名：数值」。
+ * 出手的角色排最前，其余按队伍顺序，元素共鸣、外部输入等放最后。
+ */
+function BuffGroups({ buffs, attacker, names, colorOf }: { buffs: string[]; attacker: string; names: string[]; colorOf: Map<string, string> }) {
+  const groups = new Map<string, string[]>();
+  for (const buff of buffs) {
+    const cut = buff.indexOf(' / ');
+    const provider = cut < 0 ? '其他' : buff.slice(0, cut);
+    const rest = cut < 0 ? buff : buff.slice(cut + 3);
+    groups.set(provider, [...(groups.get(provider) ?? []), rest]);
+  }
+  const rank = (provider: string) => (provider === attacker ? -1 : names.includes(provider) ? names.indexOf(provider) : names.length);
+  const ordered = [...groups].sort((a, b) => rank(a[0]) - rank(b[0]));
+  return (
+    <>
+      {ordered.map(([provider, items]) => (
+        <div key={provider} className="buff-group">
+          <div className="buff-provider">
+            <span className="buff-dot" style={{ background: colorOf.get(provider) ?? 'var(--muted)' }} />
+            {provider}<span className="muted small"> · {items.length} 个</span>
+          </div>
+          {items.map((item, i) => <div key={i} className="buff-item">{item}</div>)}
+        </div>
+      ))}
+    </>
   );
 }
