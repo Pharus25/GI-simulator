@@ -2639,3 +2639,11 @@ def install():
         input_model='gi_simulator.skills.yaoyao.models:YaoyaoInputs',
         battle_adapter_loader='gi_simulator.skills.yaoyao.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='instructor', identity=10007,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.instructor.mechanics:Instructor',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.instructor.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.instructor.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.instructor.definition:MECHANISMS',
+    ))

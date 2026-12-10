@@ -742,7 +742,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [ ] 勇士之心 `braveheart`
 - [ ] 守护之心 `defenderswill`
 - [ ] 赌徒 `gambler`
-- [ ] 教官 `instructor`
+- [x] 教官 `instructor`（2026-12-10）
 - [ ] 幸运儿 `luckydog`（gcsim 未实现）
 - [ ] 武人 `martialartist`
 - [ ] 祭水之人 `prayersfordestiny`（gcsim 未实现）

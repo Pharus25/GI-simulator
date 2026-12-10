@@ -1,0 +1,30 @@
+{
+	"id": 10007,
+	"rarityList": [
+		3,
+		4
+	],
+	"name": "教官",
+	"effect2Pc": "元素精通提高80点。",
+	"effect4Pc": "触发元素反应后，队伍中所有角色的元素精通提高120点，持续8秒。",
+	"flower": {
+		"name": "教官的胸花",
+		"relicType": "EQUIP_BRACER"
+	},
+	"plume": {
+		"name": "教官的羽饰",
+		"relicType": "EQUIP_NECKLACE"
+	},
+	"sands": {
+		"name": "教官的怀表",
+		"relicType": "EQUIP_SHOES"
+	},
+	"goblet": {
+		"name": "教官的茶杯",
+		"relicType": "EQUIP_RING"
+	},
+	"circlet": {
+		"name": "教官的帽子",
+		"relicType": "EQUIP_DRESS"
+	}
+}
