@@ -155,14 +155,11 @@ def apply_hit_modifiers(request, resolution, context, effects):
 
 
 def after_direct_hit(request, resolution, context, effects, health_events):
-    """百万吨重锤命中后，露米从究极厉害形态切换至普通厉害形态（持续时间不变）；露米已离场时不改形态。"""
+    """百万吨重锤命中后，露米从究极厉害形态切换至普通厉害形态（持续时间不变）。"""
     skill = resolution.skill
     if not _own_skill(request, skill) or not context.hit or skill.source.key != 'lumi_megaton':
         return
     state = request.character_states[ID]
-    if not state.lumi_active:
-        record_rule('lumi', False, '百万吨重锤命中时露米已离场，不切换形态')
-        return
     state.lumi_form = 'normal'
     state.lumi_attack_index = 0
     record_rule('lumi', True, '百万吨重锤命中，露米切换至普通厉害形态')
