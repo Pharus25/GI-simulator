@@ -264,7 +264,7 @@
         "burst": 40.0,
         "dash": 40.0,
         "jump": 51.0,
-        "swap": 37.0,
+        "swap": 40.0,
         "walk": 72.0
       },
       "hit_frames": [
