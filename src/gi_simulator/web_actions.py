@@ -64,6 +64,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'fischl': {**AIMED, 'skill_recast': ('再按 E·重新召唤奥兹', MANUAL), 'oz_summon': ('奥兹·召唤伤害', AUTO),
                'oz_tick': ('奥兹·攻击', AUTO), 'a4': ('突破四·协同落雷', AUTO), 'c6': ('六命·协同攻击', AUTO),
                'c4_heal': ('四命·治疗', AUTO)},
+    'faruzan': {**AIMED, 'pressurized_collapse': ('风压坍陷', AUTO)},
     'flins': {'skill_spearstorm': ('北国枪阵', AUTO), **_hits('flame_normal_attack_', '幽焰显迹·普攻', 5),
               'flame_charged_attack': ('幽焰显迹·重击', AUTO), 'burst_symphony': ('雷霆交响', AUTO)},
     'freminet': {'pers_frost': ('浮冰增压·霜寒', AUTO), 'shattering_pressure': ('浮冰增压·高压粉碎', AUTO),
