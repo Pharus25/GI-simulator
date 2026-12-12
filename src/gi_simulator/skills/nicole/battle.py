@@ -1,4 +1,6 @@
-"""尼可的时间相关特例：突破一的观测、二命减抗刷新、产球、奥迹造影延迟、普攻起手与到期。"""
+"""尼可的时间相关特例：突破一的观测、二命减抗刷新、产球、奥迹造影延迟与触发间隔、普攻起手与到期。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.catalog.affiliations import is_hexerei
 from gi_simulator.models.actions import ActionEffects
@@ -7,6 +9,9 @@ from .definition import (A1_NAME, A1_OBSERVE_SECONDS, C2_NAME, C2_TICK_FRAMES, P
                          PROJECTION_DELAY_FRAMES, SKILL_PARTICLES, SKILL_PARTICLE_GATE_FRAMES, NORMAL_LOOP_WINDUP,
                          AFTER_CHARGED_WINDUP, IDLE_CHARGED_SAVING)
 from .mechanics import EXPIRY_KEYS, c2_effect, expire_in_place, observe, on_switch
+
+# gcsim 的冷却状态在到期当帧仍有效（Expiry() < f 才失效），奥迹造影 / 合一 / 四命的触发间隔到期后再过 1 帧才能再次触发。
+ICD_KEYS = ('nicole.projection_icd', 'nicole.c1_icd', 'nicole.c4_icd')
 
 
 def _shift(timing, frames):
@@ -60,8 +65,26 @@ def party_switch(ctx, previous, current):
     ctx.schedule(ctx.frame + delay, upgrade_observed)
 
 
+def _icd_event(ctx, event):
+    """触发间隔：到期当帧仍算冷却中，下一帧（先于该帧的命中）才结束。"""
+    if event.operation != 'refresh' or event.duration is None:
+        return False
+    slot = f'{event.key}:{event.target_id}'
+    version = ctx.version(slot)
+    key, target = event.key, event.target_id
+
+    def expire():
+        if ctx.current(slot, version):
+            expire_state(ctx, key, target)
+
+    ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire, priority=0)
+    return True
+
+
 def state_event(ctx, event):
     """二命：升变后每 0.3 秒刷新一次 1 秒的减抗，直到圣祝之引结束（gcsim c2Ticker，每次升变重新计时）。"""
+    if event.key in ICD_KEYS:
+        return _icd_event(ctx, event)
     if event.key != 'nicole.theosis' or event.operation != 'activate':
         return False
     member = ctx.member
