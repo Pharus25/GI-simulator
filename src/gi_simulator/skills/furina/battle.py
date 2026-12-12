@@ -32,6 +32,17 @@ def burst_iframe(ctx):
     return front.actor if front.start <= ctx.frame < front.end else None
 
 
+# gcsim 在施放时就按当时的生命值上限算好这些动作的 FlatDmg，命中时只读取其余加成。
+CAST_HP_KEYS = ('skill', 'burst', 'low_plunge', 'high_plunge')
+CAST_HP = 'furina.cast_hp'
+
+
+def capture_hp(ctx, execution):
+    """记录芙宁娜此刻的生命值上限，供该动作命中时计算基础伤害。"""
+    from gi_simulator.engine.member_stats import resolve_member_stats
+    execution.cursors[CAST_HP] = resolve_member_stats(ctx.world, ctx.index)['hp']
+
+
 def launch_salon(ctx, execution):
     """沙龙成员发动攻击：此刻扣除半血以上队友（无敌帧中的场上角色除外）的生命值，并记录增伤人数。"""
     from gi_simulator.engine.health import settle_health
@@ -46,9 +57,13 @@ def launch_salon(ctx, execution):
     for event in settle_health(world, changes, effects) if changes else ():
         ctx.log('health', **event.model_dump(exclude={'source_id'}))
     execution.cursors['furina.salon'] = count
+    capture_hp(ctx, execution)
     if effects.state_events or effects.energy_events or effects.applied_effects:
         # 在本动作结算完之后同帧处理扣血引起的效果（例如气氛值），不打断本动作的上下文。
-        ctx.schedule(ctx.frame, lambda: ctx.run_effects(effects, key))
+        def settle():
+            ctx.run_effects(effects, key)
+            capture_hp(ctx, execution)  # gcsim 扣血及其触发的加成都生效后才读取生命值上限
+        ctx.schedule(ctx.frame, settle)
 
 
 def sample_cast(ctx, execution):
@@ -58,11 +73,16 @@ def sample_cast(ctx, execution):
 
 def prepare_inputs(ctx, execution):
     key = getattr(execution.action, 'key', '')
+    own = execution.actor == ctx.owner
+    if own and key in CAST_HP_KEYS and ctx.frame == execution.start and CAST_HP not in execution.cursors:
+        # 排在动作起点的施放触发（装备、元素共鸣等）之后同帧读取。
+        ctx.schedule(ctx.frame, lambda: capture_hp(ctx, execution))
     launched = execution.cursors.get('furina.salon') if key in SALON_KEYS else None
     ctx.world.character_inputs[ctx.owner] = FurinaTriggers(
         arkhe_ready=(execution.background and key == 'arkhe') or ctx.ready('arkhe'),
         c4_ready=ctx.ready('c4'), c6_ready=ctx.ready('c6'),
-        salon_drained=launched is not None, salon_count=launched)
+        salon_drained=launched is not None, salon_count=launched,
+        cast_hp=execution.cursors.get(CAST_HP) if own else None)
 
 
 def prepare_hit(ctx, execution, hit):

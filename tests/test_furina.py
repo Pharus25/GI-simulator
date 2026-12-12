@@ -357,3 +357,35 @@ def test_battle_singer_tick_skips_when_arkhe_switches_on_its_frame(tmp_path):
     result = run_battle_config(tmp_path / 'run.json')
     assert result.completed, result.error
     assert any(e.kind == 'tick_skipped' for e in result.logs)
+
+
+@pytest.mark.parametrize('action', [furina.cast_usher, furina.cast_burst])
+def test_base_damage_uses_max_hp_at_cast(action):
+    req, _ = step(request(), furina.cast_skill())
+    hp = resolve_member_stats(req, 0)['hp']
+
+    def damage(cast_hp):
+        return step(req, action(), character_inputs={ID: FurinaTriggers(salon_count=0, cast_hp=cast_hp)})[1].damages[0]
+    live, locked = damage(None), damage(hp * 0.8)
+    assert damage(hp).non_critical == pytest.approx(live.non_critical)
+    assert locked.non_critical == pytest.approx(live.non_critical * 0.8)
+
+
+def test_battle_locks_max_hp_at_cast():
+    """静水流涌之辉在施放爆发后、命中前叠层：爆发伤害仍按施放时的生命值上限计算（gcsim）。"""
+    from gi_simulator import ActionCommand, BattleRequest, Rotation, Wait, simulate_battle
+
+    def battle(steps):
+        out = simulate_battle(BattleRequest(
+            party=request(weapon=True).party, rotations=[Rotation(steps=[*steps, Wait(frames=200)])],
+            log_mode='full', damage_mode='expected'))
+        assert out.completed, out.error
+        return out
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='burst')])
+    cast = next(e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'burst')
+    burst = next(e for e in out.logs if e.kind == 'damage' and e.details['action'] == 'burst')
+    stacks = [e.frame for e in out.logs if e.kind == 'health' and e.details['reason'] == 'drain']
+    assert any(cast < frame < burst.frame for frame in stacks)
+    breakdown = burst.details['breakdown']
+    # 水元素共鸣 25%；命中时另有一层静水流涌之辉 14%，施放时没有。
+    assert breakdown['talent_multiplier'] == pytest.approx(1.25 / 1.39)

@@ -34,3 +34,5 @@ class FurinaTriggers(StrictModel):
     # 按帧战斗：沙龙成员已在发动攻击时扣血（salon_drained），命中时按发动时的满足条件人数（salon_count）增伤。
     salon_drained: bool = False
     salon_count: int | None = Field(default=None, ge=0, le=4, strict=True)
+    # 按帧战斗：出手（沙龙成员发动攻击、施放战技/爆发/下落攻击）时的生命值上限，命中时的基础伤害按它计算；缺省读命中时的。
+    cast_hp: float | None = Field(default=None, gt=0, allow_inf_nan=False)

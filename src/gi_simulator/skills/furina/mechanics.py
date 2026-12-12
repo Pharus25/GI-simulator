@@ -1,4 +1,6 @@
 """Furina action ordering and dynamic team modifiers."""
+import math
+
 from gi_simulator.engine.action_log import explained
 from .definition import parameter as semantic_parameter
 from .buffs import fanfare_bonus, overflow_hp_bonus, salon_hp_bonus
@@ -154,6 +156,27 @@ def build_effects(request):
     return effects
 
 
+def apply_cast_hp(request, resolution, context, effects):
+    """沙龙成员、荒性泡沫与万众狂欢的基础伤害按出手时的生命值上限计算；增伤、暴击等仍在命中时读取（gcsim）。"""
+    if request.party[request.caster_index].character.id != ID:
+        return
+    from gi_simulator.engine.member_stats import resolve_member_stats
+    skill = resolution.skill
+    key = skill.source.key if skill.source else ''
+    cast_hp = getattr(character_input(request, ID), 'cast_hp', None)
+    if cast_hp is None or key not in (*SALON, 'skill_initial', 'burst'):
+        record_rule('cast_hp', False, '没有出手时的生命值上限记录或本段不按生命值上限计算')
+        return
+    ratio = cast_hp / resolve_member_stats(request, request.caster_index)['hp']
+    if not math.isclose(ratio, 1):
+        from gi_simulator.models.trace import BuffUsage, BuffOrigin
+        resolution.talent_multiplier *= ratio
+        resolution.modifier_usages.append(BuffUsage(name='出手时的生命值上限', recipient_id=ID,
+            origin=BuffOrigin(source='character:furina', mechanism_id='character:furina.cast_hp', owner_id=ID),
+            values={'talent_multiplier': ratio}, category='modifier'))
+    record_rule('cast_hp', True, '基础伤害按出手时的生命值上限计算', cast_hp=cast_hp)
+
+
 def apply_salon_damage_bonus(request, resolution, context, effects):
     """沙龙成员按半血以上队友人数增伤，突破四追加生命值增伤。"""
     if request.party[request.caster_index].character.id != ID:
@@ -194,7 +217,8 @@ def apply_c6_infusion(request, resolution, context, effects):
     if not state.c6_remaining or skill.damage_type not in ('normal', 'charged', 'plunge'):
         record_rule('c6_infusion', False, '没有万众瞩目次数或本段攻击类型不适用')
         return
-    hp = resolve_member_stats(request, request.caster_index)['hp']
+    cast_hp = getattr(character_input(request, ID), 'cast_hp', None)  # 下落攻击按施放时的生命值上限
+    hp = cast_hp if cast_hp is not None else resolve_member_stats(request, request.caster_index)['hp']
     # 始基力攻击同样获得 18% 生命值加伤，但不参与每 0.1 秒一次的触发效果。
     # 芒性的额外 25% 属于触发效果，与次数消耗共用同一间隔确认。
     triggered = (state.alignment == 'pneuma' and key not in ('plunge_collision', 'arkhe')

@@ -10,6 +10,7 @@ def buffs(request, index):
     return mechanics.collect_buffs(request, index)
 
 def before_hit(request, resolution, context, effects):
+    mechanics.apply_cast_hp(request, resolution, context, effects)
     mechanics.apply_salon_damage_bonus(request, resolution, context, effects)
     mechanics.apply_c6_infusion(request, resolution, context, effects)
 

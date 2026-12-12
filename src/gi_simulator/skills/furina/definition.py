@@ -107,6 +107,14 @@ MECHANISMS = (
         'implementation': 'gi_simulator.skills.furina.mechanics:apply_salon_damage_bonus',
     },
     {
+        'id': 'character:furina.cast_hp',
+        'name': '出手时的生命值上限',
+        'phase': 'before_hit',
+        'condition': '按帧战斗中沙龙成员攻击、荒性泡沫与万众狂欢的伤害命中',
+        'effect': '基础伤害按出手（沙龙成员发动攻击、施放战技或爆发）时的生命值上限计算，其余加成在命中时读取',
+        'implementation': 'gi_simulator.skills.furina.mechanics:apply_cast_hp',
+    },
+    {
         'id': 'character:furina.c6_infusion',
         'name': '万众瞩目附魔',
         'phase': 'before_hit',
