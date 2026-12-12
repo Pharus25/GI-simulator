@@ -1,0 +1,137 @@
+{
+ "name": "shikanoinheizou c6 hydro swirl (xingqiu / shikanoinheizou / bennett)",
+ "party": [
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "mistsplitterreforged",
+    1
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20
+   }
+  },
+  {
+   "key": "shikanoinheizou",
+   "cons": 6,
+   "weapon": [
+    "kagurasverity",
+    1
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "anemo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 5,
+   "weapon": [
+    "skywardblade",
+    1
+   ],
+   "sets": {},
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "xingqiu",
+   "skill"
+  ],
+  [
+   "shikanoinheizou",
+   "burst",
+   "skill[hold=1]",
+   "normal",
+   "normal",
+   "charged_attack",
+   "jump"
+  ],
+  [
+   "bennett",
+   "burst",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash"
+  ],
+  [
+   "shikanoinheizou",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "skill[hold=1]"
+  ],
+  [
+   "bennett",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash"
+  ],
+  [
+   "shikanoinheizou",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "dash",
+   "skill"
+  ],
+  [
+   "wait",
+   120
+  ]
+ ]
+}

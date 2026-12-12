@@ -1,0 +1,49 @@
+{
+ "name": "shikanoinheizou taser (xingqiu / shikanoinheizou / fischl / beidou)",
+ "party": [
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": ["sacrificialsword", 5],
+   "sets": {"noblesseoblige": 4},
+   "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 30}
+  },
+  {
+   "key": "shikanoinheizou",
+   "cons": 0,
+   "weapon": ["kagurasverity", 1],
+   "sets": {"viridescentvenerer": 4},
+   "main": {"sands": "attack_percent", "goblet": "anemo_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "elemental_mastery": 60}
+  },
+  {
+   "key": "fischl",
+   "cons": 6,
+   "weapon": ["thestringless", 5],
+   "sets": {"goldentroupe": 4},
+   "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40},
+   "gcsim_char": "+params=[hexerei=0]"
+  },
+  {
+   "key": "beidou",
+   "cons": 0,
+   "weapon": ["wolfsgravestone", 1],
+   "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40, "energy_recharge": 40}
+  }
+ ],
+ "rotation": [
+  ["xingqiu", "burst", "normal"],
+  ["fischl", "skill", "normal", "normal"],
+  ["shikanoinheizou", "burst", "normal", "normal", "skill[hold=1]", "normal", "normal", "charged_attack"],
+  ["beidou", "skill[counter=2]", "burst", "normal", "normal"],
+  ["shikanoinheizou", "normal", "normal", "normal", "normal", "dash", "normal", "normal", "normal", "normal", "dash", "normal", "normal", "normal", "normal", "dash", "skill[hold=1]", "normal", "normal", "dash"],
+  ["beidou", "skill[counter=1]", "normal", "normal", "normal", "normal", "normal"],
+  ["fischl", "burst", "normal", "normal"],
+  ["shikanoinheizou", "normal", "normal", "normal", "normal", "skill"],
+  ["wait", 120]
+ ]
+}
