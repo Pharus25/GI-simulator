@@ -222,8 +222,12 @@ class Aura:
                 continue
             if base == R.BURNING:
                 self.burning = 2.
-                self.burning_fuel = (.8 * remaining if element == 'dendro' else
-                    max(self.amount('dendro'), self.amount('quicken'), self.burning_fuel))
+                # gcsim TryBurning：草元素总是以 0.8 倍附着量覆盖燃料；火元素只在燃烧尚未进行时取草 / 激化量作燃料，
+                # 燃烧进行中再受火元素不改变燃料。
+                if element == 'dendro':
+                    self.burning_fuel = .8 * remaining
+                elif not ongoing:
+                    self.burning_fuel = max(self.amount('dendro'), self.amount('quicken'), self.burning_fuel)
                 preserve_trigger = True
                 continue
             if base == R.QUICKEN:

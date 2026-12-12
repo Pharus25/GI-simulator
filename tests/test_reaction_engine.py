@@ -226,6 +226,21 @@ def test_ec_restarting_inside_damage_gate_terminates_and_preserves_aura():
     assert len(reaction_damage(out, 'electro_charged')) <= 3
 
 
+def test_pyro_on_ongoing_burning_keeps_fuel_and_dendro_overwrites_it():
+    """gcsim TryBurning：燃烧进行中火元素不改燃料；草元素以 0.8 倍附着量覆盖燃料（可以变少）。"""
+    a = Aura()
+    a.resolve('pyro', 1)
+    a.resolve('dendro', 2)
+    assert a.burning_fuel == pytest.approx(1.6)
+    a.resolve('dendro', 1)
+    assert a.burning_fuel == pytest.approx(.8)
+    a.advance(60)
+    fuel = a.burning_fuel
+    assert a.amount('dendro') > fuel
+    a.resolve('pyro', 1)
+    assert a.burning_fuel == pytest.approx(fuel)
+
+
 def test_burning_ticks_refresh_owner_and_stop_with_fuel():
     b, out = run([hit('dendro'), hit('pyro'), Wait(frames=30), Swap(actor='furina', frames=0),
                   hit('dendro'), Wait(frames=200)],
