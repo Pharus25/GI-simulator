@@ -11,7 +11,7 @@ def roll_hit(ctx, execution, skill, hit):
     probability = resolve_weapon_properties(ctx.member.weapon)[3][0] / 100
     ready = ctx.ready(COOLDOWN_KEY) and ctx.on_cooldown('skill')
     on_field = ctx.world.caster_index == ctx.world.active_index
-    proc = ctx.random() < probability if ready and hit.hit and on_field else False
+    proc = (ctx.member.weapon.always_proc or ctx.random() < probability) if ready and hit.hit and on_field else False
     hit.equipment_inputs.setdefault(ctx.owner, {})[ctx.extension] = SacrificialInputs(ready=ready, proc=proc)
 
 

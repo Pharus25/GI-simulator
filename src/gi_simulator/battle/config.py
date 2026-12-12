@@ -67,7 +67,8 @@ def compile_battle(team: TeamConfig, sequence: SequenceConfig, settings: RunConf
     party = [PartyMember(**{name: getattr(member, name) for name in PartyMember.model_fields})
              for member in team.party]
     request = BattleRequest(party=party, rotations=[Rotation(steps=[Wait(frames=0)])],
-                            seed=settings.seed, damage_mode=settings.damage_mode, detailed_log=settings.detailed_log, log_mode=settings.log_mode,
+                            seed=settings.seed, damage_mode=settings.damage_mode,
+                            ignore_burst_energy=settings.ignore_burst_energy, detailed_log=settings.detailed_log, log_mode=settings.log_mode,
                             max_frames=settings.max_frames, max_events=settings.max_events, **team_values)
     talents = {member.character.id: member.talents for member in team.party}
     active = party[request.active_index].character.id

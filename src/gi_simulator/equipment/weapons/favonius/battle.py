@@ -7,7 +7,11 @@ from ..builds import resolve_weapon_properties
 def roll_hit(ctx, execution, skill, hit):
     probability = resolve_weapon_properties(ctx.member.weapon)[3][0] / 100
     ready = ctx.ready('favonius.cooldown')
-    proc = ctx.random() < probability if hit.critical and ready and ctx.world.caster_index == ctx.world.active_index else False
+    on_field = ctx.world.caster_index == ctx.world.active_index
+    if ctx.member.weapon.always_proc:
+        proc = ready and on_field
+    else:
+        proc = ctx.random() < probability if hit.critical and ready and on_field else False
     hit.equipment_inputs.setdefault(ctx.owner, {})[ctx.extension] = FavoniusInputs(ready=ready, proc=proc)
 
 

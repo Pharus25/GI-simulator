@@ -22,7 +22,7 @@ def mechanisms_for(key):
             'name': '重置元素战技冷却',
             'phase': 'hit',
             'condition': ('装备者在场，元素战技造成伤害，战技处于冷却中且限频就绪；概率不足 100% 时须显式确认判定成功'
-                          '（按帧战斗用战斗随机数）'),
+                          '（按帧战斗用战斗随机数），武器设为必定触发（always_proc）时不判定概率'),
             'effect': '重置元素战技冷却并启动按精炼的限频；显式接口由调用方重置自己的冷却记录',
             'implementation': 'gi_simulator.equipment.weapons.sacrificial_sword.mechanics:reset_skill_cooldown',
         },

@@ -25,6 +25,8 @@ export interface RunRequest {
 export interface WeaponChoice {
   key: string;
   refinement: number;
+  /** 概率被动必定触发，只能给支持的武器（CatalogWeapon.always_proc）。 */
+  always_proc?: boolean;
 }
 
 /** 5 星默认精炼 1，4 星及以下默认精炼 5（常见的抽卡与锻造情况）。 */
@@ -48,7 +50,7 @@ export function withWeapon(team: Team, index: number, choice: WeaponChoice): Tea
       if (i !== index) return member;
       const level = member.weapon?.level ?? 90;
       const ascension = member.weapon?.ascension ?? 6;
-      return { ...member, weapon: { key: choice.key, level, ascension, refinement: choice.refinement } };
+      return { ...member, weapon: { key: choice.key, level, ascension, refinement: choice.refinement, ...(choice.always_proc ? { always_proc: true } : {}) } };
     }),
   };
 }
@@ -113,6 +115,7 @@ export function briefFromSummary(summary: BattleSummary): BriefResult {
 export interface CompareRow {
   key: string;
   refinement: number;
+  alwaysProc?: boolean;
   current: boolean;
   /** 还没跑完时为空。 */
   result?: BriefResult;

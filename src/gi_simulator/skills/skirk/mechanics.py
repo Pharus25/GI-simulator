@@ -447,9 +447,9 @@ def activate_wither_window(request, effects, state, cons, level):
 
 def release_havoc_ruin(request, effects, state, cons, level):
     """施放灭：消耗蛇之狡谋，按额外资源提高爆发伤害。"""
-    if state.stance == 'flash' or state.subtlety < RUIN_MIN_SUBTLETY:
+    if state.stance == 'flash' or (state.subtlety < RUIN_MIN_SUBTLETY and not request.ignore_burst_energy):
         raise ValueError('Havoc Ruin requires non-flash stance and at least 50 subtlety')
-    effects.resource_multiplier = min(state.subtlety - RUIN_MIN_SUBTLETY, c2_burst_resource_cap(cons)) * semantic_parameter('ruin_resource_multiplier', level)
+    effects.resource_multiplier = max(0, min(state.subtlety - RUIN_MIN_SUBTLETY, c2_burst_resource_cap(cons))) * semantic_parameter('ruin_resource_multiplier', level)
     if effects.resource_multiplier:
         from gi_simulator.models.trace import BuffUsage, BuffOrigin
         effects.damage_modifier_usages.append(BuffUsage(name=f'灭·额外{SUBTLETY_NAME}', recipient_id=ID,

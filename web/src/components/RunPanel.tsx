@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import type { EngineStatus } from '../engine/client';
 import { ELEMENT_COLORS, formatNumber, formatPercent, formatSeconds } from '../model/labels';
+import { isShort } from '../model/energy';
 import type { BattleSummary, Catalog, RunOptions, Team } from '../model/types';
 import { Icon, NumberInput, Sticker, type StickerMood } from './ui';
 
@@ -37,6 +38,7 @@ export function settingsSummary(team: Team, options: RunOptions): string {
     `敌人 ${team.enemy?.level ?? 90} 级`,
     resistance === null ? '分元素抗性' : `全抗 ${resistance}%`,
     options.damage_mode === 'expected' ? '期望伤害' : `随机暴击 · 种子 ${options.seed}`,
+    ...(options.ignore_burst_energy ? ['爆发无视能量'] : []),
   ].join(' · ');
 }
 
@@ -101,6 +103,7 @@ export function RunPanel(props: Props) {
   const loading = status.state === 'loading';
   const setEnemy = (patch: Record<string, number>) => props.onTeam({ ...team, enemy: { ...team.enemy, ...patch } });
   const chef = chefReaction(status, running, result, stale, runError);
+  const shortBursts = (result?.burst_energy ?? []).filter(isShort);
   const dps = useCountUp(result?.dps ?? 0, result);
 
   return (
@@ -158,6 +161,10 @@ export function RunPanel(props: Props) {
               <NumberInput value={options.seed} integer min={0} onChange={(seed) => props.onOptions({ ...options, seed })} />
             </label>
           )}
+          <label className="check-line" style={{ gridColumn: 'span 2' }}>
+            <input type="checkbox" checked={options.ignore_burst_energy ?? false} onChange={(e) => props.onOptions({ ...options, ignore_burst_energy: e.target.checked })} />
+            爆发无视能量
+          </label>
         </div>
       )}
 
@@ -174,6 +181,11 @@ export function RunPanel(props: Props) {
             总伤害 {formatNumber(result.total_damage)} · {formatSeconds(result.duration_frames)} · {result.rotations.length} 轮
           </div>
           {!result.completed && <div className="alert">{describeEngineError(result.error, result.names, catalog)}（已在手法里标出，上面的数字只算到停下的位置）</div>}
+          {shortBursts.length > 0 && (
+            <div className="small muted">
+              {result.burst_energy!.length} 次开 Q 里有 <b className="burst-worst">{shortBursts.length} 次能量不够</b>，最多差 {formatNumber(Math.max(...shortBursts.map((b) => b.missing)), 1)} 点，明细在报告的「能量」页。
+            </div>
+          )}
           {result.total_damage > 0 && (
             <>
               <div className="share-bar" role="img" aria-label={result.characters.map((c) => `${c.name} ${formatPercent(c.share)}`).join('，')}>

@@ -14,7 +14,7 @@
 
 运行配置里的相对路径以运行配置文件所在目录为基准。示例默认输出 `.cache/battle/result.json` 和 `.cache/battle/attacks.txt`，父目录自动创建。`output`、`text` 都可以省略或填 `null`。`validate_only: true` 会在独立状态上运行同一调度流程并打印校验结果，所有输出文件均不写入。输出路径必须与输入文件及其他输出路径不同。
 
-`seed` 默认 0。`damage_mode` 可选 `sampled`（默认，按暴击抽样结果记伤害）或 `expected`（每段按期望伤害入账，示例配置使用此模式），说明见[运行和结算顺序](#运行和结算顺序)。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
+`seed` 默认 0。`damage_mode` 可选 `sampled`（默认，按暴击抽样结果记伤害）或 `expected`（每段按期望伤害入账，示例配置使用此模式），说明见[运行和结算顺序](#运行和结算顺序)。`ignore_burst_energy: true`（默认 `false`）让元素爆发只检查冷却，说明见[运行和结算顺序](#运行和结算顺序)。`log_mode` 可选 `full`（完整事件）、`attacks`（每段伤害与本击 Buff）、`none`（不保留事件）；显式填写时优先于 `detailed_log`。省略或填 `null` 时仍沿用旧开关：`detailed_log` 默认 `true`，对应 `full`，`false` 对应 `none`。关闭明细仍保留总伤害、统计、最终状态与反应结果。运行配置还支持 `max_frames`（默认 216000）和 `max_events`（默认 200000）上限。脚本成功返回 0，战斗中止返回 1，配置或文件错误返回 2。
 
 ### 开场面板
 
@@ -50,7 +50,7 @@ Python 中使用 `request.log_mode = "attacks"`、`result = simulate_battle(requ
 
 ### 队伍与动作配置
 
-队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。已实现「启示」变体的角色（目前为八重神子、七七）可添加 `"revelation": true` 改用该变体（默认原版，与本地数据一致）。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。每段伤害按其倍率所属的天赋取等级，与发出它的动作无关：七相一闪普攻、鲨鲨撕咬、驰轮车普攻等普攻键位打出的战技倍率用 `skill`，艾尔海森的光幕、奥兹等后台追加动作也按各自天赋取等级。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`auto_crystallize_pickup`、`elemental_resonance`、`normal_attack_energy`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
+队伍配置中每名角色可添加 `"talents": {"normal": 8, "skill": 9, "burst": 10}`。已实现「启示」变体的角色（目前为八重神子、七七）可添加 `"revelation": true` 改用该变体（默认原版，与本地数据一致）。三类等级省略时均为 10，采用基础天赋等级，命座加级由已有机制处理。普攻、重击和下落共用 `normal`。每段伤害按其倍率所属的天赋取等级，与发出它的动作无关：七相一闪普攻、鲨鲨撕咬、驰轮车普攻等普攻键位打出的战技倍率用 `skill`，艾尔海森的光幕、奥兹等后台追加动作也按各自天赋取等级。西风、祭礼系列武器可在 `weapon` 里添加 `"always_proc": true`，被动改为必定触发：在场命中且被动冷却就绪就触发，不看概率，西风也不要求暴击；其他武器填写时报错。角色等级、命座、武器精炼及圣遗物输入沿用 [README 配装说明](README.md#2-选择角色武器和圣遗物)。队伍顶层支持 `active_index`、`enemy`、`freeze_immune`、`auto_crystallize_pickup`、`elemental_resonance`、`normal_attack_energy`、`attack_speed`、`health_states`、`character_states`、`equipment_states`。默认第一名角色在前台、敌人90级且抗性10%、全队满血和满普通能量。
 
 敌人抗性以百分数填写。`"resistance": 10` 表示所有元素和物理都是 10%；需要按元素区分时写成字典，例如 `"enemy": {"level": 90, "resistance": {"default": 10, "cryo": 50, "physical": 30}}`。未列出的元素使用 `default`，省略 `default` 时为 10%；物理写 `physical` 或 `none`，元素名也可用 `Ice`、`Water` 等 Enka 取值。直伤、剧变/月/星反应伤害都按本次伤害的元素读取对应抗性，减抗仍在其上扣除。也可以分开写 `"resistance": 10, "element_resistance": {"cryo": 50}`，但不能与字典写法同时使用。
 
@@ -247,6 +247,8 @@ timing = ActionTiming(
 持续效果的锁面板通过持续效果声明：`PeriodicEffect.snapshot=True` 时，按帧战斗在该效果开始时（申鹤为元素爆发的 `effect_frame`，与 gcsim 一致）冻结来源角色的施法者侧增益、装备状态和前后台，日志为 `stat_snapshot`；之后每次结算都使用这份记录，包括该角色按自身面板计算的附加伤害（如冰翎）、直接月/星反应和治疗。敌人减抗、减防与敌人身上的效果仍按实时读取；`hit_buffs` 和粉碎之冰这类命中级条件增益仍在命中时判断；`dynamic_mechanisms` 列出的机制（申鹤领域内的突破一、二命与突破四增伤，KQM 称为直接增益）也按实时读取。攻击明细中锁定的增益标为“[锁定快照]”。周期效果不在动作生效帧冻结时用 `periodic_snapshot_frame`（如香菱旋火轮第 56 帧）。锁面板的攻击触发的扩散、超载、超导、感电、燃烧等剧变反应伤害（含角色的反应增伤钩子）按触发者当时的实时属性结算（gcsim 同），感电、燃烧的持续伤害沿用反应开始时的面板。
 
 普通能量默认满额，血量默认满额，特殊资源采用角色模型初始值；丝柯克的蛇之狡谋相当于能量，未在 `character_states` 提供她的状态时从上限 100 开始（gcsim 同）。粒子按拾取时的前台、队伍人数、元素与充能效率分配；直接回能不会乘充能效率，已由旧机制应用的回能不会重复入账。普攻与重击每次命中按武器类型的概率恢复 1 点固定能量（单手剑初始 10%，每次失败单手剑 +5%、双手剑 +10%、长柄武器 +4%、弓 +5%、法器 +10%，成功后重置，全队 12 帧间隔，切人时全队重置；与 gcsim 一致），日志原因为 `normal_attack_energy`，随机数取自战斗种子；`normal_attack_energy=false` 关闭。冷却、能量或特殊资源不足立即停止并保留已执行结果；程序不会自动补等待。
+
+`ignore_burst_energy=true` 时爆发不检查能量，冷却照旧（gcsim 同名选项）：能量不够也照常施放，并花掉剩余的能量；丝柯克的蛇之狡谋、玛薇卡的战意同样不再要求下限，伤害仍按实际数值计算。结果的 `burst_energy` 按顺序列出每次爆发开始时的 `required`、`available` 和差额 `missing`，可用来估算充能缺口。
 
 概率机制与暴击使用每次运行独立的 `Random(seed)`，默认种子 0。默认 `damage_mode="sampled"` 时，`total_damage` 是实际抽样伤害，命中日志同时保留单击期望值。日志开关不改变抽样顺序。
 

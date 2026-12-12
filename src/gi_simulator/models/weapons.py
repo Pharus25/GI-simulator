@@ -2,7 +2,7 @@
 from pydantic import Field, field_validator, model_validator
 
 from .base import StrictModel
-from gi_simulator.data.weapons import resolve_weapon, validate_progression
+from gi_simulator.data.weapons import resolve_weapon, supports_always_proc, validate_progression
 
 
 class WeaponBuild(StrictModel):
@@ -10,6 +10,8 @@ class WeaponBuild(StrictModel):
     level: int = Field(default=90, strict=True)
     ascension: int = Field(default=6, strict=True)
     refinement: int = Field(default=1, strict=True)
+    # 概率触发的被动（西风、祭礼系列）改为必定触发：在场命中且冷却就绪就触发，不看概率，西风也不要求暴击。
+    always_proc: bool = Field(default=False, strict=True)
 
     @field_validator('key', mode='before')
     @classmethod
@@ -19,6 +21,8 @@ class WeaponBuild(StrictModel):
     @model_validator(mode='after')
     def check_progression(self):
         validate_progression(self.level, self.ascension, self.refinement)
+        if self.always_proc and not supports_always_proc(self.key):
+            raise ValueError(f'Weapon {self.key} has no chance-based passive for always_proc')
         return self
 
     def to_display_dict(self) -> dict:

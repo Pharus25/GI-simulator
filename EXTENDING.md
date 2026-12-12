@@ -246,6 +246,8 @@ register_equipment(EquipmentRegistration(
 
 基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
 
+同效果的概率武器（西风、祭礼系列的其余武器）注册时加 `always_proc=True`，网页才会显示「必定触发」开关；机制里读 `context.weapon.always_proc`（适配器读 `ctx.member.weapon.always_proc`）跳过概率判定。
+
 按持有者面板换算的属性（如「元素精通提升攻击力的 8%」、护摩之杖的生命值转攻击力、「元素充能效率超过 100% 的部分」）使用 `Buff.conversions` 中的 `StatConversion(source, target, ratio, cap, threshold, element)`：引擎在其余增益结算出面板后换算一次，来源属性不含任何换算结果，因此不会递归，也不要在 `collect_buffs()` 中自行读取持有者面板来计算这类数值。
 
 按他人或自身面板算出、gcsim 标为 Extra 属性的增益（纳西妲突破一、砂糖突破二、圣显之钥、伊涅芙突破四、班尼特爆发等），设 `Buff(extra=True)`：目标为面板属性的换算（赤沙之杖、护摩之杖等）不计入它们，目标为 `damage_bonus` 的换算（八重神子突破四等）计入；需要 gcsim `NonExtraStat` 口径的读取用 `resolve_member_stats(request, index, non_extra=True)`。

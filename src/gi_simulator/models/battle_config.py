@@ -82,6 +82,7 @@ class RunConfig(StrictModel):
     text: Path | None = None
     seed: int = Field(default=0, strict=True)
     damage_mode: Literal['sampled', 'expected'] = 'sampled'
+    ignore_burst_energy: bool = False
     detailed_log: bool = True
     log_mode: Literal['full', 'attacks', 'none'] | None = None
     validate_only: bool = False

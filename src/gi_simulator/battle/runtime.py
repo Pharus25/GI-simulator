@@ -5,7 +5,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, ActionCommand, Wait, Swap, ActionTiming,
-                                       PickUpCrystallize, AttachmentConfig)
+                                       PickUpCrystallize, AttachmentConfig, BurstEnergy)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
 from .timing import resolve_timing, category, PLAIN_WALK, split_action, attack_speed_adjust
@@ -75,7 +75,7 @@ class Battle:
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
             enemy=self.config.enemy,active_index=request.active_index,elemental_resonance=request.elemental_resonance,
-            auto_moonsign=request.auto_moonsign,
+            auto_moonsign=request.auto_moonsign,ignore_burst_energy=request.ignore_burst_energy,
             character_states=self.config.character_states,equipment_states=self.config.equipment_states)
         from gi_simulator.engine.resonance import active_resonances,cooldown_factor,NAMES
         self.cooldown_factor=cooldown_factor(self.world.party,request.elemental_resonance)
@@ -109,6 +109,8 @@ class Battle:
         self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
         from .nightsoul import NightsoulBurst
         from .attack_energy import AttackEnergy
+        if request.ignore_burst_energy:
+            self.assume('Elemental Bursts ignore their energy requirement (ignore_burst_energy).')
         self.nightsoul=NightsoulBurst(self)
         self.attack_energy=AttackEnergy(self)
         from gi_simulator.engine.member_stats import member_panel
@@ -259,7 +261,9 @@ class Battle:
         if not background and self.frame<self.cooldowns.get((actor,cooldown_key),0):
             raise ValueError(f'{char}.{key} cooldown: ready at frame {self.cooldowns[actor,cooldown_key]}')
         cost=timing.energy_cost or 0
-        if self.world.equipment_states[actor].energy<cost:
+        if self.config.ignore_burst_energy:
+            self.record_burst_energy(actor,key,cost)
+        elif self.world.equipment_states[actor].energy<cost:
             raise ValueError(f'{char}.{key}: needs {cost:g} energy, has {self.world.equipment_states[actor].energy:g}')
         execution=Execution(command,action,actor,timing,self.frame,self.path,background=background,inputs=inputs or {},
                             snapshot=snapshot,period_effect=period_effect)
@@ -268,7 +272,7 @@ class Battle:
             self.schedule(self.frame+(timing.cooldown_start_frame or 0),
                 lambda:self.log('cooldown',actor,action=cooldown_key,ready_frame=self.cooldowns[actor,cooldown_key]))
         if cost:
-            self.schedule(self.frame+(timing.energy_frame or 0),lambda:self.energy(actor,-cost,'burst_cost'))
+            self.schedule(self.frame+(timing.energy_frame or 0),lambda:self.spend_energy(actor,cost))
         if not background and self.pending and not self.pending.finished:
             if not self.pending.timing.persist_hits:
                 self.pending.cancelled=True
@@ -533,6 +537,20 @@ class Battle:
         if amount<0 and before+amount<0: raise ValueError(f'Insufficient energy for {reason}')
         state.energy=min(maximum,max(0,before+amount))
         self.log('energy',owner,before=before,after=state.energy,reason=reason)
+
+    def spend_energy(self,owner,cost):
+        if self.config.ignore_burst_energy: cost=min(cost,self.world.equipment_states[owner].energy)
+        self.energy(owner,-cost,'burst_cost')
+
+    def record_burst_energy(self,actor,key,cost):
+        """``ignore_burst_energy``: note what a burst about to start needs and has, instead of refusing it."""
+        entry=self.bindings.burst_resource(actor,key)
+        if entry is None:
+            if not cost: return
+            entry=('元素能量',cost,self.world.equipment_states[actor].energy)
+        resource,required,available=entry
+        self.result.burst_energy.append(BurstEnergy(frame=self.frame,actor=actor,action=key,resource=resource,
+            required=required,available=available,missing=max(0,required-available)))
 
     def energy_event(self,event):
         if event.kind=='particles': self.particles(event.source_id,event.amount,event.element,DEFAULT_PARTICLE_DELAY_FRAMES)

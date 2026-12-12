@@ -32,6 +32,12 @@ def resolve_weapon(key):
     raise ValueError(f'Unsupported weapon: {key}')
 
 
+def supports_always_proc(key):
+    """Whether the weapon's passive is a chance roll that ``WeaponBuild.always_proc`` can skip."""
+    from gi_simulator.extensions.registry import equipment_registration
+    return equipment_registration(f'weapon:{key}').always_proc
+
+
 def validate_progression(level, ascension, refinement):
     if any(type(value) is not int for value in (level, ascension, refinement)):
         raise ValueError('Weapon level, ascension and refinement must be integers')

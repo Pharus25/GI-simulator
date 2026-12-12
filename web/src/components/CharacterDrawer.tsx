@@ -142,7 +142,7 @@ function LevelField({ label, cap, level, ascension, onChange }: {
 function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember; catalog: Catalog; weaponType?: string; update: (p: Partial<TeamMember>) => void }) {
   const options = catalog.weapons.filter((w) => !weaponType || w.weapon === weaponType).sort((a, b) => b.rarity - a.rarity);
   const current = catalog.weapons.find((w) => w.key === member.weapon?.key);
-  const weapon = member.weapon ?? { key: '', level: 90, ascension: 6, refinement: 1 };
+  const weapon: NonNullable<TeamMember['weapon']> = member.weapon ?? { key: '', level: 90, ascension: 6, refinement: 1 };
   const typeName = weaponType ? (WEAPON_NAMES[weaponType] ?? '') : '';
   const items: PickerItem[] = options.map((w) => ({
     key: w.key, name: w.name, rarity: w.rarity, subtitle: `副属性 ${WEAPON_MAIN_STATS[w.main_stat] ?? w.main_stat}`,
@@ -164,7 +164,12 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
           searchPlaceholder="搜索武器名字或英文"
           noneLabel="不装备武器"
           footer={`只列出模拟器已支持被动效果的 ${options.length} 把${typeName}武器。`}
-          onChange={(key) => update({ weapon: key ? { ...weapon, key } : undefined })}
+          onChange={(key) => {
+            // 换到不支持必定触发的武器时去掉这个开关，引擎不接受。
+            const { always_proc, ...rest } = weapon;
+            const keep = always_proc && catalog.weapons.find((w) => w.key === key)?.always_proc;
+            update({ weapon: key ? { ...rest, key, ...(keep ? { always_proc } : {}) } : undefined });
+          }}
         />
         {current && <div className="hint">{current.rarity} 星 · 被动效果自动计算</div>}
       </div>
@@ -178,6 +183,15 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
               ))}
             </div>
           </div>
+          {current?.always_proc && (
+            <div className="block">
+              <h3 className="block-title">被动触发</h3>
+              <label className="check-line">
+                <input type="checkbox" checked={weapon.always_proc ?? false} onChange={(e) => update({ weapon: { ...weapon, always_proc: e.target.checked } })} />
+                必定触发
+              </label>
+            </div>
+          )}
           <div className="block">
             <h3 className="block-title">等级</h3>
             <LevelField

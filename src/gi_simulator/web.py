@@ -31,7 +31,7 @@ COMMON_ACTIONS = ('skill', 'burst', 'normal', 'charged_attack', 'dash', 'jump')
 # Accepted only when the character's timings.json defines them. The plunge collision is not an action of its own:
 # plunges whose character has a ``plunge_collision`` timing accept ``collision`` (``low_plunge[collision=1]``).
 OPTIONAL_ACTIONS = ('skill_hold', 'low_plunge', 'high_plunge')
-RUN_OPTIONS = ('seed', 'damage_mode', 'max_frames', 'max_events')
+RUN_OPTIONS = ('seed', 'damage_mode', 'ignore_burst_energy', 'max_frames', 'max_events')
 # Engine reasons for energy changes that are codes rather than in-game names.
 ENERGY_REASONS = {'particle_pickup': '拾取元素微粒', 'burst_cost': '施放元素爆发',
                   'normal_attack_energy': '普攻回能', 'a1': '固有天赋', 'kachina.c1': '1 命'}
@@ -105,7 +105,8 @@ def _catalog():
         if registration.kind == 'weapon':
             meta = registration.metadata
             weapons.append({'key': registration.key, 'name': meta.name, 'rarity': meta.rarity,
-                            'weapon': WEAPON_TYPES.get(meta.weapon_type, meta.weapon_type), 'main_stat': meta.main_stat})
+                            'weapon': WEAPON_TYPES.get(meta.weapon_type, meta.weapon_type), 'main_stat': meta.main_stat,
+                            **({'always_proc': True} if registration.always_proc else {})})
         else:
             rules = registration.rules()
             pieces = sorted({rule['pieces'] for group in ('automatic', 'manual') for rule in rules.get(group, ())}
@@ -201,6 +202,8 @@ def _summary(result):
                       for rotation in result.rotations],
         'panels': {str(key): value for key, value in result.panels.items()},
         'assumptions': list(result.assumptions), 'logs': logs,
+        # 「爆发无视能量」时每次爆发需要、当时有和差了多少；没开时为空。
+        'burst_energy': [entry.model_dump(mode='json') for entry in result.burst_energy],
     }
 
 
@@ -232,7 +235,8 @@ def _run_with_energy(request):
             after = details.get('after', 0)
             change = round(after - details['before'], 3) if 'before' in details else None
             wasted = round(requested[0] - change, 3) if requested[0] is not None and requested[0] > 0 else 0
-            if change != 0 or wasted > 0:
+            # A burst that ignores its energy requirement may spend nothing; it still counts as a burst.
+            if change != 0 or wasted > 0 or reason == 'burst_cost':
                 event = {'frame': battle.frame, 'after': round(after, 3), 'change': change,
                          'reason': ENERGY_REASONS.get(reason, reason)}
                 if wasted > 0:

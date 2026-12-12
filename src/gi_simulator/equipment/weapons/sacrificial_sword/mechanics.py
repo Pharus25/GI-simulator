@@ -23,7 +23,7 @@ def reset_skill_cooldown(context, request, skill, result, hit_context):
     if not inputs.ready:
         explain(SOURCE, 'reset', owner_id=identity, triggered=False, reason='not_ready')
         return EquipmentEffects()
-    if probability_percent < 100 and inputs.proc is None:
+    if probability_percent < 100 and not context.weapon.always_proc and inputs.proc is None:
         raise ValueError('Sacrificial Sword requires an explicit probability outcome')
     if inputs.proc is False:
         explain(SOURCE, 'reset', owner_id=identity, triggered=False, reason='probability_failed')

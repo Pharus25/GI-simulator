@@ -42,6 +42,8 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
   const [sortBy, setSortBy] = useState<'self' | 'team'>('self');
   const [quick, setQuick] = useState(false);
+  // 候选里的西风、祭礼是否必定触发；没动过时跟随当前武器的设置。
+  const [alwaysChoice, setAlwaysChoice] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [, setVersion] = useState(0);
   const runId = useRef(0);
@@ -65,11 +67,14 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const offered = candidates.filter((w) => w.key !== current?.key && rarities.includes(w.rarity >= 4 ? w.rarity : 3));
   const chosen = offered.filter((w) => !excluded.has(w.key));
 
+  const always = alwaysChoice ?? current?.always_proc ?? false;
+
   const jobs = [
-    { row: { key: current?.key ?? '', refinement: current?.refinement ?? 1, current: true }, request: compareRequest(request, index, null, singlePass) },
+    { row: { key: current?.key ?? '', refinement: current?.refinement ?? 1, alwaysProc: current?.always_proc, current: true }, request: compareRequest(request, index, null, singlePass) },
     ...chosen.map((w) => {
       const r = w.rarity >= 5 ? refinement.high : refinement.low;
-      return { row: { key: w.key, refinement: r, current: false }, request: compareRequest(request, index, { key: w.key, refinement: r }, singlePass) };
+      const alwaysProc = always && w.always_proc === true;
+      return { row: { key: w.key, refinement: r, alwaysProc, current: false }, request: compareRequest(request, index, { key: w.key, refinement: r, always_proc: alwaysProc }, singlePass) };
     }),
   ].map((job) => ({ ...job, key: requestKey(job.request) }));
   const rows: CompareRow[] = jobs.map((job) => ({ ...job.row, result: cache.get(job.key), failure: failures.get(job.key) }));
@@ -127,7 +132,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
             角色
             <div className="seg" role="group" aria-label="对比哪个角色">
               {party.map((m, i) => (
-                <button key={m.character.id} type="button" aria-pressed={i === index} disabled={running} onClick={() => { setIndex(i); setExcluded(new Set()); }}>{nameOf(m.character.id)}</button>
+                <button key={m.character.id} type="button" aria-pressed={i === index} disabled={running} onClick={() => { setIndex(i); setExcluded(new Set()); setAlwaysChoice(null); }}>{nameOf(m.character.id)}</button>
               ))}
             </div>
           </div>
@@ -155,6 +160,15 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
               ))}
             </div>
           </div>
+          {offered.some((w) => w.always_proc) && (
+            <div className="field">
+              西风、祭礼系列
+              <div className="seg" role="group" aria-label="候选的西风、祭礼系列怎么触发">
+                <button type="button" aria-pressed={!always} disabled={running} onClick={() => setAlwaysChoice(false)}>按概率触发</button>
+                <button type="button" aria-pressed={always} disabled={running} onClick={() => setAlwaysChoice(true)}>必定触发</button>
+              </div>
+            </div>
+          )}
           {repeated && (
             <div className="field">
               循环
@@ -239,7 +253,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
                         <GameIcon kind="weapon" itemKey={row.key || undefined} rarity={info?.rarity} size={26} />
                         <span>
                           <b>{info?.name ?? (row.key || '未装备武器')}</b>
-                          <span className="small muted"> · 精炼 {row.refinement}</span>
+                          <span className="small muted"> · 精炼 {row.refinement}{row.alwaysProc && ' · 必定触发'}</span>
                           {row.current && <span className="badge badge-stale" style={{ marginLeft: 8 }}>当前</span>}
                           {stopped && <div className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{describeEngineError(row.result!.error, result.names, catalog)}，循环没跑完</div>}
                           {row.failure && <div className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{row.failure}</div>}

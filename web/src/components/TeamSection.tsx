@@ -12,7 +12,7 @@ export function setLabel(member: TeamMember, catalog: Catalog | null): string {
 export function weaponLabel(member: TeamMember, catalog: Catalog | null): string {
   if (!member.weapon) return '未装备武器';
   const name = catalog?.weapons.find((w) => w.key === member.weapon!.key)?.name ?? member.weapon.key;
-  return `${name} · 精炼 ${member.weapon.refinement ?? 1}`;
+  return `${name} · 精炼 ${member.weapon.refinement ?? 1}${member.weapon.always_proc ? ' · 必定触发' : ''}`;
 }
 
 function keyStats(panel: StatMap | undefined): string {

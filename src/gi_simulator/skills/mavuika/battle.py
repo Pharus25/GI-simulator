@@ -6,7 +6,8 @@ from gi_simulator.skills.nightsoul import consumed
 from . import flamestrider
 from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, BIKE_CHARGE_DRAIN,
                          BURST_NIGHTSOUL, BURST_NIGHTSOUL_FRAME,
-                         RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES, A4_STEPS, CRUCIBLE_FRAME)
+                         RING_INTERVAL_FRAMES, PARTICLE_GATE_FRAMES, PARTICLES, A4_STEPS, CRUCIBLE_FRAME,
+                         BURST_THRESHOLD, SPIRIT_NAME)
 from .mechanics import (ID, EXPIRY_KEYS, consume_nightsoul, enter_or_regenerate, exit_blessing, expire_in_place,
                         record_rule, state_event)
 
@@ -22,6 +23,10 @@ RECAST_HOLD_DELAY = 24
 RECAST_TO_RING_FRAMES = 38
 RECAST_TO_RING_TRANSITIONS = {'normal': 27.0, 'charged': 28.0, 'skill': 28.0, 'burst': 28.0, 'dash': 37.0,
                               'swap': 24.0}
+
+
+def burst_resource(ctx, key):
+    return (SPIRIT_NAME, BURST_THRESHOLD, ctx.state.spirit) if key == 'burst' else None
 
 
 def resolve_action(state, key):
@@ -364,7 +369,7 @@ def battle_adapter():
 
     return BattleAdapter(normal_count=5, normal_count_for=normal_count_for, resolve_action=resolve_action, state_event=make_state_event(start_drain, memory),
                          resolved=make_resolved(memory), before_switch=before_switch, expire_state=expire_state,
-                         adjust_timing=adjust_timing, hold_action=hold_action,
+                         adjust_timing=adjust_timing, hold_action=hold_action, burst_resource=burst_resource,
                          # 夜魂值提前耗尽时重击变为普通重击，参数同 gcsim 一样忽略，不致整段手法报错。
                          action_params={'bike_charged': BIKE_CHARGE_PARAMS, 'charged_attack': BIKE_CHARGE_PARAMS,
                                         'bike_dash': BIKE_DASH_PARAMS, 'dash': BIKE_DASH_PARAMS},

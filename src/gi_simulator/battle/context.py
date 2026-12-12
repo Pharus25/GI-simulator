@@ -362,6 +362,11 @@ class BattleBindings:
             raise ValueError(f'Cooldown charges must be a positive integer: {owner}.{key}')
         return count
 
+    def burst_resource(self, owner, key):
+        """(name, required, available) when ``owner``'s action ``key`` spends a resource other than energy."""
+        adapter, context = self.characters[owner]
+        return None if adapter.burst_resource is None else adapter.burst_resource(context, key)
+
     def hold_action(self, owner, execution, next_category):
         """Latest frame any of ``owner``'s adapters keeps ``execution`` going until, or None."""
         frames = [adapter.hold_action(context, execution, next_category) for adapter, context in self.members[owner]

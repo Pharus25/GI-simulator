@@ -34,6 +34,9 @@ class BattleAdapter:
     # 普攻段数随状态变化时（如玛薇卡驰轮车五段、普通状态四段）：(角色状态) -> 段数，覆盖 normal_count。
     normal_count_for: Callable[[BaseModel | None], int] | None = None
     energy_max: float | None = None
+    # Resource a burst checks instead of energy: (ctx, action key) -> (name, required, available), None when this
+    # action has no such check. Only reported (``ignore_burst_energy``); the mechanics enforce it.
+    burst_resource: Callable[[BattleContext, str], tuple[str, float, float] | None] | None = None
     # Uses available per cooldown key ('skill' covers skill and skill_hold, 'burst'); used
     # charges recover one after another. None means a single use.
     charges: Callable[[BattleContext, str], int] | None = None

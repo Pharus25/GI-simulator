@@ -67,7 +67,6 @@ export function CharacterPicker({ catalog, taken, title, onPick, onClose }: Prop
           })}
           {!list.length && <div className="not-found"><Sticker mood="thinking" size={72} /><span>没有找到「{query}」。</span></div>}
         </div>
-        <div className="modal-foot">只列出模拟器已经支持的 {catalog.characters.length} 名角色。选中后会带上一套通用配装，记得改成你自己的。</div>
       </div>
     </>
   );

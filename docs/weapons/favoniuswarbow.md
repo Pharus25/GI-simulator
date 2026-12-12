@@ -6,4 +6,4 @@
 
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
-| `weapon:favoniuswarbow.critical_particles`<br>暴击产球 | hit | 装备者在场、命中且暴击、冷却就绪；概率不足100%时须显式判定成功，显式失败始终拒绝 | 生成3个无元素微粒并启动精炼对应冷却 | [trigger_critical_particles](../../src/gi_simulator/equipment/weapons/favonius/mechanics.py) |
+| `weapon:favoniuswarbow.critical_particles`<br>暴击产球 | hit | 装备者在场、命中且暴击、冷却就绪；概率不足100%时须显式判定成功，显式失败始终拒绝；武器设为必定触发（always_proc）时不要求暴击和概率判定 | 生成3个无元素微粒并启动精炼对应冷却 | [trigger_critical_particles](../../src/gi_simulator/equipment/weapons/favonius/mechanics.py) |

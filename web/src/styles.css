@@ -277,6 +277,7 @@ a:hover { color: var(--ink); }
 .radio-list { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .radio-list label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .radio-list input { margin-top: 4px; }
+.check-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); cursor: pointer; }
 .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 14px; }
 .check-grid label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .modal { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(960px, calc(100vw - 24px)); max-height: min(760px, calc(100vh - 24px)); background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(28, 39, 64, .2); }
@@ -316,6 +317,14 @@ a:hover { color: var(--ink); }
 .bill-total { margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--gold-line); font-weight: 600; }
 .bill-total .bill-value { font-size: 40px; line-height: 1.15; }
 .sticker.bill-stamp { width: 112px; height: 112px; padding: 10px; flex-shrink: 0; border: 2px solid var(--apricot-line); border-radius: 50%; animation: none; }
+.burst-row { padding: 12px 0; border-top: 1px solid var(--paper-3); }
+.burst-row:last-child { padding-bottom: 0; }
+.burst-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
+.burst-worst { color: var(--danger); font-weight: 600; }
+.burst-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.burst-chip { display: inline-flex; gap: 8px; padding: 4px 10px; border-radius: 8px; background: var(--paper-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.burst-chip-short { background: var(--danger-tint); }
+.burst-chip-short b { color: var(--danger); }
 .energy-panel { padding: 10px 0 6px; border-top: 1px solid var(--paper-3); }
 .energy-panel:first-child { border-top: none; padding-top: 0; }
 .energy-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; font-size: 14px; }

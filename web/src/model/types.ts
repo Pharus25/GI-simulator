@@ -23,6 +23,8 @@ export interface CatalogWeapon {
   rarity: number;
   weapon: string;
   main_stat: string;
+  /** 被动靠概率触发，可以设成必定触发（西风、祭礼系列）。 */
+  always_proc?: boolean;
 }
 
 export interface CatalogSet {
@@ -58,7 +60,7 @@ export type ArtifactDrafts = Partial<Record<Artifacts['mode'], Artifacts>>;
 export interface TeamMember {
   character: { id: string; level?: number; ascension?: number };
   constellation?: number;
-  weapon?: { key: string; level?: number; ascension?: number; refinement?: number };
+  weapon?: { key: string; level?: number; ascension?: number; refinement?: number; always_proc?: boolean };
   artifacts?: Artifacts;
   artifact_drafts?: ArtifactDrafts;
   /** 填副词条合计时按数值还是按词条数输入；只存在网页里，不发给引擎。 */
@@ -78,6 +80,8 @@ export interface Team {
 export interface RunOptions {
   seed: number;
   damage_mode: 'expected' | 'sampled';
+  /** 爆发不检查能量（冷却照旧），并记下每次差多少；旧版存档里没有。 */
+  ignore_burst_energy?: boolean;
 }
 
 export interface LogEntry {
@@ -118,6 +122,17 @@ export interface EnergyTrack {
   events: EnergyEvent[];
 }
 
+/** 「爆发无视能量」时，一次爆发开始那一刻需要、已有和差多少能量。 */
+export interface BurstEnergy {
+  frame: number;
+  actor: number;
+  action: string;
+  resource: string;
+  required: number;
+  available: number;
+  missing: number;
+}
+
 export interface BattleSummary {
   completed: boolean;
   error: string | null;
@@ -135,4 +150,6 @@ export interface BattleSummary {
   logs: LogEntry[];
   /** 按队伍顺序；旧版引擎的结果里没有。 */
   energy?: EnergyTrack[];
+  /** 只有打开「爆发无视能量」时才有内容。 */
+  burst_energy?: BurstEnergy[];
 }

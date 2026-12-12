@@ -42,6 +42,7 @@ describe('compare requests', () => {
     expect(swapped.party[0].weapon).toEqual({ key: 'splendoroftranquilwaters', level: 80, ascension: 5, refinement: 1 });
     expect(swapped.party[1]).toBe(team.party[1]);
     expect(withWeapon(team, 1, { key: 'x', refinement: 2 }).party[1].weapon).toEqual({ key: 'x', level: 90, ascension: 6, refinement: 2 });
+    expect(withWeapon(team, 0, { key: 'sacrificialsword', refinement: 5, always_proc: true }).party[0].weapon?.always_proc).toBe(true);
   });
 
   it('forces expected damage and keeps the key stable for the current weapon', () => {

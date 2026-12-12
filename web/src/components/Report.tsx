@@ -6,6 +6,8 @@ import type { RunOptions, Team } from '../model/types';
 import { Icon, Sticker } from './ui';
 import { WeaponCompare } from './WeaponCompare';
 import { EnergyChart } from './EnergyChart';
+import { BurstEnergyCard } from './BurstEnergyCard';
+import { isShort } from '../model/energy';
 import type { RunRequest } from '../model/compare';
 
 function BillRow({ label, note, value, total }: { label: string; note?: string; value: string; total?: boolean }) {
@@ -47,6 +49,8 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
   const top = result.skills.slice(0, 12);
   const topShare = top.reduce((sum, s) => sum + s.share, 0);
   const maxSkill = top[0]?.damage || 1;
+  const bursts = result.burst_energy ?? [];
+  const shortBursts = bursts.filter(isShort);
   // 打开过换武器对比后一直挂着，切到别的标签页时计算不中断。
   const [compareOpened, setCompareOpened] = useState(false);
   const nameOf = (id: number | null) => (id === null ? '' : result.names[String(id)] ?? String(id));
@@ -77,6 +81,9 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
           <BillRow label="总伤害" value={formatNumber(result.total_damage)} />
           <BillRow label="战斗时长" note={`${formatNumber(result.duration_frames)} 帧 · ${result.rotations.length} 轮`} value={formatSeconds(result.duration_frames)} />
           <BillRow label="记录的伤害段数" note={result.completed ? '全部动作顺利完成' : '中途停下'} value={formatNumber(result.logs.length)} />
+          {bursts.length > 0 && (
+            <BillRow label="能量不够的爆发" note={shortBursts.length ? `最多差 ${formatNumber(Math.max(...shortBursts.map((b) => b.missing)), 1)} 点，见「能量」页` : '每次都够'} value={`${shortBursts.length} / ${bursts.length}`} />
+          )}
           <BillRow label="每秒伤害 DPS" value={formatNumber(result.dps)} total />
         </div>
         {!stale && <Sticker mood={result.completed ? 'proud' : 'cooking'} className="bill-stamp" />}
@@ -209,7 +216,12 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
         </section>
       )}
 
-      {tab === 'energy' && <EnergyChart result={result} catalog={catalog} />}
+      {tab === 'energy' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <BurstEnergyCard result={result} colorOf={colorById} />
+          <EnergyChart result={result} catalog={catalog} />
+        </div>
+      )}
 
       {request && compareOpened && (
         <div hidden={tab !== 'compare'}>

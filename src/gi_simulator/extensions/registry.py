@@ -100,6 +100,8 @@ class EquipmentRegistration:
     summary_builder: str | Callable | None = None
     mechanisms_loader: str | Callable | None = None
     artifact_rules_loader: str | Callable | None = None
+    # The weapon's passive is a chance roll that ``WeaponBuild.always_proc`` can skip (Favonius, Sacrificial).
+    always_proc: bool = False
     battle_adapter_loader: str | Callable[[], 'BattleAdapter'] | None = None
 
     def rules(self) -> dict:

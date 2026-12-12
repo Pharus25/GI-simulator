@@ -212,6 +212,9 @@ class BattleRequest(StrictModel):
     # expected: book each hit's expected damage; crit flags are still rolled (same RNG draws)
     # so crit-triggered effects follow the same state path as a sampled run with this seed.
     damage_mode: Literal['sampled', 'expected'] = 'sampled'
+    # Bursts only check their cooldown (gcsim option of the same name): a burst short of energy spends what is left.
+    # ``BattleResult.burst_energy`` then lists how much each burst had and how much it was short.
+    ignore_burst_energy: bool = False
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
     equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)
@@ -274,6 +277,17 @@ class BattleLog(StrictModel):
     rotation: int = 0
     details: dict[str, Any] = Field(default_factory=dict)
 
+class BurstEnergy(StrictModel):
+    """What one burst needed and had when it was cast; recorded with ``ignore_burst_energy``."""
+    frame: int
+    actor: int
+    action: str
+    # 元素能量，或代替能量的特殊资源名（蛇之狡谋、战意）。
+    resource: str = '元素能量'
+    required: float
+    available: float
+    missing: float
+
 class BattleResult(StrictModel):
     schema_version: Literal[1] = 1
     completed: bool = False
@@ -287,6 +301,7 @@ class BattleResult(StrictModel):
     damage_by_character: dict[int, float] = Field(default_factory=dict)
     damage_by_skill: dict[str, float] = Field(default_factory=dict)
     rotations: list[dict[str, Any]] = Field(default_factory=list)
+    burst_energy: list[BurstEnergy] = Field(default_factory=list)
     logs: list[BattleLog] = Field(default_factory=list)
     character_names: dict[int, str] = Field(default_factory=dict)
     # 开场面板：首个动作前的属性（含元素共鸣与此时生效的被动），百分比以小数表示。

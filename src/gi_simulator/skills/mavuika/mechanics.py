@@ -246,7 +246,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             raise ValueError('Rings of Searing Radiance require the ring form in Nightsoul\'s Blessing')
         effects.damages = [DEFINITION.damage('ring', state.skill_level, 'final')]
     elif key == 'burst':
-        if state.spirit < BURST_THRESHOLD:
+        if state.spirit < BURST_THRESHOLD and not request.ignore_burst_energy:
             raise ValueError(f'Mavuika burst requires at least {BURST_THRESHOLD} Fighting Spirit')
         level = DEFINITION.action_level(request, 'combat3')
         state.burst_spirit, state.spirit, state.burst_level = state.spirit, 0.0, level
