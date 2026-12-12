@@ -1,0 +1,126 @@
+{
+ "name": "kirara bloom team",
+ "party": [
+  {
+   "key": "baizhu",
+   "cons": 0,
+   "weapon": [
+    "prototypeamber",
+    5
+   ],
+   "sets": {
+    "gildeddreams": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "hp_percent": 30,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "yelan",
+   "cons": 0,
+   "weapon": [
+    "aquasimulacra",
+    1
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "kirara",
+   "cons": 0,
+   "weapon": [
+    "primordialjadecutter",
+    1
+   ],
+   "sets": {
+    "deepwoodmemories": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "hp_percent"
+   },
+   "subs": {
+    "hp_percent": 30,
+    "energy_recharge": 30,
+    "flat_hp": 1500
+   }
+  },
+  {
+   "key": "nicole",
+   "cons": 1,
+   "weapon": [
+    "favoniuscodex",
+    5
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "attack_percent",
+    "circlet": "crit_rate"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "energy_recharge": 30,
+    "crit_rate": 20
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "nicole",
+   "skill",
+   "burst"
+  ],
+  [
+   "kirara",
+   "skill",
+   "burst",
+   "normal",
+   "normal"
+  ],
+  [
+   "baizhu",
+   "skill"
+  ],
+  [
+   "yelan",
+   "skill"
+  ],
+  [
+   "wait",
+   600,
+   602
+  ],
+  [
+   "kirara",
+   "skill[hold=90]",
+   "normal",
+   "normal",
+   "charged_attack"
+  ],
+  [
+   "wait",
+   500
+  ]
+ ]
+}
