@@ -104,6 +104,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `on_reaction_state(request, event, effects)`：风旋创建/引爆、进入辉映、月笼生成（`moondrift_created`，无月笼时的月结晶形成新的月笼，gcsim 一次生成 3 个岩元素创造物；如叶洛亚的夜莺之歌）、月笼谐奏（`moondrift_harmony`，在谐奏攻击排入之前，gcsim OnMoondriftHarmony；如兹白突破一）通知；允许调整 `duration_frames`。
 - `bloom_core_lifetime(request, owner) -> int | None`：绽放（含月绽放的核心）改为生成丰穰之核时返回其寿命帧数（全队取最短）。丰穰之核不能触发超绽放与烈绽放，伤害请求带 `variant='bountiful'`（如妮露突破一）。
 - 诳言之核（奈芙尔突破一）不是钩子，由角色在按帧战斗里调用 `BattleContext.deceive_dendro_cores(帧数)`：现有草原核（含丰穰之核）转为诳言之核，此后窗口内触发的月绽放（按触发帧判断）改为生成诳言之核。诳言之核不能触发超绽放与烈绽放，到期或被挤掉时不迸发；`absorb_seeds_of_deceit(limit)` 吸收，`dendro_cores()` 读取现有核心。
+- 草原核提前迸发（卡维）由角色调用 `BattleContext.rupture_dendro_cores()`：现有草原核下一帧消失、再过 1 帧造成绽放伤害（gcsim 把剩余寿命改为 1 帧），返回数量；丰穰之核与诳言之核不受影响。
 - `verdant_dew_speed(request) -> float | None`：草露获取速度提升（0.25 即生成间隔 150 帧 ÷ 1.25 = 120 帧），全队取最大（如奈芙尔四命）。
 - 极星辉域不是钩子：角色可在按帧战斗里调用 `BattleContext.start_polestar_field()`，以自己为来源创建或刷新领域，效果与星超导触发相同（如米提亚创造递变信标）。
 - `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。

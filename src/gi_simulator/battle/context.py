@@ -169,6 +169,10 @@ class BattleContext:
         bountiful, deceit = 诳言之核); single target: all are within range."""
         from dataclasses import replace
         return [replace(c) for c in sorted(self.__battle.elements.effects.cores.values(), key=lambda c: c.identity)]
+    def rupture_dendro_cores(self):
+        """Make every existing Dendro Core burst now (卡维: 草原核立即迸发); Bountiful Cores and Seeds of Deceit are
+        unaffected. Returns how many cores will burst."""
+        return self.__battle.elements.effects.rupture_cores(self.owner)
     def deceive_dendro_cores(self, duration):
         """Turn every existing Dendro Core into a Seed of Deceit (诳言之核: no Hyperbloom / Burgeon, never bursts)
         and make Lunar-Bloom triggered in the next ``duration`` frames spawn Seeds of Deceit instead (奈芙尔突破一)."""

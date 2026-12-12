@@ -82,6 +82,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     },
     'iansan': {'swift_stormflight': ('夜魂状态·雷霆飞缒', AUTO)},
     'jahoda': AIMED,
+    'kaveh': {'light': ('六命·天园之光', AUTO)},
     'kachina': {
         'skill_ride': ('再按 E·搭乘冲天转转', AUTO),
         'skill_dismount': ('再按 E·脱离冲天转转', AUTO),

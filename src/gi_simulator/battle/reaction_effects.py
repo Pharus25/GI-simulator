@@ -357,6 +357,15 @@ class ReactionEffects:
         b.schedule(b.frame + CORE_BURST_DELAY, lambda: self.damage(
             R.BLOOM, 'dendro', core.owner, core.created, variant='bountiful' if core.bountiful else None))
 
+    def rupture_cores(self, owner):
+        """令现有草原核立即迸发（卡维），返回数量；丰穰之核与诳言之核不受影响。
+        gcsim 把核心的剩余寿命改为 1 帧：下一帧消失，再过 CORE_BURST_DELAY 帧造成伤害。"""
+        b = self.battle
+        cores = [c for c in self.cores.values() if not c.bountiful and not c.deceit]
+        for core in cores:
+            b.schedule(b.frame + 1, lambda identity=core.identity: self.explode_core(identity, 'rupture'), priority=0)
+        return len(cores)
+
     def bountiful_lifetime(self, owner):
         """全队声明的丰穰之核寿命（帧）；None 表示生成普通草原核。"""
         from gi_simulator.skills.runtime import party_handlers
