@@ -89,7 +89,7 @@ def test_single_hit_multipliers_and_damage_types():
     member = _gaming(cons=0, ascension=0, level=20)
     req = ActionRequest(party=[member], caster_index=0, active_index=0, action=cast_skill())
     stats = resolve_member_stats(req, 0)
-    def_mult = (20 + 100) / ((20 + 100) + (90 + 100))
+    def_mult = (20 + 100) / ((20 + 100) + (110 + 100))
 
     # 普攻一段（10 级 165.7619%，物理）
     n1 = normal_attack_1(level=10)

@@ -158,7 +158,7 @@ def test_seals_a1_a4_and_burst_explicit_actions():
         * ca3_mult
         * (1.0 + base_pyro_bonus + 0.15)
         * (1.0 + crit_rate * stats["crit_damage"])
-        * 0.5
+        * (190 / (190 + 210))
         * 0.9
     )
     assert res_ca.damages[0].expected == pytest.approx(expected_ca3)
@@ -183,7 +183,7 @@ def test_seals_a1_a4_and_burst_explicit_actions():
         * ca0_mult
         * (1.0 + base_pyro_bonus)
         * (1.0 + crit_rate * stats["crit_damage"])
-        * 0.5
+        * (190 / (190 + 210))
         * 0.9
     )
     assert res_ca0.damages[0].expected == pytest.approx(expected_ca0)

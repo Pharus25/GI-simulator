@@ -25,6 +25,9 @@
           ]
         },
         {
+          "wait_seconds": 0.1
+        },
+        {
           "actor": "skirk",
           "actions": [
             "skill",
@@ -77,7 +80,7 @@
           ]
         },
         {
-          "wait_seconds": 2.5
+          "wait_seconds": 2
         }
       ]
     }

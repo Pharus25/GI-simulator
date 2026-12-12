@@ -35,7 +35,7 @@ function resistanceOf(team: Team): number | null {
 export function settingsSummary(team: Team, options: RunOptions): string {
   const resistance = resistanceOf(team);
   return [
-    `敌人 ${team.enemy?.level ?? 90} 级`,
+    `敌人 ${team.enemy?.level ?? 110} 级`,
     resistance === null ? '分元素抗性' : `全抗 ${resistance}%`,
     options.damage_mode === 'expected' ? '期望伤害' : `随机暴击 · 种子 ${options.seed}`,
     ...(options.ignore_burst_energy ? ['爆发无视能量'] : []),
@@ -142,7 +142,7 @@ export function RunPanel(props: Props) {
         <div className="settings-grid">
           <label className="field">
             敌人等级
-            <NumberInput value={team.enemy?.level ?? 90} integer min={1} max={200} onChange={(level) => setEnemy({ level })} />
+            <NumberInput value={team.enemy?.level ?? 110} integer min={1} max={200} onChange={(level) => setEnemy({ level })} />
           </label>
           <label className="field">
             全元素抗性 %

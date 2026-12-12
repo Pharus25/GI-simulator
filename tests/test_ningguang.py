@@ -58,12 +58,12 @@ def test_single_component_multipliers_and_talent_upgrades():
     stats = resolve_member_stats(req_na, 0)
     expected_na_mult = 0.504
     assert res_na.damages[0].breakdown.skill_multiplier == pytest.approx(expected_na_mult)
-    # 90级角色对90级默认敌人（10%岩抗，防御区 0.5）；凝光突破岩伤 24%
+    # 90级角色对110级默认敌人（10%岩抗，防御区 190/400）；凝光突破岩伤 24%
     assert res_na.damages[0].expected == pytest.approx(
         stats["attack"]
         * expected_na_mult
         * 1.24
-        * 0.5
+        * (190 / (190 + 210))
         * 0.9
         * (1.0 + stats["crit_rate"] * stats["crit_damage"]),
         rel=1e-5,

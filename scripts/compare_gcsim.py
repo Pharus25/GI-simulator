@@ -94,7 +94,8 @@ def ours(spec, work):
                       'talents': {'normal': n, 'skill': s, 'burst': b},
                       # 启示版（gcsim 默认 revelation=1；原版对照在 gcsim_char 写 +params=[revelation=0]）。
                       'revelation': m.get('revelation', False)})
-    team = {'party': party, **spec.get('team', {})}
+    # 与 gcsim 的 target lvl=90 一致；本项目默认敌人为 110 级。
+    team = {'party': party, 'enemy': {'level': 90}, **spec.get('team', {})}
     steps = []
     for step in spec['rotation']:
         if step[0] == 'wait':

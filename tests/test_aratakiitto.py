@@ -194,7 +194,7 @@ def test_charged_attack_branching_and_a4_defense_scaling():
     stats = resolve_member_stats(req, 0)
     a4_flat = stats['defense'] * A4_DEF_RATIO
     crit_exp = 1 + stats['crit_rate'] * stats['crit_damage']
-    scale = crit_exp * 0.5 * 0.9
+    scale = crit_exp * (190 / (190 + 210)) * 0.9
 
     r1 = calculate_action(req)
     assert r1.damages[0].breakdown.skill_multiplier == pytest.approx(kesagiri_combo_slash().multiplier)
@@ -213,7 +213,7 @@ def test_charged_attack_branching_and_a4_defense_scaling():
     )
     stats_low = resolve_member_stats(req_low_asc, 0)
     r_low = calculate_action(req_low_asc)
-    def_mult_low = (60 + 100) / ((60 + 100) + (90 + 100))
+    def_mult_low = (60 + 100) / ((60 + 100) + (110 + 100))
     expected_no_a4 = (stats_low['attack'] * kesagiri_combo_slash().multiplier) * (1 + stats_low['crit_rate'] * stats_low['crit_damage']) * def_mult_low * 0.9
     assert r_low.damages[0].breakdown.additive_base_damage == 0.0
     assert r_low.damages[0].expected == pytest.approx(expected_no_a4, rel=1e-9)

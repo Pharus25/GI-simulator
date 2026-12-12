@@ -21,7 +21,7 @@ def parse_resistance_element(value):
 
 
 class Enemy(StrictModel):
-    level: int = Field(default=90, ge=1)  # 敌人等级，用于防御区计算
+    level: int = Field(default=110, ge=1)  # 敌人等级，用于防御区计算
     # 默认抗性（百分数输入）；未在 element_resistance 中单独设置的元素都使用它。
     resistance: Resistance = Field(default=10, validate_default=True)
     # 按元素覆盖的抗性（百分数输入），物理使用 none 或 physical。

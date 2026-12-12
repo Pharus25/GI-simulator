@@ -107,7 +107,7 @@
     }
   ],
   "enemy": {
-    "level": 90,
+    "level": 110,
     "resistance": 10
   }
 }

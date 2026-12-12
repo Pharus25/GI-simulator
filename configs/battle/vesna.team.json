@@ -148,7 +148,7 @@
   ],
   "active_index": 3,
   "enemy": {
-    "level": 90,
+    "level": 110,
     "resistance": 10.0
   },
   "freeze_immune": false,

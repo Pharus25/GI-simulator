@@ -61,7 +61,7 @@ def test_single_hit_and_talent_upgrades():
     atk = stats['attack']
     cr = stats['crit_rate']
     cd = stats['crit_damage']
-    def_mult = (90 + 100) / ((90 + 100) + (90 + 100))
+    def_mult = (90 + 100) / ((90 + 100) + (110 + 100))
     res_mult = 1.0 - 0.10
     n1_mult = DEFINITION.parameter('combat1', 'param1', 10)
     expected_n1 = atk * n1_mult * def_mult * res_mult * (1 + cr * cd)
