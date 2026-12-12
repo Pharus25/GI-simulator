@@ -1,0 +1,247 @@
+{
+  "character": "sayu",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 36.0,
+      "transition_frames": {
+        "normal": 36.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
+      },
+      "hit_frames": [
+        23.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "normal": 48.0,
+        "skill": 29.0,
+        "burst": 29.0,
+        "dash": 29.0,
+        "jump": 29.0,
+        "swap": 29.0
+      },
+      "hit_frames": [
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 52.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "skill": 26.0,
+        "burst": 26.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 26.0
+      },
+      "hit_frames": [
+        14.0,
+        26.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 71.0,
+      "transition_frames": {
+        "normal": 71.0,
+        "skill": 35.0,
+        "burst": 35.0,
+        "dash": 35.0,
+        "jump": 35.0,
+        "swap": 35.0
+      },
+      "hit_frames": [
+        35.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 60.0,
+      "transition_frames": {
+        "normal": 60.0,
+        "skill": 40.0,
+        "burst": 40.0,
+        "dash": 40.0,
+        "jump": 40.0,
+        "swap": 40.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        30.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 78.0,
+      "transition_frames": {
+        "normal": 49.0,
+        "skill": 50.0,
+        "burst": 49.0,
+        "dash": 36.0,
+        "jump": 77.0,
+        "swap": 59.0
+      },
+      "hit_frames": [
+        36.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 81.0,
+      "transition_frames": {
+        "normal": 51.0,
+        "skill": 53.0,
+        "burst": 51.0,
+        "dash": 40.0,
+        "swap": 63.0
+      },
+      "hit_frames": [
+        40.0
+      ],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "icd_frames": 0.0,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 45.0,
+      "transition_frames": {
+        "normal": 44.0,
+        "burst": 43.0,
+        "dash": 44.0,
+        "jump": 45.0,
+        "swap": 42.0
+      },
+      "hit_frames": [
+        7.0,
+        25.0
+      ],
+      "hit_applications": {
+        "0": {
+          "aura_units": 1.0,
+          "icd_group": "sayu.skill_anemo",
+          "icd_frames": 150.0,
+          "icd_hits": 3
+        },
+        "1": {
+          "aura_units": 1.0,
+          "icd_frames": 0.0
+        }
+      },
+      "effect_frame": 0.0,
+      "snapshot_frame": 0.0,
+      "cooldown_frames": 360.0,
+      "cooldown_start_frame": 14.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_windwheel_elemental": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "sayu.skill_elemental",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_kick_elemental": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 65.0,
+      "transition_frames": {
+        "normal": 65.0,
+        "skill": 65.0,
+        "dash": 64.0,
+        "jump": 65.0,
+        "swap": 64.0
+      },
+      "hit_frames": [
+        12.0
+      ],
+      "effect_frame": 0.0,
+      "snapshot_frame": 0.0,
+      "cooldown_frames": 1200.0,
+      "cooldown_start_frame": 0.0,
+      "energy_frame": 7.0,
+      "energy_cost": 80,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "daruma": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "sayu.daruma",
+      "icd_frames": 150.0,
+      "icd_hits": 3,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "periods": {
+    "sayu.daruma": [
+      145.0,
+      90.0
+    ]
+  },
+  "coordinated_delays": {
+    "xingqiu": 24.0
+  }
+}
