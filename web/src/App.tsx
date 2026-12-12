@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { engine, EngineInputError, useEngineStatus } from './engine/client';
 import { leadIndex, runTeam } from './model/team';
 import { formatNumber } from './model/labels';
 import {
-  decodeShare, defaultMember, encodeShare, loadWorkspace, PRESETS, saveWorkspace, workspaceFromPreset, type Workspace,
+  decodeShare, defaultMember, encodeShare, loadDraft, PRESETS, saveDraft, workspaceFromPreset, type Workspace,
 } from './model/presets';
+import {
+  contentKey, LIBRARY_KEY, loadLibrary, newTeamId, putTeam, readLibrary, recordDps, removeTeam, renameTeam, updateLibrary, type SavedTeam,
+} from './model/library';
 import { locateEnginePath, planToEngine, renameActor, validatePlan, type PlanLocation } from './model/rotation';
 import type { RunRequest } from './model/compare';
 import type { BattleSummary, Catalog, CatalogCharacter, StatMap, TeamMember } from './model/types';
@@ -13,6 +16,7 @@ import { CharacterPicker } from './components/CharacterPicker';
 import { Report } from './components/Report';
 import { RotationSection } from './components/RotationSection';
 import { RunPanel } from './components/RunPanel';
+import { SaveTeam, TeamLibrary } from './components/TeamLibrary';
 import { TeamSection } from './components/TeamSection';
 import { Logo, Sticker } from './components/ui';
 import { useWelcome, Welcome } from './components/Welcome';
@@ -30,19 +34,64 @@ interface RunState {
   errorLocation: PlanLocation | null;
 }
 
+const NO_RUN: RunState = { result: null, request: null, key: null, elapsedMs: null, running: false, error: null, errorLocation: null };
+
 const workspaceKey = (ws: Workspace) => JSON.stringify([runTeam(ws.team, ws.plan), planToEngine(ws.plan), ws.options]);
 
 export function App() {
   const status = useEngineStatus();
   const [welcomeOpen, dismissWelcome] = useWelcome();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [ws, setWs] = useState<Workspace>(() => loadWorkspace() ?? workspaceFromPreset(PRESETS[0]));
+  const [draft] = useState(() => loadDraft() ?? { workspace: workspaceFromPreset(PRESETS[0]), savedId: null });
+  const [ws, setWs] = useState<Workspace>(draft.workspace);
+  const [teams, setTeams] = useState<SavedTeam[]>(loadLibrary);
+  /** 当前草稿是从「我的配队」里哪一条来的。 */
+  const [savedId, setSavedId] = useState<string | null>(draft.savedId);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [view, setView] = useState<'bench' | 'report'>('bench');
   const [editing, setEditing] = useState<{ index: number; snapshot: TeamMember } | null>(null);
   const [picker, setPicker] = useState<{ replace?: number } | null>(null);
   const [panels, setPanels] = useState<Record<string, StatMap>>({});
-  const [run, setRun] = useState<RunState>({ result: null, request: null, key: null, elapsedMs: null, running: false, error: null, errorLocation: null });
-  const [shareNote, setShareNote] = useState<string | null>(null);
+  const [run, setRun] = useState<RunState>(NO_RUN);
+  const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
+  const noteTimer = useRef(0);
+  const notify = (text: string, error = false) => {
+    setNote({ text, error });
+    clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setNote(null), error ? 10000 : 4000);
+  };
+
+  const findSame = (workspace: Workspace) => {
+    const key = contentKey(workspace);
+    return teams.find((t) => contentKey(t.workspace) === key);
+  };
+  /** 换成 next 不会丢东西：内容相同，或当前草稿在「我的配队」、示例里已经有一份。 */
+  const isSafe = (next: Workspace) => {
+    const key = contentKey(ws);
+    return key === contentKey(next) || !!findSame(ws) || PRESETS.some((p) => contentKey(workspaceFromPreset(p)) === key);
+  };
+  /** 用另一套配队换掉当前草稿；有没保存的改动时先确认。 */
+  const replaceWorkspace = (next: Workspace, nextId: string | null, what: string): boolean => {
+    if (!isSafe(next) && !window.confirm(`当前配队有没保存的改动，${what}会替换掉它，确定吗？`)) return false;
+    setWs(next);
+    setSavedId(nextId);
+    setRun(NO_RUN);
+    setEditing(null);
+    setPicker(null);
+    setView('bench');
+    return true;
+  };
+  /** 改动「我的配队」；写不进去时提示原因并返回 false。 */
+  const changeLibrary = (change: (teams: SavedTeam[]) => SavedTeam[]): boolean => {
+    try {
+      setTeams(updateLibrary(change));
+      setNote(null);
+      return true;
+    } catch (error) {
+      notify((error as Error).message, true);
+      return false;
+    }
+  };
 
   useEffect(() => {
     engine.start();
@@ -50,15 +99,31 @@ export function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then(setCatalog)
       .catch(() => engine.catalog().then(setCatalog).catch(() => undefined));
-    decodeShare(location.hash).then((shared) => {
-      if (shared) {
-        setWs(shared);
-        history.replaceState(null, '', location.pathname + location.search);
-      }
+    try {
+      readLibrary();
+    } catch (error) {
+      notify((error as Error).message, true);
+    }
+    const { hash } = location;
+    if (!hash.startsWith('#s=')) return;
+    // 先清掉地址里的内容再解码，免得开发模式下重复执行时确认两次。
+    history.replaceState(null, '', location.pathname + location.search);
+    decodeShare(hash).then((shared) => {
+      if (shared) replaceWorkspace(shared, findSame(shared)?.id ?? null, '打开分享的配队');
+      else notify('这条分享链接不完整，打不开。', true);
     });
   }, []);
 
-  useEffect(() => saveWorkspace(ws), [ws]);
+  useEffect(() => saveDraft({ workspace: ws, savedId }), [ws, savedId]);
+
+  // 另一个标签页改了「我的配队」时跟着更新。
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === LIBRARY_KEY || event.key === null) setTeams(loadLibrary());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // 开场面板随配装实时更新（引擎里只算面板，约几十毫秒）。
   useEffect(() => {
@@ -73,6 +138,8 @@ export function App() {
   const issues = useMemo(() => validatePlan(ws.plan, partyKeys), [ws.plan, partyKeys]);
   const currentKey = useMemo(() => workspaceKey(ws), [ws]);
   const stale = run.result !== null && run.key !== currentKey;
+  const saved = teams.find((t) => t.id === savedId);
+  const dirty = useMemo(() => !!saved && contentKey(saved.workspace) !== contentKey(ws), [saved, ws]);
   const errorLocation = stale ? null : run.errorLocation;
   const names = (key: string) => catalog?.characters.find((c) => c.key === key)?.name ?? key;
   const title = [ws.team.party.map((m) => names(m.character.id)).join('、'), ws.plan.rotations[0]?.name].filter(Boolean).join(' · ');
@@ -92,6 +159,13 @@ export function App() {
     try {
       const began = performance.now();
       const result = await engine.simulate(request.team, request.sequence, request.options);
+      if (result.completed) {
+        try {
+          setTeams(updateLibrary(recordDps(ws, result.dps)));
+        } catch {
+          // 只是附带记一下 DPS，写不进去不打扰用户。
+        }
+      }
       setRun({ result, request, key, elapsedMs: performance.now() - began, running: false, error: null, errorLocation: result.completed ? null : locateEnginePath(ws.plan, result.error_path) });
     } catch (error) {
       const message = (error as Error).message;
@@ -105,20 +179,35 @@ export function App() {
 
   const loadPreset = (id: string) => {
     const preset = PRESETS.find((p) => p.id === id);
-    if (!preset || !window.confirm('载入示例会替换当前的队伍和手法，确定吗？')) return;
-    setWs(workspaceFromPreset(preset));
-    setRun({ result: null, request: null, key: null, elapsedMs: null, running: false, error: null, errorLocation: null });
+    if (preset) replaceWorkspace(workspaceFromPreset(preset), null, '载入示例');
   };
 
-  const share = async () => {
+  /** 保存当前草稿：给了名称就存成新的一条，否则更新当前对应的那条。 */
+  const saveTeam = (name?: string) => {
+    const id = name === undefined && saved ? saved.id : newTeamId();
+    const label = name ?? saved?.name ?? title;
+    const dps = run.result?.completed && !stale ? run.result.dps : null;
+    if (!changeLibrary(putTeam({ id, name: label, savedAt: Date.now(), dps, workspace: ws }))) return;
+    setSavedId(id);
+    notify(`已保存「${label}」。`);
+  };
+
+  const loadTeam = (team: SavedTeam) => {
+    if (replaceWorkspace(team.workspace, team.id, team.id === savedId ? '恢复成保存的样子' : `载入「${team.name}」`)) setLibraryOpen(false);
+  };
+
+  const deleteTeam = (team: SavedTeam) => {
+    if (window.confirm(`删除「${team.name}」？删掉后找不回来。`)) changeLibrary(removeTeam(team.id));
+  };
+
+  const share = async (workspace: Workspace) => {
     try {
-      const url = `${location.origin}${location.pathname}#${await encodeShare(ws)}`;
+      const url = `${location.origin}${location.pathname}#${await encodeShare(workspace)}`;
       await navigator.clipboard.writeText(url);
-      setShareNote('链接已复制，打开它就能看到同样的队伍和手法。');
+      notify('链接已复制，打开它就能看到同样的队伍和手法。');
     } catch {
-      setShareNote('复制失败，浏览器可能不允许访问剪贴板。');
+      notify('复制失败，浏览器可能不允许访问剪贴板。', true);
     }
-    setTimeout(() => setShareNote(null), 4000);
   };
 
   const pick = (character: CatalogCharacter) => {
@@ -159,6 +248,14 @@ export function App() {
             <Logo />
             <div className="brand-name">爱可菲的实验厨房</div>
           </div>
+          {saved && (
+            <div className="current-team" title={saved.name}>
+              <span>{saved.name}</span>
+              {dirty && <span className="badge badge-stale">未保存</span>}
+            </div>
+          )}
+          <SaveTeam current={saved} dirty={dirty} defaultName={title} onUpdate={() => saveTeam()} onCreate={saveTeam} />
+          <button type="button" className="btn" onClick={() => setLibraryOpen(true)}>我的配队{teams.length ? ` · ${teams.length}` : ''}</button>
           <select className="select" style={{ width: 'auto', minWidth: 170 }} aria-label="载入示例队伍" value="" onChange={(e) => loadPreset(e.target.value)}>
             <option value="">载入示例队伍…</option>
             {PRESETS.map((p) => (
@@ -166,9 +263,9 @@ export function App() {
             ))}
           </select>
           <button type="button" className="btn" disabled title="需要额外的代理服务，后续版本提供">UID 导入 · 即将推出</button>
-          <button type="button" className="btn" onClick={share}>分享链接</button>
+          <button type="button" className="btn" onClick={() => share(ws)}>分享链接</button>
         </div>
-        {shareNote && <div className="wrap small" role="status" style={{ paddingBottom: 10, color: 'var(--ice-ink)' }}>{shareNote}</div>}
+        {note && <div className="wrap small" role="status" style={{ paddingBottom: 10, color: note.error ? 'var(--danger)' : 'var(--ice-ink)' }}>{note.text}</div>}
       </header>
 
       {view === 'report' && run.result ? (
@@ -201,7 +298,7 @@ export function App() {
             <div className="card note">
               <Sticker mood="notice" size={52} className="note-sticker" />
               <div>
-                队伍和手法会自动保存在这台设备的浏览器里。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那个动作上标红。
+                正在编辑的队伍和手法会自动留在这台设备的浏览器里；想留下多套，点顶栏的「保存配队」，之后在「我的配队」里切换。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那个动作上标红。
               </div>
             </div>
           </aside>
@@ -230,6 +327,20 @@ export function App() {
           onChange={(member) => setMember(editing.index, member)}
           onCancel={() => { setMember(editing.index, editing.snapshot); setEditing(null); }}
           onDone={() => setEditing(null)}
+        />
+      )}
+      {libraryOpen && (
+        <TeamLibrary
+          teams={teams}
+          currentId={savedId}
+          dirty={dirty}
+          catalog={catalog}
+          note={note}
+          onLoad={loadTeam}
+          onRename={(team, name) => changeLibrary(renameTeam(team.id, name))}
+          onShare={(team) => share(team.workspace)}
+          onRemove={deleteTeam}
+          onClose={() => setLibraryOpen(false)}
         />
       )}
       {picker && catalog && (

@@ -58,20 +58,34 @@ export function defaultMember(character: CatalogCharacter, catalog: Catalog): Te
 
 const STORAGE_KEY = 'escoffier-kitchen.v1';
 
-export function loadWorkspace(): Workspace | null {
+/** 检查草稿、分享链接或配队列表里读出的数据；缺队伍或手法时返回 null，旧版缺的设置用默认值补上。 */
+export function parseWorkspace(data: unknown): Workspace | null {
+  const ws = data as Partial<Workspace> | null | undefined;
+  if (!Array.isArray(ws?.team?.party) || !Array.isArray(ws.plan?.rotations)) return null;
+  return { team: ws.team, plan: ws.plan, options: { ...DEFAULT_OPTIONS, ...ws.options } };
+}
+
+/** 自动保存的草稿；savedId 是它对应「我的配队」里的哪一条，没有对应时为 null。 */
+export interface Draft {
+  workspace: Workspace;
+  savedId: string | null;
+}
+
+export function loadDraft(): Draft | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as Workspace;
-    return data.team?.party && data.plan?.rotations ? { ...data, options: { ...DEFAULT_OPTIONS, ...data.options } } : null;
+    const data = JSON.parse(raw);
+    const workspace = parseWorkspace(data);
+    return workspace && { workspace, savedId: typeof data.savedId === 'string' ? data.savedId : null };
   } catch {
     return null;
   }
 }
 
-export function saveWorkspace(workspace: Workspace) {
+export function saveDraft({ workspace, savedId }: Draft) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...workspace, savedId }));
   } catch {
     // 隐私模式或存储已满时不保存，不影响使用。
   }
@@ -105,8 +119,7 @@ export async function decodeShare(hash: string): Promise<Workspace | null> {
   if (!match) return null;
   try {
     const bytes = await transform(fromBase64Url(match[1]), new DecompressionStream('deflate-raw'));
-    const data = JSON.parse(new TextDecoder().decode(bytes)) as Workspace;
-    return data.team?.party && data.plan?.rotations ? { ...data, options: { ...DEFAULT_OPTIONS, ...data.options } } : null;
+    return parseWorkspace(JSON.parse(new TextDecoder().decode(bytes)));
   } catch {
     return null;
   }

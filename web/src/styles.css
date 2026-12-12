@@ -299,6 +299,24 @@ a:hover { color: var(--ink); }
 .item-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .modal-foot { padding: 14px 26px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
+/* 顶栏里当前配队的名称，以及「我的配队」弹窗。 */
+.current-team { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 280px; font-size: 14px; }
+.current-team > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.current-team .badge { flex-shrink: 0; }
+.save-anchor { position: relative; display: inline-flex; }
+.name-form { display: flex; gap: 8px; }
+.popover .name-form { padding: 4px 6px 6px; }
+.name-form .input { flex: 1; min-width: 0; height: 38px; }
+.modal.library { width: min(820px, calc(100vw - 24px)); outline: none; }
+.library-list { flex: 1; overflow-y: auto; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 10px; }
+.library-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; }
+.library-avatars { display: flex; gap: 6px; width: 178px; flex-shrink: 0; }
+.library-info { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.library-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; overflow-wrap: anywhere; }
+.library-name .badge { font-weight: 400; }
+.library-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.library-tools .btn { margin-right: 6px; }
+
 /* ---- 报告 ---- */
 .report { padding-top: 28px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 24px; }
 /* 报告标题右侧的名片横条，左边本来就渐隐，标题压在淡出的部分上。 */

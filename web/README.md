@@ -25,7 +25,7 @@ npm run preview   # 本地预览 dist/
 ## 目录
 
 - `src/engine/`：Worker 与主线程通信；Python 入口是 `gi_simulator.web`（`catalog`、`simulate`、`brief`（只返回汇总，换武器对比用）、`panels`）。
-- `src/model/`：队伍、手法的数据结构；`script.ts` 是手法的文本写法（接近 gcsim）。
+- `src/model/`：队伍、手法的数据结构；`script.ts` 是手法的文本写法（接近 gcsim）。`presets.ts` 管自动保存的草稿和分享链接，`library.ts` 管「我的配队」，两者分开存在浏览器的 localStorage 里；改了存储格式要兼容旧数据或提高 `library.ts` 的版本号。
 - `src/components/`：队伍、手法、模拟、报告四块界面。
 - `../scripts/build_web.py`：生成 `public/py/` 下的文件，并从 enka.network 下载已支持的角色、武器、圣遗物套装图标到 `public/icons/`，再从米游社下载模拟面板用的 4 张爱可菲表情（派蒙的画作第41弹）到 `public/icons/stickers/`、从 enka.network 下载爱可菲名片的两种尺寸到 `public/icons/banner/`（只补缺的，需要 Pillow；缺图时界面只显示文字）。
 - `src/assets/stickers/`：日本麦当劳联动的 4 张红裙Q版爱可菲（欢迎卡、提示卡、搜不到时、报告盖章）。没有官方下载地址，是去掉水印和残留黑底后，按各自显示的尺寸从原图缩成 2 倍、3 倍并轻微锐化的 webp（`<名字>@2x.webp`、`@3x.webp`，页面用 `srcset` 按屏幕挑），随代码提交、由 Vite 打包。
