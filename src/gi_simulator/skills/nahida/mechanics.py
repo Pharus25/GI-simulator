@@ -26,6 +26,7 @@ SOURCE = 'character:nahida'
 BASIC_ATTACKS = ('normal_attack_1', 'normal_attack_2', 'normal_attack_3', 'normal_attack_4', 'charged_attack',
                  'plunge_collision', 'low_plunge', 'high_plunge')
 BLOOM_DAMAGE = frozenset({Reaction.BLOOM, Reaction.HYPERBLOOM, Reaction.BURGEON})
+CORE_REACTIONS = frozenset({Reaction.HYPERBLOOM, Reaction.BURGEON})
 C2_CRIT_REACTIONS = frozenset({Reaction.BURNING, *BLOOM_DAMAGE})
 C2_QUICKEN = frozenset({Reaction.QUICKEN, Reaction.AGGRAVATE, Reaction.SPREAD})
 
@@ -81,9 +82,14 @@ def karma_interval(state):
 
 # ---- 灭净三业 --------------------------------------------------------------------------------
 
+def seeded(state):
+    """敌人的蕴种印是否已生效。战技先结算伤害与反应、再施加蕴种印（gcsim 在命中回调中施加），本次命中自身触发的反应不算。"""
+    return state is not None and state.seed and not state.seed_pending
+
+
 def trigger_karma(request, effects, reason):
     state = request.character_states.get(ID)
-    if state is None or not state.seed:
+    if not seeded(state):
         return
     if not state.karma_ready:
         record_rule('tri_karma', False, f'{KARMA_NAME}间隔未就绪')
@@ -100,10 +106,12 @@ def on_event(request, event, effects):
     # gcsim 订阅全部反应事件，燃烧只在开始时发出 OnBurning。
     if not isinstance(event, ReactionEvent) or event.ongoing:
         return
-    trigger_karma(request, effects, f'对{SEED_NAME}敌人触发{event.reaction.value}')
+    # 超绽放、烈绽放由雷 / 火触发草原核，反应对象不是敌人（gcsim 的事件目标为草原核），只在其伤害命中敌人时触发。
+    if event.reaction not in CORE_REACTIONS:
+        trigger_karma(request, effects, f'对{SEED_NAME}敌人触发{event.reaction.value}')
     state = request.character_states.get(ID)
     _, member = owner(request)
-    if state is not None and state.seed and event.reaction in C2_QUICKEN and cons_of(member) >= 2:
+    if seeded(state) and event.reaction in C2_QUICKEN and cons_of(member) >= 2:
         record_rule('c2', True, '激化类反应，敌人防御力降低', shred=C2_DEFENSE_SHRED)
         effects.applied_effects.append(AppliedEffect(
             effect_id='nahida.c2_defense', source_id=ID, target='enemy', duration=C2_SHRED_DURATION,

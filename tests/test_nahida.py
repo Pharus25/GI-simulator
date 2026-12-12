@@ -189,3 +189,28 @@ def test_battle_karma_interval_lasts_through_its_expiry_frame(wait, triggers):
     assert electro[1] - electro[0] == 96 + wait
     karma = [e for e in out.logs if e.kind == 'damage' and e.actor == ID and '灭净三业' in e.details['skill']]
     assert len(karma) == triggers
+
+
+@pytest.mark.parametrize('kind, element', [(Reaction.HYPERBLOOM, 'electro'), (Reaction.BURGEON, 'pyro')])
+def test_core_reaction_event_does_not_trigger_karma(kind, element):
+    """超绽放 / 烈绽放的反应对象是草原核，只在伤害命中敌人时触发灭净三业。"""
+    r, _ = step(request(), na.cast_skill())
+    effects = ActionEffects()
+    mechanics.on_event(r, ReactionEvent(source_id=XINGQIU, reaction=kind,
+                                        elements=['hydro', 'dendro', element]), effects)
+    assert not effects.followups
+
+
+def test_battle_skill_own_reaction_precedes_seed():
+    """战技先结算反应再施加蕴种印：自身触发的原激化不触发灭净三业，之后的反应才触发（gcsim）。"""
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character(k)) for k in ('fischl', 'nahida')], log_mode='full',
+        rotations=[Rotation(steps=[
+            ActionCommand(action='charged_attack'), Swap(actor='nahida'), ActionCommand(action='skill'),
+            Wait(frames=60), Swap(actor='fischl'), ActionCommand(action='charged_attack'), Wait(frames=60)])]))
+    assert out.completed, out.error
+    first, *later = [e.frame for e in out.logs if e.kind == 'reaction']
+    cast, = [e.frame for e in out.logs if e.kind == 'damage' and e.actor == ID and '所闻遍计 · 点按' in e.details['skill']]
+    karma = [e.frame for e in out.logs if e.kind == 'damage' and e.actor == ID and '灭净三业' in e.details['skill']]
+    assert first == cast
+    assert karma and karma[0] == later[0] + 3 > cast + 3

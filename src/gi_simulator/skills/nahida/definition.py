@@ -85,7 +85,7 @@ PARTICLE_COUNT = 3
 
 MECHANISMS = (
     {'id': 'character:nahida.seed', 'name': SEED_NAME, 'phase': 'after_hit',
-     'condition': '元素战技命中', 'effect': '为敌人施加 25 秒蕴种印',
+     'condition': '元素战技命中', 'effect': '为敌人施加 25 秒蕴种印（本次命中自身触发的反应先于施加，不触发灭净三业）',
      'implementation': 'gi_simulator.skills.nahida.mechanics:after_hit'},
     {'id': 'character:nahida.tri_karma', 'name': KARMA_NAME, 'phase': 'on_event / on_reaction_damage',
      'condition': '对蕴种印敌人触发元素反应，或其受到绽放 / 超绽放 / 烈绽放伤害，且间隔就绪',

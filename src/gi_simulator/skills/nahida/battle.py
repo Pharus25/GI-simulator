@@ -1,4 +1,4 @@
-"""纳西妲的时间相关特例：灭净三业延迟、触发间隔与产球、六命延迟与状态到期。"""
+"""纳西妲的时间相关特例：蕴种印生效时刻、灭净三业延迟、触发间隔与产球、六命延迟与状态到期。"""
 import math
 
 from gi_simulator.battle.hooks import BattleAdapter
@@ -10,12 +10,22 @@ ICD_KEYS = ('nahida.karma_icd', 'nahida.c6_icd')
 
 
 def resolved(ctx, execution, skill):
-    """灭净三业命中：7 秒一次，3 个草元素微粒（gcsim）。"""
+    """战技命中：蕴种印从下一帧起生效（已有蕴种印时不影响）；灭净三业命中：7 秒一次，3 个草元素微粒（gcsim）。"""
     source = skill.source
-    if source is None or source.character_id != ctx.owner or source.key != 'tri_karma' or not ctx.ready('particles'):
+    if source is None or source.character_id != ctx.owner:
+        return
+    if source.key in ('skill_press', 'skill_hold') and ctx.state is not None and not ctx.state.seed:
+        ctx.state.seed_pending = True
+        ctx.schedule(ctx.frame + 1, lambda: _seed_active(ctx), priority=0)
+    if source.key != 'tri_karma' or not ctx.ready('particles'):
         return
     ctx.gate('particles', PARTICLE_GATE_FRAMES)
     ctx.particles(PARTICLE_COUNT, 'dendro')
+
+
+def _seed_active(ctx):
+    if ctx.state is not None:
+        ctx.state.seed_pending = False
 
 
 def followup_delay(ctx, followup, ordinal):

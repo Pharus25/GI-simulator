@@ -6,7 +6,7 @@
 
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
-| `character:nahida.seed`<br>蕴种印 | after_hit | 元素战技命中 | 为敌人施加 25 秒蕴种印 | [after_hit](../../src/gi_simulator/skills/nahida/mechanics.py) |
+| `character:nahida.seed`<br>蕴种印 | after_hit | 元素战技命中 | 为敌人施加 25 秒蕴种印（本次命中自身触发的反应先于施加，不触发灭净三业） | [after_hit](../../src/gi_simulator/skills/nahida/mechanics.py) |
 | `character:nahida.tri_karma`<br>灭净三业 | on_event / on_reaction_damage | 对蕴种印敌人触发元素反应，或其受到绽放 / 超绽放 / 烈绽放伤害，且间隔就绪 | 造成攻击力与元素精通计算的草元素战技伤害 | [trigger_karma](../../src/gi_simulator/skills/nahida/mechanics.py) |
 | `character:nahida.shrine`<br>摩耶之殿 | action | 施放元素爆发（单目标：纳西妲与当前场上角色始终在领域内） | 按队伍火 / 雷 / 水角色数：灭净三业增伤、触发间隔缩短、领域时长延长 | [element_counts](../../src/gi_simulator/skills/nahida/mechanics.py) |
 | `character:nahida.a1`<br>净善摄受明论 | buffs | 突破一，摩耶之殿持续期间 | 当前场上角色元素精通提升队伍最高精通的 25%（施放时计算，至多 250） | [collect_buffs](../../src/gi_simulator/skills/nahida/mechanics.py) |
