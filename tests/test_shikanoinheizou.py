@@ -167,3 +167,14 @@ def test_declension_expires_after_60_seconds():
         result.final_state['characters'][str(SHIKANOINHEIZOU.character_id)]
     )
     assert state.declension_stacks == 0
+
+
+@pytest.mark.parametrize('wait, iris', [(100, True), (520, False)])
+def test_battle_iris_checks_aura_after_the_slugger_swirls(wait, iris):
+    """gcsim：聚风真眼的附着检查在真空弹扩散之后；附着被扩散耗尽时不生成真眼（班尼特战技 2U 火，久等后只剩不足 0.5U）。"""
+    party = [_make_party()[0], PartyMember(character=load_character('bennett'))]
+    result = simulate_battle(BattleRequest(party=party, log_mode='full', rotations=[Rotation(steps=[
+        Swap(actor='bennett'), ActionCommand(action='skill'), Wait(frames=wait),
+        Swap(actor='shikanoinheizou'), ActionCommand(action='burst'), Wait(frames=60)])]))
+    assert result.completed, result.error
+    assert ('聚风蹴 · 聚风真眼伤害' in result.damage_by_skill) is iris

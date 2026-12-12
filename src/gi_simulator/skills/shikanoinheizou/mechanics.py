@@ -216,6 +216,8 @@ def apply_skill_declension(request: ActionRequest, resolution, context, effects:
 
 
 def _resolve_iris_element(context) -> str | None:
+    """聚风真眼的元素：显式输入优先，否则取真空弹结算后（扩散消耗之后）目标仍有的附着，按火、水、雷、冰的顺序（gcsim
+    的附着检查回调在真空弹扩散之后执行，附着被扩散耗尽时不生成真眼）。"""
     hit_input = context.character_inputs.get(ID)
     if isinstance(hit_input, ShikanoinheizouHitInputs) and hit_input.iris_element is not None:
         return hit_input.iris_element

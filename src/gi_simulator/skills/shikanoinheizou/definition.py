@@ -117,7 +117,7 @@ MECHANISMS = (
         'id': 'character:shikanoinheizou.burst_iris',
         'name': '聚风蹴 · 聚风真眼',
         'phase': 'after_hit',
-        'condition': '不动流·真空弹命中处于火、水、雷或冰元素附着下的敌人',
+        'condition': '不动流·真空弹命中后（扩散消耗之后，gcsim 同）敌人仍处于火、水、雷或冰元素附着',
         'effect': '施加对应元素的聚风真眼，40 帧后爆发造成对应元素范围伤害（单目标至多 1 次）',
         'implementation': 'gi_simulator.skills.shikanoinheizou.mechanics:resolve_hit_triggers',
     },

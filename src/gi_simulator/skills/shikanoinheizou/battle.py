@@ -11,7 +11,6 @@ from .definition import (
     HOLD_FULL_PENALTY_FRAMES,
     HOLD_STACK_INTERVAL_FRAMES,
     IRIS_DELAY_FRAMES,
-    IRIS_ELEMENTS,
     MAX_DECLENSION,
     SKILL_PARAMS,
     SKILL_PARTICLE_GATE_FRAMES,
@@ -25,7 +24,6 @@ from .mechanics import (
     parse_skill_hold,
     record_rule,
 )
-from .models import ShikanoinheizouHitInputs
 
 
 def _cons(ctx) -> int:
@@ -90,15 +88,6 @@ def sample_cast(ctx, execution) -> None:
             record_rule('skill_charge', True, '长按蓄力获得 1 层变格', stacks=stacks)
 
         ctx.schedule(target_frame, add_stack)
-
-
-def prepare_hit(ctx, execution, hit) -> None:
-    if execution.actor != ctx.owner or getattr(execution.action, 'key', '') != 'burst':
-        return
-    present = ctx.absorbable_elements
-    element = next((e for e in IRIS_ELEMENTS if e in present), None)
-    if element is not None:
-        hit.character_inputs[ctx.owner] = ShikanoinheizouHitInputs(iris_element=element)
 
 
 def resolved(ctx, execution, skill) -> None:
@@ -190,7 +179,6 @@ def battle_adapter() -> BattleAdapter:
         action_params={'skill': SKILL_PARAMS},
         adjust_timing=adjust_timing,
         sample_cast=sample_cast,
-        prepare_hit=prepare_hit,
         resolved=resolved,
         on_event=on_event,
         after_switch=after_switch,
