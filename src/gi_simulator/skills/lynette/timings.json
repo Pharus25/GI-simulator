@@ -1,0 +1,189 @@
+{
+  "character": "lynette",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 30,
+      "hit_frames": [17],
+      "transition_frames": {
+        "normal": 24,
+        "charged": 25,
+        "skill": 17,
+        "burst": 17,
+        "dash": 17,
+        "jump": 17,
+        "swap": 17
+      },
+      "aura_units": 1,
+      "icd_group": "lynette.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_2": {
+      "duration_frames": 27,
+      "hit_frames": [13],
+      "transition_frames": {
+        "normal": 16,
+        "charged": 25,
+        "skill": 13,
+        "burst": 13,
+        "dash": 13,
+        "jump": 13,
+        "swap": 13
+      },
+      "aura_units": 1,
+      "icd_group": "lynette.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_3": {
+      "duration_frames": 47,
+      "hit_frames": [23, 31],
+      "transition_frames": {
+        "normal": 35,
+        "charged": 47,
+        "skill": 31,
+        "burst": 31,
+        "dash": 31,
+        "jump": 31,
+        "swap": 31
+      },
+      "aura_units": 1,
+      "icd_group": "lynette.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_4": {
+      "duration_frames": 68,
+      "hit_frames": [29],
+      "transition_frames": {
+        "normal": 60,
+        "charged": 68,
+        "skill": 29,
+        "burst": 29,
+        "dash": 29,
+        "jump": 29,
+        "swap": 29
+      },
+      "aura_units": 1,
+      "icd_group": "lynette.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "charged_attack": {
+      "duration_frames": 51,
+      "hit_frames": [12, 13],
+      "transition_frames": {
+        "normal": 42,
+        "charged": 51,
+        "skill": 31,
+        "burst": 32,
+        "dash": 13,
+        "jump": 13,
+        "swap": 13
+      },
+      "aura_units": 1,
+      "icd_group": "lynette.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "plunge_collision": {
+      "duration_frames": 45,
+      "hit_frames": [39],
+      "aura_units": 0
+    },
+    "low_plunge": {
+      "duration_frames": 73,
+      "hit_frames": [45],
+      "transition_frames": {
+        "normal": 58,
+        "charged": 73,
+        "skill": 58,
+        "burst": 58,
+        "dash": 45,
+        "jump": 73,
+        "swap": 59
+      },
+      "aura_units": 1,
+      "icd_frames": 0,
+      "blunt": true
+    },
+    "high_plunge": {
+      "duration_frames": 75,
+      "hit_frames": [47],
+      "transition_frames": {
+        "normal": 59,
+        "charged": 75,
+        "skill": 58,
+        "burst": 59,
+        "dash": 47,
+        "jump": 75,
+        "swap": 61
+      },
+      "aura_units": 1,
+      "icd_frames": 0,
+      "blunt": true
+    },
+    "skill": {
+      "duration_frames": 58,
+      "hit_frames": [28],
+      "transition_frames": {
+        "normal": 43,
+        "charged": 58,
+        "skill": 44,
+        "burst": 45,
+        "dash": 44,
+        "jump": 43,
+        "swap": 42
+      },
+      "cooldown_start_frame": 26,
+      "cooldown_frames": 720,
+      "aura_units": 1,
+      "icd_frames": 0
+    },
+    "surging_blade": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 0,
+      "icd_frames": 0
+    },
+    "burst": {
+      "duration_frames": 56,
+      "hit_frames": [18],
+      "transition_frames": {
+        "normal": 55,
+        "charged": 56,
+        "skill": 56,
+        "burst": 56,
+        "dash": 46,
+        "jump": 44,
+        "swap": 43
+      },
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 1080,
+      "energy_frame": 6,
+      "energy_cost": 70,
+      "aura_units": 1,
+      "icd_group": "lynette.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "bogglecat_tick": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "lynette.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "vivid_shot": {
+      "duration_frames": 1,
+      "hit_frames": [15],
+      "snapshot_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "lynette.vivid_shot",
+      "icd_frames": 150,
+      "icd_hits": 3
+    }
+  }
+}
