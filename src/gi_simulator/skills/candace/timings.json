@@ -1,0 +1,279 @@
+{
+  "character": "candace",
+  "coordinated_delays": {
+    "xingqiu": 14.0
+  },
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 32.0,
+      "transition_frames": {
+        "normal": 20.0,
+        "charged": 32.0,
+        "skill": 11.0,
+        "burst": 11.0,
+        "dash": 11.0,
+        "jump": 11.0,
+        "swap": 11.0
+      },
+      "hit_frames": [
+        11.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "candace.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 33.0,
+        "charged": 33.0,
+        "skill": 16.0,
+        "burst": 16.0,
+        "dash": 16.0,
+        "jump": 16.0,
+        "swap": 16.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "candace.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 48.0,
+      "transition_frames": {
+        "normal": 48.0,
+        "charged": 43.0,
+        "skill": 39.0,
+        "burst": 39.0,
+        "dash": 39.0,
+        "jump": 39.0,
+        "swap": 39.0
+      },
+      "hit_frames": [
+        16.0,
+        39.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "candace.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_4": {
+      "duration_frames": 69.0,
+      "transition_frames": {
+        "normal": 69.0,
+        "charged": 69.0,
+        "skill": 43.0,
+        "burst": 43.0,
+        "dash": 43.0,
+        "jump": 43.0,
+        "swap": 43.0
+      },
+      "hit_frames": [
+        43.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "candace.normal",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 53.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "charged": 53.0,
+        "skill": 52.0,
+        "burst": 52.0,
+        "dash": 29.0,
+        "jump": 28.0,
+        "swap": 51.0
+      },
+      "hit_frames": [
+        25.0
+      ],
+      "snapshot_frame": 0.0,
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "candace.charged",
+      "icd_frames": 30.0,
+      "icd_sequence": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        36.0
+      ],
+      "aura_units": 0.0,
+      "provisional": false
+    },
+    "low_plunge": {
+      "duration_frames": 81.0,
+      "transition_frames": {
+        "normal": 59.0,
+        "charged": 81.0,
+        "skill": 59.0,
+        "burst": 60.0,
+        "dash": 79.0,
+        "jump": 81.0,
+        "swap": 65.0
+      },
+      "hit_frames": [
+        42.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "high_plunge": {
+      "duration_frames": 82.0,
+      "transition_frames": {
+        "normal": 62.0,
+        "charged": 82.0,
+        "skill": 62.0,
+        "burst": 62.0,
+        "dash": 82.0,
+        "jump": 82.0,
+        "swap": 66.0
+      },
+      "hit_frames": [
+        45.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill": {
+      "duration_frames": 26.0,
+      "transition_frames": {
+        "normal": 26.0,
+        "charged": 26.0,
+        "skill": 26.0,
+        "burst": 25.0,
+        "dash": 26.0,
+        "jump": 26.0,
+        "swap": 25.0
+      },
+      "hit_frames": [
+        16.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 360.0,
+      "cooldown_start_frame": 14.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "skill_hold": {
+      "duration_frames": 113.0,
+      "transition_frames": {
+        "normal": 112.0,
+        "charged": 113.0,
+        "skill": 113.0,
+        "burst": 112.0,
+        "dash": 113.0,
+        "jump": 111.0,
+        "swap": 110.0
+      },
+      "hit_frames": [
+        91.0
+      ],
+      "effect_frame": 0.0,
+      "cooldown_frames": 540.0,
+      "cooldown_start_frame": 89.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 51.0,
+      "transition_frames": {
+        "normal": 50.0,
+        "charged": 51.0,
+        "skill": 51.0,
+        "burst": 51.0,
+        "dash": 50.0,
+        "jump": 50.0,
+        "swap": 49.0
+      },
+      "hit_frames": [
+        33.0
+      ],
+      "effect_frame": 0.0,
+      "energy_cost": 60.0,
+      "energy_frame": 4.0,
+      "cooldown_frames": 900.0,
+      "cooldown_start_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "wave": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "overflow": {
+      "duration_frames": 0.0,
+      "hit_frames": [
+        1.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    }
+  }
+}

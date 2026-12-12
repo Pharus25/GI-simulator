@@ -1,6 +1,7 @@
 """The scaffold generator yields importable packages that fail loudly until their rules exist."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,17 +12,23 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _placeholder():
-    """第一个上游有天赋数据、尚未实现的角色（旅行者除外：脚手架不支持多元素）；角色陆续实现后自动换下一个。"""
-    from gi_simulator.data.paths import genshindb_directory
-    upstream = genshindb_directory() / 'ChineseSimplified'
-    return next(p.stem for p in sorted((upstream / 'talents').glob('*.json'))
-                if p.stem not in ('aether', 'lumine') and not p.stem.startswith('traveler')
-                and (upstream / 'characters' / p.name).is_file()
-                and not (ROOT / 'src' / 'gi_simulator' / 'skills' / p.stem).exists())
+# 上游角色已全部实现：在临时副本里删掉这个角色的包和注册，再由脚手架重新生成。
+KEY = 'candace'
 
 
-KEY = _placeholder()
+def _remove_character(package: Path, key: str):
+    shutil.rmtree(package / 'skills' / key)
+    name = key.upper()
+    catalog = package / 'catalog' / 'characters.py'
+    text = re.sub(rf'^{name} = .*\n', '', catalog.read_text(encoding='utf-8'), flags=re.M)
+    catalog.write_text(re.sub(rf', {name}\b', '', text), encoding='utf-8')
+    builtins = package / 'extensions' / 'builtins.py'
+    text = re.sub(rf'    register_character\(CharacterRegistration\.for_character\(\n        {name},\n.*?\n    \)\)\n', '',
+                  builtins.read_text(encoding='utf-8'), flags=re.S)
+    builtins.write_text(re.sub(rf', {name}\b', '', text), encoding='utf-8')
+    assert name not in catalog.read_text(encoding='utf-8') + builtins.read_text(encoding='utf-8')
+
+
 GENERATE = [
     ['character', KEY, '--stateful', '--battle', '--register'],
     ['weapon', 'rainslasher', '--package', 'rainslasher', '--register'],
@@ -73,6 +80,7 @@ def scaffold(tmp_path_factory):
     from gi_simulator.data.paths import assets_directory
     work = tmp_path_factory.mktemp('scaffold')
     shutil.copytree(ROOT / 'src', work / 'src', ignore=shutil.ignore_patterns('__pycache__', '*.egg-info'))
+    _remove_character(work / 'src' / 'gi_simulator', KEY)
     (work / 'scripts').mkdir()
     shutil.copy(ROOT / 'scripts' / 'new_extension.py', work / 'scripts')
     (work / 'tests').mkdir()
