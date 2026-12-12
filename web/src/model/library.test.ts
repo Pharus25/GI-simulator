@@ -5,7 +5,14 @@ import {
 import { decodeShare, encodeShare, loadDraft, PRESETS, saveDraft, workspaceFromPreset } from './presets';
 
 const skirk = () => workspaceFromPreset(PRESETS[0]);
-const vesna = () => workspaceFromPreset(PRESETS[1]);
+/** 与 skirk 内容不同的另一套配队。 */
+const other = () => {
+  const ws = skirk();
+  ws.team.party.reverse();
+  ws.plan.rotations[0].steps.push({ kind: 'repeat', times: 2, steps: [{ kind: 'wait', seconds: 1.5 }] });
+  ws.options = { seed: 7, damage_mode: 'sampled' };
+  return ws;
+};
 const saved = (id: string, patch: Partial<SavedTeam> = {}): SavedTeam =>
   ({ id, name: id, savedAt: 1, dps: null, workspace: skirk(), ...patch });
 
@@ -28,9 +35,9 @@ describe('library', () => {
     updateLibrary(putTeam(saved('a')));
     updateLibrary(putTeam(saved('b')));
     expect(loadLibrary().map((t) => t.id)).toEqual(['b', 'a']);
-    updateLibrary(putTeam(saved('a', { workspace: vesna(), savedAt: 2 })));
+    updateLibrary(putTeam(saved('a', { workspace: other(), savedAt: 2 })));
     expect(loadLibrary().map((t) => [t.id, t.savedAt])).toEqual([['a', 2], ['b', 1]]);
-    expect(loadLibrary()[0].workspace).toEqual(vesna());
+    expect(loadLibrary()[0].workspace).toEqual(other());
     updateLibrary(renameTeam('b', '新名字'));
     expect(loadLibrary()[1].name).toBe('新名字');
     updateLibrary(removeTeam('a'));
@@ -53,7 +60,7 @@ describe('library', () => {
 
   it('records DPS only on teams with the same content', () => {
     updateLibrary(putTeam(saved('a')));
-    updateLibrary(putTeam(saved('b', { workspace: vesna() })));
+    updateLibrary(putTeam(saved('b', { workspace: other() })));
     updateLibrary(recordDps(skirk(), 12345));
     expect(loadLibrary().map((t) => t.dps)).toEqual([null, 12345]);
   });
@@ -93,6 +100,6 @@ describe('draft', () => {
   });
 
   it('round-trips a share link', async () => {
-    expect(await decodeShare('#' + (await encodeShare(vesna())))).toEqual(vesna());
+    expect(await decodeShare('#' + (await encodeShare(other())))).toEqual(other());
   });
 });

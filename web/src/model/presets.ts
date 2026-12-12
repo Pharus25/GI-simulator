@@ -1,9 +1,6 @@
 import skirkTeam from '../../../configs/battle/team.json';
 import skirkSequence from '../../../configs/battle/sequence.json';
-import vesnaTeam from '../../../configs/battle/vesna.team.json';
-import vesnaSequence from '../../../configs/battle/vesna.sequence.json';
 import skirkRun from '../../../configs/battle/run.json';
-import vesnaRun from '../../../configs/battle/vesna.run.json';
 import { planFromEngine, type EngineSequence, type Plan } from './rotation';
 import type { Catalog, CatalogCharacter, RunOptions, Team, TeamMember } from './types';
 
@@ -22,7 +19,6 @@ const runOptions = (run: { seed?: number; damage_mode?: string }): RunOptions =>
 /** 仓库里 configs/battle 的示例配置，打包时直接带进网页。 */
 export const PRESETS: Preset[] = [
   { id: 'skirk', team: skirkTeam as unknown as Team, sequence: skirkSequence as EngineSequence, options: runOptions(skirkRun) },
-  { id: 'vesna', team: vesnaTeam as unknown as Team, sequence: vesnaSequence as EngineSequence, options: runOptions(vesnaRun) },
 ];
 
 export const DEFAULT_OPTIONS: RunOptions = { seed: 0, damage_mode: 'expected' };
