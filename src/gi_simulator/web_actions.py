@@ -59,6 +59,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'flins': {'skill_spearstorm': ('北国枪阵', AUTO), **_hits('flame_normal_attack_', '幽焰显迹·普攻', 5),
               'flame_charged_attack': ('幽焰显迹·重击', AUTO), 'burst_symphony': ('雷霆交响', AUTO)},
     'ganyu': {**AIMED, **CHARGE_1},
+    'gorou': {**AIMED, 'crystal_collapse': ('岩晶崩破', AUTO)},
     'jahoda': AIMED,
     'kachina': {
         'skill_ride': ('再按 E·搭乘冲天转转', AUTO),
