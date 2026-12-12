@@ -125,6 +125,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'sayu': {'skill_windwheel_elemental': ('风风轮·附带元素伤害', AUTO),
              'skill_kick_elemental': ('风风轮舞踢·附带元素伤害', AUTO),
              'daruma': ('不倒貉貉·行动', AUTO)},
+    'sethos': {**AIMED, **CHARGE_1},
     'sigewinne': {**AIMED, 'charged_attack_1': ('满蓄力瞄准射击', MANUAL), 'bubble_bounce': ('激愈水球·弹跳', AUTO),
                   'surging_blade': ('流涌之刃', AUTO)},
     'skirk': {'burst_ruin': ('极恶技·灭', AUTO), 'burst_extinction': ('极恶技·尽', AUTO),

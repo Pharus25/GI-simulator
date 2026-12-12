@@ -194,7 +194,8 @@ class ElementalSystem:
         if result.gauge is not None:
             self.gauge = result.gauge
             self.effects.record_application(result.element, result.units, execution.actor)
-        self.effects.transform_cores(result.core_hits, result.element, execution.actor, execution.start)
+        self.effects.transform_cores(result.core_hits, result.element, execution.actor, execution.start,
+                                     result.damage_type)
         for occurrence in result.reactions:
             self.publish(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element,
                          damage_type=result.damage_type)

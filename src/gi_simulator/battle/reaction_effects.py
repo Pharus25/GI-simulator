@@ -392,7 +392,7 @@ class ReactionEffects:
             self.battle.log('reaction_construct', owner, construct='dendro_core', operation='absorb', identity=identity)
         return len(taken)
 
-    def transform_cores(self, identities, element, owner, cast_frame):
+    def transform_cores(self, identities, element, owner, cast_frame, damage_type=None):
         if element not in ('pyro', 'electro'):
             return
         reaction = R.BURGEON if element == 'pyro' else R.HYPERBLOOM
@@ -404,7 +404,8 @@ class ReactionEffects:
                 continue
             self.battle.log('reaction_construct', owner, construct='dendro_core', operation=reaction.value,
                             identity=identity, creator=core.owner)
-            self.system.publish(Occurrence(reaction, 'dendro', contributors={owner}), owner, cast_frame)
+            self.system.publish(Occurrence(reaction, 'dendro', contributors={owner}), owner, cast_frame,
+                                damage_type=damage_type)
 
     def coexist(self):
         return self.gauge.amount('hydro') > 0 and self.gauge.amount('electro') > 0 and not self.gauge.frozen

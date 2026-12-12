@@ -1,0 +1,23 @@
+{
+  "name": "sethos aggravate (sethos / nahida / fischl / zhongli)",
+  "party": [
+    {"key": "sethos", "cons": 0, "weapon": ["hunterspath", 1], "sets": {"wandererstroupe": 4}, "main": {"sands": "elemental_mastery", "goblet": "electro_damage_bonus", "circlet": "crit_damage"}, "subs": {"elemental_mastery": 80, "attack_percent": 10, "crit_damage": 40}, "gcsim_actions": {"charged_attack[travel=30]": "aim[travel=30]", "charged_attack_1[travel=0]": "aim[hold=1,travel=0]", "charged_attack": "aim", "charged_attack_1": "aim[hold=1]", "aimed_shot": "aim[hold=0]"}},
+    {"key": "nahida", "cons": 0, "weapon": ["athousandfloatingdreams", 1], "sets": {"deepwoodmemories": 4}, "main": {"sands": "elemental_mastery", "goblet": "dendro_damage_bonus", "circlet": "crit_damage"}, "subs": {"elemental_mastery": 60, "crit_damage": 40}},
+    {"key": "fischl", "cons": 6, "weapon": ["thestringless", 5], "sets": {"goldentroupe": 4}, "main": {"sands": "attack_percent", "goblet": "electro_damage_bonus", "circlet": "crit_damage"}, "subs": {"attack_percent": 30, "crit_damage": 40}, "gcsim_char": "+params=[hexerei=0]", "gcsim_actions": {"charged_attack": "aim"}},
+    {"key": "zhongli", "cons": 0, "weapon": ["favoniuslance", 5], "sets": {"noblesseoblige": 4}, "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "hp_percent"}, "subs": {"hp_percent": 60}}
+  ],
+  "rotation": [
+    ["nahida", "skill"],
+    ["zhongli", "skill_hold"],
+    ["fischl", "skill"],
+    ["nahida", "burst"],
+    ["sethos", "skill", "burst", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal", "skill"],
+    ["fischl", "burst"],
+    ["sethos", "charged_attack"],
+    ["wait", 200, 211],
+    ["sethos", "charged_attack"],
+    ["wait", 200, 211],
+    ["sethos", "skill", "charged_attack", "charged_attack"],
+    ["wait", 300, 311]
+  ]
+}
