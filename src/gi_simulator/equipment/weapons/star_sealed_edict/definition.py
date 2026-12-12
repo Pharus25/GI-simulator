@@ -8,7 +8,7 @@ WINDOW_NAME = '晶质调合'
 STACK_NAME = '炬中法度'
 WINDOW_DURATION = 20
 MAX_STACKS = 3
-# 米提亚切换侦测炉心状态（skill_recast）未查到是否算「再次施放元素战技」，默认不算（未注册为 skill_casts），不清空层数。
+# 米提亚切换侦测炉心状态（skill_recast）不算「再次施放元素战技」（用户确认，2026-12-13），不清空层数，因此不注册为 skill_casts。
 # 叠层没有触发间隔（描述未写限频）；获得层数不刷新「晶质调合」的持续时间。
 WINDOW_KEY = 'starsealededict.window'
 
