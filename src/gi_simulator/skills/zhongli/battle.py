@@ -59,6 +59,12 @@ def sample_cast(ctx, execution):
         index, _ = owner(ctx.world)
         jade_shield(ctx.world, effects, level, index)
         ctx.run_effects(effects, SHIELD_NAME)
+        # gcsim 的伤害事件（OnEnemyDamage）在帧末派发，此时玉璋护盾已形成：长按命中本身吃不到坚定之岩，
+        # 却会触发坚定之岩的岩抗降低（敌人岩元素抗性 -20%，15 秒）。
+        from gi_simulator.engine.resonance import geo_shred
+        shred = geo_shred(ctx.world, ctx.owner)
+        if shred is not None:
+            ctx.run_effects(ActionEffects(applied_effects=[shred]), '坚定之岩')
     # 优先级 2：排在同帧的两段命中与动作收尾之后。
     ctx.schedule(execution.start + HOLD_FRAME, shield, priority=2)
 
