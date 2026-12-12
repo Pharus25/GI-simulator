@@ -60,6 +60,16 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
               'flame_charged_attack': ('幽焰显迹·重击', AUTO), 'burst_symphony': ('雷霆交响', AUTO)},
     'ganyu': {**AIMED, **CHARGE_1},
     'gorou': {**AIMED, 'crystal_collapse': ('岩晶崩破', AUTO)},
+    'ifa': {
+        'tonic_normal_tap': ('夜魂加持·点按援护射击', AUTO),
+        'tonic_normal_hold': ('夜魂加持·长按援护射击', AUTO),
+        'c6_tonic_shot': ('六命·额外秘药弹', AUTO),
+        'skill_exit': ('结束夜魂加持', AUTO),
+        'skill_low_plunge': ('夜魂加持·下落攻击', AUTO),
+        'blessing_dash': ('夜魂加持·冲刺', AUTO),
+        'burst_blessing': ('复合镇静域（夜魂加持）', AUTO),
+        'sedation_mark': ('镇静标记', AUTO),
+    },
     'jahoda': AIMED,
     'kachina': {
         'skill_ride': ('再按 E·搭乘冲天转转', AUTO),
