@@ -46,7 +46,7 @@ def validate_data(directory) -> None:
         raise ValueError('Valeriy combat1 description no longer matches 40 momentum threshold')
     if f'{int(SKILL_MOMENTUM_GAIN)}点' not in c2_desc:
         raise ValueError('Valeriy combat2 description no longer matches 40 momentum gain')
-    if int(DEFINITION.named_parameter('burst_energy', 1)) != ENERGY_MAX:
+    if int(DEFINITION.named_parameter('burst_energy', 1, directory=directory)) != ENERGY_MAX:
         raise ValueError('Valeriy burst energy constant does not match talent data')
     if f'{int(A1_MOMENTUM_GAIN)}点' not in a1_desc or f'{int(A1_MOMENTUM_CAP)}点' not in a1_desc:
         raise ValueError('Valeriy A1 description no longer matches 5/80 momentum')

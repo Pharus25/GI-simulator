@@ -27,14 +27,14 @@ def validate_data(directory) -> None:
         terms=TERMS,
     )
     checks = (
-        ('sigil_er_percent', DEFINITION.named_parameter('sigil_er_percent', 1) * 100.0, SIGIL_ER_PERCENT),
-        ('sigil_energy', DEFINITION.named_parameter('sigil_energy', 1), SIGIL_ENERGY),
-        ('sigil_duration', DEFINITION.named_parameter('sigil_duration', 1), SIGIL_DURATION),
-        ('skill_press_cooldown', DEFINITION.named_parameter('skill_press_cooldown', 1) * 60.0, float(SKILL_PRESS_CD_FRAMES)),
-        ('skill_hold_cooldown', DEFINITION.named_parameter('skill_hold_cooldown', 1) * 60.0, float(SKILL_HOLD_CD_FRAMES)),
-        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1) * 60.0, float(BURST_DURATION_FRAMES)),
-        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1) * 60.0, float(BURST_COOLDOWN_FRAMES)),
-        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1), float(ENERGY_MAX)),
+        ('sigil_er_percent', DEFINITION.named_parameter('sigil_er_percent', 1, directory=directory) * 100.0, SIGIL_ER_PERCENT),
+        ('sigil_energy', DEFINITION.named_parameter('sigil_energy', 1, directory=directory), SIGIL_ENERGY),
+        ('sigil_duration', DEFINITION.named_parameter('sigil_duration', 1, directory=directory), SIGIL_DURATION),
+        ('skill_press_cooldown', DEFINITION.named_parameter('skill_press_cooldown', 1, directory=directory) * 60.0, float(SKILL_PRESS_CD_FRAMES)),
+        ('skill_hold_cooldown', DEFINITION.named_parameter('skill_hold_cooldown', 1, directory=directory) * 60.0, float(SKILL_HOLD_CD_FRAMES)),
+        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1, directory=directory) * 60.0, float(BURST_DURATION_FRAMES)),
+        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1, directory=directory) * 60.0, float(BURST_COOLDOWN_FRAMES)),
+        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1, directory=directory), float(ENERGY_MAX)),
     )
     for label, actual, expected in checks:
         if not math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-6):

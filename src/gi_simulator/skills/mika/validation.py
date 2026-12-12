@@ -15,6 +15,6 @@ def validate_data(directory) -> None:
         "eagleplume_interval", "eagleplume_duration",
         "burst_cooldown", "burst_energy",
     ):
-        value = DEFINITION.named_parameter(name, 10)
+        value = DEFINITION.named_parameter(name, 10, directory=directory)
         if value <= 0:
             raise ValueError(f"mika.{name} must be positive, got {value!r}")

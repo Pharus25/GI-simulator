@@ -19,9 +19,9 @@ def validate_data(directory) -> None:
         constellations=CONSTELLATION_NAMES,
         terms=TERMS,
     )
-    if DEFINITION.parameter('combat3', 'param3', 10) != BURST_FLAG_DURATION:
+    if DEFINITION.parameter('combat3', 'param3', 10, directory=directory) != BURST_FLAG_DURATION:
         raise ValueError('Yunjin burst duration changed in upstream data')
-    if int(DEFINITION.parameter('combat3', 'param6', 10)) != BURST_FLAG_MAX_STACKS:
+    if int(DEFINITION.parameter('combat3', 'param6', 10, directory=directory)) != BURST_FLAG_MAX_STACKS:
         raise ValueError('Yunjin burst stacks changed in upstream data')
-    if DEFINITION.parameter('combat2', 'param6', 10) != 9:
+    if DEFINITION.parameter('combat2', 'param6', 10, directory=directory) != 9:
         raise ValueError('Yunjin skill cooldown changed in upstream data')

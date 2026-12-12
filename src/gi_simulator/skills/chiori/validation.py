@@ -8,11 +8,11 @@ def validate_data(directory) -> None:
     validate_character_names('chiori', directory, talents=TALENT_NAMES,
                              constellations=CONSTELLATION_NAMES, terms=TERMS)
     checks = (
-        ('tamoto_duration', DEFINITION.named_parameter('tamoto_duration', 1), 17.0),
-        ('tamoto_interval', DEFINITION.named_parameter('tamoto_interval', 1), 3.6),
-        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1), 16.0),
-        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1), 13.5),
-        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1), 50.0),
+        ('tamoto_duration', DEFINITION.named_parameter('tamoto_duration', 1, directory=directory), 17.0),
+        ('tamoto_interval', DEFINITION.named_parameter('tamoto_interval', 1, directory=directory), 3.6),
+        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1, directory=directory), 16.0),
+        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1, directory=directory), 13.5),
+        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1, directory=directory), 50.0),
     )
     for name, actual, expected in checks:
         if abs(actual - expected) > 1e-6:

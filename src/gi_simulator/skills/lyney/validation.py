@@ -20,14 +20,14 @@ def validate_data(directory) -> None:
         terms=TERMS,
     )
     checks = (
-        ('prop_hp_cost', DEFINITION.named_parameter('prop_hp_cost', 1), 0.2),
-        ('hat_duration', DEFINITION.named_parameter('hat_duration', 1), 4.0),
-        ('thorn_interval', DEFINITION.named_parameter('thorn_interval', 1), 6.0),
-        ('skill_heal_per_stack', DEFINITION.named_parameter('skill_heal_per_stack', 1), 0.2),
-        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1), 15.0),
-        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1), 3.0),
-        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1), 15.0),
-        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1), float(ENERGY_MAX)),
+        ('prop_hp_cost', DEFINITION.named_parameter('prop_hp_cost', 1, directory=directory), 0.2),
+        ('hat_duration', DEFINITION.named_parameter('hat_duration', 1, directory=directory), 4.0),
+        ('thorn_interval', DEFINITION.named_parameter('thorn_interval', 1, directory=directory), 6.0),
+        ('skill_heal_per_stack', DEFINITION.named_parameter('skill_heal_per_stack', 1, directory=directory), 0.2),
+        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1, directory=directory), 15.0),
+        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1, directory=directory), 3.0),
+        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1, directory=directory), 15.0),
+        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1, directory=directory), float(ENERGY_MAX)),
     )
     for label, actual, expected in checks:
         if not math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-6):

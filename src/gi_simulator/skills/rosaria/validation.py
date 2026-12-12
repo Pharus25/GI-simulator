@@ -21,10 +21,10 @@ def validate_data(directory) -> None:
         terms=TERMS,
     )
     checks = (
-        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1), 6.0),
-        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1), BURST_BASE_DURATION),
-        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1), 15.0),
-        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1), float(ENERGY_MAX)),
+        ('skill_cooldown', DEFINITION.named_parameter('skill_cooldown', 1, directory=directory), 6.0),
+        ('burst_duration', DEFINITION.named_parameter('burst_duration', 1, directory=directory), BURST_BASE_DURATION),
+        ('burst_cooldown', DEFINITION.named_parameter('burst_cooldown', 1, directory=directory), 15.0),
+        ('burst_energy', DEFINITION.named_parameter('burst_energy', 1, directory=directory), float(ENERGY_MAX)),
     )
     for label, actual, expected in checks:
         if not math.isclose(actual, expected, rel_tol=0.0, abs_tol=1e-6):
