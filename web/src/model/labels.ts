@@ -79,7 +79,7 @@ export const PARAM_LABELS: Record<string, string> = {
   pyrotechnic_travel: '礼花术弹飞行帧数', wreath: '藏蕴花矢延迟帧数',
   counter: '捉浪受击次数（0～2）', perfect: '受击时完美反击（1 = 是）', hits: '命中敌人数', man_chai_delay: '文仔返回会合帧数',
   noscreen: '不保留璇玑屏（1 = 是）', jade: '爆发本体宝石数', screen: '璇玑屏额外宝石数',
-  beacons: '消耗递变信标数',
+  beacons: '消耗递变信标数', c2_travel: '二命镇灵炮飞行帧数',
   nobehind: '不从背后命中（1 = 是）', no_limit: '取消 5 秒旋转上限（1 = 是）', extend: '六命爆发延长秒数（0～10）',
 };
 

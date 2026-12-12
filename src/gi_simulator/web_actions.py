@@ -54,6 +54,8 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'dehya': {'skill_recast': ('再按 E·剑域炽焰', AUTO), 'skill_field': ('领域伤害', AUTO),
               'flame_manes_fist': ('炽鬃拳', AUTO), 'incineration_drive': ('焚落踢', AUTO)},
     'diona': {**AIMED, 'field_tick': ('冰气酒雾领域·持续伤害', AUTO)},
+    'dori': {'after_sales_round': ('售后服务弹', AUTO), 'jinni_connector': ('灯中幽精·连接伤害', AUTO),
+             'c2_jinni_toop': ('特许经营·镇灵炮', AUTO)},
     'durin': {'skill_white': ('转变·白化之是', AUTO), 'skill_black': ('转变·黑度之否', AUTO),
               'burst_white_dot': ('白焰之龙', AUTO), 'burst_black_dot': ('黑蚀之龙', AUTO)},
     'eula': {'icewhirl_brand': ('冰涡之剑', AUTO), 'shattered_lightfall_sword': ('破碎光降之剑', AUTO),

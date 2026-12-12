@@ -105,6 +105,10 @@ class BattleContext:
         """Like ``absorbable_elements`` for a check area that also covers the active character, so its
         self-applied aura (e.g. Inspiration Field's Pyro) counts too (gcsim AbsorbCheck; Kazuha's checks)."""
         return self.absorbable_elements | set(self.__battle.elements.self_auras.elements())
+    @property
+    def self_aura_elements(self):
+        """Elements currently self-applied to the active character (gcsim Player.AuraCount)."""
+        return tuple(self.__battle.elements.self_auras.elements())
     def apply_self_aura(self, element, frames, units=1):
         """Apply ``units`` of ``element`` to the active character (gcsim ApplySelfInfusion: a fresh aura decays
         over ``frames``; refilling an existing one keeps its decay rate). Only absorption checks centred on the
