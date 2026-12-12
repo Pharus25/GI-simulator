@@ -15,6 +15,10 @@ CORE_BURST_DELAY = 1
 BURGEON_DELAY = 1
 HYPERBLOOM_DELAY = 60
 CORE_LIMIT = 5
+# 感电（gcsim TryAddEC）：首跳在触发后 10 帧，之后每 60 帧一跳；每次跳伤后 6 帧水雷各消耗 0.4U。
+EC_FIRST_TICK_DELAY = 10
+EC_TICK_INTERVAL = 60
+EC_WANE_DELAY = 6
 LUNAR_CLOUD_LIFETIME = 330
 LUNAR_CLOUD_FIRST_TICK = 9
 # 雷击后 2 秒内同一目标不再雷击；gcsim 的敌人状态在到期当帧仍有效，按每 6 帧检查时实际间隔为 126 帧。

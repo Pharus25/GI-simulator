@@ -212,12 +212,27 @@ def test_superconduct_physical_shred_expires_independently():
 
 def test_ec_snapshot_owner_refresh_and_stale_tick_cancellation():
     steps = [hit('hydro', units=4), hit('electro', units=4), Wait(frames=30),
-             Swap(actor='furina', frames=0), hit('hydro', units=4), Wait(frames=40),
+             Swap(actor='furina', frames=0), hit('hydro', units=4), Wait(frames=50),
              hit('pyro', units=10), Wait(frames=200)]
     b, out = run(steps, party=[dict(character='escoffier'), dict(character='furina')])
     ticks = reaction_damage(out, 'electro_charged')
-    assert [(x.frame, x.actor) for x in ticks] == [(0, ESCO), (60, FURI)]
+    assert [(x.frame, x.actor) for x in ticks] == [(10, ESCO), (70, FURI)]
     assert b.elements.effects.ec is None
+
+
+def test_ec_first_tick_delay_cadence_and_delayed_wane():
+    # gcsim TryAddEC：新感电的首跳在触发后 10 帧，之后每 60 帧；进行中刷新不额外跳伤；
+    # 每跳造成伤害 6 帧后水雷各消耗 0.4U。
+    b, out = run([hit('hydro', units=2), hit('electro', units=2)])
+    b.advance(9)
+    assert not reaction_damage(out, 'electro_charged')
+    b.advance(15)
+    assert [x.frame for x in reaction_damage(out, 'electro_charged')] == [10]
+    hydro = b.elements.gauge.amount('hydro')
+    b.advance(16)
+    assert hydro - b.elements.gauge.amount('hydro') == pytest.approx(.4, abs=.01)
+    _, out = run([hit('hydro', units=2), hit('electro', units=2), Wait(frames=30), hit('electro'), Wait(frames=110)])
+    assert [x.frame for x in reaction_damage(out, 'electro_charged')] == [10, 70, 130]
 
 
 def test_ec_restarting_inside_damage_gate_terminates_and_preserves_aura():
@@ -481,7 +496,7 @@ def test_ec_snapshots_mastery_but_lunar_cloud_reads_current_stats(lunar):
     b.advance(10)
     first = reaction_damage(out)[0].details['amount']
     b.world.party[0].buffs.append(Buff(name='late EM', elemental_mastery=1000))
-    b.advance(136 if lunar else 61)
+    b.advance(136 if lunar else 71)
     second = reaction_damage(out)[1].details['amount']
     assert second / first == pytest.approx(3 if lunar else 1)
 
