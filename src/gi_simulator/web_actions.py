@@ -98,6 +98,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
                **_hits('loop_shot_', '环绕射击', 2)},
     'kujousara': {**AIMED, 'ambush': ('天狗咒雷·伏', AUTO), 'ambush_c2': ('鸦羽·天狗咒雷·伏', AUTO)},
     'lanyan': {'ring': ('翦月环', AUTO)},
+    'layla': {'shooting_star': ('垂裳端凝之夜·飞星', AUTO), 'starlight_slug': ('星流摇床之梦·星光弹', AUTO)},
     'linnea': {**AIMED, 'skill_feed': ('连续点按·百万吨重锤', MANUAL), 'lumi_tick': ('露米·攻击', AUTO),
                'heal_tick': ('绝境生存指南·持续治疗', AUTO)},
     'lohen': {**_hits('qimou_normal_attack_', '奇谋·普攻', 5),

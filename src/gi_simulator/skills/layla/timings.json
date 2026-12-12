@@ -1,0 +1,177 @@
+{
+  "character": "layla",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 33,
+      "hit_frames": [13],
+      "transition_frames": {
+        "normal": 19,
+        "charged": 31,
+        "skill": 13,
+        "burst": 13,
+        "dash": 13,
+        "jump": 13,
+        "swap": 13
+      },
+      "aura_units": 0,
+      "icd_group": "layla.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_2": {
+      "duration_frames": 50,
+      "hit_frames": [12],
+      "transition_frames": {
+        "normal": 36,
+        "charged": 37,
+        "skill": 12,
+        "burst": 12,
+        "dash": 12,
+        "jump": 12,
+        "swap": 12
+      },
+      "aura_units": 0,
+      "icd_group": "layla.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "normal_attack_3": {
+      "duration_frames": 74,
+      "hit_frames": [31],
+      "transition_frames": {
+        "normal": 65,
+        "charged": 74,
+        "skill": 31,
+        "burst": 31,
+        "dash": 31,
+        "jump": 31,
+        "swap": 31
+      },
+      "aura_units": 0,
+      "icd_group": "layla.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "charged_attack": {
+      "duration_frames": 49,
+      "hit_frames": [16, 27],
+      "transition_frames": {
+        "normal": 49,
+        "charged": 49,
+        "skill": 34,
+        "burst": 34,
+        "dash": 27,
+        "jump": 27,
+        "swap": 29
+      },
+      "aura_units": 0,
+      "icd_group": "layla.normal",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "plunge_collision": {
+      "duration_frames": 0,
+      "hit_frames": [39],
+      "aura_units": 0,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 73,
+      "hit_frames": [45],
+      "transition_frames": {
+        "normal": 58,
+        "charged": 73,
+        "skill": 58,
+        "burst": 58,
+        "dash": 45,
+        "jump": 73,
+        "swap": 59
+      },
+      "aura_units": 0,
+      "icd_frames": 0,
+      "blunt": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 75,
+      "hit_frames": [47],
+      "transition_frames": {
+        "normal": 59,
+        "charged": 75,
+        "skill": 58,
+        "burst": 59,
+        "dash": 47,
+        "jump": 75,
+        "swap": 61
+      },
+      "aura_units": 0,
+      "icd_frames": 0,
+      "blunt": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 43,
+      "hit_frames": [32],
+      "snapshot_frame": 0,
+      "effect_frame": 19,
+      "cooldown_start_frame": 19,
+      "cooldown_frames": 720,
+      "persist_hits": true,
+      "transition_frames": {
+        "normal": 41,
+        "charged": 43,
+        "skill": 42,
+        "burst": 43,
+        "dash": 43,
+        "jump": 43,
+        "walk": 42,
+        "swap": 41
+      },
+      "aura_units": 1,
+      "icd_frames": 0
+    },
+    "shooting_star": {
+      "duration_frames": 0,
+      "hit_frames": [35],
+      "snapshot_frame": 0,
+      "effect_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "layla.shooting_star",
+      "icd_frames": 180,
+      "icd_sequence": [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+    },
+    "burst": {
+      "duration_frames": 79,
+      "hit_frames": [],
+      "effect_frame": 0,
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 720,
+      "energy_frame": 6,
+      "energy_cost": 40,
+      "transition_frames": {
+        "normal": 65,
+        "charged": 79,
+        "skill": 66,
+        "burst": 79,
+        "dash": 67,
+        "jump": 66,
+        "swap": 65
+      }
+    },
+    "starlight_slug": {
+      "duration_frames": 0,
+      "hit_frames": [22],
+      "snapshot_frame": 0,
+      "effect_frame": 0,
+      "persist_hits": true,
+      "aura_units": 1,
+      "icd_group": "layla.starlight_slug",
+      "icd_frames": 150,
+      "icd_hits": 3
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 12
+  }
+}
