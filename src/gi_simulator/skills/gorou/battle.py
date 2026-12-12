@@ -57,8 +57,6 @@ def _action_key(execution) -> str:
 def battle_adapter() -> BattleAdapter:
     banner_tick_version = 0
     # 大将旗指物每次刷新：{角色序号: 刷新帧}，以及最近一次刷新 (帧, 角色序号, 该角色之前的刷新帧)。
-    banner_refreshed: dict[int, int] = {}
-    last_banner_tick: list = [None]
     war_banner_expiry_version = 0
     glory_expiry_version = 0
     glory_tick_version = 0
@@ -111,8 +109,6 @@ def battle_adapter() -> BattleAdapter:
             if not state.war_banner_active and not state.glory_active:
                 return
             target = ctx.world.active_index
-            last_banner_tick[0] = (ctx.frame, target, banner_refreshed.get(target))
-            banner_refreshed[target] = ctx.frame
             eff = banner_applied_effect(state.field_skill_level, state.field_geo_count, target)
             ctx.run_effects(ActionEffects(applied_effects=[eff]), '大将旗指物')
             ctx.schedule(ctx.frame + FIELD_INTERVAL, tick)
@@ -281,29 +277,6 @@ def battle_adapter() -> BattleAdapter:
         expire_in_place(ctx.world, name)
         return True
 
-    def party_switch(ctx, previous, current):
-        """gcsim 在切人结束帧先换人、再执行同帧的领域刷新：本项目同帧的刷新已先给了切出的角色，
-        改给切入的角色，并把切出角色的大将旗指物恢复为上一次刷新时的到期帧。"""
-        state = ctx.state
-        tick = last_banner_tick[0]
-        if state is None or tick is None or tick[0] != ctx.frame:
-            return
-        _, target, before = tick
-        ids = [m.character.id for m in ctx.world.party]
-        if ids[target] != previous:
-            return
-        linger = round(FIELD_LINGER_DURATION * 60)
-        if before is not None and before + linger > ctx.frame:
-            banner_refreshed[target] = before
-            restore = banner_applied_effect(state.field_skill_level, state.field_geo_count, target).model_copy(
-                update={'duration': (before + linger - ctx.frame) / 60})
-            ctx.run_effects(ActionEffects(applied_effects=[restore]), '大将旗指物')
-        new = ctx.world.active_index
-        last_banner_tick[0] = (ctx.frame, new, banner_refreshed.get(new))
-        banner_refreshed[new] = ctx.frame
-        eff = banner_applied_effect(state.field_skill_level, state.field_geo_count, new)
-        ctx.run_effects(ActionEffects(applied_effects=[eff]), '大将旗指物')
-
     return BattleAdapter(
         normal_count=4,
         action_params=ACTION_PARAMS,
@@ -315,5 +288,4 @@ def battle_adapter() -> BattleAdapter:
         observe_hit=observe_hit,
         on_event=on_event,
         expire_state=expire_state,
-        party_switch=party_switch,
     )

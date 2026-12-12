@@ -132,12 +132,13 @@ class Battle:
         heapq.heappush(self.queue,(frame,priority,self.sequence,callback,self.path if path is None else path))
         if len(self.queue)>self.config.max_events: raise ValueError('Event queue exceeds max_events')
 
-    def advance(self,target):
+    def advance(self,target,*,inclusive=True):
+        """Process queued events up to ``target`` (``inclusive=False``: only those before it) and move to ``target``."""
         target=math.ceil(target)
         if target<self.frame: raise ValueError(f'Start frame {target} precedes allowed frame {self.frame}')
         if target>self.config.max_frames: raise ValueError('Battle exceeds max_frames')
         previous=self.path
-        while self.queue and self.queue[0][0]<=target:
+        while self.queue and (self.queue[0][0]<=target if inclusive else self.queue[0][0]<target):
             frame,_,_,callback,path=heapq.heappop(self.queue)
             self.elements.advance(frame)
             self.frame=frame; self.path=path; self.processed+=1
@@ -634,7 +635,8 @@ class Battle:
                         self.log('swap_wait',frames=self.swap_ready_frame-self.frame);self.advance(self.swap_ready_frame)
                     # 切人耗时内原角色仍在场，耗时结束时才换人（gcsim 同）。
                     self.last_command='swap'
-                    self.advance(self.frame+command.frames);self.timeline.swap(command.actor)
+                    # gcsim 在切人结束帧先完成换人，再执行同一帧的任务（产球拾取、领域刷新等按切入的角色在场计算）。
+                    self.advance(self.frame+command.frames,inclusive=False);self.timeline.swap(command.actor)
                     self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES;continue
                 next_category=''
                 for following in instructions[index+1:]:

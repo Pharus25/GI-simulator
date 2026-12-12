@@ -368,7 +368,9 @@ def test_battle_last_ring_hit_resolves_before_blessing_ends():
     rings = [i for i, e in enumerate(out.logs) if e.kind == 'damage' and '焚曜之环' in e.details['skill']]
     clear, = [i for i, e in enumerate(out.logs) if e.kind == 'state' and e.details.get('key') == 'mavuika.blessing'
               and e.details.get('operation') == 'clear']
-    assert out.logs[rings[-1]].frame == out.logs[clear].frame and rings[-1] < clear
+    # gcsim 同场景（第 96 帧切人，第 108 帧换人完成）：最后一次攻击在第 708 帧，加持在第 714 帧结束。
+    # 换人完成的那一帧，gcsim 先切回焚曜之环再执行同帧的夜魂值消耗，按焚曜之环的速率消耗。
+    assert (out.logs[rings[-1]].frame, out.logs[clear].frame) == (708, 714)
 
 
 def test_battle_burst_nightsoul_and_crucible_timing():
