@@ -46,6 +46,8 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
                'tamoto_construct': ('袖·造物追加', AUTO), 'a1_tapestry': ('量体裁衣·上挑攻击', AUTO),
                'kinu': ('二命·小绢', AUTO)},
     'clorinde': {**_hits('vigil_normal_attack_', '夜巡·驰猎', 3), 'impale': ('夜巡·贯夜', AUTO)},
+    'collei': {**AIMED, 'sprout': ('新叶', AUTO), 'leap': ('猫猫秘宝·跃动', AUTO),
+               'c6_mini_cuilein': ('六命·迷你柯里安巴', AUTO)},
     'columbina': {'charged_moondew': ('月露涤荡', MANUAL)},
     'cyno': {'mortuary_rite': ('冥祭', AUTO), **_hits('pactsworn_normal_', '启途誓使·普攻', 5),
              'pactsworn_charged': ('启途誓使·重击', AUTO), **_plunges('pactsworn_', '启途誓使')},
