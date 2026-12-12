@@ -1,5 +1,5 @@
 """Built-in registration metadata. All implementation references are lazy."""
-from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE, DURIN, BARBARA, AMBER, KAEYA, LISA, NOELLE, RAZOR, MIKA, ROSARIA, DIONA, BEIDOU, CHONGYUN, LINNEA, KACHINA, VALERIY, MITYA, LOHEN, NEFER, YUNJIN, XINYAN, GAMING, YANFEI, NINGGUANG, YAOYAO
+from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE, DURIN, BARBARA, AMBER, KAEYA, LISA, NOELLE, RAZOR, MIKA, ROSARIA, DIONA, BEIDOU, CHONGYUN, LINNEA, KACHINA, VALERIY, MITYA, LOHEN, NEFER, YUNJIN, XINYAN, GAMING, YANFEI, NINGGUANG, YAOYAO, THOMA
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
@@ -2646,4 +2646,16 @@ def install():
         artifact_rules_loader='gi_simulator.equipment.artifacts.instructor.definition:ARTIFACT_RULES',
         passive_validator='gi_simulator.equipment.artifacts.instructor.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.instructor.definition:MECHANISMS',
+    ))
+    register_character(CharacterRegistration.for_character(
+        THOMA,
+        action_loader='gi_simulator.skills.thoma.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.thoma.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.thoma.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.thoma.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.thoma.definition:MECHANISMS',
+        constellation_id=5001,
+        energy_max=80,
+        state_model='gi_simulator.skills.thoma.models:ThomaState',
+        battle_adapter_loader='gi_simulator.skills.thoma.battle:battle_adapter',
     ))
