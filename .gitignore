@@ -226,3 +226,6 @@ __marimo__/
 # enka
 **/.enka_py/assets/
 /assets/
+
+# Claude Code local settings and worktrees
+.claude/
