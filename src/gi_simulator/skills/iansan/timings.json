@@ -1,0 +1,153 @@
+{
+  "character": "iansan",
+  "actions": {
+    "normal_attack_1": {
+      "duration_frames": 27.0,
+      "transition_frames": {
+        "normal": 21.0,
+        "charged": 21.0,
+        "skill": 14.0,
+        "burst": 14.0,
+        "dash": 14.0,
+        "jump": 14.0,
+        "swap": 14.0
+      },
+      "hit_frames": [14.0],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_2": {
+      "duration_frames": 31.0,
+      "transition_frames": {
+        "normal": 25.0,
+        "charged": 25.0,
+        "skill": 7.0,
+        "burst": 7.0,
+        "dash": 7.0,
+        "jump": 7.0,
+        "swap": 7.0
+      },
+      "hit_frames": [7.0],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "normal_attack_3": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 53.0,
+        "charged": 22.0,
+        "skill": 22.0,
+        "burst": 22.0,
+        "dash": 22.0,
+        "jump": 22.0,
+        "swap": 22.0
+      },
+      "hit_frames": [22.0],
+      "effect_frame": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "charged_attack": {
+      "duration_frames": 55.0,
+      "transition_frames": {
+        "normal": 52.0,
+        "skill": 51.0,
+        "burst": 50.0,
+        "dash": 21.0,
+        "jump": 21.0,
+        "swap": 49.0
+      },
+      "hit_frames": [21.0],
+      "effect_frame": 0.0,
+      "icd_group": "pole_extra",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "swift_stormflight": {
+      "duration_frames": 33.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "burst": 24.0,
+        "dash": 30.0,
+        "jump": 27.0,
+        "swap": 31.0
+      },
+      "hit_frames": [25.0],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "plunge_collision": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [24.0],
+      "effect_frame": 0.0,
+      "aura_units": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "low_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [30.0],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "high_plunge": {
+      "duration_frames": 60.0,
+      "transition_frames": {},
+      "hit_frames": [30.0],
+      "effect_frame": 0.0,
+      "persist_hits": true,
+      "provisional": true
+    },
+    "skill": {
+      "duration_frames": 137.0,
+      "transition_frames": {
+        "normal": 32.0,
+        "burst": 31.0,
+        "dash": 27.0,
+        "jump": 32.0,
+        "walk": 38.0,
+        "swap": 33.0
+      },
+      "hit_frames": [9.0],
+      "effect_frame": 0.0,
+      "cooldown_frames": 960.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "persist_hits": true,
+      "provisional": false
+    },
+    "burst": {
+      "duration_frames": 45.0,
+      "transition_frames": {
+        "normal": 43.0,
+        "skill": 42.0,
+        "dash": 44.0,
+        "jump": 43.0,
+        "swap": 41.0
+      },
+      "hit_frames": [38.0],
+      "effect_frame": 0.0,
+      "cooldown_frames": 1080.0,
+      "energy_cost": 70.0,
+      "energy_frame": 6.0,
+      "aura_units": 1.0,
+      "icd_frames": 0.0,
+      "blunt": true,
+      "persist_hits": true,
+      "provisional": false
+    }
+  },
+  "coordinated_delays": {
+    "xingqiu": 10
+  }
+}

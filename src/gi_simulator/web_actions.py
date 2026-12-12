@@ -70,6 +70,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
         'burst_blessing': ('复合镇静域（夜魂加持）', AUTO),
         'sedation_mark': ('镇静标记', AUTO),
     },
+    'iansan': {'swift_stormflight': ('夜魂状态·雷霆飞缒', AUTO)},
     'jahoda': AIMED,
     'kachina': {
         'skill_ride': ('再按 E·搭乘冲天转转', AUTO),
