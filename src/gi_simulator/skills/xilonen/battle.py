@@ -48,10 +48,8 @@ def apply_shred(ctx, elements):
 
 def report_consumption(ctx, amount):
     """把夜魂值消耗通知全队（如玛薇卡转化为战意）。"""
-    if amount > 0:
-        from gi_simulator.models.events import NightsoulConsumeEvent
-        ctx.run_effects(ActionEffects(emitted_events=[NightsoulConsumeEvent(source_id=ctx.owner, amount=amount)]),
-                        '夜魂值消耗')
+    from gi_simulator.skills.nightsoul import emit_consumed
+    emit_consumed(ctx, amount)
 
 
 def end_blessing(ctx):

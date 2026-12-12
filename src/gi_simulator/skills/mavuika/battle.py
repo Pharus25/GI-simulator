@@ -2,7 +2,7 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import category
 from gi_simulator.models.actions import ActionEffects
-from gi_simulator.models.events import NightsoulConsumeEvent
+from gi_simulator.skills.nightsoul import consumed
 from . import flamestrider
 from .definition import (DEFINITION, SUNFELL_FRAME, DRAIN_INTERVAL, RING_DRAIN, BIKE_DRAIN, BIKE_CHARGE_DRAIN,
                          BURST_NIGHTSOUL, BURST_NIGHTSOUL_FRAME,
@@ -221,8 +221,7 @@ def battle_adapter():
             return
         effects = ActionEffects()
         used, state.nightsoul = state.nightsoul, 0.0
-        if used > 0:
-            effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+        consumed(effects, ID, used)
         exit_blessing(state, effects)
         run(ctx, effects)
 

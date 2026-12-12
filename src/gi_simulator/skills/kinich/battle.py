@@ -6,6 +6,7 @@ from gi_simulator.models.events import StateEvent
 from .definition import (NIGHTSOUL_MAX, POINT_INTERVAL, BLIND_SPOT_DELAY, BLIND_SPOT_OFFSET, BLIND_SPOT_HALF_WIDTH,
                          LOOP_TRAVEL, ANGULAR_SPEED, LOOP_SHOT_POSITION_FRAMES, CANNON_BLIND_SPOT_DELAY, C6_TRAVEL,
                          BREATH_FIRST, BREATH_INTERVALS, BREATH_COUNT, PARTICLE_COUNT, BLIND_SPOT_POINTS)
+from gi_simulator.skills.nightsoul import emit_generated
 from .mechanics import EXPIRY_KEYS, CANNONS, LOOP_SHOTS, exit_blessing, expire_in_place, gain_nightsoul, record_rule
 
 DIRECTION = -1  # gcsim 环绕射击的默认方向
@@ -84,7 +85,7 @@ def battle_adapter():
         def tick():
             if not ctx.current('blessing', version) or not ctx.state.blessing:
                 return
-            gain_nightsoul(ctx.state, 1)
+            emit_generated(ctx, gain_nightsoul(ctx.state, 1))
             ctx.schedule(ctx.frame + POINT_INTERVAL, tick)
         ctx.schedule(ctx.frame + POINT_INTERVAL, tick)
         ctx.schedule(ctx.frame + BLIND_SPOT_DELAY,
@@ -103,9 +104,10 @@ def battle_adapter():
             delay = int(abs(_norm180(boundary - spot['position'])) / ANGULAR_SPEED)
 
             def enter():
-                gain_nightsoul(ctx.state, BLIND_SPOT_POINTS)
+                gained = gain_nightsoul(ctx.state, BLIND_SPOT_POINTS)
                 spot['blind'] = None
                 record_rule('blind_spot', True, '进入死角区：产生夜魂值', nightsoul=ctx.state.nightsoul)
+                emit_generated(ctx, gained)
             ctx.schedule(execution.start + delay, enter)
 
         def move():

@@ -5,6 +5,7 @@ from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from .definition import (DEFINITION, OPAL_DRAIN_INTERVAL_FRAMES, FROSTFALL_INTERVAL_FRAMES,
                          C4_SKULL_DELAY_FRAMES, BURST_SKULL_DELAY_FRAMES, SHIELD_FRAME)
+from gi_simulator.skills.nightsoul import emit_consumed
 from .mechanics import cons_of, drain_points, expire_in_place, owner, raise_shield, EXPIRY_KEYS
 
 
@@ -22,11 +23,7 @@ def start_opal_fire(ctx):
             return
         before = ctx.state.nightsoul
         drain_points(ctx.state, amount, cons_of(ctx.member))
-        used = before - ctx.state.nightsoul
-        if used > 0:
-            from gi_simulator.models.events import NightsoulConsumeEvent
-            ctx.run_effects(ActionEffects(emitted_events=[NightsoulConsumeEvent(source_id=ctx.owner, amount=used)]),
-                            '夜魂值消耗')
+        emit_consumed(ctx, before - ctx.state.nightsoul)
         if ctx.state.opal_fire:
             ctx.schedule(ctx.frame + OPAL_DRAIN_INTERVAL_FRAMES, drain)
 

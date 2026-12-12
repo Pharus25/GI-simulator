@@ -20,6 +20,7 @@ from .definition import (CHARACTER_ID, DEFINITION, CONVERTIBLE, MAGAZINE, SKILL_
                          C2_NAME, C4_NAME, C6_NAME, SHELL_NAME, SHINING_NAME, BURNING_NAME, GALE_NAME, SOULSEEKER_NAME,
                          RADIANT_NAME, TAP_NAME, SPIRIT_NAME, C6_STATUS_NAME)
 from .models import ChascaInputs, ChascaState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:chasca'
@@ -216,8 +217,7 @@ def consume_nightsoul(state, effects, amount):
     before = state.nightsoul
     state.nightsoul = max(0.0, before - amount)
     used = before - state.nightsoul
-    if used > 0:
-        effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     if state.nightsoul < EXIT_EPSILON:
         state_event(effects, 'blessing', 'clear')
     return used

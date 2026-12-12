@@ -23,6 +23,7 @@ from .definition import (
     DEFINITION, NIGHTSOUL_COST_PER_SLAM, SKILL_NAME, TWIRLY_NAME,
 )
 from .models import KachinaState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:kachina'
@@ -105,8 +106,7 @@ def consume_nightsoul(state, effects, amount):
     before = state.nightsoul
     state.nightsoul = max(0.0, before - amount)
     used = before - state.nightsoul
-    if used > 0:
-        effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     if state.nightsoul < 0.001:
         exit_blessing(state, effects)
     return used
@@ -307,7 +307,9 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             state.skill_level = skill_level
             max_ns = DEFINITION.named_parameter('nightsoul_max', skill_level)
             if state.twirly_active:
-                state.nightsoul = min(max_ns, state.nightsoul + C2_NIGHTSOUL)
+                before = state.nightsoul
+                state.nightsoul = min(max_ns, before + C2_NIGHTSOUL)
+                generated(effects, ID, state.nightsoul - before)
                 record_rule('c2', True, f'{C2_NAME}：恢复 20 点夜魂值', nightsoul=state.nightsoul)
             else:
                 state.blessing = True

@@ -96,13 +96,26 @@ class ShieldEndEvent(StrictModel):
 
 
 class NightsoulConsumeEvent(StrictModel):
-    """A character consumed Nightsoul points (e.g. Blessing upkeep); listeners such as Mavuika convert it."""
+    """A character consumed Nightsoul points (gcsim OnNightsoulConsume); listeners such as Mavuika convert it.
+
+    ``amount`` 是实际消耗量，可以为 0：gcsim ``ConsumePoints`` 在夜魂值已空时仍发出事件（伊安珊突破一按事件本身计数）。"""
     kind: Literal['nightsoul_consume'] = 'nightsoul_consume'
     source_id: CharacterId
-    amount: float = Field(gt=0, allow_inf_nan=False)
+    amount: float = Field(ge=0, allow_inf_nan=False)
 
 
-CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, ShieldEndEvent, NightsoulConsumeEvent)
+class NightsoulGenerateEvent(StrictModel):
+    """A character generated Nightsoul points (gcsim OnNightsoulGenerate).
+
+    进入夜魂加持时直接设定的夜魂值不算产生（gcsim ``EnterBlessing`` 不发事件）。``amount`` 是实际增加量，
+    已达上限时为 0，事件照常发出。"""
+    kind: Literal['nightsoul_generate'] = 'nightsoul_generate'
+    source_id: CharacterId
+    amount: float = Field(ge=0, allow_inf_nan=False)
+
+
+CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, ShieldEndEvent, NightsoulConsumeEvent,
+                     NightsoulGenerateEvent)
 
 
 def _event_kinds(model):

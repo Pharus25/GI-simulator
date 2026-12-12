@@ -164,10 +164,14 @@ def battle_adapter() -> BattleAdapter:
 
         if key in ("skill", "fiery_skill", "fiery_skill_free"):
             particles_eligible = key != "fiery_skill_free"
-            ctx.schedule(
-                execution.start + SKILL_NIGHTSOUL_DELAY,
-                lambda: ctx.state is not None and gain_nightsoul(ctx.state, SKILL_NIGHTSOUL),
-            )
+            def on_skill_ns():
+                if ctx.state is None:
+                    return
+                effects = ActionEffects()
+                gain_nightsoul(ctx.state, SKILL_NIGHTSOUL, effects)
+                run(ctx, effects, "夜虹逐跃夜魂")
+
+            ctx.schedule(execution.start + SKILL_NIGHTSOUL_DELAY, on_skill_ns)
 
         elif key in ("low_plunge", "high_plunge"):
             hitmark = int(execution.timing.hit_frames[-1])
@@ -201,7 +205,7 @@ def battle_adapter() -> BattleAdapter:
                 if ctx.state is None:
                     return
                 effects = ActionEffects()
-                ctx.state.nightsoul = NIGHTSOUL_MAX
+                gain_nightsoul(ctx.state, NIGHTSOUL_MAX, effects)  # gcsim 先 GeneratePoints(MaxPoints)，再按下落产点
                 generate_plunge_nightsoul(ctx.state, effects)
                 run(ctx, effects, "闪烈降临夜魂")
 

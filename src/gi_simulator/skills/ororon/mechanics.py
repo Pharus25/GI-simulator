@@ -22,6 +22,7 @@ from .definition import (CHARACTER_ID, DEFINITION, NIGHTSOUL_MAX, A1_BURST_GAIN,
                          C6_ATTACK, C6_DURATION, C6_MAX_STACKS, C1_NAME, C2_NAME, C4_NAME, C6_NAME,
                          OCULUS_NAME, SEAL_NAME, C2_STATUS_NAME, HYPERSENSE_NAME)
 from .models import OroronState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:ororon'
@@ -99,7 +100,7 @@ def trigger_hypersense(request, effects, reason):
         state.blessing = True
         state_event(effects, 'blessing', duration=BLESSING_DURATION)
     state.nightsoul -= HYPERSENSE_COST
-    effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=HYPERSENSE_COST))
+    consumed(effects, ID, HYPERSENSE_COST)
     record_rule('hypersense', True, '发动显象超感', reason=reason, nightsoul=state.nightsoul)
     effects.followups.append(FollowupAction(source_id=ID, reason=HYPERSENSE_NAME, phase='after_hit',
                                             skill=DEFINITION.damage('hypersense')))
@@ -124,6 +125,7 @@ def on_event(request, event, effects):
         return
     if isinstance(event, NightsoulBurstEvent):
         gained = gain_nightsoul(state, A1_BURST_GAIN)
+        generated(effects, ID, gained)
         record_rule('a1_gain', True, '夜魂迸发：获得夜魂值', amount=gained, nightsoul=state.nightsoul)
     elif isinstance(event, ReactionEvent) and event.reaction in HYPERSENSE_REACTIONS:
         trigger_hypersense(request, effects, event.reaction.value)
@@ -141,6 +143,7 @@ def on_party_damage(request, event, effects):
             state_event(effects, 'gain', duration=A1_HIT_INTERVAL)
             state.gain_count += 1
             gained = gain_nightsoul(state, A1_HIT_GAIN)
+            generated(effects, ID, gained)
             record_rule('a1_gain', True, '其他角色水 / 雷元素攻击命中：获得夜魂值', amount=gained,
                         count=state.gain_count)
             if state.gain_count >= A1_HIT_LIMIT:

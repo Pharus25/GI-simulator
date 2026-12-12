@@ -62,6 +62,7 @@ from .definition import (
     PLUNGE_NIGHTSOUL,
     SKILL_NIGHTSOUL,
 )
+from gi_simulator.skills.nightsoul import consumed, generated
 from .models import VaresaState
 
 ID = CHARACTER_ID
@@ -141,9 +142,11 @@ def _context(request: ActionRequest):
     return member, state
 
 
-def gain_nightsoul(state: VaresaState, amount: float) -> float:
+def gain_nightsoul(state: VaresaState, amount: float, effects: ActionEffects) -> float:
+    """产生夜魂值并发出产生事件（gcsim GeneratePoints）；返回实际增加量。"""
     before = state.nightsoul
     state.nightsoul = min(NIGHTSOUL_MAX, before + amount)
+    generated(effects, ID, state.nightsoul - before)
     return state.nightsoul - before
 
 
@@ -162,7 +165,7 @@ def exit_blessing(state: VaresaState) -> None:
 
 
 def generate_plunge_nightsoul(state: VaresaState, effects: ActionEffects) -> None:
-    gain_nightsoul(state, PLUNGE_NIGHTSOUL)
+    gain_nightsoul(state, PLUNGE_NIGHTSOUL, effects)
     if not state.blessing and state.nightsoul >= NIGHTSOUL_MAX:
         enter_blessing(state, effects)
 
@@ -170,8 +173,7 @@ def generate_plunge_nightsoul(state: VaresaState, effects: ActionEffects) -> Non
 def consume_all_nightsoul(state: VaresaState, effects: ActionEffects) -> float:
     used = state.nightsoul
     state.nightsoul = 0.0
-    if used > 0:
-        effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     return used
 
 
@@ -362,7 +364,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
                 state.apex_drive = False
                 state_event(effects, "apex_drive", "clear")
             if not state.battle_managed:
-                gain_nightsoul(state, SKILL_NIGHTSOUL)
+                gain_nightsoul(state, SKILL_NIGHTSOUL, effects)
         fn = fiery_skill_rush if is_fiery else skill_rush
         effects.damages = [fn(level=level, level_mode="final")]
         return effects
@@ -375,7 +377,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
                 state_event(effects, "c4_plunge_buff", duration=C4_DURATION)
                 record_rule("c4", True, f"非炽热激情施放爆发：获得{C4_STATUS_NAME}")
             if not state.battle_managed:
-                state.nightsoul = NIGHTSOUL_MAX
+                gain_nightsoul(state, NIGHTSOUL_MAX, effects)
                 if not state.blessing:
                     enter_blessing(state, effects)
         fn = fiery_burst_kick if key == "fiery_burst" else burst_kick

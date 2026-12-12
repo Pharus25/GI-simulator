@@ -20,6 +20,7 @@ from .definition import (CHARACTER_ID, DEFINITION, NIGHTSOUL_MAX, BLESSING_FRAME
                          C2_DURATION, C2_BONUS, C4_ENERGY, C4_INTERVAL, C4_BURST_BONUS, C1_NAME, C2_NAME, C4_NAME,
                          A4_NAME, HUNTER_NAME, DESOLATION_NAME, CANNON_NAME)
 from .models import KinichState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:kinich'
@@ -118,6 +119,7 @@ def on_reaction_damage(request, event, effects):
     state.a1_ready = False
     state_event(effects, 'a1', duration=A1_INTERVAL)
     gained = gain_nightsoul(state, A1_POINTS)
+    generated(effects, ID, gained)
     record_rule('a1', True, f'{DESOLATION_NAME}：{reaction.value}伤害产生夜魂值', amount=gained, nightsoul=state.nightsoul)
 
 
@@ -172,7 +174,7 @@ def fire_cannon(request, effects, member, state):
         raise ValueError(f'Kinich needs {NIGHTSOUL_MAX} Nightsoul points in Nightsoul\'s Blessing to fire '
                          f'Scalespiker Cannon, has {state.nightsoul:g}')
     used, state.nightsoul = state.nightsoul, 0.
-    effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     index, _ = owner(request)
     stacks, state.hunter = state.hunter, 0
     state.cannon_flat = A4_RATIO / 100 * stacks * resolve_member_stats(request, index)['attack'] if stacks else 0.
@@ -211,6 +213,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat2')
         effects.damages = [DEFINITION.damage('loop_shot', level, 'final') for _ in range(2)]
         gained = gain_nightsoul(state, LOOP_SHOT_POINTS)
+        generated(effects, ID, gained)
         record_rule('loop_shot', True, '环绕射击：产生夜魂值', amount=gained, nightsoul=state.nightsoul)
     elif key == 'c6_bounce':
         effects.damages = [DEFINITION.damage('c6_bounce', 10, 'final')]

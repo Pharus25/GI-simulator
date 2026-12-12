@@ -15,6 +15,7 @@ from .definition import (CHARACTER_ID, DEFINITION, CRUCIBLE_NAME, A1_NAME, A4_NA
                          SPIRIT_PER_NORMAL, SPIRIT_INTERVAL, BURST_NIGHTSOUL, A1_ATTACK, A1_DURATION, A4_PER_SPIRIT,
                          A4_CAP, A4_STEPS, BIKE_HIT_COST, BIKE_DASH_COST, RING_COST, CRUCIBLE_FRAME)
 from .models import MavuikaState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:mavuika'
@@ -95,8 +96,7 @@ def consume_nightsoul(state, effects, amount):
     before = state.nightsoul
     state.nightsoul = max(0.0, before - amount)
     used = before - state.nightsoul
-    if used > 0:
-        effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     if state.nightsoul < .001:
         exit_blessing(state, effects)
     return used
@@ -109,7 +109,9 @@ def enter_or_regenerate(state, effects, points):
         state.nightsoul = min(nightsoul_max(state), points)
         state_event(effects, 'blessing', operation='activate')
     else:
-        state.nightsoul = min(nightsoul_max(state), state.nightsoul + points)
+        before = state.nightsoul
+        state.nightsoul = min(nightsoul_max(state), before + points)
+        generated(effects, ID, state.nightsoul - before)
 
 
 def exit_blessing(state, effects=None):

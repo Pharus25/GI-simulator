@@ -16,6 +16,7 @@ from .definition import (CHARACTER_ID, DEFINITION, BITE_NAME, SURGING_NAME, MOME
                          MOMENTUM_MAX, A1_NIGHTSOUL, A1_LIMIT, A4_MAX, A4_DURATION, A4_BONUS, C1_BONUS, C2_MOMENTUM,
                          C2_NIGHTSOUL, C4_BONUS, MISSILE_FRAME, DASH_NIGHTSOUL, JUMP_NIGHTSOUL, DASH_JUMP_NIGHTSOUL, PUFFER_DELAY)
 from .models import MualaniState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:mualani'
@@ -94,16 +95,21 @@ def consume_nightsoul(state, effects, amount):
     before = state.nightsoul
     state.nightsoul = max(0.0, before - amount)
     used = before - state.nightsoul
-    if used > 0:
-        effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=used))
+    consumed(effects, ID, used)
     if state.nightsoul <= 1e-5:
         state_event(effects, 'blessing', operation='clear')
     return used
 
 
-def generate_nightsoul(state, amount):
-    if state.blessing:
-        state.nightsoul = min(float(NIGHTSOUL_MAX), state.nightsoul + amount)
+def generate_nightsoul(state, amount, effects=None):
+    """夜魂加持中产生夜魂值；给出 ``effects`` 时发出产生事件。返回实际增加量。"""
+    if not state.blessing:
+        return 0.0
+    before = state.nightsoul
+    state.nightsoul = min(float(NIGHTSOUL_MAX), before + amount)
+    if effects is not None:
+        generated(effects, ID, state.nightsoul - before)
+    return state.nightsoul - before
 
 
 # ---- 浪势充能与豚豚球 --------------------------------------------------------------------------
@@ -129,7 +135,7 @@ def pick_puffer(request, effects, *, c2_immediate=True):
     if not state.blessing:
         record_rule('a1', False, '豚豚球拾取时已不在夜魂加持中')
         return False
-    generate_nightsoul(state, A1_NIGHTSOUL)
+    generate_nightsoul(state, A1_NIGHTSOUL, effects)
     record_rule('a1', True, '拾取豚豚球恢复夜魂值', nightsoul=state.nightsoul)
     cons = cons_of(member)
     extra = False
@@ -138,7 +144,7 @@ def pick_puffer(request, effects, *, c2_immediate=True):
         if state.puffers == A1_LIMIT:
             extra = True
             if c2_immediate:
-                generate_nightsoul(state, C2_NIGHTSOUL)
+                generate_nightsoul(state, C2_NIGHTSOUL, effects)
             record_rule('c2', True, '第二个豚豚球：额外恢复夜魂值', amount=C2_NIGHTSOUL)
     return extra
 

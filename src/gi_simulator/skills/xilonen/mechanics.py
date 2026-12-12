@@ -17,6 +17,7 @@ from .definition import (CHARACTER_ID, DEFINITION, BURST_NAME, SAMPLER_NAME, A1_
                          SKILL_NIGHTSOUL, A1_NIGHTSOUL, A1_INTERVAL, A1_BONUS, A4_DEFENSE, A4_DURATION, A4_INTERVAL,
                          C1_TIME_LIMIT, C2_BONUSES, RHYTHM_FIRST, RHYTHM_LAST, RHYTHM_TICKS)
 from .models import XilonenState
+from gi_simulator.skills.nightsoul import consumed, generated
 
 ID = CHARACTER_ID
 SOURCE = 'character:xilonen'
@@ -154,7 +155,9 @@ def after_hit(request, resolution, context, effects, health_events):
         return
     state.a1_ready = False
     state_event(effects, 'a1_icd', A1_INTERVAL)
-    state.nightsoul = min(NIGHTSOUL_MAX, state.nightsoul + A1_NIGHTSOUL)
+    before = state.nightsoul
+    state.nightsoul = min(NIGHTSOUL_MAX, before + A1_NIGHTSOUL)
+    generated(effects, ID, state.nightsoul - before)
     record_rule('a1', True, '刃轮巡猎命中获得夜魂值', nightsoul=state.nightsoul)
     if state.nightsoul >= NIGHTSOUL_MAX:
         max_points(request, effects, state, member)
@@ -162,7 +165,7 @@ def after_hit(request, resolution, context, effects, health_events):
 
 def max_points(request, effects, state, member):
     """夜魂值达到上限：消耗全部夜魂值，激活全部采样 15 秒；突破四触发一次夜魂迸发（14 秒一次）。"""
-    effects.emitted_events.append(NightsoulConsumeEvent(source_id=ID, amount=state.nightsoul))
+    consumed(effects, ID, state.nightsoul)
     state.nightsoul = 0
     state.samplers = True
     state_event(effects, 'samplers', DEFINITION.named_parameter('sampler_duration', state.skill_level))

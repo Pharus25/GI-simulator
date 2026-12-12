@@ -18,6 +18,7 @@ from .definition import (
     C1_REACTION_BLADES, C1_BLADE_EM_RATIO, C2_SELF_EM, C2_OTHER_EM, C2_EXTRA_SHRED, C4_NIGHTSOUL,
     C4_ENERGY, C6_MAX_STACKS, A1_REACTIONS, BLADE_DAMAGE_TYPES,
 )
+from gi_simulator.skills.nightsoul import consumed, generated
 from .models import CitlaliState, NIGHTSOUL_MAX, MAX_BLADES
 
 ID = CHARACTER_ID
@@ -80,8 +81,11 @@ def update_opal_fire(state, effects, cons):
 
 
 def gain_points(state, effects, amount, cons, rule, reason):
+    """产生夜魂值并发出产生事件；施放战技进入加持时的夜魂值不算产生（gcsim EnterTimedBlessing）。"""
     before = state.nightsoul
     state.nightsoul = min(NIGHTSOUL_MAX, before + amount)
+    if rule != 'itzpapa':
+        generated(effects, ID, state.nightsoul - before)
     record_rule(rule, True, reason, before=before, after=state.nightsoul)
     return update_opal_fire(state, effects, cons)
 
@@ -120,8 +124,9 @@ def drain_nightsoul(request, seconds: float):
 def summon_itzpapa(request, effects, index, member, state, level):
     cons = cons_of(member)
     if cons >= 6:
-        consumed, state.nightsoul = state.nightsoul, 0.0
-        state.c6_stacks = min(C6_MAX_STACKS, consumed)
+        used, state.nightsoul = state.nightsoul, 0.0
+        consumed(effects, ID, used)
+        state.c6_stacks = min(C6_MAX_STACKS, used)
         record_rule('c6_stacks', True, '施放战技消耗全部夜魂值，转为秘律之数', stacks=state.c6_stacks)
     state.skill_level = level
     state.blessing = True

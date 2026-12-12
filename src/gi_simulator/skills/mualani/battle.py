@@ -6,6 +6,7 @@ from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import EnergyEvent
 from .definition import (DEFINITION, MOMENTUM_ICD, DRAIN_START, DRAIN_INTERVAL, DRAIN_PER_TICK, C2_NIGHTSOUL, C2_TICK,
                          C4_ENERGY, C4_NAME, PARTICLE_COUNTS)
+from gi_simulator.skills.nightsoul import emit_generated
 from .mechanics import (EXPIRY_KEYS, MOMENTUM_MAX, is_surf, consume_nightsoul, exit_blessing, expire_in_place,
                         gain_momentum, generate_nightsoul, record_rule)
 
@@ -109,7 +110,8 @@ def battle_adapter():
         def tick(n):
             if not ctx.current('blessing_regen', version):
                 return
-            generate_nightsoul(ctx.state, 1)
+            if ctx.state.blessing:
+                emit_generated(ctx, generate_nightsoul(ctx.state, 1))
             if n < C2_NIGHTSOUL:
                 ctx.schedule(ctx.frame + C2_TICK, lambda: tick(n + 1))
         ctx.schedule(ctx.frame + C2_TICK, lambda: tick(1))

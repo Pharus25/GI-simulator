@@ -311,7 +311,7 @@ register_equipment(EquipmentRegistration(
 | 角色产生的通知（如护盾） | 角色在 `ActionEffects.emitted_events` 追加 `ShieldEvent` 等核心事件；引擎在动作结束（显式）或当帧（按帧）分发给 `on_event` |
 | 护盾 | `ShieldEvent` 写明 `element`（gcsim 护盾元素）、`absorption`（基础吸收量，不含护盾强效）与 `duration`；只保护自身时用 `protects='target', target_id=...`，同一角色有多种独立护盾时给出不同的 `key`。按帧战斗据此登记护盾、受击吸收；护盾被击破或到期发出 `ShieldEndEvent`，护盾来源的适配器在 `on_event` 中处理（如白术击破时治疗、塔利雅击破后消耗祝颂重新唤出）。护盾受击时调用护盾来源适配器的 `shield_damaged(ctx, key, damage)`（如钟离的坚璧、六命治疗）；护盾强效写成 `Buff(shield_strength=...)`，受击时读取受保护角色的数值 |
 | 结晶晶片与结晶护盾 | 拾取晶片时引擎发出 `ShieldEvent(shield_type='crystallize', element=...)`，来源为触发结晶的角色；监听方在 `on_event` 判断（如娜维娅的裂晶弹片）。吸取晶片的机制在适配器中用 `ctx.crystallize_shards()` 查看晶片（`pickup` 为最早可拾取帧）、`ctx.pick_up_crystallize(identity)` 由当前场上角色拾取 |
-| 消耗夜魂值 | 角色每次消耗夜魂值都发出 `NightsoulConsumeEvent(source_id, amount)`：动作规则放进 `emitted_events`，按帧适配器的持续消耗用 `ctx.run_effects(ActionEffects(emitted_events=[...]), name)`；玛薇卡的战意、黑曜秘典四件套据此触发 |
+| 产生 / 消耗夜魂值 | 对应 gcsim `GeneratePoints` / `ConsumePoints` 的每一处都发出 `NightsoulGenerateEvent` / `NightsoulConsumeEvent(source_id, amount)`，`amount` 是实际变化量，为 0（已满或已空）也照发；进入加持时直接设定的夜魂值（gcsim `EnterBlessing`）和清零不发。用 `skills/nightsoul.py`：动作规则里 `generated(effects, ID, amount)` / `consumed(...)`，按帧适配器里 `emit_generated(ctx, amount)` / `emit_consumed(...)`。玛薇卡的战意、黑曜秘典四件套、伊安珊突破一据此触发 |
 | 流失元素能量 | `EnergyEvent(kind='energy_drain', target_id=..., amount=...)`：按帧战斗扣除能量（不低于 0），显式接口只描述；判断当前能量用 `equipment.common.current_energy()`（如追忆之注连） |
 | 具有夜魂性质的伤害 | 分量声明 `DamageComponent(..., nightsoul=True)`，`DEFINITION.damage()` 写入 `Skill.nightsoul`；监听方从 `on_party_damage` 的 `event.skill.nightsoul` 判断（如欧洛伦突破一），不按角色 ID 判断 |
 | 装备切人 | `on_switch`；退场装备的 `on_transition` 可获得下一前台角色 |
