@@ -248,6 +248,21 @@ def test_battle_sword_rain_on_normal_start_with_gate():
     assert rain == [f + 20 for f, n in zip(triggers, sizes) for _ in range(n)]
 
 
+def test_battle_stance_lasts_33_frames_past_its_duration():
+    """gcsim：虹剑势状态为持续时间 + 33 帧施放动画（15 秒 = 900 帧 → 第 933 帧结束），之前开始的普攻仍召唤剑雨。"""
+    def rain_after(wait):
+        out = battle(0, [act('burst'), Swap(actor='skirk'), Wait(frames=wait), act('normal'), Wait(frames=60)])
+        assert out.completed, out.error
+        start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.actor == 10000114
+                     and e.details['action'].startswith('normal_attack'))
+        return start, [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == RAIN]
+    delay = start_delay('skirk', 'xingqiu')
+    inside, rain = rain_after(860)
+    assert 900 < inside + delay < 933 and rain
+    outside, rain = rain_after(910)
+    assert outside + delay >= 933 and not rain
+
+
 def test_battle_rain_screen_expiry_heals_and_shatter():
     out = battle(1, [act('skill'), Swap(actor='skirk'), act('normal', incoming_damage=500), Wait(frames=1000)])
     assert out.completed, out.error

@@ -1,8 +1,11 @@
-"""行秋的时间相关特例：剑雨触发与限频、每波柄数对应的命中帧、雨帘剑治疗与到期。"""
+"""行秋的时间相关特例：剑雨触发与限频、每波柄数对应的命中帧、虹剑势时长、雨帘剑治疗与到期。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.watchers import watch_normal_attacks
 from gi_simulator.models.constellations import constellation_level
-from .definition import WAVE_GATE_FRAMES, WAVE_HIT_FRAME, ORBITAL_UNITS, ORBITAL_INTERVAL_FRAMES
+from .definition import (WAVE_GATE_FRAMES, WAVE_HIT_FRAME, ORBITAL_UNITS, ORBITAL_INTERVAL_FRAMES,
+                         STANCE_ANIMATION_FRAMES)
 from .mechanics import EXPIRY_KEYS, expire_in_place, wave_size
 
 
@@ -51,7 +54,21 @@ def start_orbital(ctx, event, clock):
     ctx.schedule(ctx.frame + int(event.amount or 0), tick)
 
 
+def start_stance(ctx, event):
+    """虹剑势：gcsim 在持续时间上另加 33 帧施放动画（AddStatus(burstKey, dur+33)），剑雨可在这段时间内继续触发。"""
+    version = ctx.version('stance')
+
+    def expire():
+        if ctx.current('stance', version):
+            expire_state(ctx, event.key, event.target_id)
+
+    ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + STANCE_ANIMATION_FRAMES, expire, priority=0)
+
+
 def state_event(ctx, event, clock):
+    if event.key == 'xingqiu.stance' and event.operation == 'refresh' and event.duration is not None:
+        start_stance(ctx, event)
+        return True
     if event.key == 'xingqiu.rain_heal' and event.operation == 'activate':
         heal(ctx, int(event.amount or 1))
         return True
