@@ -1,7 +1,12 @@
-"""纳西妲的时间相关特例：灭净三业延迟与产球、六命延迟与状态到期。"""
+"""纳西妲的时间相关特例：灭净三业延迟、触发间隔与产球、六命延迟与状态到期。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from .definition import KARMA_DELAY_FRAMES, C6_DELAY_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT
 from .mechanics import EXPIRY_KEYS, expire_in_place
+
+# gcsim 的冷却状态在到期当帧仍有效（Expiry() < f 才失效），灭净三业 / 六命的触发间隔到期后再过 1 帧才能再次触发。
+ICD_KEYS = ('nahida.karma_icd', 'nahida.c6_icd')
 
 
 def resolved(ctx, execution, skill):
@@ -26,5 +31,20 @@ def expire_state(ctx, key, target):
     return True
 
 
+def state_event(ctx, event):
+    """触发间隔：到期当帧仍算冷却中，下一帧（先于该帧的命中）才结束。"""
+    if event.key not in ICD_KEYS or event.operation != 'refresh' or event.duration is None:
+        return False
+    key, version = event.key, ctx.version(event.key)
+
+    def expire():
+        if ctx.current(key, version):
+            expire_state(ctx, key, None)
+
+    ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire, priority=0)
+    return True
+
+
 def battle_adapter():
-    return BattleAdapter(normal_count=4, resolved=resolved, followup_delay=followup_delay, expire_state=expire_state)
+    return BattleAdapter(normal_count=4, resolved=resolved, followup_delay=followup_delay, state_event=state_event,
+                         expire_state=expire_state)

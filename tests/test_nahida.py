@@ -174,3 +174,18 @@ def test_battle_karma_from_electro_reactions():
     karma = [e.frame for e in out.logs if e.kind == 'damage' and e.actor == ID and '灭净三业' in e.details['skill']]
     assert karma and all(b - a >= 150 for a, b in zip(karma, karma[1:]))
     assert [e for e in out.logs if e.kind == 'particles_spawn' and e.actor == ID]
+
+
+@pytest.mark.parametrize('wait, triggers', [(54, 1), (55, 2)])
+def test_battle_karma_interval_lasts_through_its_expiry_frame(wait, triggers):
+    """2.5 秒间隔在到期当帧（第 150 帧）仍算冷却中，第 151 帧的反应才再次触发（gcsim）。"""
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character(k)) for k in ('nahida', 'fischl')], log_mode='full',
+        rotations=[Rotation(steps=[
+            ActionCommand(action='skill'), Swap(actor='fischl'), ActionCommand(action='charged_attack'),
+            Wait(frames=wait), ActionCommand(action='charged_attack'), Wait(frames=200)])]))
+    assert out.completed, out.error
+    electro = [e.frame for e in out.logs if e.kind == 'reaction' and e.actor != ID]
+    assert electro[1] - electro[0] == 96 + wait
+    karma = [e for e in out.logs if e.kind == 'damage' and e.actor == ID and '灭净三业' in e.details['skill']]
+    assert len(karma) == triggers
