@@ -9,6 +9,7 @@ from gi_simulator.data.reaction_rules import (
     GLEAM_DURATION_FRAMES, GLEAM_REFRESH_FRAMES,
     VORTEX_LIFETIME, POLESTAR_LIFETIME, POLESTAR_INTERVAL, VERDANT_DEW_INTERVAL,
     SHARD_SPAWN_DELAY, SHARD_PICKUP_DELAY, SHARD_LIFETIME, SHARD_LIMIT, SHARD_SHIELD_FRAMES,
+    EC_FIRST_TICK_DELAY, EC_TICK_INTERVAL, EC_WANE_DELAY,
 )
 from gi_simulator.models.enums import Reaction as R
 from gi_simulator.models.reactions import ReactionContext, ReactionModifier, ReactionStateEvent
@@ -226,9 +227,15 @@ class ReactionEffects:
             with live_stats(self.battle.world):
                 snapshot = build_reaction_request(self.battle.world, reaction, 'electro', {owner})
             if self.ec is None:
-                self.ec = dict(owner=owner, snapshot=snapshot, cast=cast_frame, last=-1000)
-                self.ec_tick(self.ec)
+                # 新感电：首跳在触发后 10 帧，之后从触发起第 70 帧开始每 60 帧一跳（gcsim TryAddEC）。
+                # 首跳用触发时的所有权与面板；之后的跳伤用最后一次刷新的。
+                b = self.battle
+                self.ec = state = dict(owner=owner, snapshot=snapshot, cast=cast_frame)
+                first = dict(state)
+                b.schedule(b.frame + EC_FIRST_TICK_DELAY, lambda: self.ec_hit(first))
+                b.schedule(b.frame + EC_FIRST_TICK_DELAY + EC_TICK_INTERVAL, lambda: self.ec_tick(state))
             else:
+                # 进行中的感电被刷新时只更新所有权与面板，不额外跳伤。
                 self.ec.update(owner=owner, snapshot=snapshot, cast=cast_frame)
         elif reaction == R.BURNING:
             with live_stats(self.battle.world):
@@ -393,37 +400,37 @@ class ReactionEffects:
     def coexist(self):
         return self.gauge.amount('hydro') > 0 and self.gauge.amount('electro') > 0 and not self.gauge.frozen
 
-    def ec_tick(self, state, *, natural_end=False):
+    def ec_tick(self, state):
+        """周期跳伤：感电仍在进行且水雷共存才结算，之后 60 帧再跳（gcsim nextECTick）。"""
         if self.ec is not state:
             return
-        b = self.battle
-        if not self.coexist() and not natural_end:
-            self.ec = None
-            return
-        if natural_end and b.frame - state['last'] < 30:
-            self.ec = None
-            return
-        result = self.damage(R.ELECTRO_CHARGED, 'electro', state['owner'], state['cast'], snapshot=state['snapshot'])
-        state['last'] = b.frame
-        if result is not None:
-            if self.coexist():
-                self.gauge.consume('hydro', .4)
-                self.gauge.consume('electro', .4)
         if not self.coexist():
             self.ec = None
-        else:
-            self.schedule_ec(state)
+            return
+        self.ec_hit(state)
+        self.battle.schedule(self.battle.frame + EC_TICK_INTERVAL, lambda: self.ec_tick(state))
 
-    def schedule_ec(self, state):
+    def ec_hit(self, attack):
+        """一次感电伤害。首跳不再检查感电是否仍在进行（gcsim 首跳是已排队的攻击）。
+        造成伤害时水雷仍共存，则 6 帧后水雷各消耗 0.4U（gcsim waneEC）。"""
+        result = self.damage(R.ELECTRO_CHARGED, 'electro', attack['owner'], attack['cast'], snapshot=attack['snapshot'])
+        if result is not None and self.coexist():
+            self.battle.schedule(self.battle.frame + EC_WANE_DELAY, self.ec_wane)
+
+    def ec_wane(self):
+        self.gauge.consume('hydro', .4)
+        self.gauge.consume('electro', .4)
+        self.reconcile()
+
+    def watch_ec(self):
+        """水或雷自然衰减耗尽的那一帧结束感电，之后的触发是新的感电（gcsim 每帧衰减检查 ecTickSrc）。"""
         b = self.battle
-        version = b.version(('reaction', 'ec_tick'))
-        due = max(b.frame + 1, state['last'] + 60)
+        version = b.version(('reaction', 'ec_watch'))
         expiry = min(self.gauge.values[e]['expires'] for e in ('hydro', 'electro'))
-        natural_end = expiry < due
-        def tick():
-            if b.versions.get(('reaction', 'ec_tick')) == version:
-                self.ec_tick(state, natural_end=natural_end)
-        b.schedule(min(due, expiry), tick)
+        def check():
+            if b.versions.get(('reaction', 'ec_watch')) == version and self.ec is not None and not self.coexist():
+                self.ec = None
+        b.schedule(max(expiry, b.frame), check)
 
     def burning_tick(self, state):
         if self.burning is not state:
@@ -677,7 +684,7 @@ class ReactionEffects:
             if not self.coexist():
                 self.ec = None
             else:
-                self.schedule_ec(self.ec)
+                self.watch_ec()
         if self.burning is not None and (not self.gauge.burning or not self.gauge.burning_fuel):
             self.burning = None
             self.gauge.burning = self.gauge.burning_fuel = 0
