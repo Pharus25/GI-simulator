@@ -1,8 +1,17 @@
-"""破空之势的按帧额外伤害与到期。"""
+"""破空之势的按帧攻击速度、额外伤害与到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from ...explanation import explain
+from ..builds import resolve_weapon_properties
 from .definition import SOURCE, WINDOW_KEY
 from .mechanics import expire_in_place, extra_damage
+
+
+def attack_speed(ctx):
+    """破空之势期间普通攻击速度按精炼提升（gcsim AtkSpd，与额外伤害共用 12 秒窗口）；移动速度不模拟。"""
+    if not ctx.equipment_state().window:
+        return 0.0
+    _, _, _, (_, _, atk_speed, _) = resolve_weapon_properties(ctx.member.weapon)
+    return atk_speed / 100.0
 
 
 def resolved(ctx, execution, skill):
@@ -25,4 +34,4 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(resolved=resolved, expire_state=expire_state)
+    return BattleAdapter(attack_speed=attack_speed, resolved=resolved, expire_state=expire_state)

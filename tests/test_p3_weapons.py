@@ -140,3 +140,19 @@ def test_skyward_blade_battle_procs_on_normal_and_charged_hits():
     # 爆发前的第一段普攻与 12 秒后的普攻不触发；其余每次普攻、重击命中一帧后各一次。
     assert procs == [f + 1 for f in attacks[1:-1]]
     assert all(element == 'none' for _, name, element in damage if name == '天空之刃·破空之势')
+
+
+def test_skyward_blade_window_speeds_up_normal_attacks():
+    """破空之势期间普通攻击速度 +10%（gcsim AtkSpd）：爆发后的普攻起手间隔变短。"""
+    def normal_starts(weapon):
+        out = simulate_battle(BattleRequest(
+            party=[PartyMember(character=load_character('bennett'), weapon=load_weapon(weapon)),
+                   PartyMember(character=load_character('xingqiu'))],
+            equipment_states={'bennett': {'energy': 60}}, damage_mode='expected', log_mode='full',
+            rotations=[Rotation(steps=[ActionCommand(action=a) for a in ('burst', 'normal', 'normal', 'normal')])]))
+        assert out.completed, out.error
+        return [e.frame for e in out.logs if e.kind == 'action_start' and e.details.get('action', '').startswith('normal_attack')]
+    fast, slow = normal_starts('skywardblade'), normal_starts('favoniussword')
+    assert fast[0] == slow[0]
+    assert [b - a for a, b in zip(fast, fast[1:])] == [18, 16]
+    assert [b - a for a, b in zip(slow, slow[1:])] == [20, 17]
