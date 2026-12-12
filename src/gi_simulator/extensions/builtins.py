@@ -2877,3 +2877,13 @@ def install():
         state_model='gi_simulator.skills.faruzan.models:FaruzanState',
         battle_adapter_loader='gi_simulator.skills.faruzan.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='starsealededict', identity=14525,
+        metadata=WeaponMetadata("秘星典谕", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 5),
+        effect_loader='gi_simulator.equipment.weapons.star_sealed_edict.mechanics:StarSealedEdict',
+        passive_validator='gi_simulator.equipment.weapons.star_sealed_edict.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.star_sealed_edict.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.star_sealed_edict.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.star_sealed_edict.models:StarSealedEdictState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.star_sealed_edict.battle:battle_adapter',
+    ))

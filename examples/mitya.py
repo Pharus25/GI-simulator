@@ -11,6 +11,7 @@ from gi_simulator import (
     artifacts_from_stats,
     calculate_action,
     load_character,
+    load_weapon,
     simulate_battle,
 )
 from gi_simulator.catalog.characters import MITYA
@@ -26,7 +27,8 @@ def main():
         substats={'elemental_mastery': 120, 'crit_rate': 30, 'crit_damage': 60},
     )
     party = [
-        PartyMember(character=load_character('mitya'), artifacts=artifacts, constellation=2),
+        PartyMember(character=load_character('mitya'), weapon=load_weapon('starsealededict'), artifacts=artifacts,
+                    constellation=2),
         PartyMember(character=load_character('kaeya'), artifacts=artifacts),
         PartyMember(character=load_character('shenhe')),
         PartyMember(character=load_character('fischl')),
