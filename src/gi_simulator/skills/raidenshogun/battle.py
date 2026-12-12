@@ -1,7 +1,7 @@
 """雷电将军的时间相关特例：梦想一心动作映射与离场、协同攻击延迟与产球、突破一、六命冷却与到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
 from .definition import A1_INTERVAL, C6_REDUCTION, EYE_DELAY_FRAMES, EYE_START_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_CHANCE
-from .mechanics import EXPIRY_KEYS, ISSHIN, end_isshin, expire_in_place, particles_resolve
+from .mechanics import EXPIRY_KEYS, ISSHIN, MAX_RESOLVE, end_isshin, expire_in_place, particles_resolve
 
 TALENT_CATEGORIES = {key: 'burst' for key in ISSHIN}
 
@@ -20,6 +20,15 @@ def resolved(ctx, execution, skill):
     ctx.gate('particles', PARTICLE_GATE_FRAMES)
     if ctx.random() < PARTICLE_CHANCE:
         ctx.particles(1, 'electro')
+
+
+def prepare_hit(ctx, execution, hit_context):
+    """gcsim 在梦想一刀命中时（施放后第 98 帧）才结算愿力：施放到命中之间积攒的愿力（如突破一拾取微粒）并入本次消耗。"""
+    state = ctx.state
+    if (state is None or execution.actor != ctx.owner or execution.background
+            or getattr(execution.action, 'key', '') != 'burst' or not state.isshin or not state.resolve):
+        return
+    state.consumed, state.resolve = min(MAX_RESOLVE, state.consumed + state.resolve), 0.0
 
 
 def after_hit(ctx, execution):
@@ -92,5 +101,5 @@ def state_event(ctx, event):
 
 def battle_adapter():
     return BattleAdapter(normal_count=5, talent_categories=TALENT_CATEGORIES, resolve_action=resolve_action,
-                         resolved=resolved, after_hit=after_hit, on_particles=on_particles, state_event=state_event,
+                         resolved=resolved, prepare_hit=prepare_hit, after_hit=after_hit, on_particles=on_particles, state_event=state_event,
                          before_switch=before_switch, followup_delay=followup_delay, expire_state=expire_state)
