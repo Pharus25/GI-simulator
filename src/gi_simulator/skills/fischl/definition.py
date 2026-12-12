@@ -76,7 +76,8 @@ PARTICLE_CHANCE = .67
 PARTICLE_GATE_FRAMES = 6
 A4_DELAY = 4
 C4_HIT = 8
-A4_GATE_FRAMES = 30
+# 突破四：每名场上角色 0.5 秒一次；gcsim 的冷却状态在到期当帧仍有效，门控多 1 帧。
+A4_GATE_FRAMES = 31
 # 六命协同攻击没有冷却：当前场上角色每次开始普攻都触发，持续普攻时每 60 帧再触发（gcsim）；1 帧门控只用于
 # 吸收同一帧的重复判定。
 C6_GATE_FRAMES = 1
