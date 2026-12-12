@@ -73,6 +73,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'keqing': {'skill_recast': ('再按 E·雷楔突进', AUTO)},
     'kinich': {'cannon': ('迴猎贯鳞炮', AUTO), 'cannon_hold': ('迴猎贯鳞炮（长按）', AUTO),
                **_hits('loop_shot_', '环绕射击', 2)},
+    'kujousara': {**AIMED, 'ambush': ('天狗咒雷·伏', AUTO), 'ambush_c2': ('鸦羽·天狗咒雷·伏', AUTO)},
     'lanyan': {'ring': ('翦月环', AUTO)},
     'linnea': {**AIMED, 'skill_feed': ('连续点按·百万吨重锤', MANUAL), 'lumi_tick': ('露米·攻击', AUTO),
                'heal_tick': ('绝境生存指南·持续治疗', AUTO)},
