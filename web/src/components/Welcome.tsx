@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Icon, Sticker } from './ui';
+import { Icon, namecardUrl, Sticker } from './ui';
 
 const DISMISSED_KEY = 'escoffier-kitchen.welcome-dismissed';
 
@@ -37,7 +37,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
     <section
       className="card welcome ornate"
       aria-labelledby="welcome-title"
-      style={{ '--namecard-strip': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-strip.webp)` } as CSSProperties}
+      style={{ '--namecard-strip': namecardUrl('strip') } as CSSProperties}
     >
       <Sticker mood="greet" size={88} className="welcome-sticker" />
       <div className="welcome-text">

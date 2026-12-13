@@ -3,7 +3,7 @@ import { ELEMENT_NAMES, formatNumber, formatPercent, formatSeconds, PANEL_FIELDS
 import type { BattleSummary, Catalog, Element } from '../model/types';
 import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
 import type { RunOptions, Team } from '../model/types';
-import { Icon, Sticker } from './ui';
+import { Icon, namecardUrl, Sticker } from './ui';
 import { WeaponCompare } from './WeaponCompare';
 import { EnergyChart } from './EnergyChart';
 import { BurstEnergyCard } from './BurstEnergyCard';
@@ -63,7 +63,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
         </button>
       </div>
 
-      <div className="report-head" style={{ '--namecard-strip': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-strip.webp)` } as CSSProperties}>
+      <div className="report-head" style={{ '--namecard-strip': namecardUrl('strip') } as CSSProperties}>
         <div className="over">L'ADDITION · 模拟报告</div>
         <h1 className="serif" style={{ margin: '4px 0 6px', fontSize: 32, fontWeight: 700 }}>{title}</h1>
         <div className="muted" style={{ fontSize: 14 }}>

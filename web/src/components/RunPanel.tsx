@@ -3,7 +3,7 @@ import type { EngineStatus } from '../engine/client';
 import { ELEMENT_COLORS, formatNumber, formatPercent, formatSeconds } from '../model/labels';
 import { isShort } from '../model/energy';
 import type { BattleSummary, Catalog, RunOptions, Team } from '../model/types';
-import { Icon, NumberInput, Sticker, type StickerMood } from './ui';
+import { Icon, namecardUrl, NumberInput, Sticker, type StickerMood } from './ui';
 
 interface Props {
   team: Team;
@@ -107,7 +107,7 @@ export function RunPanel(props: Props) {
   const dps = useCountUp(result?.dps ?? 0, result);
 
   return (
-    <div className="card card-pad run-card ornate" style={{ '--namecard': `url(${import.meta.env.BASE_URL}icons/banner/escoffier-card.webp)` } as CSSProperties}>
+    <div className="card card-pad run-card ornate" style={{ '--namecard': namecardUrl('card') } as CSSProperties}>
       {/* 网格：小标题占上面一行，「模拟」和台词气泡并排在下面一行，表情跨两行靠右。 */}
       <div className="run-head">
         <div className="over">SERVICE · 第三步</div>

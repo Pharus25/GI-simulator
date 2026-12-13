@@ -17,6 +17,14 @@ function iconUrl(folder: 'characters' | 'weapons' | 'sets' | 'stickers', key: st
   return `${import.meta.env.BASE_URL}icons/${folder}/${key}.webp`;
 }
 
+/**
+ * 爱可菲名片（public/icons/banner/），给 CSS 变量用的 url()。必须是绝对地址：变量里的相对地址按使用它的样式表解析，
+ * 打包后样式表在 assets/ 下，会找到 assets/icons/ 去；开发时样式内联在页面里，看不出这个问题。
+ */
+export function namecardUrl(size: 'card' | 'strip'): string {
+  return `url("${new URL(`${import.meta.env.BASE_URL}icons/banner/escoffier-${size}.webp`, document.baseURI).href}")`;
+}
+
 /** 图片缺失时返回 true；同一地址只请求一次。 */
 function useMissing(src: string | null): [boolean, () => void] {
   const [failed, setFailed] = useState(() => !src || missingIcons.has(src));
