@@ -368,9 +368,12 @@ function AdjustmentLine({ adjustment }: { adjustment: Adjustment }) {
   ];
   return (
     <>
-      <div className="small muted" style={{ whiteSpace: 'normal' }}>
-        {moves.length ? moves.map(([stat, rolls]) => `${name(stat)} ${rolls > 0 ? '+' : '−'}${Math.abs(rolls).toFixed(1)} 条`).join(' · ') : '面板没变，不用挪词条'}
-      </div>
+      {/* 有警告却没挪动词条，说明面板变了但没有词条可挪，不能写「面板没变」。 */}
+      {(moves.length > 0 || !warnings.length) && (
+        <div className="small muted" style={{ whiteSpace: 'normal' }}>
+          {moves.length ? moves.map(([stat, rolls]) => `${name(stat)} ${rolls > 0 ? '+' : '−'}${Math.abs(rolls).toFixed(1)} 条`).join(' · ') : '面板没变，不用挪词条'}
+        </div>
+      )}
       {warnings.map((text) => <div key={text} className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{text}</div>)}
     </>
   );
