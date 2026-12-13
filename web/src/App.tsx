@@ -18,7 +18,7 @@ import { RotationSection } from './components/RotationSection';
 import { RunPanel } from './components/RunPanel';
 import { SaveTeam, TeamLibrary } from './components/TeamLibrary';
 import { TeamSection } from './components/TeamSection';
-import { Logo, Sticker } from './components/ui';
+import { Logo } from './components/ui';
 import { useWelcome, Welcome } from './components/Welcome';
 
 interface RunState {
@@ -262,7 +262,7 @@ export function App() {
               <option key={p.id} value={p.id}>{p.team.party.map((m) => names(m.character.id)).join('、')}</option>
             ))}
           </select>
-          <button type="button" className="btn" disabled title="需要额外的代理服务，后续版本提供">UID 导入 · 即将推出</button>
+          <button type="button" className="btn" disabled>UID 导入 · 即将推出</button>
           <button type="button" className="btn" onClick={() => share(ws)}>分享链接</button>
         </div>
         {note && <div className="wrap small" role="status" style={{ paddingBottom: 10, color: note.error ? 'var(--danger)' : 'var(--ice-ink)' }}>{note.text}</div>}
@@ -295,12 +295,6 @@ export function App() {
               onOptions={(options) => update({ options })}
               onReport={() => { setView('report'); window.scrollTo(0, 0); }}
             />
-            <div className="card note">
-              <Sticker mood="notice" size={52} className="note-sticker" />
-              <div>
-                正在编辑的队伍和手法会自动留在这台设备的浏览器里；想留下多套，点顶栏的「保存配队」，之后在「我的配队」里切换。改了配装或手法后，结果会标成「已过期」，再点一次开始模拟即可。某个动作放不出来（比如能量不够、还在冷却）时，会直接在那个动作上标红。
-              </div>
-            </div>
           </aside>
           <div className="mobile-runbar">
             <div style={{ flex: '0 0 auto', minWidth: 90 }}>

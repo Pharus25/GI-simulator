@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GameIcon, Icon, Sticker } from './ui';
 
@@ -27,13 +27,12 @@ interface PickerProps {
   filters?: PickerFilter[];
   searchPlaceholder: string;
   noneLabel: string;
-  footer: ReactNode;
   onPick: (key: string) => void;
   onClose: () => void;
 }
 
 /** 带图标的网格选择弹窗（武器、圣遗物套装），盖在配装抽屉上面。 */
-function ItemPicker({ kind, over, title, items, selected, filters, searchPlaceholder, noneLabel, footer, onPick, onClose }: PickerProps) {
+function ItemPicker({ kind, over, title, items, selected, filters, searchPlaceholder, noneLabel, onPick, onClose }: PickerProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const gridRef = useRef<HTMLDivElement>(null);
@@ -109,7 +108,6 @@ function ItemPicker({ kind, over, title, items, selected, filters, searchPlaceho
           {!list.length && <div className="not-found"><Sticker mood="thinking" size={72} /><span>没有找到「{query}」。</span></div>}
         </div>
         <div className="modal-foot item-foot">
-          <span>{footer}</span>
           <button type="button" className="btn" disabled={!selected} onClick={() => onPick('')}>{noneLabel}</button>
         </div>
       </div>

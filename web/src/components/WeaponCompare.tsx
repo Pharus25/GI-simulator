@@ -276,10 +276,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
       </section>
 
       <section className="card" style={{ padding: '8px 0' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '10px 20px', alignItems: 'center' }}>
-          <span className="small muted" style={{ flex: 1, minWidth: 220 }}>
-            变化都和当前武器比。输出位看自身伤害；辅助武器看队伍总伤，右边的条能看出加成落在了谁身上。
-          </span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', padding: '10px 20px' }}>
           <div className="seg" role="group" aria-label="排序">
             <button type="button" aria-pressed={sortBy === 'self'} onClick={() => setSortBy('self')}>按{nameOf(characterKey)}伤害</button>
             <button type="button" aria-pressed={sortBy === 'team'} onClick={() => setSortBy('team')}>按队伍总伤</button>

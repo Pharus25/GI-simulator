@@ -150,7 +150,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
         <section className="card" style={{ padding: '8px 0' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '10px 20px', alignItems: 'center' }}>
             <span className="small muted" style={{ flex: 1 }}>
-              每一行是一次对敌伤害，点开看这一击吃到了哪些 Buff。{who !== 'all' && '多人共同触发的反应只显示计入这名角色的部分。'}
+              {who !== 'all' && '多人共同触发的反应只显示计入这名角色的部分。'}
             </span>
             <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); setOpenRow(null); }}>
               <option value="all">全部角色</option>

@@ -86,8 +86,6 @@ a:hover { color: var(--ink); }
 .section-title { margin: 2px 0 0; font-family: var(--serif); font-size: 24px; font-weight: 600; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; }
 .card-pad { padding: 22px; }
-.note { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; background: var(--paper-2); font-size: 13px; line-height: 1.7; color: var(--ink-2); }
-.sticker.note-sticker { width: 52px; height: 52px; flex-shrink: 0; margin: -4px -2px 0 -6px; }
 
 /* ---- 按钮与表单 ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: #fff; font-size: 14px; cursor: pointer; text-decoration: none; color: var(--ink); white-space: nowrap; }
@@ -296,7 +294,7 @@ a:hover { color: var(--ink); }
 .modal.stacked { z-index: 43; }
 .item-card[aria-pressed='true'] { border-color: var(--apricot); box-shadow: inset 0 0 0 1px var(--apricot); background: #fffaf3; }
 .item-name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.3; }
-.item-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.item-foot { display: flex; align-items: center; justify-content: flex-end; }
 .modal-foot { padding: 14px 26px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
 /* 顶栏里当前配队的名称，以及「我的配队」弹窗。 */

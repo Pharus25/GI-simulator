@@ -101,7 +101,6 @@ function CharacterTab({ member, update }: Props & { update: (p: Partial<TeamMemb
             <button key={c} type="button" className="pill" aria-pressed={(member.constellation ?? 0) === c} onClick={() => update({ constellation: c })}>{c}</button>
           ))}
         </div>
-        <div className="hint">命座效果由模拟器自动计算，不需要手动加 Buff。</div>
       </div>
       <div className="block">
         <h3 className="block-title">天赋等级</h3>
@@ -163,7 +162,6 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
           filters={rarityFilters}
           searchPlaceholder="搜索武器名字或英文"
           noneLabel="不装备武器"
-          footer={`只列出模拟器已支持被动效果的 ${options.length} 把${typeName}武器。`}
           onChange={(key) => {
             // 换到不支持必定触发的武器时去掉这个开关，引擎不接受。
             const { always_proc, ...rest } = weapon;
@@ -171,7 +169,6 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
             update({ weapon: key ? { ...rest, key, ...(keep ? { always_proc } : {}) } : undefined });
           }}
         />
-        {current && <div className="hint">{current.rarity} 星 · 被动效果自动计算</div>}
       </div>
       {member.weapon && (
         <>
@@ -317,7 +314,6 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
       selected={value}
       searchPlaceholder="搜索套装名字或英文"
       noneLabel="不选套装"
-      footer={`套装效果会自动生效。只列出模拟器已支持的 ${catalog.artifact_sets.length} 个套装。`}
       onChange={onSelect}
     />
   );
@@ -330,7 +326,6 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
       </div>
       {select(first, (v) => choose(v, second, split), split ? '第一组 2 件套' : '4 件套', split ? second : undefined)}
       {split && select(second, (v) => choose(first, v, true), '第二组 2 件套', first)}
-      <div className="hint">套装效果会自动生效。只列出模拟器已支持的 {catalog.artifact_sets.length} 个套装。</div>
     </div>
   );
 }
