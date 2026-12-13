@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { ELEMENT_COLORS } from '../model/labels';
 import type { Element } from '../model/types';
 import greet2x from '../assets/stickers/greet@2x.webp';
@@ -135,6 +135,19 @@ export function Icon({ name, size = 18, label }: { name: keyof typeof PATHS; siz
       {name === 'info' && <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.3" />}
       <path d={PATHS[name]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+const HOVER = '(hover: hover)';
+/** 主要指针能悬浮（鼠标、触控板）。触屏没有悬浮，缝隙插入线和拖动动作用不了，要另给按钮。 */
+export function useCanHover(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(HOVER);
+      query.addEventListener('change', notify);
+      return () => query.removeEventListener('change', notify);
+    },
+    () => matchMedia(HOVER).matches,
   );
 }
 

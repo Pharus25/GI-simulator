@@ -3,7 +3,7 @@ import { acceptedParams, acceptsCollision, actionParam, pickableActions, withAct
 import { actionLabel, PARAM_LABELS } from '../model/labels';
 import { cloneItem, insertAction, itemRange, moveItem, samePath, updateItem, wrapRange, type ActionItem, type Path } from '../model/rotation';
 import type { CatalogCharacter } from '../model/types';
-import { Icon, NumberInput, Popover, Stepper } from './ui';
+import { Icon, NumberInput, Popover, Stepper, useCanHover } from './ui';
 
 /** 正在圈选要重复的一段：step 是哪一步（StepActions 的 keyBase），from 是先选中的那个动作。 */
 export interface RangePick {
@@ -114,7 +114,7 @@ export function StepActions({ range, setRange, ...props }: StepActionsProps) {
 
 /**
  * 两个动作之间的缝隙：鼠标移上去出现一条竖线，点开菜单往 path 这个位置插入。插入后菜单跟到新动作后面，可以连续插。
- * 键盘和触屏用动作菜单里的「在前面插入动作」打开同一个菜单。
+ * 触屏没有悬浮，用动作菜单里的「在前面插入动作」打开同一个菜单。
  */
 function Gap({ context, path, end }: { context: ChipContext; path: Path; end?: boolean }) {
   const { items, keyBase, info, open, setOpen, onItems } = context;
@@ -122,7 +122,7 @@ function Gap({ context, path, end }: { context: ChipContext; path: Path; end?: b
   const isOpen = open === key;
   return (
     <span className={`gap${end ? ' gap-end' : ''}${isOpen ? ' is-open' : ''}`}>
-      <button type="button" className="gap-hit" tabIndex={-1} aria-label="在这里插入动作" title="在这里插入动作" onClick={() => setOpen(isOpen ? null : key)}>
+      <button type="button" className="gap-hit" aria-label="在这里插入动作" title="在这里插入动作" onClick={() => setOpen(isOpen ? null : key)}>
         <Icon name="plus" size={12} />
       </button>
       {isOpen && (
@@ -145,6 +145,7 @@ function Gap({ context, path, end }: { context: ChipContext; path: Path; end?: b
 function ItemChips({ context, items, prefix }: { context: ChipContext; items: ActionItem[]; prefix: Path }) {
   const { items: root, keyBase, info, errorItem, open, setOpen, onItems, picked, click, startRange } = context;
   const labels = info?.action_labels;
+  const canHover = useCanHover();
   return (
     <>
       {items.map((item, index) => {
@@ -153,6 +154,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
         const isOpen = open === key;
         const change = (fn: (item: ActionItem) => ActionItem[]) => onItems(updateItem(root, path, fn));
         const inRange = picked && samePath(picked.parent, prefix) && index >= picked.from && index <= picked.to;
+        // 调换位置和「在前面插入」只给触屏：有鼠标时直接拖动、点缝隙。
         // 和同一层的前一个/后一个对调；浮层跟着动作走，可以连续点。
         const move = (delta: -1 | 1) => {
           const result = moveItem(root, path, delta);
@@ -173,7 +175,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
             <Icon name="repeat" size={16} />和旁边的动作一起重复…
           </button>
         );
-        const moveRow = items.length > 1 && (
+        const moveRow = !canHover && items.length > 1 && (
           <div className="popover-row">
             <span style={{ flex: 1 }}>调换位置</span>
             <button type="button" className="icon-btn" aria-label="和前一个对调" title="和前一个对调" disabled={index === 0} onClick={() => move(-1)}>
@@ -184,7 +186,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
             </button>
           </div>
         );
-        const insertButton = (
+        const insertButton = !canHover && (
           <button type="button" className="item" onClick={() => setOpen(gapKey(keyBase, path))}>
             <Icon name="plus" size={16} />在前面插入动作
           </button>

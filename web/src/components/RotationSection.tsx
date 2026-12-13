@@ -6,7 +6,7 @@ import type { Catalog, CatalogCharacter, Team } from '../model/types';
 import { StepActions, type RangePick } from './StepActions';
 import type { PlanHistory } from './usePlanHistory';
 import { useRotationDrag } from './useRotationDrag';
-import { Icon, NumberInput, Popover, Stepper } from './ui';
+import { Icon, NumberInput, Popover, Stepper, useCanHover } from './ui';
 
 interface Props {
   plan: Plan;
@@ -275,6 +275,8 @@ function StepRow(props: RowProps) {
       [copy[index], copy[index + delta]] = [copy[index + delta], copy[index]];
       return copy;
     });
+  const copy = () => { edit((s) => insertAt(s, index + 1, cloneStep(step))); setOpen(null); };
+  const canHover = useCanHover();
   const stepIssues = props.issues.filter((i) => i.rotation === rotation && samePath(i.steps, path));
   const engineHere = errorLocation && errorLocation.rotation === rotation && samePath(errorLocation.steps, path);
   const member = step.kind === 'actor' ? party.find((p) => p.key === step.actor) : undefined;
@@ -283,7 +285,7 @@ function StepRow(props: RowProps) {
   return (
     <li className={`step${stepIssues.length || engineHere ? ' has-error' : ''}`} data-step={path.join('.')}>
       <div className={`step-gap${open === `${key}^` ? ' is-open' : ''}`}>
-        <button type="button" className="gap-hit" tabIndex={-1} aria-label="在这里插入一步" title="在这里插入一步" onClick={() => setOpen(open === `${key}^` ? null : `${key}^`)}>
+        <button type="button" className="gap-hit" aria-label="在这里插入一步" title="在这里插入一步" onClick={() => setOpen(open === `${key}^` ? null : `${key}^`)}>
           <Icon name="plus" size={12} />
         </button>
         {open === `${key}^` && (
@@ -344,26 +346,31 @@ function StepRow(props: RowProps) {
         <button type="button" className="icon-btn" aria-label="上移" disabled={index === 0} onClick={() => move(-1)}><Icon name="up" size={16} /></button>
         <button type="button" className="icon-btn" aria-label="下移" disabled={index === count - 1} onClick={() => move(1)}><Icon name="down" size={16} /></button>
         <button type="button" className="icon-btn" aria-label="删除这一步" onClick={() => edit((s) => s.filter((_, i) => i !== index))}><Icon name="trash" size={16} /></button>
-        <span style={{ position: 'relative' }}>
-          <button type="button" className="icon-btn" aria-label="复制、插入步骤" aria-haspopup="dialog" aria-expanded={open === `${key}~`}
-            onClick={() => setOpen(open === `${key}~` ? null : `${key}~`)}>
-            <Icon name="more" size={16} />
-          </button>
-          {open === `${key}~` && (
-            <Popover label="复制、插入步骤" className="popover-right popover-wide" onClose={() => setOpen(null)}>
-              <button type="button" className="item" onClick={() => { edit((s) => insertAt(s, index + 1, cloneStep(step))); setOpen(null); }}>
-                <Icon name="copy" size={16} />复制这一步
-              </button>
-              {([['在上方插入', index], ['在下方插入', index + 1]] as const).map(([title, at]) => (
-                <Fragment key={title}>
-                  <hr />
-                  <div className="popover-title">{title}</div>
-                  <NewStepPicks party={party} canRepeat={canRepeat} onPick={(what) => insert(at, what)} />
-                </Fragment>
-              ))}
-            </Popover>
-          )}
-        </span>
+        {/* 有鼠标时点两步之间的缝隙插入，这里只剩复制。 */}
+        {canHover ? (
+          <button type="button" className="icon-btn" aria-label="复制这一步" title="复制这一步" onClick={copy}><Icon name="copy" size={16} /></button>
+        ) : (
+          <span style={{ position: 'relative' }}>
+            <button type="button" className="icon-btn" aria-label="复制、插入步骤" aria-haspopup="dialog" aria-expanded={open === `${key}~`}
+              onClick={() => setOpen(open === `${key}~` ? null : `${key}~`)}>
+              <Icon name="more" size={16} />
+            </button>
+            {open === `${key}~` && (
+              <Popover label="复制、插入步骤" className="popover-right popover-wide" onClose={() => setOpen(null)}>
+                <button type="button" className="item" onClick={copy}>
+                  <Icon name="copy" size={16} />复制这一步
+                </button>
+                {([['在上方插入', index], ['在下方插入', index + 1]] as const).map(([title, at]) => (
+                  <Fragment key={title}>
+                    <hr />
+                    <div className="popover-title">{title}</div>
+                    <NewStepPicks party={party} canRepeat={canRepeat} onPick={(what) => insert(at, what)} />
+                  </Fragment>
+                ))}
+              </Popover>
+            )}
+          </span>
+        )}
       </div>
       {(stepIssues.length > 0 || engineHere) && (
         <div className="issue" style={{ paddingLeft: 34 }}>
