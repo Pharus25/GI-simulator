@@ -343,8 +343,13 @@ function StepRow(props: RowProps) {
         </div>
       )}
       <div className="step-tools">
-        <button type="button" className="icon-btn" aria-label="上移" disabled={index === 0} onClick={() => move(-1)}><Icon name="up" size={16} /></button>
-        <button type="button" className="icon-btn" aria-label="下移" disabled={index === count - 1} onClick={() => move(1)}><Icon name="down" size={16} /></button>
+        {/* 有鼠标时拖行首的序号换位置。 */}
+        {!canHover && (
+          <>
+            <button type="button" className="icon-btn" aria-label="上移" disabled={index === 0} onClick={() => move(-1)}><Icon name="up" size={16} /></button>
+            <button type="button" className="icon-btn" aria-label="下移" disabled={index === count - 1} onClick={() => move(1)}><Icon name="down" size={16} /></button>
+          </>
+        )}
         <button type="button" className="icon-btn" aria-label="删除这一步" onClick={() => edit((s) => s.filter((_, i) => i !== index))}><Icon name="trash" size={16} /></button>
         {/* 有鼠标时点两步之间的缝隙插入，这里只剩复制。 */}
         {canHover ? (
