@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cloneItem, cloneStep, insertActionBefore, insertAt, moveItem, type ActionItem, type Step } from './rotation';
+import { cloneItem, cloneStep, insertAction, insertAt, moveItem, wrapRange, type ActionItem, type Step } from './rotation';
 
 const N = (count = 1): ActionItem => ({ kind: 'action', name: 'attack', count });
 const E: ActionItem = { kind: 'action', name: 'skill', count: 1 };
@@ -40,31 +40,57 @@ describe('cloneStep / cloneItem', () => {
   });
 });
 
-describe('insertActionBefore', () => {
-  it('inserts before the target and moves the target along', () => {
-    const first = insertActionBefore([E, Q], [1], 'attack');
+describe('insertAction', () => {
+  it('inserts at the gap and returns the gap after the new action', () => {
+    const first = insertAction([E, Q], [1], 'attack');
     expect(first.items).toEqual([E, N(), Q]);
-    expect(first.target).toEqual([2]);
-    // 再往 Q 前面插同名动作：合并进刚插入的普攻，Q 的位置不变
-    const second = insertActionBefore(first.items, first.target, 'attack');
+    expect(first.next).toEqual([2]);
+    // 在同一个缝隙里再插同名动作：合并进刚插入的普攻，缝隙不动
+    const second = insertAction(first.items, first.next, 'attack');
     expect(second.items).toEqual([E, N(2), Q]);
-    expect(second.target).toEqual([2]);
+    expect(second.next).toEqual([2]);
   });
 
-  it('inserts at the very start', () => {
-    expect(insertActionBefore([Q], [0], 'skill')).toEqual({ items: [E, Q], target: [1] });
+  it('inserts at the very start and at the end', () => {
+    expect(insertAction([Q], [0], 'skill')).toEqual({ items: [E, Q], next: [1] });
+    expect(insertAction([Q], [1], 'skill')).toEqual({ items: [Q, E], next: [2] });
+    expect(insertAction([], [0], 'skill')).toEqual({ items: [E], next: [1] });
   });
 
   it('works inside groups', () => {
     const items: ActionItem[] = [Q, { kind: 'group', items: [N(), E], times: 2 }];
-    const result = insertActionBefore(items, [1, 1], 'dash');
-    expect(result.items).toEqual([Q, { kind: 'group', items: [N(), { kind: 'action', name: 'dash', count: 1 }, E], times: 2 }]);
-    expect(result.target).toEqual([1, 2]);
+    expect(insertAction(items, [1, 1], 'burst')).toEqual({ items: [Q, { kind: 'group', items: [N(), Q, E], times: 2 }], next: [1, 2] });
+    expect(insertAction(items, [1, 2], 'burst')).toEqual({ items: [Q, { kind: 'group', items: [N(), E, Q], times: 2 }], next: [1, 3] });
   });
 
   it('inserts before a whole group', () => {
     const items: ActionItem[] = [{ kind: 'group', items: [N()], times: 2 }];
-    expect(insertActionBefore(items, [0], 'skill')).toEqual({ items: [E, ...items], target: [1] });
+    expect(insertAction(items, [0], 'skill')).toEqual({ items: [E, ...items], next: [1] });
+  });
+});
+
+describe('wrapRange', () => {
+  const G = (...items: ActionItem[]): ActionItem => ({ kind: 'group', items, times: 2 });
+
+  it('wraps a run of actions in either direction', () => {
+    const expected = { items: [E, G(N(2), Q), E], path: [1] };
+    expect(wrapRange([E, N(2), Q, E], [1], [2])).toEqual(expected);
+    expect(wrapRange([E, N(2), Q, E], [2], [1])).toEqual(expected);
+  });
+
+  it('takes a whole group along when one end is inside it', () => {
+    expect(wrapRange([E, G(N(), Q), E], [0], [1, 0])).toEqual({ items: [G(E, G(N(), Q)), E], path: [0] });
+  });
+
+  it('wraps part of a group in place', () => {
+    expect(wrapRange([G(E, N(), Q)], [0, 1], [0, 2])).toEqual({ items: [G(E, G(N(), Q))], path: [0, 1] });
+  });
+
+  it('does not nest when the range already has its own count', () => {
+    const items = [E, G(N(), Q)];
+    expect(wrapRange(items, [0], [0])).toEqual({ items, path: [0] });
+    expect(wrapRange(items, [1, 0], [1, 1])).toEqual({ items, path: [1] });
+    expect(wrapRange(items, [1, 0], [1])).toEqual({ items, path: [1] });
   });
 });
 

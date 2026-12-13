@@ -197,7 +197,11 @@ export function renameActor(plan: Plan, from: string, to: string): Plan {
   return { rotations: plan.rotations.map((r) => ({ ...r, steps: rename(r.steps) })) };
 }
 
-// ---- 积木编辑：复制与插入 ----
+// ---- 积木编辑：复制、插入、成组、移动 ----
+
+/** 动作树或步骤树里的下标路径。作为插入位置时，最后一位可以等于所在列表的长度（表示末尾）。 */
+export type Path = number[];
+export const samePath = (a?: Path, b?: Path) => !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]);
 
 /** 在 index 处插入（index 等于长度时追加），返回新数组。 */
 export function insertAt<T>(list: readonly T[], index: number, ...values: T[]): T[] {
@@ -213,26 +217,65 @@ export function cloneItem(item: ActionItem): ActionItem {
   return structuredClone(item);
 }
 
+/** 改写 container 指向的步骤列表：空路径是整个循环，否则是那个重复段里的步骤。 */
+export function updateSteps(steps: Step[], container: Path, fn: (steps: Step[]) => Step[]): Step[] {
+  if (!container.length) return fn(steps);
+  const [head, ...rest] = container;
+  return steps.map((step, i) => (i === head && step.kind === 'repeat' ? { ...step, steps: updateSteps(step.steps, rest, fn) } : step));
+}
+
+/** 改写 parent 指向的动作列表：空路径是这一步的全部动作，否则是那个括号组里的动作。 */
+export function updateItemList(items: ActionItem[], parent: Path, fn: (items: ActionItem[]) => ActionItem[]): ActionItem[] {
+  if (!parent.length) return fn(items);
+  const [head, ...rest] = parent;
+  return items.map((item, i) => (i === head && item.kind === 'group' ? { ...item, items: updateItemList(item.items, rest, fn) } : item));
+}
+
+/** 把 path 指向的动作（或括号组）换成 fn 返回的若干个。 */
+export function updateItem(items: ActionItem[], path: Path, fn: (item: ActionItem) => ActionItem[]): ActionItem[] {
+  const index = path[path.length - 1];
+  return updateItemList(items, path.slice(0, -1), (list) => list.flatMap((item, i) => (i === index ? fn(item) : [item])));
+}
+
 /**
- * 在 path 指向的动作（或括号组）前面插入一个动作 name。前一个动作正好同名时只把它的次数加 1，
- * 与在末尾添加的合并规则一致。返回新的列表和原目标插入后的新路径，方便连续往同一位置前面插。
+ * 在 at 处插入一个动作 name；前一个动作正好同名时只把它的次数加 1。
+ * 返回新的列表和插入后的同一个缝隙（在新动作后面），方便接着往这里插。
  */
-export function insertActionBefore(items: ActionItem[], path: number[], name: string): { items: ActionItem[]; target: number[] } {
-  const [head, ...rest] = path;
-  if (rest.length) {
-    const group = items[head];
-    if (group?.kind !== 'group') return { items, target: path };
-    const inner = insertActionBefore(group.items, rest, name);
-    return {
-      items: items.map((item, i) => (i === head ? { ...group, items: inner.items } : item)),
-      target: [head, ...inner.target],
-    };
-  }
-  const previous = items[head - 1];
-  if (previous?.kind === 'action' && previous.name === name) {
-    return { items: items.map((item, i) => (i === head - 1 ? { ...previous, count: previous.count + 1 } : item)), target: path };
-  }
-  return { items: insertAt(items, head, { kind: 'action', name, count: 1 }), target: [head + 1] };
+export function insertAction(items: ActionItem[], at: Path, name: string): { items: ActionItem[]; next: Path } {
+  const parent = at.slice(0, -1);
+  const index = at[at.length - 1];
+  let next = at;
+  const result = updateItemList(items, parent, (list) => {
+    const previous = list[index - 1];
+    if (previous?.kind === 'action' && previous.name === name) {
+      return list.map((item, i) => (i === index - 1 ? { ...previous, count: previous.count + 1 } : item));
+    }
+    next = [...parent, index + 1];
+    return insertAt(list, index, { kind: 'action', name, count: 1 });
+  });
+  return { items: result, next };
+}
+
+/** a、b 两个动作框住的一段：提到两者共同的那一层，parent 层里的第 from 到 to 个。 */
+export function itemRange(a: Path, b: Path): { parent: Path; from: number; to: number } {
+  let depth = 0;
+  while (depth < a.length - 1 && depth < b.length - 1 && a[depth] === b[depth]) depth++;
+  return { parent: a.slice(0, depth), from: Math.min(a[depth], b[depth]), to: Math.max(a[depth], b[depth]) };
+}
+
+/**
+ * 把 a 到 b 的一段动作包成重复 times 次的括号组，返回新的列表和这一组的路径。
+ * 这一段只有一个动作（或一组），或者正好是一整组时，它本来就有次数可改，不再套一层，列表原样返回。
+ */
+export function wrapRange(items: ActionItem[], a: Path, b: Path, times = 2): { items: ActionItem[]; path: Path } {
+  const { parent, from, to } = itemRange(a, b);
+  if (from === to) return { items, path: [...parent, from] };
+  let whole = false;
+  const wrapped = updateItemList(items, parent, (list) => {
+    whole = parent.length > 0 && from === 0 && to === list.length - 1;
+    return [...list.slice(0, from), { kind: 'group', items: list.slice(from, to + 1), times }, ...list.slice(to + 1)];
+  });
+  return whole ? { items, path: parent } : { items: wrapped, path: [...parent, from] };
 }
 
 /**
@@ -254,7 +297,6 @@ export function moveItem(items: ActionItem[], path: number[], delta: -1 | 1): { 
   return { items: copy, path: [to] };
 }
 
-/** 按帧估算不了时长，这里只统计动作数，供标题栏显示。 */
 /** 手法里第一个出手的角色（展开重复段后的第一个角色步骤）；没有角色步骤时返回 undefined。 */
 export function firstActor(plan: Plan): string | undefined {
   const search = (steps: Step[]): string | undefined => {
@@ -275,6 +317,7 @@ export function firstActor(plan: Plan): string | undefined {
   return undefined;
 }
 
+/** 按帧估算不了时长，这里只统计动作数，供标题栏显示。 */
 export function planActionCount(plan: Plan): number {
   const count = (steps: Step[]): number =>
     steps.reduce((sum, step) => {

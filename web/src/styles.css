@@ -192,6 +192,11 @@ a:hover { color: var(--ink); }
 .group-mark { color: var(--gold); font-size: 20px; line-height: 1; }
 .group-times { color: var(--gold-ink); font-size: 12px; font-weight: 700; border: none; background: none; cursor: pointer; padding: 4px 4px; border-radius: 6px; }
 .group-times:hover { background: var(--gold-tint); }
+.item-wrap { position: relative; }
+/* 圈选要重复的一段：点第二个动作之前，框住的动作描一圈。 */
+.item-wrap.in-range { border-radius: 10px; outline: 2px solid var(--gold); outline-offset: 1px; background: var(--gold-tint); }
+.is-picking { user-select: none; }
+.range-hint { flex-basis: 100%; font-size: 12px; color: var(--gold-ink); }
 .repeat-box { flex: 1; min-width: 0; border: 1px dashed var(--gold-line); border-radius: 12px; padding: 6px 10px 10px; background: #fffdf8; }
 .repeat-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gold-ink); padding: 4px 0; }
 .wait-input { width: 76px; height: 30px; border: 1px dashed var(--line-2); border-radius: 8px; padding: 0 8px; text-align: right; background: transparent; }
@@ -199,7 +204,7 @@ a:hover { color: var(--ink); }
 .issue { font-size: 12px; color: var(--danger); padding-top: 4px; width: 100%; }
 .popover { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 190px; padding: 6px; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 10px 30px rgba(28, 39, 64, .16); display: flex; flex-direction: column; gap: 2px; cursor: default; font-weight: 400; color: var(--ink); white-space: normal; }
 .popover-title { font-size: 12px; color: var(--muted); padding: 4px 8px 2px; }
-.popover button.item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 10px; border: none; background: none; border-radius: 8px; text-align: left; font-size: 14px; cursor: pointer; }
+.popover button.item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 10px; border: none; background: none; border-radius: 8px; text-align: left; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .popover button.item:hover { background: var(--paper-3); }
 .popover .danger { color: var(--danger); }
 .popover-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 14px; }
