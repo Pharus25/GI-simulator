@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ELEMENT_NAMES, formatNumber, formatPercent, formatSeconds, PANEL_FIELDS } from '../model/labels';
 import type { BattleSummary, Catalog, Element } from '../model/types';
 import { describeEngineError, settingsSummary, shareColor } from './RunPanel';
@@ -44,6 +44,27 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
   // 筛选某个角色时，多人共同触发的反应按贡献者匹配（不论记在谁名下），这样各行计入的伤害加起来等于该角色的总伤害。
   const logs = useMemo(() => result.logs.filter((l) => who === 'all'
     || (l.contributors ? l.contributors.some((c) => c.id === who) : l.actor === who)), [result, who]);
+  // 当前筛选下的小结：合计与最高一击都按计入的伤害算，和列表每行右边的数字一致。
+  const summary = useMemo(() => {
+    let total = 0;
+    let best = -1;
+    let bestAmount = -Infinity;
+    logs.forEach((log, i) => {
+      const amount = (who === 'all' ? undefined : log.contributors?.find((c) => c.id === who)?.amount) ?? log.amount;
+      total += amount;
+      if (amount > bestAmount) { best = i; bestAmount = amount; }
+    });
+    return { total, best, bestAmount, shared: logs.some((l) => l.contributors) };
+  }, [logs, who]);
+  // 点「最高一击」后要滚到的行；该行可能还没显示出来，等渲染完再滚。
+  const [jump, setJump] = useState<{ row: number } | null>(null);
+  const jumpRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (jump) jumpRef.current?.scrollIntoView({ block: 'center' }); }, [jump]);
+  const jumpTo = (row: number) => {
+    setShown((n) => Math.max(n, Math.ceil((row + 1) / PAGE) * PAGE));
+    setOpenRow(row);
+    setJump({ row });
+  };
   const colorById = useMemo(() => new Map(result.characters.map((c, i) => [c.id, shareColor(c.id, catalog, i)])), [result, catalog]);
   const colorByName = useMemo(() => new Map(result.characters.map((c) => [c.name, colorById.get(c.id)!])), [result, colorById]);
   const top = result.skills.slice(0, 12);
@@ -149,10 +170,23 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
       {tab === 'log' && (
         <section className="card" style={{ padding: '8px 0' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '10px 20px', alignItems: 'center' }}>
-            <span className="small muted" style={{ flex: 1 }}>
-              {who !== 'all' && '多人共同触发的反应只显示计入这名角色的部分。'}
-            </span>
-            <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); setOpenRow(null); }}>
+            <div className="log-summary">
+              <div>
+                <b>{formatNumber(logs.length)}</b> 段
+                {summary.best >= 0 && (
+                  <>
+                    {' · '}合计 <b>{formatNumber(summary.total)}</b>
+                    {' · '}最高一击{' '}
+                    <button type="button" className="link-btn" title="跳到这一击" onClick={() => jumpTo(summary.best)}>{formatNumber(summary.bestAmount)}</button>
+                    <span className="small muted">
+                      （{who === 'all' && `${nameOf(logs[summary.best].actor)} `}{logs[summary.best].skill}，{(logs[summary.best].frame / 60).toFixed(2)} 秒）
+                    </span>
+                  </>
+                )}
+              </div>
+              {who !== 'all' && summary.shared && <div className="small muted">多人共同触发的反应只显示计入这名角色的部分。</div>}
+            </div>
+            <select className="select" style={{ width: 'auto' }} aria-label="按角色筛选" value={who} onChange={(e) => { setWho(e.target.value === 'all' ? 'all' : Number(e.target.value)); setShown(PAGE); setOpenRow(null); setJump(null); }}>
               <option value="all">全部角色</option>
               {result.characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
@@ -162,7 +196,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
             const mine = who !== 'all' ? log.contributors?.find((c) => c.id === who) : undefined;
             return (
               <div key={i}>
-                <button type="button" className="log-row" aria-expanded={open} onClick={() => setOpenRow(open ? null : i)}>
+                <button ref={jump?.row === i ? jumpRef : undefined} type="button" className="log-row" aria-expanded={open} onClick={() => setOpenRow(open ? null : i)}>
                   <span className="muted">{(log.frame / 60).toFixed(2)} 秒</span>
                   <span className="muted small hide-sm">{log.frame} 帧</span>
                   <b>{nameOf(log.actor)}</b>
