@@ -441,8 +441,14 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
   /* 动作块单独占一整行，工具按钮挪到角色名右边。 */
   .step > .chips-actor { order: 3; flex-basis: 100%; padding-left: 34px; }
   .step > .repeat-box { order: 3; flex-basis: 100%; }
-  .log-row { grid-template-columns: 70px 72px minmax(0, 1fr) 90px; }
+  /* 每段伤害排成两行：时间、角色、伤害、展开符号在上，招式名在下。 */
+  .log-row { grid-template: 'time who amount sign' auto 'time skill skill skill' auto / 62px minmax(0, 1fr) auto 12px; gap: 2px 10px; align-items: baseline; }
   .log-row .hide-sm { display: none; }
+  .log-row > :nth-child(1) { grid-area: time; }
+  .log-row > :nth-child(3) { grid-area: who; }
+  .log-row > :nth-child(4) { grid-area: skill; }
+  .log-row > :nth-child(5) { grid-area: amount; }
+  .log-row > :nth-child(6) { grid-area: sign; text-align: right; }
   .panel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat-row { grid-template-columns: minmax(0, 1fr) 90px 66px 32px; }
   .mobile-runbar { display: flex; position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; gap: 12px; align-items: center; padding: 10px 16px 16px; background: var(--paper-2); border-top: 1px solid var(--line); }
