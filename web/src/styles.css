@@ -417,7 +417,12 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
 
 /* 换武器对比 */
 .compare-controls { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-bottom: 18px; }
-.compare-controls .seg { flex-wrap: wrap; }
+.compare-controls .seg, .compare-lock .seg { flex-wrap: wrap; }
+.compare-lock { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+.compare-lock-part { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.compare-lock .seg button { display: inline-flex; align-items: center; gap: 4px; }
+/* 窄屏放不下一行时，后半句换行缩进，仍看得出从属于前半句。 */
+@media (max-width: 760px) { .compare-lock-priority { padding-left: 12px; border-left: 2px solid var(--line-2); } }
 .compare-weapons { display: flex; flex-wrap: wrap; gap: 8px; }
 .compare-weapon { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 6px; border-radius: 17px; border: 1px solid var(--line-2); background: #fff; font-size: 13px; color: var(--muted); cursor: pointer; }
 .compare-weapon[aria-pressed='true'] { background: var(--apricot-tint); border-color: var(--apricot-line); color: var(--apricot-ink); font-weight: 600; }

@@ -12,7 +12,7 @@ export interface LockSettings {
   priority: string;
 }
 
-/** 可以选作「优先挪动」的副词条。 */
+/** 可以选作「优先调整」的副词条。 */
 export const PRIORITY_STATS = ['crit_damage', 'attack_percent', 'hp_percent', 'defense_percent', 'elemental_mastery'];
 
 export interface Adjustment {

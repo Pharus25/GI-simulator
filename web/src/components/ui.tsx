@@ -116,6 +116,7 @@ const PATHS = {
   down: 'M5 7l4 4 4-4',
   plus: 'M9 4v10M4 9h10',
   minus: 'M4 9h10',
+  check: 'M4 9.5l3.2 3.2L14 5.5',
   trash: 'M4 5.5h10M7.5 5.5V4h3v1.5M5.5 5.5l.6 8.5h5.8l.6-8.5',
   info: 'M9 8v5M9 5.2v.1',
   search: 'M8 13A5 5 0 1 0 8 3a5 5 0 0 0 0 10zM11.6 11.6L15 15',

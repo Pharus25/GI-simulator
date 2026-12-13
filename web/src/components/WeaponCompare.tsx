@@ -9,7 +9,7 @@ import { canRebalance, PRIORITY_STATS, rebalance, type Adjustment, type LockStat
 import type { BattleSummary, Catalog, StatMap, Team } from '../model/types';
 import { describeEngineError } from './RunPanel';
 import { ELEMENT_COLORS } from '../model/labels';
-import { GameIcon } from './ui';
+import { GameIcon, Icon } from './ui';
 
 // 结果按「完整引擎输入」缓存，离开报告再回来、或者换个角色再比，都不用重跑已经算过的。
 const cache = new Map<string, BriefResult>();
@@ -208,24 +208,6 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
               </div>
             </div>
           )}
-          <div className="field">
-            保持面板
-            <div className="seg" role="group" aria-label="换武器后保持哪些面板属性不变">
-              {LOCKS.map(([stat, label]) => (
-                <button key={stat} type="button" aria-pressed={activeLocks.includes(stat)} disabled={running || !lockable} onClick={() => setLocks((list) => (list.includes(stat) ? list.filter((s) => s !== stat) : [...list, stat]))}>{label}</button>
-              ))}
-            </div>
-          </div>
-          {activeLocks.length > 0 && (
-            <div className="field">
-              优先挪动
-              <div className="seg" role="group" aria-label="优先挪动哪种副词条">
-                {PRIORITY_STATS.map((stat) => (
-                  <button key={stat} type="button" aria-pressed={priority === stat} disabled={running} onClick={() => setPriority(stat)}>{SUBSTAT_SHORT_NAMES[stat]}</button>
-                ))}
-              </div>
-            </div>
-          )}
           {repeated && (
             <div className="field">
               循环
@@ -237,9 +219,30 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
           )}
         </div>
 
-        {!lockable && catalog && (
-          <div className="small muted" style={{ margin: '-4px 0 16px' }}>「保持面板」只支持「填副词条合计」的圣遗物。</div>
-        )}
+        {/* 保持哪些面板属性，以及为此先调整哪种副词条。左边可多选（选中带勾），右边单选。 */}
+        <div className="compare-lock">
+          <div className="compare-lock-part">
+            <span>换武器后保持</span>
+            <div className="seg" role="group" aria-label="换武器后保持哪些面板属性不变">
+              {LOCKS.map(([stat, label]) => (
+                <button key={stat} type="button" aria-pressed={activeLocks.includes(stat)} disabled={running || !lockable} onClick={() => setLocks((list) => (list.includes(stat) ? list.filter((s) => s !== stat) : [...list, stat]))}>
+                  {activeLocks.includes(stat) && <Icon name="check" size={14} />}{label}
+                </button>
+              ))}
+            </div>
+            {!lockable && catalog && <span className="small">只支持「填副词条合计」的圣遗物</span>}
+          </div>
+          {activeLocks.length > 0 && (
+            <div className="compare-lock-part compare-lock-priority">
+              <span>优先调整的副词条</span>
+              <div className="seg" role="group" aria-label="优先调整哪种副词条">
+                {PRIORITY_STATS.map((stat) => (
+                  <button key={stat} type="button" aria-pressed={priority === stat} disabled={running} onClick={() => setPriority(stat)}>{SUBSTAT_SHORT_NAMES[stat]}</button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="compare-weapons" role="group" aria-label="候选武器">
           {offered.map((w) => (
