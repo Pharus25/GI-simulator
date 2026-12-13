@@ -159,11 +159,11 @@ interface ListProps {
   editContainer: (rotation: number, container: Path, fn: (steps: Step[]) => Step[]) => void;
 }
 
-type NewStepKind = 'actor' | 'wait' | 'repeat';
-const NEW_STEP_LABELS: Record<NewStepKind, string> = { actor: '角色动作', wait: '等待', repeat: '重复一组步骤' };
+/** 要新加的步骤：某个角色的动作、等待，或一段重复。 */
+type NewStep = { actor: string } | 'wait' | 'repeat';
 
 function StepList(props: ListProps) {
-  const { steps, container, rotation, party, editContainer } = props;
+  const { steps, container, rotation, party, setOpen, editContainer } = props;
   const edit = (fn: (steps: Step[]) => Step[]) => editContainer(rotation, container, fn);
   // 新角色步骤默认轮到插入位置之前最后出手角色的下一位。
   const nextActor = (at: number) => {
@@ -171,27 +171,31 @@ function StepList(props: ListProps) {
     const index = last && last.kind === 'actor' ? party.findIndex((p) => p.key === last.actor) : -1;
     return party[(index + 1) % party.length]?.key ?? party[0]?.key;
   };
-  const newStep = (kind: NewStepKind, at: number): Step => {
-    if (kind === 'wait') return { kind: 'wait', seconds: 1 };
-    const actor: Step = { kind: 'actor', actor: nextActor(at), items: [] };
-    return kind === 'repeat' ? { kind: 'repeat', times: 2, steps: [actor] } : actor;
+  const insert = (at: number, what: NewStep) => {
+    const actorStep = (actor: string): Step => ({ kind: 'actor', actor, items: [] });
+    const step: Step =
+      what === 'wait' ? { kind: 'wait', seconds: 1 }
+        : what === 'repeat' ? { kind: 'repeat', times: 2, steps: [actorStep(nextActor(at))] }
+          : actorStep(what.actor);
+    edit((s) => insertAt(s, at, step));
+    // 新加的角色步骤还是空的，直接打开它的动作菜单。
+    setOpen(typeof what === 'object' ? `${rotation}/${[...container, at].join('.')}+` : null);
   };
   // 重复段里不能再嵌重复段；没有队员时不能加角色步骤。
-  const kinds: NewStepKind[] = [...(party.length ? ['actor' as const] : []), 'wait', ...(container.length === 0 ? ['repeat' as const] : [])];
-  const insert = (at: number, kind: NewStepKind) => edit((s) => insertAt(s, at, newStep(kind, at)));
+  const canRepeat = container.length === 0 && party.length > 0;
   const containerIssues = props.issues.filter((i) => i.rotation === rotation && samePath(i.steps, container));
   return (
     <>
       <ol className="steps">
         {steps.map((step, index) => (
-          <StepRow key={index} {...props} step={step} index={index} path={[...container, index]} count={steps.length} edit={edit} kinds={kinds} insert={insert} />
+          <StepRow key={index} {...props} step={step} index={index} path={[...container, index]} count={steps.length} edit={edit} canRepeat={canRepeat} insert={insert} />
         ))}
       </ol>
       {container.length > 0 && containerIssues.map((issue, i) => <div key={i} className="issue">{issue.message}</div>)}
       <div className="add-row">
-        <button type="button" className="btn" onClick={() => insert(steps.length, 'actor')} disabled={!party.length}>＋ 角色动作</button>
+        <button type="button" className="btn" onClick={() => insert(steps.length, { actor: nextActor(steps.length) })} disabled={!party.length}>＋ 角色动作</button>
         <button type="button" className="btn" onClick={() => insert(steps.length, 'wait')}>＋ 等待</button>
-        {container.length === 0 && (
+        {canRepeat && (
           <button type="button" className="btn" onClick={() => insert(steps.length, 'repeat')}>＋ 重复一组步骤</button>
         )}
       </div>
@@ -205,12 +209,27 @@ interface RowProps extends ListProps {
   path: Path;
   count: number;
   edit: (fn: (steps: Step[]) => Step[]) => void;
-  kinds: NewStepKind[];
-  insert: (at: number, kind: NewStepKind) => void;
+  canRepeat: boolean;
+  insert: (at: number, what: NewStep) => void;
+}
+
+/** 可以插入的步骤：队伍里每个角色、等待、重复一组步骤。 */
+function NewStepPicks({ party, canRepeat, onPick }: { party: ListProps['party']; canRepeat: boolean; onPick: (what: NewStep) => void }) {
+  return (
+    <div className="popover-chips">
+      {party.map((p) => (
+        <button key={p.key} type="button" className="chip" onClick={() => onPick({ actor: p.key })}>
+          <span className="dot" style={{ background: p.info ? ELEMENT_COLORS[p.info.element].solid : '#C9BFA9' }} />{p.name}
+        </button>
+      ))}
+      <button type="button" className="chip chip-move" onClick={() => onPick('wait')}>等待</button>
+      {canRepeat && <button type="button" className="chip chip-move" onClick={() => onPick('repeat')}>重复一组步骤</button>}
+    </div>
+  );
 }
 
 function StepRow(props: RowProps) {
-  const { step, index, path, count, edit, kinds, insert, party, rotation, errorLocation, open, setOpen } = props;
+  const { step, index, path, count, edit, canRepeat, insert, party, rotation, errorLocation, open, setOpen } = props;
   const replace = (next: Step) => edit((s) => s.map((x, i) => (i === index ? next : x)));
   const move = (delta: number) =>
     edit((s) => {
@@ -225,6 +244,17 @@ function StepRow(props: RowProps) {
 
   return (
     <li className={`step${stepIssues.length || engineHere ? ' has-error' : ''}`}>
+      <div className={`step-gap${open === `${key}^` ? ' is-open' : ''}`}>
+        <button type="button" className="gap-hit" tabIndex={-1} aria-label="在这里插入一步" title="在这里插入一步" onClick={() => setOpen(open === `${key}^` ? null : `${key}^`)}>
+          <Icon name="plus" size={12} />
+        </button>
+        {open === `${key}^` && (
+          <Popover label="在这里插入一步" className="popover-wide popover-center" onClose={() => setOpen(null)}>
+            <div className="popover-title">在这里插入</div>
+            <NewStepPicks party={party} canRepeat={canRepeat} onPick={(what) => insert(index, what)} />
+          </Popover>
+        )}
+      </div>
       <div className="step-no">{index + 1}</div>
       {step.kind === 'actor' && (
         <>
@@ -290,11 +320,7 @@ function StepRow(props: RowProps) {
                 <Fragment key={title}>
                   <hr />
                   <div className="popover-title">{title}</div>
-                  <div className="popover-chips">
-                    {kinds.map((kind) => (
-                      <button key={kind} type="button" className="chip" onClick={() => { insert(at, kind); setOpen(null); }}>{NEW_STEP_LABELS[kind]}</button>
-                    ))}
-                  </div>
+                  <NewStepPicks party={party} canRepeat={canRepeat} onPick={(what) => insert(at, what)} />
                 </Fragment>
               ))}
             </Popover>

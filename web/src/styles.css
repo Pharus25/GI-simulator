@@ -170,14 +170,14 @@ a:hover { color: var(--ink); }
 .stepper button:hover { color: var(--ink); }
 .stepper span { min-width: 36px; text-align: center; font-weight: 700; font-size: 13px; }
 .steps { list-style: none; margin: 0; padding: 0; }
-.step { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid var(--paper-3); align-items: flex-start; border-radius: 8px; }
+.step { position: relative; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid var(--paper-3); align-items: flex-start; border-radius: 8px; }
 .step.has-error { background: var(--danger-tint); box-shadow: inset 3px 0 0 var(--danger); }
 .step-no { width: 22px; padding-top: 7px; font-size: 12px; color: var(--gold-ink); text-align: right; flex-shrink: 0; }
 .step-who { width: 110px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
 .step-who select { border: 1px solid transparent; background: transparent; font-weight: 700; font-size: 14px; padding: 4px 2px; border-radius: 6px; max-width: 96px; cursor: pointer; }
 .step-who select:hover { border-color: var(--line-2); background: #fff; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; align-items: center; }
 .step-tools { display: flex; gap: 0; flex-shrink: 0; opacity: .55; }
 .step:hover .step-tools, .step:focus-within .step-tools { opacity: 1; }
 .chip { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; border: 1px solid var(--line-2); background: #fff; white-space: nowrap; cursor: pointer; }
@@ -188,11 +188,24 @@ a:hover { color: var(--ink); }
 .chip-error { border: 2px solid var(--danger); color: var(--danger); }
 .chip-detail { font-size: 11px; opacity: .75; }
 .chip-add { border-style: dashed; background: transparent; color: var(--muted); width: 32px; padding: 0; justify-content: center; }
-.group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 2px; }
+.group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 2px; }
 .group-mark { color: var(--gold); font-size: 20px; line-height: 1; }
 .group-times { color: var(--gold-ink); font-size: 12px; font-weight: 700; border: none; background: none; cursor: pointer; padding: 4px 4px; border-radius: 6px; }
 .group-times:hover { background: var(--gold-tint); }
 .item-wrap { position: relative; }
+/* 缝隙：鼠标停在两个动作或两步之间时出现一条线，点一下插入。热区比 8px 的间距略宽。 */
+.gap { position: absolute; z-index: 1; top: 0; bottom: 0; left: -10px; width: 12px; }
+.gap-end { left: auto; right: -10px; }
+.step-gap { position: absolute; z-index: 1; top: -8px; left: 0; right: 0; height: 15px; }
+.gap.is-open, .step-gap.is-open { z-index: 30; }
+.gap-hit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0; border: none; background: none; color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.gap-hit:hover, .is-open > .gap-hit { opacity: 1; }
+.gap-hit::before { content: ''; position: absolute; border-radius: 2px; background: var(--gold); }
+.gap .gap-hit::before { top: -3px; bottom: -3px; left: 5px; width: 2px; }
+.step-gap .gap-hit::before { left: 0; right: 0; top: 6px; height: 2px; }
+.gap-hit svg { position: relative; flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); }
+.is-picking .gap { display: none; }
+@media (hover: none) { .gap:not(.is-open), .step-gap:not(.is-open) { display: none; } }
 /* 圈选要重复的一段：点第二个动作之前，框住的动作描一圈。 */
 .item-wrap.in-range { border-radius: 10px; outline: 2px solid var(--gold); outline-offset: 1px; background: var(--gold-tint); }
 .is-picking { user-select: none; }
@@ -209,6 +222,7 @@ a:hover { color: var(--ink); }
 .popover .danger { color: var(--danger); }
 .popover-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 14px; }
 .popover-right { left: auto; right: 0; }
+.popover-center { left: max(0px, calc(50% - 150px)); }
 .popover-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px; }
 .popover-wide { width: min(300px, calc(100vw - 16px)); }
 .popover-action-menu { width: min(340px, calc(100vw - 16px)); }

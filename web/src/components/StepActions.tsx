@@ -112,21 +112,32 @@ export function StepActions({ range, setRange, ...props }: StepActionsProps) {
   );
 }
 
-/** 往 path 这个位置插入动作的菜单；插入后菜单跟到新动作后面，可以连续插。 */
-function GapMenu({ context, path }: { context: ChipContext; path: Path }) {
+/**
+ * 两个动作之间的缝隙：鼠标移上去出现一条竖线，点开菜单往 path 这个位置插入。插入后菜单跟到新动作后面，可以连续插。
+ * 键盘和触屏用动作菜单里的「在前面插入动作」打开同一个菜单。
+ */
+function Gap({ context, path, end }: { context: ChipContext; path: Path; end?: boolean }) {
   const { items, keyBase, info, open, setOpen, onItems } = context;
-  if (open !== gapKey(keyBase, path)) return null;
+  const key = gapKey(keyBase, path);
+  const isOpen = open === key;
   return (
-    <ActionMenu
-      info={info}
-      title="在这里插入（可以连续点）"
-      onClose={() => setOpen(null)}
-      onPick={(name) => {
-        const result = insertAction(items, path, name);
-        onItems(result.items);
-        setOpen(gapKey(keyBase, result.next));
-      }}
-    />
+    <span className={`gap${end ? ' gap-end' : ''}${isOpen ? ' is-open' : ''}`}>
+      <button type="button" className="gap-hit" tabIndex={-1} aria-label="在这里插入动作" title="在这里插入动作" onClick={() => setOpen(isOpen ? null : key)}>
+        <Icon name="plus" size={12} />
+      </button>
+      {isOpen && (
+        <ActionMenu
+          info={info}
+          title="在这里插入（可以连续点）"
+          onClose={() => setOpen(null)}
+          onPick={(name) => {
+            const result = insertAction(items, path, name);
+            onItems(result.items);
+            setOpen(gapKey(keyBase, result.next));
+          }}
+        />
+      )}
+    </span>
   );
 }
 
@@ -148,7 +159,14 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
           onItems(result.items);
           setOpen(itemKey(keyBase, result.path));
         };
-        const gap = <GapMenu context={context} path={path} />;
+        // 最后一个动作右边还有一条缝；最外层的末尾紧挨着「＋」，只在菜单跟到那里时才需要。
+        const endPath = [...prefix, items.length];
+        const gaps = (
+          <>
+            <Gap context={context} path={path} />
+            {index === items.length - 1 && (prefix.length > 0 || open === gapKey(keyBase, endPath)) && <Gap context={context} path={endPath} end />}
+          </>
+        );
         const wrapperClass = `item-wrap${inRange ? ' in-range' : ''}`;
         const rangeButton = (items.length > 1 || prefix.length > 0) && (
           <button type="button" className="item" onClick={() => startRange(path)}>
@@ -174,7 +192,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
         if (item.kind === 'group') {
           return (
             <span key={index} className={`group ${wrapperClass}`} data-item={path.join('.')}>
-              {gap}
+              {gaps}
               <span className="group-mark" aria-hidden="true">[</span>
               <ItemChips context={context} items={item.items} prefix={path} />
               <span className="group-mark" aria-hidden="true">]</span>
@@ -207,7 +225,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
         const error = samePath(errorItem, path);
         return (
           <span key={index} className={wrapperClass} data-item={path.join('.')}>
-            {gap}
+            {gaps}
             <button
               type="button"
               className={`chip${tone === 'plain' ? '' : ` chip-${tone}`}${error ? ' chip-error' : ''}`}
