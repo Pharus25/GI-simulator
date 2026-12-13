@@ -25,7 +25,7 @@ const panels = (offsets: StatMap): [StatMap, StatMap] => {
   const before = { crit_rate: 0.8, energy_recharge: 2 };
   return [before, Object.fromEntries(Object.entries(before).map(([k, v]) => [k, v + ((offsets[k] ?? 0) * averages[k]) / 100]))];
 };
-const run = (rolls: StatMap, offsets: StatMap, stats: LockSettings['stats'], priority = 'crit_damage') => {
+const run = (rolls: StatMap, offsets: StatMap, stats: LockSettings['stats'], priority = ['crit_damage']) => {
   const team = build(rolls);
   const result = rebalance(team, 0, ...panels(offsets), averages, { stats, priority });
   return { ...result, before: team, rolls: rollsOf(result.team) };
@@ -44,7 +44,7 @@ describe('rebalance', () => {
 
   it('gives surplus rolls back to the priority stat, even one not rolled yet', () => {
     expect(run(FURINA, { crit_rate: 5 }, ['crit_rate']).rolls.crit_damage).toBeCloseTo(13, 3);
-    expect(run(FURINA, { crit_rate: 5 }, ['crit_rate'], 'attack_percent').rolls.attack_percent).toBeCloseTo(5, 3);
+    expect(run(FURINA, { crit_rate: 5 }, ['crit_rate'], ['attack_percent']).rolls.attack_percent).toBeCloseTo(5, 3);
   });
 
   it('settles both locks together before touching other stats', () => {
@@ -61,6 +61,29 @@ describe('rebalance', () => {
     expect(rolls.hp_percent).toBeCloseTo(4, 3);
     expect(rolls.attack_percent).toBeCloseTo(2, 3);
     expect(rolls.crit_rate).toBeCloseTo(5, 3);
+  });
+
+  it('splits between several priority stats by the rolls they hold', () => {
+    const start = { crit_damage: 8, attack_percent: 4, hp_percent: 6, crit_rate: 5 };
+    const both = ['crit_damage', 'attack_percent'];
+    const short = run(start, { crit_rate: -3 }, ['crit_rate'], both).rolls;
+    expect(short.crit_damage).toBeCloseTo(6, 3);
+    expect(short.attack_percent).toBeCloseTo(3, 3);
+    expect(short.hp_percent).toBeCloseTo(6, 3);
+    const surplus = run(start, { crit_rate: 3 }, ['crit_rate'], both).rolls;
+    expect(surplus.crit_damage).toBeCloseTo(10, 3);
+    expect(surplus.attack_percent).toBeCloseTo(5, 3);
+    const drained = run(start, { crit_rate: -15 }, ['crit_rate'], both).rolls;
+    expect(drained.crit_damage).toBeCloseTo(0, 3);
+    expect(drained.attack_percent).toBeCloseTo(0, 3);
+    expect(drained.hp_percent).toBeCloseTo(3, 3);
+    expect(total(drained)).toBeCloseTo(23, 3);
+  });
+
+  it('splits a surplus evenly when none of the priority stats has rolls', () => {
+    const { rolls } = run({ crit_rate: 5 }, { crit_rate: 3 }, ['crit_rate'], ['crit_damage', 'attack_percent']);
+    expect(rolls.crit_damage).toBeCloseTo(1.5, 3);
+    expect(rolls.attack_percent).toBeCloseTo(1.5, 3);
   });
 
   it('reports what could not be matched', () => {

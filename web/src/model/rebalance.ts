@@ -8,8 +8,8 @@ export type LockStat = 'crit_rate' | 'energy_recharge';
 
 export interface LockSettings {
   stats: LockStat[];
-  /** 词条先从这里扣、多出的词条也还到这里；扣光了再按比例扣其余没锁定的副词条。 */
-  priority: string;
+  /** 词条先从这几种里扣、多出的词条也还到这里，按现有条数的比例分；扣光了再按比例扣其余没锁定的副词条。 */
+  priority: string[];
 }
 
 /** 可以选作「优先调整」的副词条。 */
@@ -56,20 +56,25 @@ export function rebalance(team: Team, index: number, before: StatMap, after: Sta
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
   const freed = -sum(Object.values(moves));
   const needed = sum(Object.values(wanted).filter((rolls) => rolls > 0));
-  const others = Object.keys(artifacts.substats).filter((s) => s !== lock.priority && !lock.stats.includes(s as LockStat) && averages[s] > 0);
-  const spare = have(lock.priority) + sum(others.map(have));
+  const others = Object.keys(artifacts.substats).filter((s) => !lock.priority.includes(s) && !lock.stats.includes(s as LockStat) && averages[s] > 0);
+  const pool = (stats: string[]) => sum(stats.map(have));
+  const spare = pool(lock.priority) + pool(others);
   // 词条不够时，各个要补的属性按同样的比例少补。
   const supplied = Math.min(needed, freed + spare);
   for (const [stat, rolls] of Object.entries(wanted)) if (rolls > 0) moves[stat] = rolls * (supplied / needed);
 
+  // 按现有条数的比例分；这几种都是 0 条时没有比例可言，平均分。
+  const spread = (stats: string[], rolls: number) => {
+    const held = pool(stats);
+    for (const stat of stats) moves[stat] = rolls * (held > 0 ? have(stat) / held : 1 / stats.length);
+  };
   if (freed >= supplied) {
-    moves[lock.priority] = freed - supplied;
+    spread(lock.priority, freed - supplied);
   } else {
-    const fromPriority = Math.min(supplied - freed, have(lock.priority));
-    moves[lock.priority] = -fromPriority;
+    const fromPriority = Math.min(supplied - freed, pool(lock.priority));
+    spread(lock.priority, -fromPriority);
     const rest = supplied - freed - fromPriority;
-    const pool = sum(others.map(have));
-    if (rest > EPSILON) for (const stat of others) moves[stat] = -have(stat) * (rest / pool);
+    if (rest > EPSILON) spread(others, -rest);
   }
 
   const substats = { ...artifacts.substats };

@@ -60,7 +60,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const [alwaysChoice, setAlwaysChoice] = useState<boolean | null>(null);
   // 换武器后要保持不变的面板属性，以及挪副词条时先动哪一种。
   const [locks, setLocks] = useState<LockStat[]>([]);
-  const [priority, setPriority] = useState('crit_damage');
+  const [priority, setPriority] = useState(['crit_damage']);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [, setVersion] = useState(0);
   const runId = useRef(0);
@@ -113,6 +113,12 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const order = party.map((m) => charId(m.character.id) ?? -1);
   const colors = partyColors(order, catalog);
   const running = progress !== null;
+
+  // 至少留一种；按固定顺序存，先后点选不影响缓存。
+  const togglePriority = (stat: string) => setPriority((list) => {
+    const next = PRIORITY_STATS.filter((s) => (s === stat ? !list.includes(s) : list.includes(s)));
+    return next.length ? next : list;
+  });
 
   const start = async () => {
     const id = ++runId.current;
@@ -219,7 +225,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
           )}
         </div>
 
-        {/* 保持哪些面板属性，以及为此先调整哪种副词条。左边可多选（选中带勾），右边单选。 */}
+        {/* 保持哪些面板属性，以及为此先调整哪些副词条。两边都可多选（选中带勾），右边至少留一种。 */}
         <div className="compare-lock">
           <div className="compare-lock-part">
             <span>换武器后保持</span>
@@ -235,9 +241,11 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
           {activeLocks.length > 0 && (
             <div className="compare-lock-part compare-lock-priority">
               <span>优先调整的副词条</span>
-              <div className="seg" role="group" aria-label="优先调整哪种副词条">
+              <div className="seg" role="group" aria-label="优先调整哪些副词条">
                 {PRIORITY_STATS.map((stat) => (
-                  <button key={stat} type="button" aria-pressed={priority === stat} disabled={running} onClick={() => setPriority(stat)}>{SUBSTAT_SHORT_NAMES[stat]}</button>
+                  <button key={stat} type="button" aria-pressed={priority.includes(stat)} disabled={running} onClick={() => togglePriority(stat)}>
+                    {priority.includes(stat) && <Icon name="check" size={14} />}{SUBSTAT_SHORT_NAMES[stat]}
+                  </button>
                 ))}
               </div>
             </div>
