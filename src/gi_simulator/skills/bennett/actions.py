@@ -43,19 +43,15 @@ def cast_skill(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillActio
     return _action('skill', level, level_mode)
 
 
-def cast_skill_hold(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    """一段蓄力的热情过载（两次伤害）。"""
-    return _action('skill_hold', level, level_mode)
+def cast_skill_hold(*, hold_c4: int | None = None, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
+    """一段蓄力的热情过载（两次伤害）；``hold_c4=1`` 时在第二段攻击中进行普通攻击，额外施放追击（需要四命）。"""
+    params = {} if hold_c4 is None else {'hold_c4': hold_c4}
+    return _action('skill_hold', level, level_mode).model_copy(update={'params': params})
 
 
 def cast_skill_hold_2(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
     """二段蓄力的热情过载（两次伤害与最后的爆炸）。"""
     return _action('skill_hold_2', level, level_mode)
-
-
-def cast_skill_hold_c4(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:
-    """四命：一段蓄力的第二段攻击中进行普通攻击，额外施放追击（需要四命）。"""
-    return _action('skill_hold_c4', level, level_mode)
 
 
 def cast_burst(*, level: int = 10, level_mode: LevelMode = 'base') -> SkillAction:

@@ -160,7 +160,7 @@ def test_every_declared_action_has_a_chinese_name():
             continue
         names = ACTION_NAMES.get(registration.key, {})
         missing += [f'{registration.key}.{a}' for a in sorted(declared - set(names))]
-        stale += [f'{registration.key}.{a}' for a in sorted(set(names) - declared)]
+        stale += [f'{registration.key}.{a}' for a in sorted(set(names) - declared - known)]
         assert all(kind in (AUTO, MANUAL) for _, kind in names.values())
     assert not missing, missing
     assert not stale, stale

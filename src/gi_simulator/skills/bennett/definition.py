@@ -124,7 +124,7 @@ MECHANISMS = (
         'id': 'character:bennett.c4',
         'name': C4_NAME,
         'phase': 'action',
-        'condition': '四命，以 skill_hold_c4 施放一段蓄力（在第二段攻击中进行普通攻击）',
+        'condition': '四命，以 skill_hold[hold_c4=1] 施放一段蓄力（在第二段攻击中进行普通攻击）',
         'effect': '额外一次追击，伤害等同于第二段攻击的百分之一百三十五',
         'implementation': 'gi_simulator.skills.bennett.mechanics:build_effects',
     },

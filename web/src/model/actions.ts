@@ -1,3 +1,4 @@
+import { PARAM_TOGGLES } from './labels';
 import type { CatalogCharacter } from './types';
 
 const PARAM = /^\s*([a-z_][a-z0-9_]*)\s*=\s*(-?\d+)\s*$/;
@@ -28,9 +29,14 @@ export function acceptedParams(name: string, info: CatalogCharacter | undefined)
   return info?.action_params?.[name.split('[')[0]] ?? [];
 }
 
-/** 下落动作能否勾选「撞到敌人」（下坠期间伤害，``collision=1``）。 */
-export function acceptsCollision(name: string, info: CatalogCharacter | undefined): boolean {
-  return acceptedParams(name, info).includes('collision');
+/** 这个动作用勾选框设置的参数（如下落的「撞到敌人」，``collision=1``），见 PARAM_TOGGLES。 */
+export function toggleParams(name: string, info: CatalogCharacter | undefined): string[] {
+  return acceptedParams(name, info).filter((param) => param in PARAM_TOGGLES);
+}
+
+/** 这个动作用数字框设置的其他参数。 */
+export function numberParams(name: string, info: CatalogCharacter | undefined): string[] {
+  return acceptedParams(name, info).filter((param) => !(param in PARAM_TOGGLES));
 }
 
 /** 「添加动作」菜单里的全部积木：常用动作加上角色的其他手写动作（如瞄准射击），只点选、不需要输入。 */

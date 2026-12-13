@@ -69,7 +69,7 @@ const ACTION_LABELS: Record<string, [string, ActionTone]> = {
 export const PARAM_LABELS: Record<string, string> = {
   // 通用
   travel: '飞行帧数', hold: '长按 / 蓄力（帧数或档位）', weakspot: '命中弱点（1 = 是）', ticks: '只算前几跳',
-  targets: '命中敌人数', collision: '撞到敌人（1 = 是）',
+  targets: '命中敌人数',
   // 动作衔接
   short: '提前 20 帧接下落（1 = 是）', early_cancel: '收回指令不出手（1 = 是）', charge_cancel: '冲刺取消重击（1 = 是）',
   final: '立即终结重击（1 = 是）', buffered: '可跳过的起手帧数', glide_cancel: '滑翔取消（1 = 是）',
@@ -90,12 +90,19 @@ export const PARAM_LABELS: Record<string, string> = {
   nobehind: '不从背后命中（1 = 是）', no_limit: '取消 5 秒旋转上限（1 = 是）', extend: '六命爆发延长秒数（0～10）',
 };
 
-/** 积木上的参数：下落的 collision=1 显示为「撞敌」，其余参数照原样放在方括号里。 */
+/** 在积木弹窗里直接用勾选框设置（1 = 是）的参数：chip 是积木上的短标记，label 是勾选框的说明。 */
+export const PARAM_TOGGLES: Record<string, { chip: string; label: string }> = {
+  collision: { chip: '撞敌', label: '撞到敌人（另算下坠期间伤害）' },
+  hold_c4: { chip: '四命追击', label: '接普攻，打出四命追击' },
+};
+
+/** 积木上的参数：勾选的参数（如下落的 collision=1）显示为短标记，其余参数照原样放在方括号里。 */
 function paramDetail(inner: string): string | undefined {
   const parts = inner.split(',').map((p) => p.replace(/\s+/g, '')).filter(Boolean);
-  const collision = parts.includes('collision=1');
-  const rest = parts.filter((p) => !p.startsWith('collision='));
-  const text = [collision ? '·撞敌' : '', rest.length ? `[${rest.join(',')}]` : ''].join('');
+  const toggles = Object.keys(PARAM_TOGGLES);
+  const marks = toggles.filter((param) => parts.includes(`${param}=1`)).map((param) => `·${PARAM_TOGGLES[param].chip}`);
+  const rest = parts.filter((p) => !toggles.includes(p.split('=')[0]));
+  const text = [...marks, rest.length ? `[${rest.join(',')}]` : ''].join('');
   return text || undefined;
 }
 

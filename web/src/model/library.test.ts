@@ -30,6 +30,19 @@ beforeEach(() => {
   });
 });
 
+describe('renamed actions', () => {
+  it('updates old drafts, share links and saved teams', async () => {
+    const withAction = (name: string) => {
+      const ws = skirk();
+      ws.plan.rotations[0].steps.push({ kind: 'actor', actor: 'bennett', items: [{ kind: 'group', times: 2, items: [{ kind: 'action', name, count: 1 }] }] });
+      return ws;
+    };
+    const updated = withAction('skill_hold[hold_c4=1]');
+    expect(await decodeShare(await encodeShare(withAction('skill_hold_c4')))).toEqual(updated);
+    expect(await decodeShare(await encodeShare(updated))).toEqual(updated);
+  });
+});
+
 describe('library', () => {
   it('adds, updates, renames and removes teams', () => {
     updateLibrary(putTeam(saved('a')));

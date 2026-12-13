@@ -4,7 +4,8 @@
 ``AUTO`` actions are ones the engine switches to by itself — stance forms resolved from ``normal`` /
 ``skill`` / ``burst`` (the adapter's ``resolve_action``), or follow-ups the engine starts on its own —
 so a rotation normally never names them; they are still accepted, and the names label them wherever
-they appear. Generic actions (``skill_hold``, plunges, ``aimed_shot`` …) are named in the frontend.
+they appear. Generic actions (``skill_hold``, plunges, ``aimed_shot`` …) are named in the frontend;
+list one here only to give a character its own wording (Bennett's two charge levels).
 
 tests/test_web.py checks that every action a character declares beyond the common ones is listed here.
 """
@@ -33,7 +34,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'aloy': AIMED,
     'amber': {**AIMED, 'bunny_explode': ('兔兔伯爵·爆炸', AUTO), 'bunny_manual_explode': ('兔兔伯爵·被击中引爆', AUTO)},
     'arlecchino': {'directive_tick': ('血偿勒令伤害', AUTO), 'c2_bloodfire': ('二命·血火追击', AUTO)},
-    'bennett': {'skill_hold_2': ('长按 E·二段蓄力', MANUAL), 'skill_hold_c4': ('长按 E·一段蓄力（四命追加）', MANUAL)},
+    'bennett': {'skill_hold': ('长按 E·一段蓄力', MANUAL), 'skill_hold_2': ('长按 E·二段蓄力', MANUAL)},
     'candace': {'wave': ('水波冲击', AUTO), 'overflow': ('六命·衍潮冲击', AUTO)},
     'chasca': {**AIMED, 'skill_exit': ('结束夜魂加持', AUTO), 'multitarget_normal': ('多重瞄准·点按', AUTO),
                'blessing_dash': ('夜魂加持冲刺', AUTO), 'burning_shell': ('焕光追影弹', AUTO),

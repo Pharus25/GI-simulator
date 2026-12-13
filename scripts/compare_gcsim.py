@@ -38,7 +38,10 @@ def gcsim_action(action):
     key, bracket, params = action.partition('[')
     if action.startswith('walk_') and action[5:].isdigit():
         return f'walk[f={action[5:]}]'
-    return GCSIM_ACTIONS.get(key, key) + bracket + params
+    name = GCSIM_ACTIONS.get(key, key)
+    if bracket and name.endswith(']'):  # skill_hold[hold_c4=1] → skill[hold=1,hold_c4=1]
+        return f'{name[:-1]},{params}'
+    return name + bracket + params
 
 
 def gcsim_config(spec, duration, iterations):

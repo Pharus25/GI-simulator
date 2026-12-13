@@ -54,11 +54,19 @@ export function defaultMember(character: CatalogCharacter, catalog: Catalog): Te
 
 const STORAGE_KEY = 'escoffier-kitchen.v1';
 
+/** 改过名的动作：旧草稿、分享链接和配队里的旧写法换成新写法。 */
+const RENAMED_ACTIONS: Record<string, string> = { skill_hold_c4: 'skill_hold[hold_c4=1]' };
+
+function renameActions(plan: Plan): Plan {
+  return JSON.parse(JSON.stringify(plan), (key, value) =>
+    (key === 'name' && typeof value === 'string' && Object.hasOwn(RENAMED_ACTIONS, value) ? RENAMED_ACTIONS[value] : value));
+}
+
 /** 检查草稿、分享链接或配队列表里读出的数据；缺队伍或手法时返回 null，旧版缺的设置用默认值补上。 */
 export function parseWorkspace(data: unknown): Workspace | null {
   const ws = data as Partial<Workspace> | null | undefined;
   if (!Array.isArray(ws?.team?.party) || !Array.isArray(ws.plan?.rotations)) return null;
-  return { team: ws.team, plan: ws.plan, options: { ...DEFAULT_OPTIONS, ...ws.options } };
+  return { team: ws.team, plan: renameActions(ws.plan), options: { ...DEFAULT_OPTIONS, ...ws.options } };
 }
 
 /** 自动保存的草稿；savedId 是它对应「我的配队」里的哪一条，没有对应时为 null。 */

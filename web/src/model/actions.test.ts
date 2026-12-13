@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptedParams, acceptsCollision, actionParam, pickableActions, withActionParam } from './actions';
+import { acceptedParams, actionParam, numberParams, pickableActions, toggleParams, withActionParam } from './actions';
 import { actionLabel } from './labels';
 import type { CatalogCharacter } from './types';
 
@@ -23,7 +23,7 @@ describe('pickableActions', () => {
   });
 });
 
-describe('plunge collision toggle', () => {
+describe('parameters set with a checkbox', () => {
   const sucrose: CatalogCharacter = { ...yoimiya, key: 'sucrose', actions: [...yoimiya.actions, 'low_plunge', 'high_plunge'],
     action_params: { low_plunge: ['collision'], high_plunge: ['collision'] } };
 
@@ -36,15 +36,18 @@ describe('plunge collision toggle', () => {
     expect(withActionParam('low_plunge[collision=1]', 'collision', undefined)).toBe('low_plunge');
   });
 
-  it('is offered only on plunges that declare it', () => {
-    expect(acceptsCollision('high_plunge[collision=1]', sucrose)).toBe(true);
-    expect(acceptsCollision('normal', sucrose)).toBe(false);
-    expect(acceptsCollision('low_plunge', yoimiya)).toBe(false);
+  it('are offered only on actions that declare them', () => {
+    expect(toggleParams('high_plunge[collision=1]', sucrose)).toEqual(['collision']);
+    expect(numberParams('high_plunge', sucrose)).toEqual([]);
+    expect(toggleParams('charged_attack', yoimiya)).toEqual([]);
+    expect(numberParams('charged_attack', yoimiya)).toEqual(['hold', 'travel']);
   });
 
-  it('labels the block instead of showing the raw parameter', () => {
+  it('label the block instead of showing the raw parameter', () => {
     expect(actionLabel('low_plunge[collision=1]')).toEqual({ label: '低空下落', tone: 'plain', detail: '·撞敌' });
     expect(actionLabel('low_plunge[short=1,collision=1]').detail).toBe('·撞敌[short=1]');
     expect(actionLabel('low_plunge[short=1]').detail).toBe('[short=1]');
+    expect(actionLabel('skill_hold[hold_c4=1]', { skill_hold: '长按 E·一段蓄力' }))
+      .toEqual({ label: '长按 E·一段蓄力', tone: 'skill', detail: '·四命追击' });
   });
 });

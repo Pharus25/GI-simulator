@@ -192,8 +192,8 @@ def test_skill_hold_level_two_and_c4_followup_damage():
     assert [d.breakdown.skill_multiplier for d in hold2.damages] == [
         pytest.approx(param('combat2', n)) for n in ('param4', 'param5', 'param6')]
     with pytest.raises(ValueError, match='constellation 4'):
-        step(request(3), b.cast_skill_hold_c4())
-    _, c4 = step(request(4), b.cast_skill_hold_c4())
+        step(request(3), b.cast_skill_hold(hold_c4=1))
+    _, c4 = step(request(4), b.cast_skill_hold(hold_c4=1))
     hits = [d.breakdown.skill_multiplier for d in c4.damages]  # 四命已过三命：战技 13 级
     assert hits == [pytest.approx(param('combat2', 'param2', 13)), pytest.approx(param('combat2', 'param3', 13)),
                     pytest.approx(param('combat2', 'param3', 13) * 1.35)]
@@ -223,9 +223,16 @@ def test_battle_skill_hold_level_two_frames_cooldown_and_a4_no_launch():
 
 
 def test_battle_skill_hold_c4_followup_and_particles():
-    out = battle(4, [act('skill_hold_c4'), Wait(frames=200)])
+    out = battle(4, [act('skill_hold[hold_c4=1]'), act('normal'), Wait(frames=200)])
     assert out.completed, out.error
     assert damage_frames(out, '热情过载') == [45, 57, 94]
     spawns = [e for e in out.logs if e.kind == 'particles_spawn']
     assert [e.details['count'] for e in spawns] == [3]  # 蓄力产球 1.5 秒一次
-    assert not battle(3, [act('skill_hold_c4')]).completed
+    normal = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'normal_attack_1']
+    assert normal == [107]
+    assert not battle(3, [act('skill_hold[hold_c4=1]')]).completed
+    assert not battle(4, [act('skill_hold[hold_c4=2]')]).completed
+    # 不带参数时没有追击，四命也一样。
+    out = battle(4, [act('skill_hold'), act('normal')])
+    assert damage_frames(out, '热情过载') == [45, 57]
+    assert [e.frame for e in out.logs if e.kind == 'action_start'] == [0, 98]

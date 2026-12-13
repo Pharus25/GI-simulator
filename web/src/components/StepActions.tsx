@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { acceptedParams, acceptsCollision, actionParam, pickableActions, withActionParam } from '../model/actions';
-import { actionLabel, PARAM_LABELS } from '../model/labels';
+import { acceptedParams, actionParam, numberParams, pickableActions, toggleParams, withActionParam } from '../model/actions';
+import { actionLabel, PARAM_LABELS, PARAM_TOGGLES } from '../model/labels';
 import { cloneItem, insertAction, itemRange, moveItem, samePath, updateItem, wrapRange, type ActionItem, type Path } from '../model/rotation';
 import type { CatalogCharacter } from '../model/types';
 import { Icon, NumberInput, Popover, Stepper, useCanHover } from './ui';
@@ -242,16 +242,16 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
                 </div>
                 {rangeButton}
                 {moveRow}
-                {acceptsCollision(item.name, info) && (
-                  <label className="popover-row" style={{ cursor: 'pointer' }}>
+                {toggleParams(item.name, info).map((param) => (
+                  <label key={param} className="popover-row" style={{ cursor: 'pointer' }}>
                     <input
                       type="checkbox"
-                      checked={actionParam(item.name, 'collision') === 1}
-                      onChange={(e) => change(() => [{ ...item, name: withActionParam(item.name, 'collision', e.target.checked ? 1 : undefined) }])}
+                      checked={actionParam(item.name, param) === 1}
+                      onChange={(e) => change(() => [{ ...item, name: withActionParam(item.name, param, e.target.checked ? 1 : undefined) }])}
                     />
-                    撞到敌人（另算下坠期间伤害）
+                    {PARAM_TOGGLES[param].label}
                   </label>
-                )}
+                ))}
                 <ParamFields name={item.name} info={info} onChange={(name) => change(() => [{ ...item, name }])} />
                 <hr />
                 <div className="popover-title">换成</div>
@@ -284,9 +284,9 @@ function ActionButtons({ actions, labels, onPick }: { actions: string[]; labels?
   );
 }
 
-/** 积木的其他参数（下落的「撞到敌人」另有勾选框）：留空用默认值，一般不用改。 */
+/** 积木的其他参数（PARAM_TOGGLES 里的另有勾选框）：留空用默认值，一般不用改。 */
 function ParamFields({ name, info, onChange }: { name: string; info?: CatalogCharacter; onChange: (name: string) => void }) {
-  const params = acceptedParams(name, info).filter((param) => param !== 'collision');
+  const params = numberParams(name, info);
   const set = params.filter((param) => actionParam(name, param) !== undefined);
   if (!params.length) return null;
   return (

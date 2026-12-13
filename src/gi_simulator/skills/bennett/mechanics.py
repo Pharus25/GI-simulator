@@ -2,7 +2,7 @@
 
 规则来源：genshin-db ChineseSimplified/talents/bennett.json、constellations/bennett.json；
 领域判定间隔、加成持续时间与首次不治疗参考 gcsim。攻击力加成按施放时班尼特的基础攻击力计算。
-二段蓄力与四命追击按 gcsim（四命追击由用户以 skill_hold_c4 动作指定）。不模拟领域为角色施加的火元素附着。
+二段蓄力与四命追击按 gcsim（四命追击由用户以动作参数 skill_hold[hold_c4=1] 指定）。不模拟领域为角色施加的火元素附着。
 六命附魔不覆盖角色自身的元素伤害。
 """
 from enka.enums.gi import Element, FightPropType
@@ -38,9 +38,18 @@ SKILL_KEYS = {
     'skill': ('skill_press',),
     'skill_hold': ('skill_hold_hit_1', 'skill_hold_hit_2'),
     'skill_hold_2': ('skill_hold_2_hit_1', 'skill_hold_2_hit_2', 'skill_hold_2_explosion'),
-    'skill_hold_c4': ('skill_hold_hit_1', 'skill_hold_hit_2', 'skill_hold_c4_followup'),
 }
 C4_MIN = 4
+C4_FOLLOWUP = 'skill_hold_c4_followup'
+# 一段蓄力的动作参数（与 gcsim 同名）：hold_c4=1 时打出四命追击。
+HOLD_PARAMS = frozenset({'hold_c4'})
+
+
+def parse_hold_c4(params) -> bool:
+    value = (params or {}).get('hold_c4', 0)
+    if type(value) is not int or value not in (0, 1):
+        raise ValueError(f'Bennett skill_hold hold_c4 must be 0 or 1, got {value!r}')
+    return value == 1
 
 
 def owner(request):
@@ -191,12 +200,14 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         level = DEFINITION.action_level(request, 'combat1')
         effects.damages = [DEFINITION.damage(name, level, 'final') for name in BASIC_ATTACKS[key]]
     elif key in SKILL_KEYS:
-        if key == 'skill_hold_c4':
+        names = SKILL_KEYS[key]
+        if key == 'skill_hold' and parse_hold_c4(request.action.params):
             if cons < C4_MIN:
-                raise ValueError('Bennett skill_hold_c4 requires constellation 4')
+                raise ValueError('Bennett skill_hold[hold_c4=1] requires constellation 4')
             record_rule('c4', True, '一段蓄力第二段攻击中进行普通攻击，施放追击')
+            names += (C4_FOLLOWUP,)
         level = DEFINITION.action_level(request, 'combat2')
-        effects.damages = [DEFINITION.damage(name, level, 'final') for name in SKILL_KEYS[key]]
+        effects.damages = [DEFINITION.damage(name, level, 'final') for name in names]
     elif key == 'burst':
         level = DEFINITION.action_level(request, 'combat3')
         effects.damages.append(DEFINITION.damage('burst', level, 'final'))
