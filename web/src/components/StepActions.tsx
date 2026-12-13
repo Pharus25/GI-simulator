@@ -271,7 +271,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
   );
 }
 
-/** 全部可选动作；能编辑参数的动作右上角有金色圆点。 */
+/** 全部可选动作；能编辑参数的动作右上角有金色四角星。 */
 function ActionButtons({ info, onPick }: { info?: CatalogCharacter; onPick: (name: string) => void }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '4px 6px' }}>
