@@ -162,6 +162,7 @@ a:hover { color: var(--ink); }
 .picker-field-action { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--gold-ink); flex-shrink: 0; }
 
 /* ---- 手法积木 ---- */
+.history-btns { display: inline-flex; }
 .rot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border-radius: 10px; background: var(--paper-2); margin-bottom: 8px; font-size: 14px; }
 .rot-name { border: 1px solid transparent; background: transparent; font-family: var(--serif); font-weight: 600; font-size: 15px; padding: 4px 6px; border-radius: 6px; min-width: 120px; max-width: 260px; }
 .rot-name:hover, .rot-name:focus { border-color: var(--line-2); background: #fff; outline: none; }
@@ -429,6 +430,10 @@ table.panels th:first-child, table.panels td:first-child { text-align: left; }
   .bill-note::before { content: none; }
   .bill-total .bill-value { font-size: 32px; }
   .step-who { width: auto; }
+  .chips, .group { gap: 6px; }
+  /* 手法标题独占一行，编辑方式和撤销重做分列下一行两端。 */
+  .section-head:has(.history-btns) .grow { flex-basis: 100%; }
+  .history-btns { order: 1; margin-left: auto; }
   .step-tools { opacity: 1; order: 2; margin-left: auto; }
   /* 动作块单独占一整行，工具按钮挪到角色名右边。 */
   .step > .chips-actor { order: 3; flex-basis: 100%; padding-left: 34px; }

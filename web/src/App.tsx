@@ -19,6 +19,7 @@ import { RunPanel } from './components/RunPanel';
 import { SaveTeam, TeamLibrary } from './components/TeamLibrary';
 import { TeamSection } from './components/TeamSection';
 import { Logo } from './components/ui';
+import { usePlanHistory } from './components/usePlanHistory';
 import { useWelcome, Welcome } from './components/Welcome';
 
 interface RunState {
@@ -145,6 +146,7 @@ export function App() {
   const title = [ws.team.party.map((m) => names(m.character.id)).join('、'), ws.plan.rotations[0]?.name].filter(Boolean).join(' · ');
 
   const update = (patch: Partial<Workspace>) => setWs((current) => ({ ...current, ...patch }));
+  const planHistory = usePlanHistory(ws.plan, (plan) => update({ plan }));
   const setMember = (index: number, member: TeamMember) =>
     setWs((current) => ({ ...current, team: { ...current.team, party: current.team.party.map((m, i) => (i === index ? member : m)) } }));
 
@@ -278,7 +280,7 @@ export function App() {
             <div className="divider" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1.8 4l10.4 6M1.8 10l10.4-6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
             </div>
-            <RotationSection plan={ws.plan} team={ws.team} catalog={catalog} issues={issues} errorLocation={errorLocation} onChange={(plan) => update({ plan })} />
+            <RotationSection plan={ws.plan} team={ws.team} catalog={catalog} issues={issues} errorLocation={errorLocation} history={planHistory} />
           </div>
           <aside className="col-side" aria-label="模拟">
             <RunPanel

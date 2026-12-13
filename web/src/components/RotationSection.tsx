@@ -4,6 +4,7 @@ import { cloneStep, insertAt, planActionCount, samePath, updateSteps, type Path,
 import { parseScript, printScript, ScriptError } from '../model/script';
 import type { Catalog, CatalogCharacter, Team } from '../model/types';
 import { StepActions, type RangePick } from './StepActions';
+import type { PlanHistory } from './usePlanHistory';
 import { useRotationDrag } from './useRotationDrag';
 import { Icon, NumberInput, Popover, Stepper } from './ui';
 
@@ -13,10 +14,11 @@ interface Props {
   catalog: Catalog | null;
   issues: PlanIssue[];
   errorLocation: PlanLocation | null;
-  onChange: (plan: Plan) => void;
+  history: PlanHistory;
 }
 
-export function RotationSection({ plan, team, catalog, issues, errorLocation, onChange }: Props) {
+export function RotationSection({ plan, team, catalog, issues, errorLocation, history }: Props) {
+  const onChange = history.change;
   const [mode, setMode] = useState<'blocks' | 'text'>('blocks');
   const [text, setText] = useState('');
   const [textError, setTextError] = useState<string | null>(null);
@@ -55,23 +57,43 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
       setText(printScript(plan));
       setTextError(null);
     }
+    history.split();
     setMode(next);
   };
+
+  // 撤销可能回到 fromText 那一份，清掉它才会重新生成文本。
+  const travel = (go?: () => void) => {
+    if (!go) return;
+    fromText.current = null;
+    setOpen(null);
+    go();
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'z') return;
+      // 输入框里用浏览器自己的撤销；弹窗开着时不动后面的手法。
+      if ((event.target as Element).closest('input, textarea') || document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      travel(event.shiftKey ? history.redo : history.undo);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
   const editText = (value: string) => {
     setText(value);
     try {
       const parsed = parseScript(value, { actors });
       fromText.current = parsed;
-      onChange(parsed);
+      onChange(parsed, 'text');
       setTextError(null);
     } catch (error) {
       setTextError(error instanceof ScriptError ? error.message : String(error));
     }
   };
 
-  const setRotation = (index: number, patch: Partial<Plan['rotations'][number]>) =>
-    onChange({ rotations: plan.rotations.map((r, i) => (i === index ? { ...r, ...patch } : r)) });
+  const setRotation = (index: number, patch: Partial<Plan['rotations'][number]>, tag?: string) =>
+    onChange({ rotations: plan.rotations.map((r, i) => (i === index ? { ...r, ...patch } : r)) }, tag);
   const editContainer = (rotation: number, container: Path, fn: (steps: Step[]) => Step[]) =>
     setRotation(rotation, { steps: updateSteps(plan.rotations[rotation].steps, container, fn) });
 
@@ -86,7 +108,7 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
   const { root, onPointerDown, overlay } = useRotationDrag({
     plan,
     onStart: () => { setOpen(null); setRange(null); },
-    onDrop: onChange,
+    onDrop: (next) => onChange(next),
   });
 
   return (
@@ -95,6 +117,14 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
         <div className="grow">
           <div className="over">RECETTE · 第二步</div>
           <h2 id="rot-title" className="section-title">手法</h2>
+        </div>
+        <div className="history-btns">
+          <button type="button" className="icon-btn" aria-label="撤销手法改动" title="撤销手法改动" disabled={!history.undo} onClick={() => travel(history.undo)}>
+            <Icon name="undo" size={16} />
+          </button>
+          <button type="button" className="icon-btn" aria-label="重做手法改动" title="重做手法改动" disabled={!history.redo} onClick={() => travel(history.redo)}>
+            <Icon name="redo" size={16} />
+          </button>
         </div>
         <div className="seg" role="group" aria-label="编辑方式">
           <button type="button" aria-pressed={mode === 'blocks'} onClick={() => switchMode('blocks')}>点选</button>
@@ -114,7 +144,7 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
           {plan.rotations.map((rotation, r) => (
             <div key={r} data-rotation={r} style={{ marginBottom: 12 }}>
               <div className="rot-bar">
-                <input className="rot-name" aria-label="循环名称" value={rotation.name} placeholder="未命名循环" onChange={(e) => setRotation(r, { name: e.target.value })} />
+                <input className="rot-name" aria-label="循环名称" value={rotation.name} placeholder="未命名循环" onFocus={history.split} onChange={(e) => setRotation(r, { name: e.target.value }, `name${r}`)} />
                 <span className="muted">整套重复</span>
                 <Stepper value={rotation.repeat} max={100} label="整套重复次数" onChange={(repeat) => setRotation(r, { repeat })} />
                 <span style={{ flex: 1 }} />
