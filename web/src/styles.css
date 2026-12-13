@@ -190,6 +190,8 @@ a:hover { color: var(--ink); }
 .chip-move { background: transparent; border-style: dashed; color: var(--muted); }
 .chip-error { border: 2px solid var(--danger); color: var(--danger); }
 .chip-detail { font-size: 11px; opacity: .75; }
+.chip-custom { overflow: hidden; }
+.chip-custom::after { content: ''; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 10px 10px 0; border-color: transparent var(--gold) transparent transparent; pointer-events: none; }
 .chip-add { border-style: dashed; background: transparent; color: var(--muted); width: 32px; padding: 0; justify-content: center; }
 .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 2px; }
 .group-mark { color: var(--gold); font-size: 20px; line-height: 1; }

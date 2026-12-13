@@ -255,7 +255,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
                 <ParamFields name={item.name} info={info} onChange={(name) => change(() => [{ ...item, name }])} />
                 <hr />
                 <div className="popover-title">换成</div>
-                <ActionButtons actions={pickableActions(info)} labels={labels} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
+                <ActionButtons info={info} onPick={(name) => { change(() => [{ ...item, name }]); setOpen(null); }} />
                 <hr />
                 <button type="button" className="item" onClick={() => { change(() => [item, cloneItem(item)]); setOpen(null); }}>
                   <Icon name="copy" size={16} />复制一个
@@ -271,13 +271,17 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
   );
 }
 
-function ActionButtons({ actions, labels, onPick }: { actions: string[]; labels?: Record<string, string>; onPick: (name: string) => void }) {
+/** 全部可选动作；能编辑参数的动作右上角有金色折角。 */
+function ActionButtons({ info, onPick }: { info?: CatalogCharacter; onPick: (name: string) => void }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '4px 6px' }}>
-      {actions.map((name) => {
-        const { label, tone } = actionLabel(name, labels);
+      {pickableActions(info).map((name) => {
+        const { label, tone } = actionLabel(name, info?.action_labels);
+        const custom = acceptedParams(name, info).length > 0;
         return (
-          <button key={name} type="button" className={`chip${tone === 'plain' ? '' : ` chip-${tone}`}`} onClick={() => onPick(name)}>{label}</button>
+          <button key={name} type="button" className={`chip${tone === 'plain' ? '' : ` chip-${tone}`}${custom ? ' chip-custom' : ''}`} title={custom ? '可以编辑参数' : undefined} onClick={() => onPick(name)}>
+            {label}
+          </button>
         );
       })}
     </div>
@@ -315,15 +319,15 @@ function ActionMenu({ info, onPick, onClose, title = '添加动作（可以连�
   return (
     <Popover label="添加动作" className="popover-action-menu" onClose={onClose}>
       <div className="popover-title">{title}</div>
-      <ActionButtons actions={pickableActions(info)} labels={info?.action_labels} onPick={onPick} />
+      <ActionButtons info={info} onPick={onPick} />
       <hr />
       <div className="popover-row">
         <button type="button" className="chip chip-move" onClick={() => onPick(`walk_${walk}`)}>走</button>
         <NumberInput className="wait-input" label="走多少帧" integer min={1} max={3600} value={walk} onChange={setWalk} />
         <span className="small muted nowrap">帧（60 帧 = 1 秒）</span>
       </div>
-      {pickableActions(info).some((name) => acceptedParams(name, info).some((param) => param !== 'collision')) && (
-        <div className="action-help">部分动作可以自定义参数：添加后点开动作修改。</div>
+      {pickableActions(info).some((name) => acceptedParams(name, info).length > 0) && (
+        <div className="action-help">带标记的动作可以编辑参数：添加后点开修改。</div>
       )}
       <button type="button" className="item" onClick={onClose}>完成</button>
     </Popover>
