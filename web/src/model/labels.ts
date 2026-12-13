@@ -35,6 +35,13 @@ export const MAIN_STAT_NAMES: Record<string, string> = {
   hp_percent: '生命值%', attack_percent: '攻击力%', defense_percent: '防御力%',
 };
 
+/** 换武器对比里说明挪了哪些副词条时用的短名。 */
+export const SUBSTAT_SHORT_NAMES: Record<string, string> = {
+  crit_rate: '暴击', crit_damage: '暴伤', energy_recharge: '充能', elemental_mastery: '精通',
+  attack_percent: '攻击%', hp_percent: '生命%', defense_percent: '防御%',
+  flat_attack: '固定攻击', flat_hp: '固定生命', flat_defense: '固定防御',
+};
+
 /** 五星副词条单次提升的平均值，用来把合计换算成「约几条」。 */
 export const WEAPON_MAIN_STATS: Record<string, string> = {
   FIGHT_PROP_CRITICAL: '暴击率', FIGHT_PROP_CRITICAL_HURT: '暴击伤害', FIGHT_PROP_ATTACK_PERCENT: '攻击力',

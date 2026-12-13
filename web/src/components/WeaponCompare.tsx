@@ -4,8 +4,9 @@ import {
   briefFromSummary, compareRequest, defaultRefinement, estimateWeaponMs, hasRepeatedRotation, rankRows, requestKey, weaponCandidates,
   type BriefResult, type CompareRow, type RunRequest,
 } from '../model/compare';
-import { formatNumber, formatPercent } from '../model/labels';
-import type { BattleSummary, Catalog } from '../model/types';
+import { formatNumber, formatPercent, SUBSTAT_SHORT_NAMES } from '../model/labels';
+import { canRebalance, PRIORITY_STATS, rebalance, type Adjustment, type LockStat } from '../model/rebalance';
+import type { BattleSummary, Catalog, StatMap, Team } from '../model/types';
 import { describeEngineError } from './RunPanel';
 import { ELEMENT_COLORS } from '../model/labels';
 import { GameIcon } from './ui';
@@ -13,6 +14,9 @@ import { GameIcon } from './ui';
 // 结果按「完整引擎输入」缓存，离开报告再回来、或者换个角色再比，都不用重跑已经算过的。
 const cache = new Map<string, BriefResult>();
 const failures = new Map<string, string>();
+// 「保持面板」用：开场面板按队伍缓存，挪好词条的输入按「换武器后的输入 + 锁定设置」缓存。
+const panelCache = new Map<string, StatMap>();
+const plans = new Map<string, { request: RunRequest; adjustment: Adjustment }>();
 // 每把武器实测的平均耗时，按当前武器那一次的完整输入记（手法、模式不同，耗时也不同）。
 // 还没测过时，按主模拟的耗时估。
 const timing = new Map<string, { averageMs: number; measured: number }>();
@@ -26,6 +30,16 @@ interface Props {
 }
 
 const RARITIES = [5, 4, 3];
+const LOCKS: [LockStat, string][] = [['crit_rate', '暴击率'], ['energy_recharge', '充能']];
+
+async function openingPanel(team: Team, characterId: number): Promise<StatMap> {
+  const key = JSON.stringify([team, characterId]);
+  const known = panelCache.get(key);
+  if (known) return known;
+  const panel = (await engine.panels(team)).panels[String(characterId)];
+  panelCache.set(key, panel);
+  return panel;
+}
 
 export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const party = request.team.party;
@@ -44,6 +58,9 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const [quick, setQuick] = useState(false);
   // 候选里的西风、祭礼是否必定触发；没动过时跟随当前武器的设置。
   const [alwaysChoice, setAlwaysChoice] = useState<boolean | null>(null);
+  // 换武器后要保持不变的面板属性，以及挪副词条时先动哪一种。
+  const [locks, setLocks] = useState<LockStat[]>([]);
+  const [priority, setPriority] = useState('crit_damage');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [, setVersion] = useState(0);
   const runId = useRef(0);
@@ -69,6 +86,9 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
 
   const always = alwaysChoice ?? current?.always_proc ?? false;
 
+  const lockable = catalog !== null && canRebalance(request.team, index);
+  const activeLocks = lockable ? LOCKS.map(([stat]) => stat).filter((stat) => locks.includes(stat)) : [];
+
   const jobs = [
     { row: { key: current?.key ?? '', refinement: current?.refinement ?? 1, alwaysProc: current?.always_proc, current: true }, request: compareRequest(request, index, null, singlePass) },
     ...chosen.map((w) => {
@@ -76,9 +96,16 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
       const alwaysProc = always && w.always_proc === true;
       return { row: { key: w.key, refinement: r, alwaysProc, current: false }, request: compareRequest(request, index, { key: w.key, refinement: r, always_proc: alwaysProc }, singlePass) };
     }),
-  ].map((job) => ({ ...job, key: requestKey(job.request) }));
-  const rows: CompareRow[] = jobs.map((job) => ({ ...job.row, result: cache.get(job.key), failure: failures.get(job.key) }));
-  const missing = jobs.filter((job) => !cache.has(job.key) && !failures.has(job.key));
+  ].map((job) => {
+    const plain = requestKey(job.request);
+    // 当前武器是基准，不用挪。候选要先算出挪好词条的输入（plans），才知道该查哪份结果。
+    if (!activeLocks.length || job.row.current) return { ...job, key: plain, locked: false, plan: undefined, result: cache.get(plain) };
+    const key = JSON.stringify([plain, index, activeLocks, priority]);
+    const plan = plans.get(key);
+    return { ...job, key, locked: true, plan, result: plan && cache.get(requestKey(plan.request)) };
+  });
+  const rows: CompareRow[] = jobs.map((job) => ({ ...job.row, result: job.result, failure: failures.get(job.key), adjustment: job.plan?.adjustment }));
+  const missing = jobs.filter((job) => !job.result && !failures.has(job.key));
   const timingKey = jobs[0].key;
   const clock = timing.get(timingKey) ?? { averageMs: estimateWeaponMs(mainMs, request.sequence, singlePass), measured: 0 };
   const ranked = rankRows(rows, characterId, sortBy);
@@ -95,10 +122,22 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
       if (runId.current !== id) return;
       const began = performance.now();
       try {
-        cache.set(job.key, await engine.brief(job.request));
-        const spent = performance.now() - began;
-        const seen = timing.get(timingKey);
-        timing.set(timingKey, seen ? { averageMs: (seen.averageMs * seen.measured + spent) / (seen.measured + 1), measured: seen.measured + 1 } : { averageMs: spent, measured: 1 });
+        let input = job.request;
+        if (job.locked) {
+          const before = await openingPanel(request.team, characterId);
+          const after = await openingPanel(job.request.team, characterId);
+          const { team, adjustment } = rebalance(job.request.team, index, before, after, catalog!.stats.substat_averages, { stats: activeLocks, priority });
+          input = { ...job.request, team };
+          plans.set(job.key, { request: input, adjustment });
+        }
+        const inputKey = requestKey(input);
+        // 不需要挪词条的武器，可能在没开「保持面板」时已经算过。
+        if (!cache.has(inputKey)) {
+          cache.set(inputKey, await engine.brief(input));
+          const spent = performance.now() - began;
+          const seen = timing.get(timingKey);
+          timing.set(timingKey, seen ? { averageMs: (seen.averageMs * seen.measured + spent) / (seen.measured + 1), measured: seen.measured + 1 } : { averageMs: spent, measured: 1 });
+        }
       } catch (error) {
         failures.set(job.key, error instanceof EngineInputError ? `配置没有通过检查：${error.message}` : `引擎出错了：${(error as Error).message}`);
       }
@@ -169,6 +208,24 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
               </div>
             </div>
           )}
+          <div className="field">
+            保持面板
+            <div className="seg" role="group" aria-label="换武器后保持哪些面板属性不变">
+              {LOCKS.map(([stat, label]) => (
+                <button key={stat} type="button" aria-pressed={activeLocks.includes(stat)} disabled={running || !lockable} onClick={() => setLocks((list) => (list.includes(stat) ? list.filter((s) => s !== stat) : [...list, stat]))}>{label}</button>
+              ))}
+            </div>
+          </div>
+          {activeLocks.length > 0 && (
+            <div className="field">
+              优先挪动
+              <div className="seg" role="group" aria-label="优先挪动哪种副词条">
+                {PRIORITY_STATS.map((stat) => (
+                  <button key={stat} type="button" aria-pressed={priority === stat} disabled={running} onClick={() => setPriority(stat)}>{SUBSTAT_SHORT_NAMES[stat]}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {repeated && (
             <div className="field">
               循环
@@ -180,10 +237,8 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
           )}
         </div>
 
-        {singlePass && (
-          <div className="small compare-note" role="note">
-            只跑一轮更快，但开场全队满能量、叠层从零开始：充能类武器（如西风、祭礼）的价值体现不出来，充能不够、第二轮会断的武器也看不出问题，需要叠层的武器会偏低。适合先粗筛，定夺前请按手法完整跑一遍。
-          </div>
+        {!lockable && catalog && (
+          <div className="small muted" style={{ margin: '-4px 0 16px' }}>「保持面板」只支持「填副词条合计」的圣遗物。</div>
         )}
 
         <div className="compare-weapons" role="group" aria-label="候选武器">
@@ -255,6 +310,7 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
                           <b>{info?.name ?? (row.key || '未装备武器')}</b>
                           <span className="small muted"> · 精炼 {row.refinement}{row.alwaysProc && ' · 必定触发'}</span>
                           {row.current && <span className="badge badge-stale" style={{ marginLeft: 8 }}>当前</span>}
+                          {row.adjustment && <AdjustmentLine adjustment={row.adjustment} />}
                           {stopped && <div className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{describeEngineError(row.result!.error, result.names, catalog)}，循环没跑完</div>}
                           {row.failure && <div className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{row.failure}</div>}
                         </span>
@@ -303,6 +359,24 @@ function partyColors(ids: number[], catalog: Catalog | null): Map<number, string
     const color = [base, `color-mix(in srgb, ${base} 45%, white)`, `color-mix(in srgb, ${base} 60%, black)`, `color-mix(in srgb, ${base} 20%, white)`][shade % 4];
     return [id, color];
   }));
+}
+
+/** 「保持面板」挪了哪些副词条，以及补不平、凑不出的提醒。 */
+function AdjustmentLine({ adjustment }: { adjustment: Adjustment }) {
+  const name = (stat: string) => SUBSTAT_SHORT_NAMES[stat] ?? stat;
+  const moves = Object.entries(adjustment.moves).filter(([, rolls]) => Math.abs(rolls) >= 0.05).sort((a, b) => b[1] - a[1]);
+  const warnings = [
+    ...Object.entries(adjustment.gaps).map(([stat, gap]) => `${name(stat)}${gap < 0 ? '还差' : '仍高出'} ${Math.abs(gap).toFixed(1)}%，${gap < 0 ? '词条不够挪' : '副词条已经减到 0'}`),
+    ...Object.entries(adjustment.overflow).map(([stat, { rolls, limit }]) => `${name(stat)}共 ${rolls.toFixed(1)} 条，五件最多 ${limit} 条，实际很难凑出`),
+  ];
+  return (
+    <>
+      <div className="small muted" style={{ whiteSpace: 'normal' }}>
+        {moves.length ? moves.map(([stat, rolls]) => `${name(stat)} ${rolls > 0 ? '+' : '−'}${Math.abs(rolls).toFixed(1)} 条`).join(' · ') : '面板没变，不用挪词条'}
+      </div>
+      {warnings.map((text) => <div key={text} className="small" style={{ color: 'var(--danger)', whiteSpace: 'normal' }}>{text}</div>)}
+    </>
+  );
 }
 
 function Delta({ value, current }: { value: number | null; current: boolean }) {

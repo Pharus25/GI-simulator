@@ -3,6 +3,7 @@
  * 统一用期望伤害（结果确定，每把只跑一次即可）。可选「只跑一轮」加快速度。
  */
 import type { EngineSequence, EngineStep } from './rotation';
+import type { Adjustment } from './rebalance';
 import type { BattleSummary, Catalog, CatalogWeapon, RunOptions, Team } from './types';
 
 /** gi_simulator.web.brief 的返回值：只有汇总数字。characters 按角色 id（字符串）记伤害。 */
@@ -121,6 +122,8 @@ export interface CompareRow {
   result?: BriefResult;
   /** 引擎拒绝了这套配置（极少见，例如武器数据缺失）。 */
   failure?: string;
+  /** 开了「保持面板」时，这把武器挪了哪些副词条。 */
+  adjustment?: Adjustment;
 }
 
 export interface RankedRow extends CompareRow {
