@@ -42,8 +42,6 @@ export function StepActions({ range, setRange, ...props }: StepActionsProps) {
   const picking = range?.step === keyBase ? range : null;
   const [hover, setHover] = useState<Path | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  // 上一次点开的动作，按住 Shift 再点另一个时从它开始框；动作改过以后下标可能不对，就不用了。
-  const lastClicked = useRef<{ items: ActionItem[]; path: Path } | null>(null);
 
   useEffect(() => {
     setHover(null);
@@ -66,18 +64,14 @@ export function StepActions({ range, setRange, ...props }: StepActionsProps) {
   };
   const wrap = (from: Path, to: Path) => {
     const result = wrapRange(items, from, to);
-    lastClicked.current = null;
     setRange(null);
     if (result.items !== items) onItems(result.items);
     setOpen(itemKey(keyBase, result.path));
   };
+  // 按住 Shift 点一个动作开始圈选，和菜单里的「和旁边的动作一起重复」一样；第二下按不按 Shift 都行。
   const click = (path: Path, shift: boolean) => {
     if (picking) return wrap(picking.from, path);
-    if (shift) {
-      const last = lastClicked.current;
-      return last?.items === items ? wrap(last.path, path) : startRange(path);
-    }
-    lastClicked.current = { items, path };
+    if (shift) return startRange(path);
     const key = itemKey(keyBase, path);
     setOpen(open === key ? null : key);
   };
