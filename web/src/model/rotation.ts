@@ -297,6 +297,76 @@ export function moveItem(items: ActionItem[], path: number[], delta: -1 | 1): { 
   return { items: copy, path: [to] };
 }
 
+/** 某一步在手法里的位置；作为落点时，steps 的最后一位是缝隙的下标。 */
+export interface StepPlace {
+  rotation: number;
+  steps: Path;
+}
+/** 某个动作（或括号组）的位置；作为落点时，item 的最后一位是缝隙的下标。 */
+export interface ItemPlace extends StepPlace {
+  item: Path;
+}
+
+const startsWith = (path: Path, prefix: Path) => prefix.every((v, i) => path[i] === v);
+/** 落在自己两侧的缝隙里或自己内部：等于没动。 */
+const staysPut = (from: Path, to: Path) =>
+  (to.length > from.length && startsWith(to, from)) ||
+  samePath(from, to) ||
+  samePath([...from.slice(0, -1), from[from.length - 1] + 1], to);
+
+const editRotation = (plan: Plan, index: number, fn: (steps: Step[]) => Step[]): Plan => ({
+  rotations: plan.rotations.map((r, i) => (i === index ? { ...r, steps: fn(r.steps) } : r)),
+});
+
+/**
+ * 把一步移到 to 这个缝隙，可以进出重复段、跨循环。重复段不能放进重复段。移动不成立或等于没动时原样返回 plan。
+ * 先在原处留一个占位，落点的下标就不受移走影响，最后再去掉占位。
+ */
+export function moveStep(plan: Plan, from: StepPlace, to: StepPlace): Plan {
+  const step = getStep(plan, from.rotation, from.steps);
+  if (!step || (step.kind === 'repeat' && to.steps.length > 1)) return plan;
+  if (from.rotation === to.rotation && staysPut(from.steps, to.steps)) return plan;
+  const hole: Step = { kind: 'wait', seconds: 0 };
+  const removeHole = (steps: Step[]): Step[] =>
+    steps.filter((s) => s !== hole).map((s) => (s.kind === 'repeat' ? { ...s, steps: removeHole(s.steps) } : s));
+  const last = (path: Path) => path[path.length - 1];
+  const emptied = editRotation(plan, from.rotation, (steps) =>
+    updateSteps(steps, from.steps.slice(0, -1), (list) => list.map((s, i) => (i === last(from.steps) ? hole : s))));
+  const placed = editRotation(emptied, to.rotation, (steps) =>
+    updateSteps(steps, to.steps.slice(0, -1), (list) => insertAt(list, last(to.steps), step)));
+  return editRotation(placed, from.rotation, removeHole);
+}
+
+/**
+ * 把一个动作（或括号组）移到 to 这个缝隙，可以进出括号组，也可以移到同一角色的其他步骤。
+ * 移走后空掉的括号组一并去掉。移动不成立或等于没动时原样返回 plan。
+ */
+export function moveAction(plan: Plan, from: ItemPlace, to: ItemPlace): Plan {
+  const source = getStep(plan, from.rotation, from.steps);
+  const target = getStep(plan, to.rotation, to.steps);
+  if (source?.kind !== 'actor' || target?.kind !== 'actor' || source.actor !== target.actor) return plan;
+  if (source === target && staysPut(from.item, to.item)) return plan;
+  const hole: ActionItem = { kind: 'action', name: '', count: 0 };
+  let moved: ActionItem | undefined;
+  const removeHole = (items: ActionItem[]): ActionItem[] =>
+    items.flatMap((item): ActionItem[] => {
+      if (item === hole) return [];
+      if (item.kind === 'action') return [item];
+      const inner = removeHole(item.items);
+      return inner.length ? [{ ...item, items: inner }] : [];
+    });
+  const editItems = (current: Plan, place: StepPlace, fn: (items: ActionItem[]) => ActionItem[]): Plan =>
+    editRotation(current, place.rotation, (steps) =>
+      updateSteps(steps, place.steps.slice(0, -1), (list) =>
+        list.map((s, i) => (i === place.steps[place.steps.length - 1] && s.kind === 'actor' ? { ...s, items: fn(s.items) } : s))));
+  const emptied = editItems(plan, from, (items) => updateItem(items, from.item, (item) => { moved = item; return [hole]; }));
+  if (!moved) return plan;
+  const item = moved;
+  const placed = editItems(emptied, to, (items) =>
+    updateItemList(items, to.item.slice(0, -1), (list) => insertAt(list, to.item[to.item.length - 1], item)));
+  return editItems(placed, from, removeHole);
+}
+
 /** 手法里第一个出手的角色（展开重复段后的第一个角色步骤）；没有角色步骤时返回 undefined。 */
 export function firstActor(plan: Plan): string | undefined {
   const search = (steps: Step[]): string | undefined => {

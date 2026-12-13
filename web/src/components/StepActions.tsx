@@ -196,7 +196,7 @@ function ItemChips({ context, items, prefix }: { context: ChipContext; items: Ac
               <span className="group-mark" aria-hidden="true">[</span>
               <ItemChips context={context} items={item.items} prefix={path} />
               <span className="group-mark" aria-hidden="true">]</span>
-              <span style={{ position: 'relative' }}>
+              <span className="group-tail" style={{ position: 'relative' }}>
                 <button type="button" className="group-times" aria-label={`这一组重复 ${item.times} 次，点开修改`} onClick={(e) => click(path, e.shiftKey)}>×{item.times}</button>
                 {isOpen && (
                   <Popover label="修改这一组" onClose={() => setOpen(null)}>

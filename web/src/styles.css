@@ -173,6 +173,8 @@ a:hover { color: var(--ink); }
 .step { position: relative; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid var(--paper-3); align-items: flex-start; border-radius: 8px; }
 .step.has-error { background: var(--danger-tint); box-shadow: inset 3px 0 0 var(--danger); }
 .step-no { width: 22px; padding-top: 7px; font-size: 12px; color: var(--gold-ink); text-align: right; flex-shrink: 0; }
+.step-no[data-handle] { cursor: grab; touch-action: none; user-select: none; border-radius: 6px; }
+.step-no[data-handle]:hover { background: var(--gold-tint); }
 .step-who { width: 110px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
 .step-who select { border: 1px solid transparent; background: transparent; font-weight: 700; font-size: 14px; padding: 4px 2px; border-radius: 6px; max-width: 96px; cursor: pointer; }
 .step-who select:hover { border-color: var(--line-2); background: #fff; }
@@ -205,10 +207,18 @@ a:hover { color: var(--ink); }
 .step-gap .gap-hit::before { left: 0; right: 0; top: 6px; height: 2px; }
 .gap-hit svg { position: relative; flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); }
 .is-picking .gap { display: none; }
+/* 拖动：原位置变淡，落点画一条线，指针旁边跟着一个标签。 */
+.is-dragging { opacity: .35; }
+.rotation-dragging, .rotation-dragging * { cursor: grabbing !important; user-select: none; }
+.rotation-dragging .gap, .rotation-dragging .step-gap { display: none; }
+.drop-line { position: fixed; z-index: 40; border-radius: 2px; background: var(--gold); pointer-events: none; }
+.drag-ghost { position: fixed; z-index: 41; top: 0; left: 0; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--gold-line); background: #fff; box-shadow: 0 6px 18px rgba(28, 39, 64, .18); font-size: 13px; white-space: nowrap; pointer-events: none; }
+/* 这里放不下。 */
+.drag-ghost.is-idle { opacity: .55; }
 @media (hover: none) { .gap:not(.is-open), .step-gap:not(.is-open) { display: none; } }
 /* 圈选要重复的一段：点第二个动作之前，框住的动作描一圈。 */
 .item-wrap.in-range { border-radius: 10px; outline: 2px solid var(--gold); outline-offset: 1px; background: var(--gold-tint); }
-.is-picking { user-select: none; }
+.chips-actor { user-select: none; }
 .range-hint { flex-basis: 100%; font-size: 12px; color: var(--gold-ink); }
 .repeat-box { flex: 1; min-width: 0; border: 1px dashed var(--gold-line); border-radius: 12px; padding: 6px 10px 10px; background: #fffdf8; }
 .repeat-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gold-ink); padding: 4px 0; }

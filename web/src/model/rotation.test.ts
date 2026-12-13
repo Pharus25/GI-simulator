@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cloneItem, cloneStep, insertAction, insertAt, moveItem, wrapRange, type ActionItem, type Step } from './rotation';
+import { cloneItem, cloneStep, insertAction, insertAt, moveAction, moveItem, moveStep, wrapRange, type ActionItem, type Plan, type Step } from './rotation';
 
 const N = (count = 1): ActionItem => ({ kind: 'action', name: 'attack', count });
 const E: ActionItem = { kind: 'action', name: 'skill', count: 1 };
@@ -115,5 +115,72 @@ describe('moveItem', () => {
   it('moves a whole group', () => {
     const group: ActionItem = { kind: 'group', items: [N()], times: 2 };
     expect(moveItem([Q, group], [1], -1)).toEqual({ items: [group, Q], path: [0] });
+  });
+});
+
+describe('moveStep', () => {
+  const wait = (seconds: number): Step => ({ kind: 'wait', seconds });
+  const repeat = (...steps: Step[]): Step => ({ kind: 'repeat', times: 2, steps });
+  const plan = (...rotations: Step[][]): Plan => ({ rotations: rotations.map((steps) => ({ name: '', repeat: 1, steps })) });
+  const at = (rotation: number, ...steps: number[]) => ({ rotation, steps });
+
+  it('moves down and up within a list', () => {
+    const p = plan([wait(1), wait(2), wait(3)]);
+    expect(moveStep(p, at(0, 0), at(0, 2))).toEqual(plan([wait(2), wait(1), wait(3)]));
+    expect(moveStep(p, at(0, 0), at(0, 3))).toEqual(plan([wait(2), wait(3), wait(1)]));
+    expect(moveStep(p, at(0, 2), at(0, 0))).toEqual(plan([wait(3), wait(1), wait(2)]));
+  });
+
+  it('moves into and out of a repeat block', () => {
+    const p = plan([wait(1), repeat(wait(2), wait(3))]);
+    expect(moveStep(p, at(0, 0), at(0, 1, 1))).toEqual(plan([repeat(wait(2), wait(1), wait(3))]));
+    expect(moveStep(p, at(0, 1, 0), at(0, 0))).toEqual(plan([wait(2), wait(1), repeat(wait(3))]));
+    expect(moveStep(p, at(0, 1, 1), at(0, 2))).toEqual(plan([wait(1), repeat(wait(2)), wait(3)]));
+  });
+
+  it('moves between rotations', () => {
+    expect(moveStep(plan([wait(1), wait(2)], []), at(0, 0), at(1, 0))).toEqual(plan([wait(2)], [wait(1)]));
+  });
+
+  it('refuses nested repeats and returns the same plan for no-ops', () => {
+    const p = plan([repeat(wait(1)), repeat(wait(2)), wait(3)]);
+    expect(moveStep(p, at(0, 0), at(0, 1, 0))).toBe(p);
+    expect(moveStep(p, at(0, 0), at(0, 0, 1))).toBe(p);
+    expect(moveStep(p, at(0, 1), at(0, 1))).toBe(p);
+    expect(moveStep(p, at(0, 1), at(0, 2))).toBe(p);
+    expect(moveStep(p, at(0, 9), at(0, 0))).toBe(p);
+  });
+});
+
+describe('moveAction', () => {
+  const G = (...items: ActionItem[]): ActionItem => ({ kind: 'group', items, times: 2 });
+  const actor = (name: string, ...items: ActionItem[]): Step => ({ kind: 'actor', actor: name, items });
+  const plan = (...steps: Step[]): Plan => ({ rotations: [{ name: '', repeat: 1, steps }] });
+  const at = (step: number, ...item: number[]) => ({ rotation: 0, steps: [step], item });
+
+  it('moves within one step', () => {
+    const p = plan(actor('a', E, Q, N()));
+    expect(moveAction(p, at(0, 0), at(0, 2))).toEqual(plan(actor('a', Q, E, N())));
+    expect(moveAction(p, at(0, 2), at(0, 0))).toEqual(plan(actor('a', N(), E, Q)));
+  });
+
+  it('moves into and out of a group, dropping a group left empty', () => {
+    expect(moveAction(plan(actor('a', E, G(N(), Q))), at(0, 0), at(0, 1, 2))).toEqual(plan(actor('a', G(N(), Q, E))));
+    expect(moveAction(plan(actor('a', E, G(N(), Q))), at(0, 1, 0), at(0, 0))).toEqual(plan(actor('a', N(), E, G(Q))));
+    expect(moveAction(plan(actor('a', E, G(N()))), at(0, 1, 0), at(0, 0))).toEqual(plan(actor('a', N(), E)));
+    expect(moveAction(plan(actor('a', G(N()), E)), at(0, 0, 0), at(0, 1))).toEqual(plan(actor('a', N(), E)));
+  });
+
+  it('moves to another step of the same character only', () => {
+    const p = plan(actor('a', E, G(N())), actor('b', Q), actor('a', Q));
+    expect(moveAction(p, at(0, 1), at(2, 0))).toEqual(plan(actor('a', E), actor('b', Q), actor('a', G(N()), Q)));
+    expect(moveAction(p, at(0, 0), at(1, 0))).toBe(p);
+  });
+
+  it('returns the same plan when dropped beside or inside itself', () => {
+    const p = plan(actor('a', E, G(N(), Q)));
+    expect(moveAction(p, at(0, 0), at(0, 0))).toBe(p);
+    expect(moveAction(p, at(0, 0), at(0, 1))).toBe(p);
+    expect(moveAction(p, at(0, 1), at(0, 1, 1))).toBe(p);
   });
 });

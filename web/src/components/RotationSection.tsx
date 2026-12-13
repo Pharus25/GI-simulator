@@ -4,6 +4,7 @@ import { cloneStep, insertAt, planActionCount, samePath, updateSteps, type Path,
 import { parseScript, printScript, ScriptError } from '../model/script';
 import type { Catalog, CatalogCharacter, Team } from '../model/types';
 import { StepActions, type RangePick } from './StepActions';
+import { useRotationDrag } from './useRotationDrag';
 import { Icon, NumberInput, Popover, Stepper } from './ui';
 
 interface Props {
@@ -82,6 +83,12 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
     onChange({ rotations: insertAt(plan.rotations, index + 1, copy) });
   };
 
+  const { root, onPointerDown, overlay } = useRotationDrag({
+    plan,
+    onStart: () => { setOpen(null); setRange(null); },
+    onDrop: onChange,
+  });
+
   return (
     <section aria-labelledby="rot-title" className="card card-pad">
       <div className="section-head">
@@ -103,9 +110,9 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
           {errorLocation && <div className="script-error">模拟在第 {errorLocation.rotation + 1} 个循环的第 {errorLocation.steps.map((s) => s + 1).join(' → ')} 步停下了。</div>}
         </>
       ) : (
-        <>
+        <div ref={root} onPointerDown={onPointerDown}>
           {plan.rotations.map((rotation, r) => (
-            <div key={r} style={{ marginBottom: 12 }}>
+            <div key={r} data-rotation={r} style={{ marginBottom: 12 }}>
               <div className="rot-bar">
                 <input className="rot-name" aria-label="循环名称" value={rotation.name} placeholder="未命名循环" onChange={(e) => setRotation(r, { name: e.target.value })} />
                 <span className="muted">整套重复</span>
@@ -139,7 +146,8 @@ export function RotationSection({ plan, team, catalog, issues, errorLocation, on
           <button type="button" className="btn btn-dashed" onClick={() => { setOpen(null); onChange({ rotations: [...plan.rotations, { name: '', repeat: 1, steps: [] }] }); }}>
             ＋ 新建一个循环
           </button>
-        </>
+          {overlay}
+        </div>
       )}
     </section>
   );
@@ -186,7 +194,7 @@ function StepList(props: ListProps) {
   const containerIssues = props.issues.filter((i) => i.rotation === rotation && samePath(i.steps, container));
   return (
     <>
-      <ol className="steps">
+      <ol className="steps" data-steps={container.join('.')}>
         {steps.map((step, index) => (
           <StepRow key={index} {...props} step={step} index={index} path={[...container, index]} count={steps.length} edit={edit} canRepeat={canRepeat} insert={insert} />
         ))}
@@ -243,7 +251,7 @@ function StepRow(props: RowProps) {
   const key = `${rotation}/${path.join('.')}`;
 
   return (
-    <li className={`step${stepIssues.length || engineHere ? ' has-error' : ''}`}>
+    <li className={`step${stepIssues.length || engineHere ? ' has-error' : ''}`} data-step={path.join('.')}>
       <div className={`step-gap${open === `${key}^` ? ' is-open' : ''}`}>
         <button type="button" className="gap-hit" tabIndex={-1} aria-label="在这里插入一步" title="在这里插入一步" onClick={() => setOpen(open === `${key}^` ? null : `${key}^`)}>
           <Icon name="plus" size={12} />
@@ -255,7 +263,7 @@ function StepRow(props: RowProps) {
           </Popover>
         )}
       </div>
-      <div className="step-no">{index + 1}</div>
+      <div className="step-no" data-handle title="按住拖动这一步">{index + 1}</div>
       {step.kind === 'actor' && (
         <>
           <div className="step-who">
