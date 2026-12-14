@@ -1,0 +1,17 @@
+{"name": "travelerdendro hyperbloom", "party": [
+ {"key": "travelerdendro", "cons": 0, "weapon": ["primordialjadecutter", 1], "sets": {"deepwoodmemories": 4},
+  "main": {"sands": "energy_recharge", "goblet": "dendro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"elemental_mastery": 80, "crit_damage": 40, "energy_recharge": 20}},
+ {"key": "kukishinobu", "cons": 0, "weapon": ["ironsting", 5], "sets": {"flowerofparadiselost": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+  "subs": {"elemental_mastery": 80, "energy_recharge": 20}},
+ {"key": "xingqiu", "cons": 6, "weapon": ["sacrificialsword", 5], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 20, "energy_recharge": 30, "crit_damage": 30}},
+ {"key": "yelan", "cons": 0, "weapon": ["aquasimulacra", 1], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "hp_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"hp_percent": 20, "energy_recharge": 30, "crit_damage": 30}}],
+ "rotation": [["xingqiu", "skill", "burst"], ["yelan", "burst", "skill"], ["kukishinobu", "skill"],
+              ["travelerdendro", "burst", "skill", "normal", "normal", "normal", "normal", "normal", "normal", "charged_attack"],
+              ["yelan", "normal", "normal"],
+              ["wait", 300]]}

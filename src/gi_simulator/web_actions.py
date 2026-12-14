@@ -137,6 +137,7 @@ ACTION_NAMES: dict[str, dict[str, tuple[str, str]]] = {
     'tartaglia': {**AIMED, 'skill_exit': ('退出近战状态', AUTO), **_hits('melee_normal_attack_', '近战·普攻', 6),
                   'melee_charged_attack': ('近战·重击', AUTO), 'burst_melee': ('尽灭水光（近战）', AUTO)},
     'tighnari': {**AIMED, **CHARGE_1},
+    'travelerdendro': {'lamp_tick': ('草灯莲攻击', AUTO), 'lamp_explode': ('草灯莲·激烈爆发', AUTO)},
     'valeriy': {'mortar_shot': ('臼炮直射·抵近轰击', AUTO)},
     'varesa': {**_hits('fiery_normal_attack_', '炽热激情·普攻', 3), 'fiery_charged_attack': ('炽热激情·重击', AUTO),
                **_plunges('fiery_', '炽热激情'), 'fiery_skill': ('炽热激情·战技', AUTO),

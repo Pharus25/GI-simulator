@@ -1,0 +1,77 @@
+{
+  "character": "travelerdendro",
+  "include": "traveler_timings.json",
+  "actions": {
+    "skill": {
+      "duration_frames": 37,
+      "hit_frames": [28],
+      "transition_frames": {
+        "normal": 37,
+        "charged": 37,
+        "skill": 37,
+        "burst": 37,
+        "dash": 28,
+        "jump": 28,
+        "swap": 35
+      },
+      "cooldown_start_frame": 25,
+      "cooldown_frames": 480,
+      "aura_units": 1,
+      "icd_frames": 0
+    },
+    "burst": {
+      "duration_frames": 58,
+      "hit_frames": [],
+      "transition_frames": {
+        "normal": 58,
+        "charged": 58,
+        "skill": 58,
+        "burst": 58,
+        "dash": 58,
+        "jump": 58,
+        "swap": 57
+      },
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 1200,
+      "energy_frame": 2,
+      "energy_cost": 80
+    },
+    "lamp_tick": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "travelerdendro.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "lamp_explode": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 2,
+      "icd_frames": 0
+    }
+  },
+  "variants": {
+    "aether": {
+      "actions": {
+        "skill": {
+          "duration_frames": 37,
+          "hit_frames": [28],
+          "transition_frames": {
+            "normal": 37,
+            "charged": 37,
+            "skill": 37,
+            "burst": 37,
+            "dash": 29,
+            "jump": 29,
+            "swap": 36
+          },
+          "cooldown_start_frame": 25,
+          "cooldown_frames": 480,
+          "aura_units": 1,
+          "icd_frames": 0
+        }
+      }
+    }
+  }
+}
