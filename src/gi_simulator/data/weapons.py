@@ -83,7 +83,8 @@ def read_weapon_data(key, directory=None):
             raise ValueError('Unexpected weapon identity or stat type')
         base = record['base']
         for stat in ('attack', 'specialized'):
-            _number(base[stat], positive=True)
+            # The broken Prized Isshin Blade has no secondary stat: its base value is 0.
+            _number(base[stat], positive=stat == 'attack')
             for level in range(1, 91):
                 _number(curves[str(level)][record['curve'][stat]], positive=True)
         if _number(meta['baseAtkValue'], positive=True) != base['attack']:

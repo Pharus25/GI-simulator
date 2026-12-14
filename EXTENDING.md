@@ -203,6 +203,8 @@ register_character(CharacterRegistration.for_character(
     energy_resource='energy',
     # 可选：已实现上游数据未收录的「启示」变体时设为 True，成员才能写 "revelation": true
     revelation=False,
+    # 可选：角色具备始基力（芒性 / 荒性，gcsim HasArkhe）；装备用 equipment.common.has_arkhe() 读取
+    arkhe=False,
 ))
 ```
 
@@ -253,6 +255,8 @@ register_equipment(EquipmentRegistration(
 ```
 
 基础攻击、副属性、等级和突破曲线由 `data/weapons.py` 与 `equipment/weapons/builds.py` 统一处理。业务规则可通过 `resolve_weapon_properties(context.weapon)[3]` 获取当前精炼参数。新增普通武器无需再维护第二份白名单，也不要把基础攻击或副属性重复做成被动 Buff。
+
+上游有多件同名武器时（「一心传」名刀的三种形态），在 `WeaponMetadata` 写 `label` 说明区别，网页的武器列表把它附在名称后；中文名解析到先注册的一件，其余用英文键或数值 ID 指定。
 
 同效果的概率武器（西风、祭礼系列的其余武器）注册时加 `always_proc=True`，网页才会显示「必定触发」开关；机制里读 `context.weapon.always_proc`（适配器读 `ctx.member.weapon.always_proc`）跳过概率判定。
 

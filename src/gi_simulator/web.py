@@ -107,7 +107,7 @@ def _catalog():
     for registration in equipment().values():
         if registration.kind == 'weapon':
             meta = registration.metadata
-            weapons.append({'key': registration.key, 'name': meta.name, 'rarity': meta.rarity,
+            weapons.append({'key': registration.key, 'name': f'{meta.name}（{meta.label}）' if meta.label else meta.name, 'rarity': meta.rarity,
                             'weapon': WEAPON_TYPES.get(meta.weapon_type, meta.weapon_type), 'main_stat': meta.main_stat,
                             **({'always_proc': True} if registration.always_proc else {})})
         else:

@@ -64,3 +64,15 @@ def cast_kind(request):
     except ValueError:
         extra = ()
     return 'skill' if key in extra else None
+
+
+def has_arkhe(character):
+    """Whether the character has an Arkhe (Pneuma / Ousia), as declared by its registration.
+
+    Data-only party members have no registration and count as having none.
+    """
+    from gi_simulator.extensions.registry import character_registration
+    try:
+        return character_registration(character.id).arkhe
+    except ValueError:
+        return False

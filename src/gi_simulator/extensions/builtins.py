@@ -20,6 +20,7 @@ def install():
         energy_max=60,
         constellation_id=11201,
         mechanisms_loader='gi_simulator.skills.escoffier.definition:MECHANISMS',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         SKIRK,
@@ -50,6 +51,7 @@ def install():
         constellation_id=8901,
         input_model='gi_simulator.skills.furina.models:FurinaTriggers',
         mechanisms_loader='gi_simulator.skills.furina.definition:MECHANISMS',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         VODYANITSA,
@@ -1079,6 +1081,7 @@ def install():
         state_model='gi_simulator.skills.neuvillette.models:NeuvilletteState',
         input_model='gi_simulator.skills.neuvillette.models:NeuvilletteInputs',
         battle_adapter_loader='gi_simulator.skills.neuvillette.battle:battle_adapter',
+        arkhe=True,
     ))
     register_equipment(EquipmentRegistration(
         kind='weapon', key='tomeoftheeternalflow', identity=14514,
@@ -1158,6 +1161,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.chevreuse.models:ChevreuseState',
         battle_adapter_loader='gi_simulator.skills.chevreuse.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         FISCHL,
@@ -1318,6 +1322,7 @@ def install():
         state_model='gi_simulator.skills.wriothesley.models:WriothesleyState',
         battle_adapter_loader='gi_simulator.skills.wriothesley.battle:battle_adapter',
         revelation=True,
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         CLORINDE,
@@ -1331,6 +1336,7 @@ def install():
         state_model='gi_simulator.skills.clorinde.models:ClorindeState',
         skill_casts=('impale',),
         battle_adapter_loader='gi_simulator.skills.clorinde.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         YAEMIKO,
@@ -1383,6 +1389,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.navia.models:NaviaState',
         battle_adapter_loader='gi_simulator.skills.navia.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         KINICH,
@@ -1410,6 +1417,7 @@ def install():
         input_model='gi_simulator.skills.emilie.models:EmilieInputs',
         hit_input_model='gi_simulator.skills.emilie.models:EmilieHitInputs',
         battle_adapter_loader='gi_simulator.skills.emilie.battle:battle_adapter',
+        arkhe=True,
     ))
     register_equipment(EquipmentRegistration(
         kind='weapon', key='verdict', identity=12512,
@@ -1852,6 +1860,7 @@ def install():
         energy_max=60,
         state_model='gi_simulator.skills.lyney.models:LyneyState',
         battle_adapter_loader='gi_simulator.skills.lyney.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         XIANYUN,
@@ -1905,6 +1914,7 @@ def install():
         state_model='gi_simulator.skills.sigewinne.models:SigewinneState',
         input_model='gi_simulator.skills.sigewinne.models:SigewinneInputs',
         battle_adapter_loader='gi_simulator.skills.sigewinne.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         DURIN,
@@ -1946,6 +1956,7 @@ def install():
         state_model='gi_simulator.skills.traveler_hydro.models:TravelerHydroState',
         input_model='gi_simulator.skills.traveler_hydro.models:TravelerHydroInputs',
         battle_adapter_loader='gi_simulator.skills.traveler_hydro.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         AMBER,
@@ -2950,6 +2961,7 @@ def install():
         state_model='gi_simulator.skills.freminet.models:FreminetState',
         input_model='gi_simulator.skills.freminet.models:FreminetInputs',
         battle_adapter_loader='gi_simulator.skills.freminet.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         LYNETTE,
@@ -2963,6 +2975,7 @@ def install():
         state_model='gi_simulator.skills.lynette.models:LynetteState',
         input_model='gi_simulator.skills.lynette.models:LynetteInputs',
         battle_adapter_loader='gi_simulator.skills.lynette.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         CHARLOTTE,
@@ -2976,6 +2989,7 @@ def install():
         state_model='gi_simulator.skills.charlotte.models:CharlotteState',
         input_model='gi_simulator.skills.charlotte.models:CharlotteInputs',
         battle_adapter_loader='gi_simulator.skills.charlotte.battle:battle_adapter',
+        arkhe=True,
     ))
     register_character(CharacterRegistration.for_character(
         COLLEI,

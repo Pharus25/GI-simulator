@@ -54,6 +54,9 @@ class CharacterRegistration:
     # ``PartyMember.variant`` picks one. Each name is also the upstream character record read for the body type, and
     # ``timings.json`` overrides actions per version under ``variants``.
     variants: tuple[str, ...] = ()
+    # The character has an Arkhe (Pneuma / Ousia; gcsim ``HasArkhe``). Equipment reads it through
+    # equipment.common.has_arkhe (Sword of Narzissenkreuz).
+    arkhe: bool = False
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):
@@ -87,6 +90,8 @@ class WeaponMetadata:
     weapon_type: str
     main_stat: str
     rarity: int = 5
+    # Tells apart weapons that share one Chinese name (the forms of the "Prized Isshin Blade"); the web picker appends it.
+    label: str = ''
 
 
 @dataclass(frozen=True)

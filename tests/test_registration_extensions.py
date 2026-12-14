@@ -472,3 +472,11 @@ def test_battle_only_loads_equipped_active_set_adapters(extension, monkeypatch, 
     battle = Battle(BattleRequest(party=[member], rotations=[Rotation(steps=[Wait(frames=1)])]))
     assert battle.run().completed
     assert len(loaded) == expected
+
+
+def test_arkhe_is_declared_by_the_character_registration():
+    from gi_simulator import load_character
+    from gi_simulator.equipment.common import has_arkhe
+
+    assert all(has_arkhe(load_character(key)) for key in ('furina', 'lynette', 'clorinde', 'travelerhydro'))
+    assert not any(has_arkhe(load_character(key)) for key in ('bennett', 'arlecchino', 'traveleranemo'))
