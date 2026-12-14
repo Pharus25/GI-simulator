@@ -897,6 +897,54 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.iron_sting.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='lionsroar', identity=11405,
+        metadata=WeaponMetadata("匣里龙吟", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prototyperancour', identity=11406,
+        metadata=WeaponMetadata("试作斩岩", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_rancour.mechanics:PrototypeRancour',
+        passive_validator='gi_simulator.equipment.weapons.prototype_rancour.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_rancour.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_rancour.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prototype_rancour.models:PrototypeRancourState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_rancour.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='royallongsword', identity=11404,
+        metadata=WeaponMetadata("宗室长剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.royal.mechanics:Royal',
+        passive_validator='gi_simulator.equipment.weapons.royal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.royal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.royal.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.royal.models:RoyalState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='theflute', identity=11402,
+        metadata=WeaponMetadata("笛剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_flute.mechanics:TheFlute',
+        passive_validator='gi_simulator.equipment.weapons.the_flute.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_flute.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_flute.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_flute.models:TheFluteState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_flute.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='amenomakageuchi', identity=11414,
+        metadata=WeaponMetadata("天目影打刀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.amenoma_kageuchi.mechanics:AmenomaKageuchi',
+        passive_validator='gi_simulator.equipment.weapons.amenoma_kageuchi.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.amenoma_kageuchi.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.amenoma_kageuchi.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.amenoma_kageuchi.models:AmenomaKageuchiState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.amenoma_kageuchi.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='artifact', key='deepwoodmemories', identity=15025,
         min_pieces=4,
         effect_loader='gi_simulator.equipment.artifacts.deepwood_memories.mechanics:DeepwoodMemories',
