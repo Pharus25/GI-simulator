@@ -2531,6 +2531,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.razor.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERELECTRO,
+        action_loader='gi_simulator.skills.traveler_electro.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_electro.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_electro.hooks:combat_hooks',
+        state_model='gi_simulator.skills.traveler_electro.models:TravelerElectroState',
+        input_model='gi_simulator.skills.traveler_electro.models:TravelerElectroInputs',
+        validate_data='gi_simulator.skills.traveler_electro.validation:validate_data',
+        constellation_id=707,
+        energy_max=80,
+        variants=VARIANTS,
+        mechanisms_loader='gi_simulator.skills.traveler_electro.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.skills.traveler_electro.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         MIKA,
         action_loader='gi_simulator.skills.mika.mechanics:build_effects',
         definition_loader='gi_simulator.skills.mika.definition:DEFINITION',
