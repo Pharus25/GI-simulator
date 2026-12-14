@@ -4098,5 +4098,292 @@
         "attack": 155.6
       }
     ]
+  },
+  "cinnabarspindle": {
+    "base": {
+      "attack": 41.0671,
+      "specialized": 0.150133
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_204",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_DEFENSE_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "kagotsurubeisshin": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.09
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "prizedisshinblade": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.09
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "prizedisshinblade-01": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "prizedisshinblade-02": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.045
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "toukaboushigure": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 36
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ELEMENT_MASTERY",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
+  },
+  "swordofnarzissenkreuz": {
+    "base": {
+      "attack": 42.401,
+      "specialized": 0.09
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_201",
+      "specialized": "GROW_CURVE_CRITICAL_201"
+    },
+    "specialized": "FIGHT_PROP_ATTACK_PERCENT",
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 25.9
+      },
+      {
+        "maxlevel": 50,
+        "attack": 51.9
+      },
+      {
+        "maxlevel": 60,
+        "attack": 77.8
+      },
+      {
+        "maxlevel": 70,
+        "attack": 103.7
+      },
+      {
+        "maxlevel": 80,
+        "attack": 129.7
+      },
+      {
+        "maxlevel": 90,
+        "attack": 155.6
+      }
+    ]
   }
 }

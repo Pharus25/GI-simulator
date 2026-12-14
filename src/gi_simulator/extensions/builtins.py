@@ -948,6 +948,77 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.amenoma_kageuchi.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='cinnabarspindle', identity=11415,
+        metadata=WeaponMetadata("辰砂之纺锤", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_DEFENSE_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.cinnabar_spindle.mechanics:CinnabarSpindle',
+        passive_validator='gi_simulator.equipment.weapons.cinnabar_spindle.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.cinnabar_spindle.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.cinnabar_spindle.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.cinnabar_spindle.models:CinnabarSpindleState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.cinnabar_spindle.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='kagotsurubeisshin', identity=11416,
+        metadata=WeaponMetadata("笼钓瓶一心", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.kagotsurube_isshin.mechanics:KagotsurubeIsshin',
+        passive_validator='gi_simulator.equipment.weapons.kagotsurube_isshin.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.kagotsurube_isshin.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.kagotsurube_isshin.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.kagotsurube_isshin.models:KagotsurubeIsshinState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.kagotsurube_isshin.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prizedisshinblade', identity=11419,
+        metadata=WeaponMetadata("「一心传」名刀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4, label='攻击力 41.3%'),
+        effect_loader='gi_simulator.equipment.weapons.prized_isshin_blade.mechanics:PrizedIsshinBlade',
+        passive_validator='gi_simulator.equipment.weapons.prized_isshin_blade.validation:validate_passive_with_heal',
+        summary_builder='gi_simulator.equipment.weapons.prized_isshin_blade.definition:passive_summary_with_heal',
+        mechanisms_loader='gi_simulator.equipment.weapons.prized_isshin_blade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prized_isshin_blade.models:PrizedIsshinBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prized_isshin_blade.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prizedisshinblade-01', identity=11420,
+        metadata=WeaponMetadata("「一心传」名刀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4, label='无副属性'),
+        effect_loader='gi_simulator.equipment.weapons.prized_isshin_blade.mechanics:PrizedIsshinBlade',
+        passive_validator='gi_simulator.equipment.weapons.prized_isshin_blade.validation:validate_passive_no_heal',
+        summary_builder='gi_simulator.equipment.weapons.prized_isshin_blade.definition:passive_summary_no_heal',
+        mechanisms_loader='gi_simulator.equipment.weapons.prized_isshin_blade.definition:MECHANISMS_01',
+        state_model='gi_simulator.equipment.weapons.prized_isshin_blade.models:PrizedIsshinBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prized_isshin_blade.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prizedisshinblade-02', identity=11421,
+        metadata=WeaponMetadata("「一心传」名刀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4, label='攻击力 20.7%'),
+        effect_loader='gi_simulator.equipment.weapons.prized_isshin_blade.mechanics:PrizedIsshinBlade',
+        passive_validator='gi_simulator.equipment.weapons.prized_isshin_blade.validation:validate_passive_with_heal',
+        summary_builder='gi_simulator.equipment.weapons.prized_isshin_blade.definition:passive_summary_with_heal',
+        mechanisms_loader='gi_simulator.equipment.weapons.prized_isshin_blade.definition:MECHANISMS_02',
+        state_model='gi_simulator.equipment.weapons.prized_isshin_blade.models:PrizedIsshinBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prized_isshin_blade.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='toukaboushigure', identity=11422,
+        metadata=WeaponMetadata("东花坊时雨", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.toukabou_shigure.mechanics:ToukabouShigure',
+        passive_validator='gi_simulator.equipment.weapons.toukabou_shigure.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.toukabou_shigure.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.toukabou_shigure.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.toukabou_shigure.models:ToukabouShigureState',
+        input_model='gi_simulator.equipment.weapons.toukabou_shigure.models:ToukabouShigureInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.toukabou_shigure.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='swordofnarzissenkreuz', identity=11428,
+        metadata=WeaponMetadata("水仙十字之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.mechanics:SwordOfNarzissenkreuz',
+        passive_validator='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.models:SwordOfNarzissenkreuzState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='artifact', key='deepwoodmemories', identity=15025,
         min_pieces=4,
         effect_loader='gi_simulator.equipment.artifacts.deepwood_memories.mechanics:DeepwoodMemories',
