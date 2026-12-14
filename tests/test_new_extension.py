@@ -12,8 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-# 上游角色已全部实现：在临时副本里删掉这个角色的包和注册，再由脚手架重新生成。
+# 上游角色与武器迟早全部实现：在临时副本里删掉它们的包和注册，再由脚手架重新生成。
 KEY = 'candace'
+WEAPON = 'rainslasher'
 
 
 def _remove_character(package: Path, key: str):
@@ -29,9 +30,19 @@ def _remove_character(package: Path, key: str):
     assert name not in catalog.read_text(encoding='utf-8') + builtins.read_text(encoding='utf-8')
 
 
+def _remove_weapon(package: Path, key: str):
+    # 共用机制包的武器没有同名目录，只删注册。
+    shutil.rmtree(package / 'equipment' / 'weapons' / key, ignore_errors=True)
+    builtins = package / 'extensions' / 'builtins.py'
+    text, count = re.subn(rf"    register_equipment\(EquipmentRegistration\(\n        kind='weapon', key='{key}',.*?\n    \)\)\n", '',
+                          builtins.read_text(encoding='utf-8'), flags=re.S)
+    assert count == 1
+    builtins.write_text(text, encoding='utf-8')
+
+
 GENERATE = [
     ['character', KEY, '--stateful', '--battle', '--register'],
-    ['weapon', 'rainslasher', '--package', 'rainslasher', '--register'],
+    ['weapon', WEAPON, '--package', WEAPON, '--register'],
     ['artifact', 'adventurer', '--package', 'adventurer', '--register'],
 ]
 
@@ -81,6 +92,7 @@ def scaffold(tmp_path_factory):
     work = tmp_path_factory.mktemp('scaffold')
     shutil.copytree(ROOT / 'src', work / 'src', ignore=shutil.ignore_patterns('__pycache__', '*.egg-info'))
     _remove_character(work / 'src' / 'gi_simulator', KEY)
+    _remove_weapon(work / 'src' / 'gi_simulator', WEAPON)
     (work / 'scripts').mkdir()
     shutil.copy(ROOT / 'scripts' / 'new_extension.py', work / 'scripts')
     (work / 'tests').mkdir()

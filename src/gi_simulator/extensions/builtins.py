@@ -1061,6 +1061,57 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.newbough.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='prototypearchaic', identity=12406,
+        metadata=WeaponMetadata("试作古华", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_archaic.mechanics:PrototypeArchaic',
+        passive_validator='gi_simulator.equipment.weapons.prototype_archaic.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_archaic.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_archaic.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.prototype_archaic.models:PrototypeArchaicInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_archaic.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='snowtombedstarsilver', identity=12411,
+        metadata=WeaponMetadata("雪葬的星银", 'WEAPON_CLAYMORE', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.mechanics:SnowtombedStarsilver',
+        passive_validator='gi_simulator.equipment.weapons.snowtombed_starsilver.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.snowtombed_starsilver.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.snowtombed_starsilver.models:SnowtombedStarsilverInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='rainslasher', identity=12405,
+        metadata=WeaponMetadata("雨裁", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_rainslasher_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:RAINSLASHER_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='royalgreatsword', identity=12404,
+        metadata=WeaponMetadata("宗室大剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.royal.mechanics:Royal',
+        passive_validator='gi_simulator.equipment.weapons.royal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.royal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.royal.definition:GREATSWORD_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.royal.models:RoyalState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificialgreatsword', identity=12403,
+        metadata=WeaponMetadata("祭礼大剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.sacrificial_sword.mechanics:SacrificialSword',
+        passive_validator='gi_simulator.equipment.weapons.sacrificial_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificial_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_sword.definition:GREATSWORD_MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.sacrificial_sword.models:SacrificialInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificial_sword.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
         kind='artifact', key='deepwoodmemories', identity=15025,
         min_pieces=4,
         effect_loader='gi_simulator.equipment.artifacts.deepwood_memories.mechanics:DeepwoodMemories',

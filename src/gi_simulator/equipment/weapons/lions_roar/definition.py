@@ -1,24 +1,49 @@
-"""匣里龙吟：身份、参数语义与机制索引。"""
+"""匣里龙吟与同效果附着增伤武器（雨裁等）：身份、参数语义与机制索引。"""
 SOURCE = 'weapon:lionsroar'
 KEY = 'lionsroar'
 IDENTITY = 11405
 
-# 上游 r1～r5 values：r1 为 20%（对火/雷附着敌人造成的伤害提升，百分点）。
+# 上游 r1～r5 values：r1 为 20%（对特定元素附着敌人造成的伤害提升，百分点）。
 PARAMETER_SEMANTICS = ('damage_bonus',)
+
+WEAPON_SPECS = {
+    'lionsroar': {
+        'passive_name': '踏火息雷',
+        'auras': ('pyro', 'electro', 'burning'),
+        'condition': '本次命中时敌人处于火元素或雷元素影响下（含燃烧、感电等并存附着），不限伤害类型与前后台',
+        'description_template': '对处于火元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'reason': 'enemy_not_affected_by_pyro_or_electro',
+    },
+    'rainslasher': {
+        'passive_name': '止水息雷',
+        'auras': ('hydro', 'electro'),
+        'condition': '本次命中时敌人处于水元素或雷元素影响下（含感电等水雷并存附着，不含冻结、激化），不限伤害类型与前后台',
+        'description_template': '对处于水元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'reason': 'enemy_not_affected_by_hydro_or_electro',
+    },
+}
 
 
 def passive_summary(ranks):
     return dict(zip(PARAMETER_SEMANTICS, ranks))
 
 
-MECHANISMS = (
-    {
-        'id': 'weapon:lionsroar.damage_bonus',
-        'name': '踏火息雷',
-        'phase': 'hit',
-        'snapshot': 'live',
-        'condition': '本次命中时敌人处于火元素或雷元素影响下（含燃烧、感电等并存附着），不限伤害类型与前后台',
-        'effect': '造成的伤害提高 20%/24%/28%/32%/36%',
-        'implementation': 'gi_simulator.equipment.weapons.lions_roar.mechanics:hit_damage_bonus',
-    },
-)
+def mechanisms_for(key, passive_name=None):
+    """同效果的附着增伤武器各自的机制索引。"""
+    spec = WEAPON_SPECS[key]
+    name = passive_name or spec['passive_name']
+    return (
+        {
+            'id': f'weapon:{key}.damage_bonus',
+            'name': name,
+            'phase': 'hit',
+            'snapshot': 'live',
+            'condition': spec['condition'],
+            'effect': '造成的伤害提高 20%/24%/28%/32%/36%',
+            'implementation': 'gi_simulator.equipment.weapons.lions_roar.mechanics:hit_damage_bonus',
+        },
+    )
+
+
+MECHANISMS = mechanisms_for(KEY)
+RAINSLASHER_MECHANISMS = mechanisms_for('rainslasher')
