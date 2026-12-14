@@ -118,6 +118,7 @@ def battle_adapter():
                 ctx.log('state_expire', key='albedo.isotoma', target_id=None)
 
             ctx.schedule(ctx.frame + SKILL_DURATION_FRAMES, expire_isotoma, priority=0)
+            ctx.spawn_construct('isotoma', SKILL_DURATION_FRAMES, expire_isotoma)
 
             cons = _cons(ctx)
             if cons >= 4:

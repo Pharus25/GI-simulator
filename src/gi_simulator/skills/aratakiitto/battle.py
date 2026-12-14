@@ -359,6 +359,7 @@ def battle_adapter() -> BattleAdapter:
                 ctx.log('state_expire', key='aratakiitto.ushi', target_id=None)
 
             ctx.schedule(start + USHI_DURATION_FRAMES, expire_ushi, priority=0)
+            ctx.spawn_construct('ushi', USHI_DURATION_FRAMES, expire_ushi)
             return True
         return False
 

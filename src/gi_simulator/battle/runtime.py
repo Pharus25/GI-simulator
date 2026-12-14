@@ -49,6 +49,7 @@ class Execution:
     period_effect: object = None  # PeriodicEffect for a periodic tick; re-checked when the tick takes effect
 
 from .adapters import Timeline
+from .constructs import ConstructRegistry
 from .context import BattleBindings
 from .aura import ElementalSystem
 
@@ -67,6 +68,7 @@ class Battle:
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
         self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.recharges={}; self.gates={}; self.periods={}
         self.elements=ElementalSystem(self)
+        self.constructs=ConstructRegistry(self)
         self.normal={}
         self.last_action_path='rotation'; self.last_kind={}
         # 全队最近一次前台动作的指令键（切人记为 swap），按 gcsim 的 Player.LastAction 判断冲刺后的跳跃。

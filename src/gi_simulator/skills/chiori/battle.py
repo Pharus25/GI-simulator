@@ -1,7 +1,6 @@
 """千织的时间相关特例：战技点按/长按、人偶「袖」与「绢」定时攻击、产球、突破一窗口（织锦/裁锦）、
 突破二岩造物监测、二命/四命/六命冷却与追击延迟。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from gi_simulator.extensions.registry import character_registration
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.constellations import constellation_level
 from .definition import (
@@ -12,7 +11,6 @@ from .definition import (
     C2_DURATION_FRAMES,
     C2_INTERVAL_FRAMES,
     C6_SKILL_CDR,
-    CONSTRUCT_SOURCE_DURATIONS,
     KINU_ATTACK_DELAY,
     KINU_FIRST_TICK,
     PARTICLE_DOUBLE_CHANCE,
@@ -58,17 +56,9 @@ def resolve_action(state, key: str) -> str:
 
 
 def battle_adapter():
-    constructs: dict[str, int] = {}
-
     def initialize(ctx, supplied):
         if ctx.state is not None:
             ctx.state.battle_managed = True
-
-    def has_active_construct(frame: int) -> bool:
-        expired = [k for k, end in constructs.items() if frame >= end]
-        for k in expired:
-            del constructs[k]
-        return bool(constructs)
 
     def adjust_timing(ctx, key, previous, timing, origins):
         if key == 'skill' and ctx.action_params.get('hold', 0) == 1:
@@ -123,7 +113,7 @@ def battle_adapter():
                 return
             if ctx.state is not None and ctx.state.tamoto_construct_active:
                 return
-            if has_active_construct(ctx.frame):
+            if ctx.geo_constructs or ctx.moondrift is not None:
                 _schedule_tamoto(ctx, 'tamoto_construct', 'tamoto_2', TAMOTO_CONSTRUCT_FIRST_TICK)
                 return
             ctx.schedule(ctx.frame + TAMOTO_CONSTRUCT_CHECK_INTERVAL, check)
@@ -232,21 +222,12 @@ def battle_adapter():
         count = 2 if ctx.random() < PARTICLE_DOUBLE_CHANCE else 1
         ctx.particles(count, 'geo')
 
-    def observe_hit(ctx, execution, skill):
-        source = skill.source
-        if source is None:
-            return
-        char_key = character_registration(source.character_id).key
-        full_key = f'{char_key}.{source.key}'
-        duration = CONSTRUCT_SOURCE_DURATIONS.get(full_key)
-        if duration is None:
-            return
-        constructs[full_key] = ctx.frame + duration
+    def on_construct(ctx, owner, key):
         if ctx.state is not None:
             ctx.state.geo_construct_present = True
         if ctx.member.character.ascension >= 4:
             ctx.run_effects(ActionEffects(applied_effects=[a4_effect(ctx.index)]), A4_NAME)
-            record_rule('a4', True, f'{A4_NAME}：检测到岩元素创造物', construct_source=full_key)
+            record_rule('a4', True, f'{A4_NAME}：检测到岩元素创造物', construct_source=f'{owner}.{key}')
 
     def followup_delay(ctx, followup, ordinal):
         source = followup.skill.source
@@ -274,7 +255,7 @@ def battle_adapter():
         adjust_timing=adjust_timing,
         sample_cast=sample_cast,
         resolved=resolved,
-        observe_hit=observe_hit,
+        on_construct=on_construct,
         followup_delay=followup_delay,
         expire_state=expire_state,
     )

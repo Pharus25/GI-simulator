@@ -1,10 +1,12 @@
 """钟离的时间相关特例：岩脊共鸣节奏、长按时的岩脊伤害附着、产球、岩脊消失、玉璋护盾受击（突破一、六命）与击破。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
 from .definition import (CHARACTER_ID, DEFINITION, HOLD_FRAME, HOLD_PARAMS, PRESS_STELE_FRAME, SHIELD_NAME, RESONANCE_INTERVAL, RESONANCE_TICKS, PARTICLE_GATE_FRAMES,
                          PARTICLE_CHANCE)
-from .mechanics import STELE_EFFECTS, jade_shield, owner, stele_expired
+from .mechanics import STELE_EFFECTS, STELE_FRAMES, jade_shield, owner, stele_expired
 
 
 def adjust_timing(ctx, key, previous, timing, origins):
@@ -25,6 +27,18 @@ def configure_period(ctx, execution, effect, period):
         hold = getattr(execution.action, 'key', '') == 'skill_hold'
         period.first = (HOLD_FRAME if hold else PRESS_STELE_FRAME) + RESONANCE_INTERVAL
         period.interval, period.count = RESONANCE_INTERVAL, RESONANCE_TICKS
+        key = effect.effect_id
+
+        def destroy():
+            period = ctx.get_period(key)
+            if period is not None:
+                period['end'] = ctx.frame
+                ctx.expire_period(key, period)
+                period['end'] = math.inf  # 原定的到期不再生效
+
+        created = execution.start + (HOLD_FRAME if hold else PRESS_STELE_FRAME)
+        # 优先级 2：排在岩脊的初始伤害之后。
+        ctx.schedule(created, lambda: ctx.spawn_construct(key, STELE_FRAMES, destroy), priority=2)
 
 
 def resolved(ctx, execution, skill):

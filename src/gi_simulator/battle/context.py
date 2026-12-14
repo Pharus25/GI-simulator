@@ -295,6 +295,17 @@ class BattleContext:
         """Resolve ``effects`` (an ActionEffects without damage) now, with the owner as caster (optionally snapshotted)."""
         self.__battle.side_effects(self.owner, effects, name, snapshot=snapshot)
 
+    def spawn_construct(self, key, frames, destroy=None, *, limited=True):
+        """Register a Geo construct created now by the owner, lasting ``frames``. At most 3 ``limited`` constructs
+        exist at once for the whole party: the oldest is removed and its ``destroy`` called (gcsim). A construct
+        with the same owner and key is replaced without calling ``destroy``."""
+        self.__battle.constructs.spawn(self.owner, key, frames, destroy, limited)
+    def remove_construct(self, key): self.__battle.constructs.remove(self.owner, key)
+    @property
+    def geo_constructs(self):
+        """Number of Geo constructs on the field, Moondrifts excluded (see ``moondrift``)."""
+        return len(self.__battle.constructs.active)
+
     def get_period(self, key): return self.__battle.periods.get(('periodic', self.owner, key))
     def cancel_period(self, key): self.__battle.version(('periodic', self.owner, key))
     def expire_period(self, key, period):

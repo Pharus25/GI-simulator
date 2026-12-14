@@ -109,13 +109,6 @@ C4_MAX_HITS = 3
 C6_SKILL_CDR = 12.0
 C6_NA_DEF_RATIO = 2.35
 
-# 按帧战斗中用于识别岩元素创造物的技能来源（当前仓库已实现的岩造物创造技能）
-CONSTRUCT_SOURCE_DURATIONS = {
-    'zhongli.stele': 1860,
-    'albedo.skill': 1800,
-    'aratakiitto.skill': 360,
-}
-
 MECHANISMS = (
     {
         'id': 'character:chiori.skill',

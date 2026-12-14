@@ -137,7 +137,7 @@ def start_song(request, effects, state):
     state.stacks = int(DEFINITION.named_parameter('song_stacks', level))
     state.construct_budget = MAX_CONSTRUCT_STACKS
     record_rule('burst', True, f'获得{SONG_NAME}', stacks=state.stacks, duration=duration)
-    constructs = state.constructs + (MOONDRIFT_CONSTRUCTS if getattr(request, 'moondrift', False) else 0)
+    constructs = state.constructs + request.geo_constructs + (MOONDRIFT_CONSTRUCTS if getattr(request, 'moondrift', False) else 0)
     add_construct_stacks(state, constructs, '施放时场上的岩元素创造物')
     state_event(effects, 'song', 'refresh', duration)
 

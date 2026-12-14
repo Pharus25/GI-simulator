@@ -16,7 +16,7 @@
  "rotation": [["zhongli", "skill_hold[nostele=1]"],
               ["xingqiu", "skill", "burst"],
               ["albedo", "skill", "normal", "normal"],
-              ["wait", 45],
+              ["wait", 45, 56],
               ["pick_up_crystallize", "hydro"],
               ["wait", 60],
               ["albedo", "normal", "burst"],

@@ -104,6 +104,7 @@ def battle_adapter() -> BattleAdapter:
             return
         state.screen_active = False
         ctx.version("ningguang.screen")
+        ctx.remove_construct('screen')
         if _cons(ctx) >= 2 and ctx.frame - runtime["last_c2_reset"] >= C2_CD_FRAMES and ctx.on_cooldown("skill"):
             runtime["last_c2_reset"] = ctx.frame
             ctx.reset_cooldown("skill")
@@ -234,6 +235,7 @@ def battle_adapter() -> BattleAdapter:
                     state.screen_active = False
 
             ctx.schedule(execution.start + SCREEN_DURATION_FRAMES, expire_screen, priority=0)
+            ctx.spawn_construct('screen', SCREEN_DURATION_FRAMES, lambda: _destruct_screen(ctx))
 
             def capture_screen_snap(ver=screen_ver):
                 # 即使屏风在第 1 帧因 noscreen 被摧毁，战技伤害仍于第 17 帧锁面板

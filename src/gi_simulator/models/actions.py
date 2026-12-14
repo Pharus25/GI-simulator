@@ -206,6 +206,9 @@ class ActionRequest(StrictModel):
     # effects that count Geo constructs read it. Timed battles derive it from the reaction system; explicit callers
     # set it themselves.
     moondrift: bool = False
+    # Geo constructs on the field, Moondrifts excluded. Timed battles derive it from battle/constructs.py; explicit
+    # callers set it themselves.
+    geo_constructs: int = Field(default=0, ge=0, strict=True)
     # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
     # cleared by apply_action_result.
     stat_snapshot: StatSnapshot | None = None

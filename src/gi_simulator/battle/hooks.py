@@ -111,6 +111,9 @@ class BattleAdapter:
     uncounted_keys: frozenset[str] = frozenset()
     # Called for every adapter after the party picks up particles or orbs: (ctx, count, element).
     on_particles: Callable[[BattleContext, float, str], None] | None = None
+    # Called for every adapter after a party member creates a Geo construct: (ctx, creator id, construct key). Moondrifts
+    # come as one call with key 'moondrift' although 3 form at once.
+    on_construct: Callable[[BattleContext, int, str], None] | None = None
     report: Callable[[BattleContext, Execution, BaseModel], None] | None = None
 
     def __post_init__(self):

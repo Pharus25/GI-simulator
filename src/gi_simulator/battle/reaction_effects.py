@@ -564,6 +564,7 @@ class ReactionEffects:
             # 月笼是岩元素创造物（gcsim 一次生成 3 个）：坚定之岩与计数岩造物的效果（如叶洛亚的夜莺之歌）读取。
             object.__setattr__(b.world, 'moondrift', True)
             self.lifecycle('moondrift_created', owner, R.LUNAR_CRYSTALLIZE)
+            b.bindings.party('on_construct', owner, 'moondrift')
         state = self.moondrift
         state['owner'] = owner
         state['count'] = min(6, state['count'] + 1)

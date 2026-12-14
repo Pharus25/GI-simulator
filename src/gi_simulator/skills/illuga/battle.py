@@ -4,7 +4,7 @@ from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.enums import Reaction
 from gi_simulator.models.events import EnergyEvent, ReactionEvent
 from .definition import C1_ENERGY, C1_INTERVAL, C1_NAME, C2_DELAY_FRAMES, PARTICLE_GATE_FRAMES
-from .mechanics import EXPIRY_KEYS, SKILL_KEYS, cons_of, expire_in_place, record_rule
+from .mechanics import EXPIRY_KEYS, SKILL_KEYS, add_construct_stacks, cons_of, expire_in_place, record_rule
 
 GEO_REACTIONS = frozenset({Reaction.CRYSTALLIZE, Reaction.LUNAR_CRYSTALLIZE})
 
@@ -36,6 +36,12 @@ def on_event(ctx, event):
         kind='direct_energy', source_id=ctx.owner, target_id=ctx.owner, amount=C1_ENERGY, reason=C1_NAME)]), C1_NAME)
 
 
+def on_construct(ctx, owner, key):
+    """魇夜的莺歌期间创造岩元素创造物：额外获得夜莺之歌；月笼由 ``reaction_state`` 处理。"""
+    if key != 'moondrift' and ctx.state is not None:
+        add_construct_stacks(ctx.state, 1, '创造岩元素创造物')
+
+
 def expire_state(ctx, key, target):
     name = key.removeprefix('illuga.')
     if not key.startswith('illuga.') or name not in EXPIRY_KEYS:
@@ -45,5 +51,5 @@ def expire_state(ctx, key, target):
 
 
 def battle_adapter():
-    return BattleAdapter(normal_count=4, followup_delay=followup_delay, resolved=resolved, on_event=on_event,
+    return BattleAdapter(normal_count=4, followup_delay=followup_delay, resolved=resolved, on_event=on_event, on_construct=on_construct,
                          expire_state=expire_state)
