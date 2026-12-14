@@ -15,6 +15,8 @@ export interface CatalogCharacter {
   action_params?: Record<string, string[]>;
   /** 角色专属动作的中文名（同名动作在不同角色身上含义不同，如 ring）。 */
   action_labels?: Record<string, string>;
+  /** 天赋相同、动作不同的版本（旅行者的空 / 荧），第一个为默认。 */
+  variants?: { key: string; name: string }[];
 }
 
 export interface CatalogWeapon {
@@ -60,6 +62,8 @@ export type ArtifactDrafts = Partial<Record<Artifacts['mode'], Artifacts>>;
 export interface TeamMember {
   character: { id: string; level?: number; ascension?: number };
   constellation?: number;
+  /** 天赋相同、动作不同的版本（旅行者的空 / 荧）；不写为目录里的第一个。 */
+  variant?: string;
   weapon?: { key: string; level?: number; ascension?: number; refinement?: number; always_proc?: boolean };
   artifacts?: Artifacts;
   artifact_drafts?: ArtifactDrafts;

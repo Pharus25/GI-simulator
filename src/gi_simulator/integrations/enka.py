@@ -3,11 +3,13 @@ from collections import Counter
 import json
 from pathlib import Path
 
+from enka.enums.gi import Element
 from enka.models.gi import Character
 
 from gi_simulator.equipment.artifacts.builds import build_artifacts
 from gi_simulator.models.artifacts import ArtifactBuild, MAIN_STATS
 from gi_simulator.catalog.references import resolve_character_id
+from gi_simulator.catalog.travelers import FORM_IDS, FORMS, is_traveler
 
 
 ENKA_STATS = {
@@ -74,7 +76,11 @@ def artifacts_from_enka(character: Character, *, sets: dict[str | int, int] | No
 def select_enka_character(characters: list[Character], character: str | int) -> Character:
     """Select a showcased character by English key/ID, independently of its UI language."""
     identity = resolve_character_id(character)
-    matches = [entry for entry in characters if entry.id == identity]
+    if identity in FORM_IDS:  # 展柜里旅行者的 ID 不含元素，另按元素匹配。
+        element = Element[FORMS[FORM_IDS[identity]][0].upper()]
+        matches = [entry for entry in characters if is_traveler(entry) and entry.element == element]
+    else:
+        matches = [entry for entry in characters if entry.id == identity]
     if not matches:
         raise ValueError(f'Character {character} is not visible in the Enka showcase')
     if len(matches) > 1:

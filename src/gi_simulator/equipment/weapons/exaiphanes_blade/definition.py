@@ -8,8 +8,6 @@ PASSIVE_NAME = '旅者之路'
 # r2～r5 为攻击力与能量两项（r5：40% / 5）。统一解析为（攻击力百分点, 能量）。
 PARAMETER_SEMANTICS = ('attack_percent', 'energy')
 
-# 只对旅行者（空、荧）生效；按角色 ID 判断，元素不限。
-TRAVELER_IDS = frozenset({10000005, 10000007})
 # 「每与一种元素共鸣过，暴击伤害提升 6%」：精炼 2 起才有（r1 描述没有这一句，gcsim 同）。共鸣过的元素数是账号进度，
 # 战斗输入无法表达，按 gcsim 的默认值取 7 种。
 RESONANCE_CRIT_DAMAGE = 6

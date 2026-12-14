@@ -240,7 +240,8 @@ class Battle:
         command_key=split_action(command.action)[0] if isinstance(command.action,str) else key
         timing,origins=resolve_timing(timing_char,key,self.config.timing_profile,template,builtin_override,
             state=self.world.character_states.get(timing_owner),background=background,
-            adapter=self.bindings.adapter(timing_owner),after_dash=not background and self.last_command=='dash')
+            adapter=self.bindings.adapter(timing_owner),after_dash=not background and self.last_command=='dash',
+            variant=self.member_variant(timing_owner))
         if not background: self.last_command=command_key
         # Attack speed changes recovery/cancel frames (floored at gcsim's CanQueueAfter), not hitmarks.
         if category(key)=='normal':
@@ -296,11 +297,15 @@ class Battle:
                 timing.particle_delay_frames if timing.particle_delay_frames is not None else DEFAULT_PARTICLE_DELAY_FRAMES))
         return execution
 
+    def member_variant(self,owner):
+        """队员选用的版本（旅行者的空 / 荧），角色没有多个版本时为 None。"""
+        return self.config.party[self.ids.index(owner)].variant
+
     def add_collision(self,actor,char,owner,key,previous,timing,background):
         """把下坠期间伤害（碰撞）作为第 0 段插到下落动作之前：命中帧取碰撞键的帧表（同样经过适配器调整），
         不附着元素（gcsim 碰撞的元素量均为 0）；原有逐段配置顺延一位。"""
         collision,origins=resolve_timing(char,key,self.config.timing_profile,state=self.world.character_states.get(owner),
-            background=background,adapter=self.bindings.adapter(owner))
+            background=background,adapter=self.bindings.adapter(owner),variant=self.member_variant(owner))
         self.bindings.call(actor,'adjust_timing',key,previous,collision,origins)
         if not background: self.bindings.party('adjust_party_timing',actor,key,previous,collision,origins)
         if not collision.hit_frames:

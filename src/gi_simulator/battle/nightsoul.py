@@ -4,6 +4,7 @@ When the party has Natlan members, a party member's elemental (non-physical) dam
 Nightsoul Burst; the cooldown depends on the number of Natlan members (gcsim:
 1/2/3+ members -> 18/12/9 s). Listeners receive the existing NightsoulBurstEvent.
 """
+from gi_simulator.catalog.travelers import record_key
 from gi_simulator.models.events import NightsoulBurstEvent
 
 COOLDOWN_SECONDS = {1: 18, 2: 12, 3: 9}
@@ -18,7 +19,7 @@ def natlan_members(party):
     from gi_simulator.extensions.registry import character_registration
     count = 0
     for member in party:
-        key = character_registration(member.character.id).key
+        key = record_key(character_registration(member.character.id).key)
         try:
             record = read_json(f'ChineseSimplified/characters/{key}.json', keys=('associationType',))
         except FileNotFoundError:

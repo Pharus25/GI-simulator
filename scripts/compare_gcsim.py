@@ -8,7 +8,8 @@ gcsim 关闭了打击停顿（hitlag=false），切人耗时 12 帧，敌人 90 
 运行目录保存在 .cache/gcsim/ 下，可用 gcsim -c config.txt -sample sample.json 查看逐帧日志。
 Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, refine], "sets": {key: n},
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
-                 "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45, "revelation": true}],
+                 "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45, "revelation": true,
+                 "variant": "aether"}],  旅行者的键 traveler<元素> 在 gcsim 中为荧，"variant": "aether" 时改写为 aether<元素>。
        "rotation": [[actor, action, ...], ["wait", frames(, gcsim_frames)], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
 """
 import json, math, subprocess, sys, tempfile
@@ -44,10 +45,16 @@ def gcsim_action(action):
     return name + bracket + params
 
 
+def gcsim_key(spec, key):
+    """本项目角色键 → gcsim 角色键；只有选用空的旅行者不同。"""
+    member = next((m for m in spec['party'] if m['key'] == key), {})
+    return key.replace('traveler', 'aether', 1) if member.get('variant') == 'aether' else key
+
+
 def gcsim_config(spec, duration, iterations):
     lines = []
     for m in spec['party']:
-        k = m['key']
+        k = gcsim_key(spec, m['key'])
         n, s, b = m.get('talents', [10, 10, 10])
         # 开场生命值：本项目先算出生命值上限再按比例写成 gcsim 的绝对值参数（见 ours()）。
         start = f' +params=[start_hp={round(m["start_hp"])}]' if 'start_hp' in m else ''
@@ -67,7 +74,7 @@ def gcsim_config(spec, duration, iterations):
     lines.append(f'options iteration={iterations} swap_delay=12 hitlag=false defhalt=false duration={duration:.4f} '
                  f'{spec.get("gcsim_options", "")};')
     lines.append(spec.get('gcsim_target', 'target lvl=90 resist=0.1 radius=2 pos=0,2.4;'))
-    lines.append(f'active {spec["party"][0]["key"]};')
+    lines.append(f'active {gcsim_key(spec, spec["party"][0]["key"])};')
     # pick_up_crystallize 按原顺序写入：gcsim 的求值器只在前一动作可以排入下一动作时（wait 结束时）才继续执行
     # 下一句，与本项目在前一动作可衔接时拾取一致。挪到下一动作之后会推迟到那个动作的衔接点，晚于它的命中。
     for step in spec['rotation']:
@@ -80,7 +87,7 @@ def gcsim_config(spec, duration, iterations):
             actor, *actions = step
             # 角色可在 spec 中用 gcsim_actions 覆盖动作名（例如弓角色的重击在 gcsim 中为 aim）。
             override = next((m.get('gcsim_actions', {}) for m in spec['party'] if m['key'] == actor), {})
-            lines.append(f'{actor} {", ".join(override.get(a, gcsim_action(a)) for a in actions)};')
+            lines.append(f'{gcsim_key(spec, actor)} {", ".join(override.get(a, gcsim_action(a)) for a in actions)};')
     return '\n'.join(lines) + '\n'
 
 
@@ -96,7 +103,7 @@ def ours(spec, work):
                       'weapon': {'key': m['weapon'][0], 'level': 90, 'ascension': 6, 'refinement': m['weapon'][1]},
                       'talents': {'normal': n, 'skill': s, 'burst': b},
                       # 启示版（gcsim 默认 revelation=1；原版对照在 gcsim_char 写 +params=[revelation=0]）。
-                      'revelation': m.get('revelation', False)})
+                      'revelation': m.get('revelation', False), 'variant': m.get('variant')})
     # 与 gcsim 的 target lvl=90 一致；本项目默认敌人为 110 级。
     team = {'party': party, 'enemy': {'level': 90}, **spec.get('team', {})}
     steps = []

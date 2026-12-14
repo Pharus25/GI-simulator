@@ -1,16 +1,13 @@
 """星锋剑：旅行者装备时的暴伤与命中后的攻击力、回能；返回描述，不修改调用方状态。"""
+from gi_simulator.catalog.travelers import is_traveler
 from gi_simulator.models import Buff
 from gi_simulator.models.events import EnergyEvent, StateEvent
 from ...types import EquipmentEffect, EquipmentEffects, StateChange
 from ...explanation import explain, collected, observe
 from ..builds import resolve_weapon_properties
 from ..windows import update_holder_state
-from .definition import (SOURCE, KEY, PASSIVE_NAME, TRAVELER_IDS, RESONANCE_CRIT_DAMAGE, RESONANCE_FROM_REFINEMENT,
+from .definition import (SOURCE, KEY, PASSIVE_NAME, RESONANCE_CRIT_DAMAGE, RESONANCE_FROM_REFINEMENT,
                          RESONATED_ELEMENTS, BUFF_DURATION, COOLDOWN, WINDOW_KEY, COOLDOWN_KEY)
-
-
-def is_traveler(character):
-    return character.id in TRAVELER_IDS
 
 
 def collect_passive_buffs(context):

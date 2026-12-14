@@ -9,6 +9,7 @@ from enka.models.gi import Character
 from .base import StrictModel
 from .trace import TraceEntry, BuffOrigin, BuffUsage
 from gi_simulator.catalog.references import CharacterId, CharacterMap
+from gi_simulator.catalog.travelers import check_single_traveler
 from .health import HealthState, HealthEvent
 from .buffs import Buff
 from gi_simulator.equipment.models import EquipmentState
@@ -105,7 +106,9 @@ class PartyMember(StrictModel):
     不再看动作自带的 ``level``：普攻键位打出的战技倍率（如七相一闪、鲨鲨撕咬）与后台追加动作都依此取等级。
 
     ``revelation``：使用该角色的「启示」强化版技能（gcsim ``revelation=1``，如八重神子、七七、莱欧斯利的星超导强化）；
-    只有注册时声明 ``revelation=True`` 的角色可以开启，默认使用本地数据对应的原版技能。"""
+    只有注册时声明 ``revelation=True`` 的角色可以开启，默认使用本地数据对应的原版技能。
+
+    ``variant``：天赋相同、动作不同的版本（旅行者的 ``'lumine'`` / ``'aether'``），None 为注册时的第一个版本。"""
     constellation: ConstellationLevel | None = None
     character: Character
     artifacts: ArtifactBuild | None = None
@@ -113,6 +116,7 @@ class PartyMember(StrictModel):
     buffs: list[Buff | AppliedEffect] = Field(default_factory=list)
     talents: Talents | None = None
     revelation: bool = False
+    variant: str | None = None
 
     @model_validator(mode='after')
     def check_equipment(self):
@@ -127,6 +131,15 @@ class PartyMember(StrictModel):
                 supported = False
             if not supported:
                 raise ValueError(f'Character {self.character.id} has no implemented Revelation variant')
+        if self.variant is not None:
+            from gi_simulator.extensions.registry import character_registration
+            try:
+                variants = character_registration(self.character.id).variants
+            except ValueError:
+                variants = ()
+            if self.variant not in variants:
+                raise ValueError(f'Character {self.character.id} has no variant {self.variant!r}; '
+                                 f'available: {", ".join(variants) or "none"}')
         return self
 
 
@@ -225,6 +238,7 @@ class ActionRequest(StrictModel):
             raise ValueError('Stat snapshot source must belong to the party')
         if len(set(ids)) != len(ids):
             raise ValueError('Party cannot contain duplicate characters')
+        check_single_traveler(ids)
         for event in self.combat_events:
             type(event).model_validate(event.model_dump())
             if event.source_id not in ids:

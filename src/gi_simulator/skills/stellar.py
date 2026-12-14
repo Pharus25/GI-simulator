@@ -1,7 +1,8 @@
-"""Shared Stellar Glimmer helpers for characters with the "星耀祝礼" passive (Odette, Sandrone).
+"""Shared Stellar Glimmer helpers for characters with the "星耀祝礼" passive (Odette, Sandrone, Cryo Traveler).
 
 The passive turns the party's Superconduct / Cryo Swirl into Stellar-Conduct / Stellar Swirl and
-raises the Base DMG of those reactions by 0.7% per 100 ATK of its owner (at most 14%).
+raises the Base DMG of those reactions by 0.7% per 100 ATK of its owner (at most 14%); the Traveler's
+version gives half of that, passed to ``base_bonus`` explicitly.
 No concrete character package is imported here.
 """
 from gi_simulator.models.enums import Reaction
@@ -16,9 +17,9 @@ def capabilities():
     return [ReactionContext(enabled_variants=set(STELLAR))]
 
 
-def base_bonus(attack: float) -> float:
+def base_bonus(attack: float, per_100: float = BASE_BONUS_PER_100_ATK, maximum: float = BASE_BONUS_MAX) -> float:
     """Base DMG bonus in percentage points."""
-    return min(BASE_BONUS_MAX, attack / 100 * BASE_BONUS_PER_100_ATK)
+    return min(maximum, attack / 100 * per_100)
 
 
 def radiance_reaction(radiance: str):

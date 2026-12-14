@@ -11,6 +11,7 @@ from gi_simulator.models.health import HealthState
 from gi_simulator.models.reactions import ReactionContext
 from gi_simulator.models.registered import CharacterStates
 from gi_simulator.catalog.references import CharacterId
+from gi_simulator.catalog.travelers import check_single_traveler
 from gi_simulator.equipment.models import EquipmentState
 
 Frame = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -79,6 +80,19 @@ class BattleTimingGlobals(StrictModel):
     default_swap_frames: Frame
 
 
+class TimingVariant(StrictModel):
+    """角色某个版本（``CharacterRegistration.variants``，如旅行者的空）与默认版本不同的动作；整条替换，不逐字段合并。"""
+    actions: dict[str, ActionTiming] = Field(default_factory=dict)
+    coordinated_delays: dict[str, Frame] = Field(default_factory=dict)
+
+
+class SharedTimingData(StrictModel):
+    """多个角色共用的帧表（``data/`` 下，如旅行者各元素相同的普攻、重击、下落），由 ``include`` 引入。"""
+    actions: dict[str, ActionTiming] = Field(default_factory=dict)
+    coordinated_delays: dict[str, Frame] = Field(default_factory=dict)
+    variants: dict[str, TimingVariant] = Field(default_factory=dict)
+
+
 class CharacterTimingData(StrictModel):
     """一个角色的 ``skills/<目录>/timings.json``；动作键与协同延迟不带角色前缀，加载时补上 ``character``。"""
     character: str = Field(min_length=1, pattern=r'^[a-z0-9]+$')
@@ -89,15 +103,19 @@ class CharacterTimingData(StrictModel):
     coordinated_delays: dict[str, Frame] = Field(default_factory=dict)
     # 随形态变化的触发延迟：{形态名: {触发者键: 帧数}}，形态名由适配器的 ``coordinated_variant(state)`` 返回。
     coordinated_variants: dict[str, dict[str, Frame]] = Field(default_factory=dict)
+    # 各版本与默认版本不同的动作，键为版本名。
+    variants: dict[str, TimingVariant] = Field(default_factory=dict)
+    # ``data/`` 下共用帧表的文件名；本文件里的同名动作优先。
+    include: str | None = None
 
 
 class BattleTimingData(StrictModel):
-    """全局参数与全部角色帧表合并后的视图；键为 ``角色键.动作键``。"""
+    """全局参数与全部角色帧表合并后的视图；键为 ``角色键.动作键``，某个版本专属的为 ``角色键.动作键@版本``。"""
     fps: Literal[60]
     default_swap_frames: Frame
     actions: dict[str, ActionTiming]
     periods: dict[str, PeriodTiming]
-    # 普攻协同攻击（行秋、夜兰等）的触发延迟：{场上角色键[.形态]: {触发者键: 帧数}}，对应 gcsim 的 AnimationStartDelay。
+    # 普攻协同攻击（行秋、夜兰等）的触发延迟：{场上角色键[.形态 或 @版本]: {触发者键: 帧数}}，对应 gcsim 的 AnimationStartDelay。
     coordinated_delays: dict[str, dict[str, Frame]] = Field(default_factory=dict)
     # 角色键 → 其帧表文件（包内相对路径），用于报错提示。
     sources: dict[str, str] = Field(default_factory=dict)
@@ -260,6 +278,7 @@ class BattleRequest(StrictModel):
         ids = [m.character.id for m in self.party]
         if len(ids) != len(set(ids)) or self.active_index >= len(ids):
             raise ValueError('Party must be unique and active_index must be in range')
+        check_single_traveler(ids)
         for values in (self.health_states, self.character_states, self.equipment_states, self.attack_speed):
             if set(values) - set(ids):
                 raise ValueError('Initial state owner must belong to party')

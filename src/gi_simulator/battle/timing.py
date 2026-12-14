@@ -4,7 +4,9 @@ import re
 from functools import cache
 from importlib.resources import files
 
-from gi_simulator.models.battle import ActionTiming, BattleTimingData, BattleTimingGlobals, CharacterTimingData
+from gi_simulator.catalog.travelers import record_key
+from gi_simulator.models.battle import (ActionTiming, BattleTimingData, BattleTimingGlobals, CharacterTimingData,
+                                        SharedTimingData)
 
 # 元素微粒从产生到拾取的默认帧数，动作未填 particle_delay_frames 时使用（gcsim 角色默认 ParticleDelay 同为 100）。
 DEFAULT_PARTICLE_DELAY_FRAMES = 100
@@ -29,6 +31,18 @@ def character_timing_files():
             yield f'gi_simulator/skills/{folder.name}/{CHARACTER_TIMINGS}', resource
 
 
+def _include(data, shared):
+    """把共用帧表并入角色帧表；角色自己的条目优先。"""
+    from gi_simulator.models.battle import TimingVariant
+    data.actions = {**shared.actions, **data.actions}
+    data.coordinated_delays = {**shared.coordinated_delays, **data.coordinated_delays}
+    for name, values in shared.variants.items():
+        own = data.variants.get(name, TimingVariant())
+        data.variants[name] = TimingVariant(
+            actions={**values.actions, **own.actions},
+            coordinated_delays={**values.coordinated_delays, **own.coordinated_delays})
+
+
 @cache
 def load_battle_timings() -> BattleTimingData:
     """首次使用时读取并校验全局参数与全部角色帧表，合并为 ``角色键.动作键``；清除缓存后下次使用重新读取。"""
@@ -40,7 +54,14 @@ def load_battle_timings() -> BattleTimingData:
         if char in sources:
             raise ValueError(f'Cannot load {label}: character {char} already has timings in {sources[char]}')
         sources[char] = label
+        if data.include is not None:
+            _include(data, _read(files('gi_simulator.data').joinpath(data.include), f'gi_simulator/data/{data.include}',
+                                 SharedTimingData))
         actions.update({f'{char}.{key}': timing for key, timing in data.actions.items()})
+        for variant, values in data.variants.items():
+            actions.update({f'{char}.{key}@{variant}': timing for key, timing in values.actions.items()})
+            if values.coordinated_delays:
+                delays[f'{char}@{variant}'] = values.coordinated_delays
         for key, period in data.periods.items():
             if key in periods:
                 raise ValueError(f'Cannot load {label}: period {key} is defined twice')
@@ -147,14 +168,14 @@ def body_type(char):
     """角色键对应的上游体型（如 ``BODY_LADY``）；缺少数据时返回 None。"""
     from gi_simulator.data.upstream import read_json
     try:
-        return read_json(f'ChineseSimplified/characters/{char}.json', keys=('bodyType',))
+        return read_json(f'ChineseSimplified/characters/{record_key(char)}.json', keys=('bodyType',))
     except (FileNotFoundError, KeyError, TypeError):
         return None
 
 
-def movement_timing(char, key, *, after_dash=False):
-    """按体型生成通用冲刺（``dash``）或跳跃（``jump``）的时序。"""
-    body = body_type(char)
+def movement_timing(char, key, *, after_dash=False, variant=None):
+    """按体型生成通用冲刺（``dash``）或跳跃（``jump``）的时序；``variant`` 为版本对应的上游记录键。"""
+    body = body_type(variant or char)
     if key == 'dash':
         frames = DASH_FRAMES.get(body, DEFAULT_DASH_FRAMES)
         transitions = {'jump': DASH_TO_JUMP_FRAMES.get(body, DEFAULT_DASH_TO_JUMP_FRAMES)}
@@ -176,19 +197,21 @@ def category(action):
     return action
 
 def resolve_timing(char, key, profile, template=None, instance=None, *, state=None, background=False, adapter=None,
-                   after_dash=False):
-    """``after_dash``：上一个动作是冲刺（只影响按体型取帧的通用跳跃）。"""
+                   after_dash=False, variant=None):
+    """``after_dash``：上一个动作是冲刺（只影响按体型取帧的通用跳跃）。``variant``：队员选用的版本，有专属帧的动作用专属帧。"""
     builtins=load_battle_timings().actions
+    def lookup(name):
+        return (builtins.get(f'{char}.{name}@{variant}') if variant else None) or builtins.get(f'{char}.{name}')
     if adapter is None:
         from gi_simulator.extensions.registry import characters
         from .hooks import load_adapter
         registration=characters().get(char)
         adapter=load_adapter(registration) if registration is not None else None
     timing_key=adapter.timing_key(state,key) if adapter is not None and adapter.timing_key else key
-    builtin=builtins.get(f'{char}.{timing_key}')
+    builtin=lookup(timing_key)
     if key in ('dash','jump'):
         # 帧表中的角色专属时序（如塔塔利亚的冲刺）优先，其余按体型。
-        builtin=builtins.get(f'{char}.{key}') or movement_timing(char,key,after_dash=after_dash)
+        builtin=lookup(key) or movement_timing(char,key,after_dash=after_dash,variant=variant)
     elif walk_frames(key) is not None:
         builtin=ActionTiming(duration_frames=walk_frames(key),hit_frames=[],effect_frame=0,persist_hits=True)
     result,origins=merge_timings(('builtin',builtin),('profile',profile.get(f'{char}.{key}')),

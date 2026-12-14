@@ -8,8 +8,6 @@ PASSIVE_NAME = '降世'
 # 「仅在 PlayStation® 生效」：同 gcsim 默认生效（passive=1）。
 PARAMETER_SEMANTICS = ('proc_probability_percent', 'damage_from_attack', 'traveler_flat_attack')
 
-# 只对旅行者（空、荧）生效；本项目尚未实现旅行者技能，仍按规则实现攻击力加成。
-TRAVELER_IDS = frozenset({10000005, 10000007})
 COOLDOWN = 10
 DAMAGE_DELAY_FRAMES = 1
 COOLDOWN_KEY = 'swordofdescension.cooldown'

@@ -12,6 +12,7 @@ from gi_simulator.battle.config import compile_battle
 from gi_simulator.battle.hooks import load_adapter
 from gi_simulator.battle.runtime import Battle, simulate_battle
 from gi_simulator.battle.timing import load_battle_timings
+from gi_simulator.catalog.travelers import PROTAGONIST_IDS
 from gi_simulator.data.artifacts import SUBSTAT_AVERAGES
 from gi_simulator.data.paths import genshindb_directory
 from gi_simulator.data.upstream import read_character_data
@@ -65,7 +66,7 @@ def _catalog():
     for registration in characters().values():
         record = data.get(str(registration.character_id))
         if record is None:
-            continue  # Multi-element forms (Traveler) have no single record.
+            continue
         defined = {key.split('.', 1)[1] for key in timings if key.startswith(f'{registration.key}.')}
         extra = [action for action in OPTIONAL_ACTIONS if action in defined]
         try:
@@ -99,6 +100,8 @@ def _catalog():
             'weapon': WEAPON_TYPES.get(record['weapon_type'], record['weapon_type']),
             'actions': actions, 'more_actions': more, 'action_params': params,
             'action_labels': {action: label for action, (label, _) in names.items()},
+            **({'variants': [{'key': key, 'name': data[str(PROTAGONIST_IDS[key])]['name']} for key in registration.variants]}
+               if registration.variants else {}),
         })
     weapons, sets = [], []
     for registration in equipment().values():

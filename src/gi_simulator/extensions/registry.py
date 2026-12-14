@@ -50,6 +50,10 @@ class CharacterRegistration:
     # The character implements its "Revelation" variant (gcsim ``revelation``); members opt in with
     # ``PartyMember.revelation``. Mechanics read the flag from the party member, never from a global.
     revelation: bool = False
+    # Versions of the character that share every talent but not the animations (the Traveler's twins), the default first;
+    # ``PartyMember.variant`` picks one. Each name is also the upstream character record read for the body type, and
+    # ``timings.json`` overrides actions per version under ``variants``.
+    variants: tuple[str, ...] = ()
 
     @classmethod
     def for_character(cls, character: CharacterIdentity, **implementation):

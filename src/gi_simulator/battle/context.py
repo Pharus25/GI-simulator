@@ -92,6 +92,9 @@ class BattleContext:
         variant = variant_of(self.world.character_states.get(self.active_id)) if variant_of else None
         if variant is not None and f'{active}.{variant}' in delays:
             return delays[f'{active}.{variant}'].get(trigger, 0)
+        version = self.__battle.member_variant(self.active_id)
+        if version is not None and f'{active}@{version}' in delays:
+            return delays[f'{active}@{version}'].get(trigger, 0)
         return delays.get(active, {}).get(trigger, 0)
     @property
     def absorbable_elements(self):

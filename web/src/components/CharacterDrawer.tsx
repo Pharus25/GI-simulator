@@ -76,13 +76,25 @@ export function CharacterDrawer(props: Props) {
   );
 }
 
-function CharacterTab({ member, update }: Props & { update: (p: Partial<TeamMember>) => void }) {
+function CharacterTab({ member, catalog, update }: Props & { update: (p: Partial<TeamMember>) => void }) {
   const talents = member.talents ?? { normal: 10, skill: 10, burst: 10 };
   const level = member.character.level ?? 90;
   const ascension = validAscension(level, member.character.ascension, CHARACTER_MAX_LEVEL);
   const locked = lockedPassives(ascension);
+  // 旅行者的空 / 荧：天赋相同，动作帧与重击倍率不同；不选时按引擎默认的第一个。
+  const variants = catalog.characters.find((c) => c.key === member.character.id)?.variants;
   return (
     <>
+      {variants && (
+        <div className="block">
+          <h3 className="block-title">旅行者</h3>
+          <div className="pills" role="group" aria-label="旅行者">
+            {variants.map((v) => (
+              <button key={v.key} type="button" className="pill" aria-pressed={(member.variant ?? variants[0].key) === v.key} onClick={() => update({ variant: v.key })}>{v.name}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="block">
         <h3 className="block-title">等级</h3>
         <LevelField

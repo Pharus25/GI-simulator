@@ -218,6 +218,14 @@ register_character(CharacterRegistration.for_character(
 
 `validation.validate_data(directory)` 至少调用 `DEFINITION.validate_components(directory)`，并验证业务使用的额外数据和机制假设。命座描述加载与命座效果计算是两件事，不能只接入描述就宣称支持命座。
 
+### 4.4 旅行者
+
+每种元素形态是一个独立角色键（`traveleranemo`、`travelergeo` …），身份、ID 与剧情永久属性见 [catalog/travelers.py](src/gi_simulator/catalog/travelers.py)：剧情属性已计入 `load_character()` 的面板，角色包不再处理。空 / 荧用 `PartyMember.variant`（`'lumine'` 默认、`'aether'`）区分，注册时写 `variants=VARIANTS`。每支队伍至多一名旅行者，不论元素。
+
+七个包共用普攻、重击与下落：`definition.py` 的分量以 `**BASIC_COMPONENTS` 开头，`mechanics.py` 对 `BASIC_ATTACKS` 内的动作键调用 `basic_attack_damages(DEFINITION, request)`，`timings.json` 写 `"include": "traveler_timings.json"`，`BattleAdapter(normal_count=NORMAL_COUNT)`（均在 [skills/traveler.py](src/gi_simulator/skills/traveler.py)）。战技、爆发中随空 / 荧变化的动作帧写进 `variants.aether`，适配器里的帧常量用 `by_variant(member, lumine=…, aether=…)`；gcsim 按 `gender` 取值，0 为空、1 为荧。
+
+判断「是否旅行者」用 `is_traveler(character)`，不要比较具体 ID。
+
 ## 5. 新增武器
 
 1. 新建 `equipment/weapons/<package>/`，按第 2 节划分文件。
@@ -382,6 +390,8 @@ register_equipment(EquipmentRegistration(
 - `character` 是角色键（可能与目录名不同，如 `ayaka` 目录的 `kamisatoayaka`）；`actions` 和协同延迟的键不带角色前缀，加载时补成 `角色键.动作键`。
 - `periods` 的键是完整的周期效果 ID（`PeriodicEffect.effect_id`），不补前缀；同一 ID 只能出现在一个文件里。
 - 没有内容的段可以省略。`battle/timing.py` 首次使用时读取 `data/battle_timings.json` 的全局参数和全部 `skills/*/timings.json`，校验后合并；文件随包发布（`pyproject.toml` 的 package-data）。
+
+可选的两段：`"include": "<文件名>"` 引入 `data/` 下多个角色共用的帧表（同名动作以角色自己的为准）；`"variants": {"<版本>": {"actions": {…}, "coordinated_delays": {…}}}` 写某个版本与默认版本不同的动作（整条替换，不逐字段合并）。版本在注册时用 `variants=(默认, …)` 声明，队员用 `PartyMember.variant` 选择，冲刺与跳跃也按该版本的体型取帧。
 
 各项要求：
 

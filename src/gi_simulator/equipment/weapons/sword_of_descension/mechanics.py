@@ -1,16 +1,13 @@
 """降临之剑：旅行者固定攻击力加成与普攻/重击命中概率物理伤害。"""
 from enka.enums.gi import Element
+from gi_simulator.catalog.travelers import is_traveler
 from gi_simulator.extensions.registry import equipment_input
 from gi_simulator.models import Buff, Skill
 from gi_simulator.models.events import StateEvent
 from ...types import EquipmentEffect, EquipmentEffects
 from ...explanation import collected, explain, observe
 from ..builds import resolve_weapon_properties
-from .definition import COOLDOWN, COOLDOWN_KEY, PASSIVE_NAME, SOURCE, TRAVELER_IDS
-
-
-def is_traveler(character):
-    return character.id in TRAVELER_IDS
+from .definition import COOLDOWN, COOLDOWN_KEY, PASSIVE_NAME, SOURCE
 
 
 def collect_passive_buffs(context):

@@ -1,5 +1,6 @@
 """夏洛蒂：动作效果与机制规则。"""
 from functools import lru_cache
+from gi_simulator.catalog.travelers import record_key
 from gi_simulator.data.upstream import read_json
 from gi_simulator.engine.action_log import register_buff_source
 from gi_simulator.extensions.registry import character_registration
@@ -139,7 +140,7 @@ def skill_targets_of(request: ActionRequest) -> int:
 @lru_cache(maxsize=None)
 def _is_fontaine_character(key: str) -> bool:
     try:
-        assoc = read_json(f'ChineseSimplified/characters/{key}.json', keys=('associationType',))
+        assoc = read_json(f'ChineseSimplified/characters/{record_key(key)}.json', keys=('associationType',))
     except FileNotFoundError:
         return False
     return assoc == FONTAINE_ASSOC

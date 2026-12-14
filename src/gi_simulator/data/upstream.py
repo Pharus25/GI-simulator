@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from importlib.resources import files
 from enka.enums.gi import FightPropType
+from gi_simulator.catalog.travelers import FORM_IDS, FORMS, LUMINE, PROTAGONIST_IDS, STORY_STATS, TRAVELERS
 from gi_simulator.data.paths import genshindb_directory
 from .json_cache import cached_data, read_cached_json
 
@@ -44,6 +45,8 @@ def read_skill_parameters(character_key, directory=None):
 @cached_data(maxsize=512)
 def character_record_path(character_id, *, name=None):
     """Path of the character record with this ID, preferring the display-name index."""
+    if character_id in FORM_IDS:  # 旅行者的元素形态没有自己的角色记录。
+        character_id, name = PROTAGONIST_IDS[LUMINE], None
     root = genshindb_directory()
     if not root.is_dir():
         raise FileNotFoundError(
@@ -86,6 +89,12 @@ def read_character_data(directory=None):
             raise ValueError(f'Duplicate character ID: {key}')
         characters[key] = dict(id=meta['id'], name=meta['name'], key=name, weapon_type=meta['weaponType'],
             element=ELEMENTS[meta['elementType'].removeprefix('ELEMENT_')], **values)
+    traveler = characters.get(str(PROTAGONIST_IDS[LUMINE]))
+    if traveler is not None:
+        for form in TRAVELERS:
+            element, label = FORMS[form.key]
+            characters[str(form.character_id)] = {**traveler, 'id': form.character_id, 'key': form.key,
+                'name': f'旅行者（{label}）', 'element': ELEMENTS[element.upper()], 'permanent': dict(STORY_STATS)}
     return dict(characters=characters, curves=read('curve/characters.json'))
 
 
@@ -148,6 +157,9 @@ def character_properties(snapshot, key, level, ascension):
             raise ValueError(f'Invalid {stat} for {key}')
     specialized = str(FightPropType[record['specialized']].value)
     props[specialized] = props.get(specialized, 0) + promotion['specialized']
+    for name, value in record.get('permanent', {}).items():  # 剧情等永久加成，不随等级变化。
+        prop = str(FightPropType[name].value)
+        props[prop] = props.get(prop, 0) + value
     if not all(math.isfinite(value) for value in props.values()):
         raise ValueError(f'Non-finite attributes for {key}')
     return record, props

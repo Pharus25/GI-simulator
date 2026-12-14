@@ -138,6 +138,7 @@ def build_icons(catalog):
     except ImportError:
         print('Pillow not installed; skipping icons')
         return
+    from gi_simulator.catalog.travelers import FORMS, LUMINE
     enka_icons = _enka_character_icons()
     for kind, (folder, source, field, size) in ICON_KINDS.items():
         keys = [entry['key'] for entry in catalog[kind]]
@@ -150,7 +151,8 @@ def build_icons(catalog):
             target = directory / f'{key}.webp'
             if target.is_file():
                 continue
-            filename = names.get(key, {}).get(field)
+            record = LUMINE if kind == 'characters' and key in FORMS else key  # 旅行者各元素共用荧的头像。
+            filename = names.get(record, {}).get(field)
             if not filename and kind == 'characters':
                 filename = enka_icons.get(ids[key])
             if not filename:
