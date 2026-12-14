@@ -227,3 +227,12 @@ def test_weapon_metadata_fallback_reloads_after_clear_without_name_index(monkeyp
     clear_data_cache()
     assert read_character_metadata(12345)['weaponType'] == 'WEAPON_POLE'
     assert read_character_metadata(67890) is None
+
+
+def test_passive_record_falls_back_to_r1_only_without_any_higher_rank():
+    """降临之剑等武器上游只有 r1：各精炼都读 r1；缺少部分精炼仍然报错。"""
+    assert [data.passive_record({'r1': 'a'}, rank) for rank in range(1, 6)] == ['a'] * 5
+    partial = {'r1': 'a', 'r2': 'b'}
+    assert data.passive_record(partial, 2) == 'b'
+    with pytest.raises(KeyError):
+        data.passive_record(partial, 3)

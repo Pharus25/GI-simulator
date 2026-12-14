@@ -1,5 +1,5 @@
 """Weapon construction, base attributes, and summaries."""
-from gi_simulator.data.weapons import weapon_properties
+from gi_simulator.data.weapons import passive_record, weapon_properties
 from gi_simulator.models.weapons import WeaponBuild, validate_weapon_target
 
 
@@ -46,5 +46,5 @@ def weapon_summary(build):
             'weapon_type': meta['weaponType'], 'base_attack': attack,
             field: specialized if field == 'elemental_mastery' else specialized * 100,
             'units': '百分比以百分数表示，其余为固定值',
-            'passive': {'name': meta['effectName'], 'description': meta[f'r{build.refinement}']['description'],
+            'passive': {'name': meta['effectName'], 'description': passive_record(meta, build.refinement)['description'],
                         **(builder(ranks) if builder else {})}}

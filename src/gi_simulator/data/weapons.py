@@ -55,6 +55,17 @@ def _number(value, *, positive=False):
     return value
 
 
+def passive_record(meta, refinement):
+    """The upstream passive record of one refinement rank.
+
+    A few weapons (Sword of Descension) only have ``r1`` upstream because refining them changes nothing, so every
+    rank reads ``r1``. A record that has some but not all of r2～r5 is still an error.
+    """
+    if not any(f'r{rank}' in meta for rank in range(2, 6)):
+        return meta['r1']
+    return meta[f'r{refinement}']
+
+
 def read_weapon_data(key, directory=None):
     key = resolve_weapon(key)
     meta = read_json(f'ChineseSimplified/weapons/{key}.json', directory)
@@ -84,7 +95,7 @@ def read_weapon_data(key, directory=None):
         for p in promotion:
             _number(p['attack'])
         validator = resolve(equipment_registration(f'weapon:{key}').passive_validator)
-        ranks = [validator(meta[f'r{rank}'], rank) if validator else [] for rank in range(1, 6)]
+        ranks = [validator(passive_record(meta, rank), rank) if validator else [] for rank in range(1, 6)]
     except (KeyError, TypeError, ValueError, IndexError, OverflowError) as exc:
         raise ValueError(f'Invalid genshin-db weapon record: {key}: {exc}') from exc
     return meta, record, curves, ranks
