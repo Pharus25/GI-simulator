@@ -558,16 +558,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 - [x] 黑岩斩刀 `blackcliffslasher`（2026-12-14）
 - [x] 西风大剑 `favoniusgreatsword`（2026-12-14）
-- [ ] 试作古华 `prototypearchaic`
-- [ ] 雨裁 `rainslasher`
-- [ ] 宗室大剑 `royalgreatsword`
-- [ ] 祭礼大剑 `sacrificialgreatsword`
-- [ ] 螭骨剑 `serpentspine`
-- [ ] 钟剑 `thebell`
-- [ ] 白影剑 `whiteblind`
-- [ ] 雪葬的星银 `snowtombedstarsilver`
-- [ ] 千岩古剑 `lithicblade`
-- [ ] 桂木斩长正 `katsuragikirinagamasa`
+- [x] 试作古华 `prototypearchaic`（2026-12-15）
+- [x] 雨裁 `rainslasher`（2026-12-15）
+- [x] 宗室大剑 `royalgreatsword`（2026-12-15）
+- [x] 祭礼大剑 `sacrificialgreatsword`（2026-12-15）
+- [x] 螭骨剑 `serpentspine`（2026-12-15）
+- [x] 钟剑 `thebell`（2026-12-15）
+- [x] 白影剑 `whiteblind`（2026-12-15）
+- [x] 雪葬的星银 `snowtombedstarsilver`（2026-12-15）
+- [x] 千岩古剑 `lithicblade`（2026-12-15）
+- [x] 桂木斩长正 `katsuragikirinagamasa`（2026-12-15）
 - [ ] 衔珠海皇 `luxurioussealord`
 - [ ] 恶王丸 `akuoumaru`
 - [ ] 森林王器 `forestregalia`
