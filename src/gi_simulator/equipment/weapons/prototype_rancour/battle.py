@@ -1,10 +1,13 @@
-"""试作斩岩：层数与限频的按帧到期。"""
+"""试作斩岩与白影剑：层数与限频的按帧到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from .mechanics import STACK_KEY, ICD_KEY, expire_in_place
+from .definition import INTERVALS
+from .mechanics import expire_in_place
+
+_KEYS = {f'{key}.{window}' for key in INTERVALS for window in ('stacks', 'icd')}
 
 
 def expire_state(ctx, key, target):
-    if key not in (STACK_KEY, ICD_KEY):
+    if key not in _KEYS:
         return False
     expire_in_place(ctx.equipment_state(), key)
     return True

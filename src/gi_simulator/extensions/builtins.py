@@ -2501,6 +2501,54 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.silverlight.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='serpentspine', identity=12409,
+        metadata=WeaponMetadata("螭骨剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.serpent_spine.mechanics:SerpentSpine',
+        passive_validator='gi_simulator.equipment.weapons.serpent_spine.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.serpent_spine.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.serpent_spine.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.serpent_spine.models:SerpentSpineState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.serpent_spine.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thebell', identity=12402,
+        metadata=WeaponMetadata("钟剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_bell.mechanics:TheBell',
+        passive_validator='gi_simulator.equipment.weapons.the_bell.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_bell.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_bell.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_bell.models:TheBellState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_bell.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='whiteblind', identity=12407,
+        metadata=WeaponMetadata("白影剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_DEFENSE_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_rancour.mechanics:PrototypeRancour',
+        passive_validator='gi_simulator.equipment.weapons.prototype_rancour.validation:validate_whiteblind_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_rancour.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_rancour.definition:WHITEBLIND_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prototype_rancour.models:PrototypeRancourState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_rancour.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='lithicblade', identity=12410,
+        metadata=WeaponMetadata("千岩古剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.lithic.mechanics:Lithic',
+        passive_validator='gi_simulator.equipment.weapons.lithic.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lithic.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lithic.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='katsuragikirinagamasa', identity=12414,
+        metadata=WeaponMetadata("桂木斩长正", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.mechanics:KatsuragikiriNagamasa',
+        passive_validator='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.models:KatsuragikiriNagamasaState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
