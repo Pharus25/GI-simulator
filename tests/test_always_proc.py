@@ -24,7 +24,7 @@ def particles(out):
 def test_supported_weapons():
     names = {key for key, r in equipment().items() if r.always_proc}
     assert names == {f'weapon:{key}' for key in ('favoniussword', 'favoniuslance', 'favoniuscodex', 'favoniuswarbow',
-                                                 'sacrificialsword', 'sacrificialfragments')}
+                                                 'sacrificialsword', 'sacrificialfragments', 'swordofdescension')}
     offered = {w['key'] for w in json.loads(web.catalog())['weapons'] if w.get('always_proc')}
     assert {f'weapon:{key}' for key in offered} == names
     with pytest.raises(ValidationError, match='always_proc'):

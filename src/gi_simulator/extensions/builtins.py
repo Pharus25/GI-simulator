@@ -2137,6 +2137,56 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.athame_artis.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackclifflongsword', identity=11408,
+        metadata=WeaponMetadata("黑岩长剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
+        passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
+        input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='swordofdescension', identity=11412,
+        metadata=WeaponMetadata("降临之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.sword_of_descension.mechanics:SwordOfDescension',
+        passive_validator='gi_simulator.equipment.weapons.sword_of_descension.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sword_of_descension.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sword_of_descension.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.sword_of_descension.models:SwordOfDescensionInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sword_of_descension.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='theblacksword', identity=11409,
+        metadata=WeaponMetadata("黑剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_black_sword.mechanics:TheBlackSword',
+        passive_validator='gi_simulator.equipment.weapons.the_black_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_black_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_black_sword.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_black_sword.models:TheBlackSwordState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_black_sword.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='festeringdesire', identity=11413,
+        metadata=WeaponMetadata("腐殖之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.festering_desire.mechanics:FesteringDesire',
+        passive_validator='gi_simulator.equipment.weapons.festering_desire.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.festering_desire.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.festering_desire.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thealleyflash', identity=11410,
+        metadata=WeaponMetadata("暗巷闪光", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_alley_flash.mechanics:TheAlleyFlash',
+        passive_validator='gi_simulator.equipment.weapons.the_alley_flash.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_alley_flash.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_alley_flash.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_alley_flash.models:TheAlleyFlashState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_alley_flash.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',

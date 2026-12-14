@@ -14,7 +14,6 @@ from gi_simulator import (
     PartyMember,
     Rotation,
     Skill,
-    Swap,
     SkillAction,
     Wait,
     apply_action_result,
