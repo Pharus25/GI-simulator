@@ -150,6 +150,17 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.favonius.definition:WARBOW_MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='favoniusgreatsword', identity=12401,
+        effect_loader='gi_simulator.equipment.weapons.favonius.hooks:FavoniusSword',
+        battle_adapter_loader='gi_simulator.equipment.weapons.favonius.battle:battle_adapter',
+        always_proc=True,
+        metadata=WeaponMetadata('西风大剑', 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        passive_validator='gi_simulator.equipment.weapons.favonius.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.favonius.definition:passive_summary',
+        hit_input_model='gi_simulator.equipment.weapons.favonius.models:FavoniusInputs',
+        mechanisms_loader='gi_simulator.equipment.weapons.favonius.definition:GREATSWORD_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon',
         key='thrillingtalesofdragonslayers',
         identity=14302,
@@ -1018,6 +1029,36 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.models:SwordOfNarzissenkreuzState',
         battle_adapter_loader='gi_simulator.equipment.weapons.sword_of_narzissenkreuz.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='serenityscall', identity=11433,
+        metadata=WeaponMetadata("谧音吹哨", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.serenitys_call.mechanics:SerenitysCall',
+        passive_validator='gi_simulator.equipment.weapons.serenitys_call.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.serenitys_call.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.serenitys_call.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.serenitys_call.models:SerenitysCallState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.serenitys_call.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='emberwell', identity=11436,
+        metadata=WeaponMetadata("引火之源", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.emberwell.mechanics:Emberwell',
+        passive_validator='gi_simulator.equipment.weapons.emberwell.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.emberwell.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.emberwell.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.emberwell.models:EmberwellState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.emberwell.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='newbough', identity=11437,
+        metadata=WeaponMetadata("新枝", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.newbough.mechanics:Newbough',
+        passive_validator='gi_simulator.equipment.weapons.newbough.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.newbough.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.newbough.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.newbough.models:NewboughState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.newbough.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
         kind='artifact', key='deepwoodmemories', identity=15025,
@@ -2260,6 +2301,17 @@ def install():
         passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
         summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
+        input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackcliffslasher', identity=12408,
+        metadata=WeaponMetadata("黑岩斩刀", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
+        passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:SLASHER_MECHANISMS',
         state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
         input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
         battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',

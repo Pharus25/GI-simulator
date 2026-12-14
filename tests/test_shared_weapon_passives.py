@@ -3,7 +3,12 @@ import pytest
 
 from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, HitContext, PartyMember, Rotation, Wait,
                           calculate_action, load_character, load_weapon, simulate_battle)
-from gi_simulator.equipment.weapons.favonius.definition import CODEX_MECHANISMS, LANCE_MECHANISMS, WARBOW_MECHANISMS
+from gi_simulator.equipment.weapons.favonius.definition import (
+    CODEX_MECHANISMS,
+    GREATSWORD_MECHANISMS,
+    LANCE_MECHANISMS,
+    WARBOW_MECHANISMS,
+)
 from gi_simulator.equipment.weapons.favonius.models import FavoniusInputs
 from gi_simulator.equipment.weapons.sacrificial_sword.definition import FRAGMENTS_MECHANISMS
 from gi_simulator.equipment.weapons.sacrificial_sword.models import SacrificialInputs
@@ -16,6 +21,7 @@ from gi_simulator.skills.jahoda import actions as jahoda
 @pytest.mark.parametrize('key,identity,mechanisms', [('favoniuslance', 13407, LANCE_MECHANISMS),
                                                      ('favoniuscodex', 14401, CODEX_MECHANISMS),
                                                      ('favoniuswarbow', 15401, WARBOW_MECHANISMS),
+                                                     ('favoniusgreatsword', 12401, GREATSWORD_MECHANISMS),
                                                      ('sacrificialfragments', 14403, FRAGMENTS_MECHANISMS)])
 def test_registration_and_mechanisms(key, identity, mechanisms):
     assert equipment_registration(f'weapon:{key}').identity == identity

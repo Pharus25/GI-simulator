@@ -1,0 +1,130 @@
+{
+  "name": "emberwell travelercryo superconduct team",
+  "party": [
+    {
+      "key": "zhongli",
+      "cons": 0,
+      "weapon": [
+        "favoniuslance",
+        5
+      ],
+      "sets": {
+        "tenacityofthemillelith": 4
+      },
+      "main": {
+        "sands": "hp_percent",
+        "goblet": "hp_percent",
+        "circlet": "hp_percent"
+      },
+      "subs": {
+        "hp_percent": 30,
+        "energy_recharge": 20
+      },
+      "gcsim_char": "+params=[nostele=1]"
+    },
+    {
+      "key": "fischl",
+      "cons": 6,
+      "weapon": [
+        "thestringless",
+        5
+      ],
+      "sets": {
+        "goldentroupe": 4
+      },
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "electro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 30,
+        "crit_damage": 40
+      },
+      "gcsim_char": "+params=[hexerei=0]"
+    },
+    {
+      "key": "raidenshogun",
+      "cons": 0,
+      "weapon": [
+        "thecatch",
+        5
+      ],
+      "sets": {
+        "emblemofseveredfate": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "electro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 40,
+        "energy_recharge": 20
+      }
+    },
+    {
+      "key": "travelercryo",
+      "cons": 0,
+      "weapon": [
+        "emberwell",
+        1
+      ],
+      "sets": {
+        "gladiatorsfinale": 2
+      },
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "cryo_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 40,
+        "energy_recharge": 10
+      }
+    }
+  ],
+  "rotation": [
+    [
+      "zhongli",
+      "skill_hold"
+    ],
+    [
+      "fischl",
+      "skill"
+    ],
+    [
+      "raidenshogun",
+      "skill"
+    ],
+    [
+      "travelercryo",
+      "skill",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "burst"
+    ],
+    [
+      "raidenshogun",
+      "burst",
+      "normal",
+      "normal",
+      "normal",
+      "charged_attack"
+    ],
+    [
+      "travelercryo",
+      "normal",
+      "charged_attack"
+    ],
+    [
+      "wait",
+      240
+    ]
+  ]
+}
