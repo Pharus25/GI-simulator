@@ -40,7 +40,7 @@ def trigger_proc(context, request, skill, result, hit_context):
     if prob_percent < 100 and not context.weapon.always_proc and inp.proc is False:
         explain(SOURCE, 'proc', owner_id=identity, triggered=False, reason='probability_failed')
         return effects
-    auras = hit_context.enemy_auras
+    auras = hit_context.auras_after_hit
     if auras is None:
         observe(SOURCE, 'proc', owner_id=identity, reason='enemy_auras_not_provided')
         cryo_affected = False

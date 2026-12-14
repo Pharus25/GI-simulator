@@ -23,7 +23,7 @@ ARTIFACT_RULES = {
             'stats': {'damage_bonus': PYRO_DAMAGE_BONUS},
             'damage_types': [],
             'condition': ('本次命中时敌人处于火元素影响下（含燃烧期间仍在的火元素），造成的伤害提升 35%；按 '
-                          'HitContext.enemy_auras 判断，按帧战斗按本次附着后的敌人状态自动填写（gcsim 同）。'),
+                          'HitContext.enemy_auras 判断，按帧战斗按本次命中反应前的敌人状态自动填写（gcsim 同）。'),
         },
     ),
 }

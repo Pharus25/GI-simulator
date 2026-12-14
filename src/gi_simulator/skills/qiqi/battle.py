@@ -139,8 +139,6 @@ def battle_adapter():
 
     def prepare_hit(ctx, execution, hit_context):
         hit_context.character_inputs[ID] = QiqiHitInputs(battle_managed_heals=True)
-        if execution.actor == ctx.owner and hit_context.enemy_auras is None:
-            hit_context.enemy_auras = list(ctx.enemy_auras)
 
     def herald_hit(ctx):
         """启示版：寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次）；一命处于辉映时回 6 点能量（6 秒一次）。"""

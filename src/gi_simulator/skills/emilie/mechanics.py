@@ -171,7 +171,7 @@ def on_event(request, event, effects):
 # ---- 伤害与增益 --------------------------------------------------------------------------------
 
 def target_burning(request, context):
-    """突破四判定：显式逐段输入优先，否则读 ``enemy_auras``（本次附着后的状态）；未知为 False。"""
+    """突破四判定：显式逐段输入优先，否则读 ``enemy_auras``（本次命中反应前的状态）；未知为 False。"""
     inputs = context.character_inputs.get(ID)
     if isinstance(inputs, EmilieHitInputs) and inputs.target_burning is not None:
         return inputs.target_burning

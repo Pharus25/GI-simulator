@@ -47,8 +47,8 @@ def burning_stack(context, request, event):
 
 
 def dendro_stack(context, request, skill, result, hit_context):
-    if (skill.element != Element.DENDRO or not hit_context.hit or hit_context.enemy_auras is None
-            or 'burning' not in hit_context.enemy_auras):
+    if (skill.element != Element.DENDRO or not hit_context.hit
+            or 'burning' not in (hit_context.auras_after_hit or ())):
         return EquipmentEffects()
     index = next(i for i, m in enumerate(request.party) if m.character.id == context.character.id)
     if request.caster_index != index:

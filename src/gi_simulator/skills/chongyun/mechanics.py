@@ -263,7 +263,7 @@ def after_hit(request: ActionRequest, resolution, context, effects: ActionEffect
         record_rule("a4", True, f"{A4_NAME}：灵刃命中降低敌人 10% 冰元素抗性", shred=A4_CRYO_SHRED, duration=A4_SHRED_DURATION)
 
     if cons_of(member) >= 4 and request.active_index == own:
-        auras = set(context.enemy_auras or ())
+        auras = set(context.auras_after_hit or ())
         if CRYO_AURAS & auras:
             hit_input = context.character_inputs.get(ID)
             ready = hit_input.c4_ready if (hit_input is not None and hit_input.c4_ready is not None) else state.c4_ready

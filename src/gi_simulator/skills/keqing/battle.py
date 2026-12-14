@@ -42,7 +42,7 @@ def roll_hit(ctx, execution, skill, hit_context):
             or skill.damage_type not in ('normal', 'charged')
             or constellation_level(ctx.member.character, ctx.member.constellation) < 2
             or ctx.active_id != ctx.owner
-            or hit_context.enemy_auras is None or 'electro' not in hit_context.enemy_auras
+            or 'electro' not in (hit_context.auras_after_hit or ())
             or not ctx.ready('c2')):
         return
     if ctx.random() < C2_PARTICLE_CHANCE:

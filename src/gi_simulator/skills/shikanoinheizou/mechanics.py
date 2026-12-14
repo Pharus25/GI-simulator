@@ -221,8 +221,8 @@ def _resolve_iris_element(context) -> str | None:
     hit_input = context.character_inputs.get(ID)
     if isinstance(hit_input, ShikanoinheizouHitInputs) and hit_input.iris_element is not None:
         return hit_input.iris_element
-    if context.enemy_auras is not None:
-        present = {a.lower() for a in context.enemy_auras}
+    if context.auras_after_hit is not None:
+        present = {a.lower() for a in context.auras_after_hit}
         if 'frozen' in present:
             present.add('cryo')
         for ele in IRIS_ELEMENTS:

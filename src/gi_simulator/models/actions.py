@@ -45,9 +45,16 @@ class HitContext(StrictModel):
     critical: bool = False
     character_inputs: CharacterHitInputs = Field(default_factory=dict)
     equipment_inputs: EquipmentHitInputs = Field(default_factory=dict)
-    # Enemy elemental state for this hit (after its own application), e.g. ['cryo', 'frozen'].
-    # None means unknown; timed battles fill it from the elemental system.
+    # Enemy elemental state when this hit lands, before it reacts, e.g. ['cryo', 'frozen']: read by damage
+    # and crit conditions (gcsim ApplyAttackMods runs before React). None means unknown; timed battles fill it.
     enemy_auras: list[Literal['pyro', 'hydro', 'electro', 'cryo', 'dendro', 'frozen', 'quicken', 'burning']] | None = None
+    # State after this hit reacted and applied its element: read by effects triggered by the landed hit
+    # (gcsim OnEnemyDamage and attack callbacks). None falls back to ``enemy_auras``; see ``auras_after_hit``.
+    enemy_auras_after: list[Literal['pyro', 'hydro', 'electro', 'cryo', 'dendro', 'frozen', 'quicken', 'burning']] | None = None
+
+    @property
+    def auras_after_hit(self):
+        return self.enemy_auras if self.enemy_auras_after is None else self.enemy_auras_after
 
 
 

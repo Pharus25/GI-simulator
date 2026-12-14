@@ -72,7 +72,7 @@ def test_cryo_resonance_needs_cryo_or_frozen_enemy():
 
 def test_cryo_resonance_label_in_attack_log():
     out = simulate_battle(BattleRequest(party=party(CRYO_TEAM), log_mode='attacks', rotations=[Rotation(steps=[
-        ActionCommand(action='skill'), Wait(frames=120)])]))
+        ActionCommand(action='skill'), ActionCommand(action='normal_attack_1'), Wait(frames=120)])]))
     assert out.completed, out.error
     text = out.format_attacks()
     assert '元素共鸣 / 粉碎之冰：暴击率 +15%' in text

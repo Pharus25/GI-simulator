@@ -64,18 +64,19 @@ def battle(pieces):
     r = BattleRequest(party=[shenhe_member, PartyMember(character=load_character('xingqiu'))],
                       rotations=[Rotation(steps=[Swap(actor='xingqiu'), ActionCommand(action='skill'),
                                                  Swap(actor='shenhe'), ActionCommand(action='skill'),
-                                                 Wait(frames=30)])], log_mode='full')
+                                                 ActionCommand(action='normal_attack_1'), Wait(frames=30)])],
+                      log_mode='full')
     return simulate_battle(r)
 
 
-def test_battle_freeze_hit_gets_frozen_bonus():
+def test_battle_freeze_hit_is_judged_before_its_own_reaction():
     out = battle(4)
     assert out.completed, out.error
-    hit = next(e for e in out.logs if e.kind == 'damage' and e.actor == 10000063)
-    assert hit.details['reaction'] is None
-    names = [u['name'] for u in hit.details['buff_usages']]
-    # 申鹤的冰元素战技命中带水的敌人：附着后敌人冻结，按 gcsim 取 40%。
-    assert '冰风迷途的勇士·冻结' in names
+    skill, normal = [e for e in out.logs if e.kind == 'damage' and e.actor == 10000063][:2]
+    assert skill.details['reaction'] is None
+    # 申鹤的冰元素战技冻结带水的敌人：gcsim 在反应前判断附着，造成冻结的这一段不吃加成，下一段才有。
+    assert '冰风迷途的勇士·冻结' not in [u['name'] for u in skill.details['buff_usages']]
+    assert '冰风迷途的勇士·冻结' in [u['name'] for u in normal.details['buff_usages']]
     plain = battle(2)
     hit2 = next(e for e in plain.logs if e.kind == 'damage' and e.actor == 10000063)
     assert not [u for u in hit2.details['buff_usages'] if u['name'].startswith('冰风迷途的勇士·') and not u['name'].endswith('件套')]

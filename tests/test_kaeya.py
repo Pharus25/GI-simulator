@@ -261,3 +261,14 @@ def test_battle_burst_ticks_a4_freeze_particles_and_c6():
     # 同元素微粒前台基础 3.0 能量，乘以凯亚 90 级充能效率
     er = resolve_member_stats(ActionRequest(party=[kaeya_a4], action=cast_skill()), 0)['energy_recharge']
     assert e_fr - e_no == pytest.approx(3.0 * er)
+
+
+def test_battle_c1_reads_the_aura_left_by_earlier_hits():
+    # 命中前钩子读取反应前的附着：霜袭挂冰的这一段没有加成，随后的普攻有。
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('kaeya'), constellation=1)], log_mode='full',
+        rotations=[Rotation(steps=[ActionCommand(action='skill'), ActionCommand(action='normal_attack_1'),
+                                   Wait(frames=30)])]))
+    assert out.completed, out.error
+    names = [[u['name'] for u in e.details['buff_usages']] for e in out.logs if e.kind == 'damage']
+    assert names == [[], ['卓越的血脉']]

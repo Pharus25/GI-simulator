@@ -202,3 +202,16 @@ def test_hooks_ignore_raw_skill_actions():
     raw = Skill(name='外部伤害', multiplier=100, element='pyro', damage_type='charged')
     result = calculate_action(ActionRequest(action=raw, party=[_lyney(cons=6)]))
     assert result.damages
+
+
+def test_battle_a4_reads_the_pyro_left_by_earlier_hits():
+    from gi_simulator.skills.lyney.definition import A4_NAME
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('lyney'))], log_mode='full',
+        rotations=[Rotation(steps=[ActionCommand(action='charged_attack'), ActionCommand(action='charged_attack'),
+                                   Wait(frames=60)])]))
+    assert out.completed, out.error
+    boosted = [any(u['name'] == A4_NAME for u in e.details['buff_usages'])
+               for e in out.logs if e.kind == 'damage' and e.actor == CHARACTER_ID]
+    # 首段命中时敌人没有火附着，反应前判断不生效；之后敌人一直带火。
+    assert not boosted[0] and boosted[-1]

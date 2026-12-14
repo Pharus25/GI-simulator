@@ -426,3 +426,28 @@ def test_rainslasher_snapshot_live_in_battle():
         any(u.get('origin', {}).get('source') == 'weapon:rainslasher' for u in hit.details.get('buff_usages', []))
         for hit in stormbreaker_hits
     )
+
+
+def test_rainslasher_judges_auras_before_the_hit_reacts():
+    # gcsim 先判断附着再结算反应：给无附着敌人挂雷的这一段不吃加成，下一段才有。
+    beidou = load_character('beidou')
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=beidou, weapon=load_weapon('rainslasher', refinement=1))],
+        rotations=[Rotation(steps=[
+            ActionCommand(action='skill'), ActionCommand(action='normal_attack_1'), Wait(frames=30),
+        ])],
+        log_mode='full',
+        seed=0,
+    ))
+    assert out.completed, out.error
+    boosted = [
+        any(u.get('origin', {}).get('source') == 'weapon:rainslasher' for u in e.details['buff_usages'])
+        for e in out.logs if e.kind == 'damage'
+    ]
+    assert boosted == [False, True]
+
+
+def test_auras_after_hit_falls_back_to_the_explicit_input():
+    assert HitContext().auras_after_hit is None
+    assert HitContext(enemy_auras=['cryo']).auras_after_hit == ['cryo']
+    assert HitContext(enemy_auras=['cryo'], enemy_auras_after=[]).auras_after_hit == []

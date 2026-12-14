@@ -20,7 +20,7 @@ ARTIFACT_RULES = {
             'stats': {'crit_rate': CRYO_CRIT_RATE + FROZEN_EXTRA_CRIT_RATE},
             'damage_types': [],
             'condition': ('本次命中时敌人处于冰元素影响下（20%）或冻结状态（40%）；按 HitContext.enemy_auras 判断，'
-                          '按帧战斗按本次附着后的敌人状态自动填写（gcsim 同）。'),
+                          '按帧战斗按本次命中反应前的敌人状态自动填写（gcsim 同）。'),
         },
     ),
 }

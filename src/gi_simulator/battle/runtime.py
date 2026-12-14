@@ -426,14 +426,16 @@ class Battle:
     def hit(self,execution,index):
         if execution.cancelled: return
         self.activate(execution,execution.hit_snapshots.get(index))
-        contexts=[HitContext(hit=execution.command.hit) for _ in execution.effects.damages]
+        # 命中反应前的敌人附着：角色的命中前钩子就要读取，因此在准备反应之前填写。
+        auras=self.elements.aura_names()
+        contexts=[HitContext(hit=execution.command.hit,enemy_auras=auras) for _ in execution.effects.damages]
         self.bindings.party('prepare_hit',execution,contexts[index])
         prepared=None
         def prepare(i,resolution,context):
             nonlocal prepared
             from gi_simulator.data.reaction_rules import HIT_REACTIONS
             prepared=self.elements.prepare(execution,i,resolution.skill)
-            context.enemy_auras=self.elements.aura_names(prepared.gauge)
+            context.enemy_auras_after=self.elements.aura_names(prepared.gauge)
             resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
             if resolution.skill.reaction_damage is not None:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)

@@ -110,7 +110,7 @@ direct = Skill(name='自定义直接月绽放', multiplier=300, scaling_stat='el
 - `reaction_extra_hit(request, reaction) -> float`：雷暴云雷击（36 帧后、不消耗元素量）与月笼谐奏（同帧）每次攻击的额外一次概率，取全队最大值，用战斗 RNG 抽取（如哥伦比娅突破四）。
 - `statuses(request)` 返回 `CombatStatus(key='nightsoul_blessing', target_id=角色)` 时，按帧战斗中该角色触发的 `ReactionEvent` 带 `nightsoul_blessing=True`（如茜特菈莉的伊兹帕帕存在期间）。
 - 燃烧已在进行中（命中前仍有燃烧与燃料）时再次触发的燃烧，以及燃烧自身的火元素附着，产生的 `ReactionEvent` 带 `ongoing=True`。gcsim 只在燃烧开始时发出 OnBurning，此后不再发出任何反应事件，因此按触发反应生效的效果（包括监听全部反应的效果）都应忽略这类事件：山王长牙、艾梅莉埃一命、蔓生之草、烬城勇者绘卷、饰金之梦、苍古自由之誓、纳西妲灭净三业均如此。
-- 每段命中的 `HitContext.enemy_auras` 记录本次附着后的敌人状态（元素名及 `frozen`/`quicken`/`burning`）；按帧战斗自动填写，显式接口由调用方提供，`None` 表示未知。装备通过 `EquipmentEffect.hit_buffs()` 读取它提供命中级增益（如冰风迷途的勇士）。
+- 每段命中的 `HitContext.enemy_auras` 记录本次命中反应**前**的敌人状态（元素名及 `frozen`/`quicken`/`burning`），供增伤、暴击等伤害条件读取（如冰风迷途的勇士、匣里龙吟、粉碎之冰；gcsim 的 `ApplyAttackMods` 先于 `React`），装备在 `EquipmentEffect.hit_buffs()` 中使用。`auras_after_hit`（按帧战斗写入 `enemy_auras_after`，未提供时等于 `enemy_auras`）是本次反应与附着**后**的状态，供命中后触发的效果读取（如雪葬的星银、柔灯挽歌、刻晴二命、平藏聚风真眼；gcsim 的 `OnEnemyDamage` 与攻击回调）。两者按帧战斗自动填写，显式接口由调用方提供，`None` 表示未知。
 - 直接月/星伤害（`Skill.reaction_damage`）的基础伤害同样乘以命中阶段的 `HitResolution.talent_multiplier`（如奥黛塔突破四）。
 
 装备复用 `EquipmentEffect.prepare_reaction_damage`（返回来源 ID 到修正列表的映射）和 `on_reaction_damage`。普通反应通知继续使用 `dispatch_events` 与 `ReactionEvent`。新变体是否兼容原反应由监听方明确判断，不默认向所有监听器额外发送原反应。

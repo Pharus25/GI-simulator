@@ -270,10 +270,6 @@ def battle_adapter() -> BattleAdapter:
                 ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
                 ctx.particles(SKILL_PARTICLE_COUNT, 'pyro')
 
-    def prepare_hit(ctx, execution, hit_context):
-        if execution.actor == ctx.owner and hit_context.enemy_auras is None:
-            hit_context.enemy_auras = list(ctx.enemy_auras)
-
     def before_switch(ctx):
         c2_state['version'] += 1
         if ctx.state is not None:
@@ -304,7 +300,6 @@ def battle_adapter() -> BattleAdapter:
         resolve_action=resolve_action,
         adjust_timing=adjust_timing,
         sample_cast=sample_cast,
-        prepare_hit=prepare_hit,
         resolved=resolved,
         before_switch=before_switch,
         after_switch=after_switch,
