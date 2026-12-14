@@ -1,0 +1,159 @@
+{
+  "character": "traveleranemo",
+  "include": "traveler_timings.json",
+  "actions": {
+    "wind_blade": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_frames": 0
+    },
+    "skill": {
+      "persist_hits": true,
+      "duration_frames": 62,
+      "hit_frames": [34],
+      "transition_frames": {
+        "normal": 61,
+        "charged": 62,
+        "skill": 62,
+        "burst": 62,
+        "dash": 31,
+        "jump": 31,
+        "swap": 60
+      },
+      "cooldown_start_frame": 29,
+      "cooldown_frames": 300,
+      "aura_units": 1,
+      "icd_group": "traveleranemo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "skill_hold": {
+      "persist_hits": true,
+      "duration_frames": 146,
+      "hit_frames": [31, 46, 66, 81, 96, 111, 116],
+      "transition_frames": {
+        "normal": 145,
+        "charged": 146,
+        "skill": 146,
+        "burst": 146,
+        "dash": 116,
+        "jump": 116,
+        "swap": 145
+      },
+      "cooldown_start_frame": 111,
+      "cooldown_frames": 480,
+      "aura_units": 1,
+      "icd_group": "traveleranemo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "vortex_absorb": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "traveleranemo.vortex_absorb",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "burst": {
+      "duration_frames": 105,
+      "hit_frames": [],
+      "transition_frames": {
+        "normal": 105,
+        "charged": 105,
+        "skill": 104,
+        "burst": 105,
+        "dash": 90,
+        "jump": 90,
+        "swap": 95
+      },
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 900,
+      "energy_frame": 3,
+      "energy_cost": 60
+    },
+    "tornado_tick": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "traveleranemo.burst",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "tornado_absorb": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 2,
+      "icd_frames": 0
+    },
+    "a4_heal": {
+      "duration_frames": 1,
+      "hit_frames": [],
+      "aura_units": 0
+    }
+  },
+  "variants": {
+    "aether": {
+      "actions": {
+        "skill": {
+          "persist_hits": true,
+      "duration_frames": 76,
+          "hit_frames": [34],
+          "transition_frames": {
+            "normal": 74,
+            "charged": 76,
+            "skill": 76,
+            "burst": 76,
+            "dash": 30,
+            "jump": 31,
+            "swap": 66
+          },
+          "cooldown_start_frame": 29,
+          "cooldown_frames": 300,
+          "aura_units": 1,
+          "icd_group": "traveleranemo.skill",
+          "icd_frames": 150,
+          "icd_hits": 3
+        },
+        "skill_hold": {
+          "persist_hits": true,
+      "duration_frames": 160,
+          "hit_frames": [31, 46, 66, 81, 96, 111, 116],
+          "transition_frames": {
+            "normal": 160,
+            "charged": 160,
+            "skill": 160,
+            "burst": 160,
+            "dash": 116,
+            "jump": 116,
+            "swap": 151
+          },
+          "cooldown_start_frame": 111,
+          "cooldown_frames": 480,
+          "aura_units": 1,
+          "icd_group": "traveleranemo.skill",
+          "icd_frames": 150,
+          "icd_hits": 3
+        },
+        "burst": {
+          "duration_frames": 110,
+          "hit_frames": [],
+          "transition_frames": {
+            "normal": 110,
+            "charged": 110,
+            "skill": 109,
+            "burst": 110,
+            "dash": 96,
+            "jump": 96,
+            "swap": 100
+          },
+          "cooldown_start_frame": 0,
+          "cooldown_frames": 900,
+          "energy_frame": 3,
+          "energy_cost": 60
+        }
+      }
+    }
+  }
+}

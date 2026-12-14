@@ -1,0 +1,18 @@
+{"name": "traveleranemo national team (xiangling / bennett / xingqiu / traveleranemo)", "party": [
+ {"key": "xiangling", "cons": 6, "weapon": ["thecatch", 5], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"energy_recharge": 30, "crit_damage": 40, "elemental_mastery": 40}},
+ {"key": "bennett", "cons": 6, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+  "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+  "subs": {"energy_recharge": 30, "hp_percent": 20}},
+ {"key": "xingqiu", "cons": 6, "weapon": ["sacrificialsword", 5], "sets": {"emblemofseveredfate": 4},
+  "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 20, "energy_recharge": 30, "crit_damage": 30}},
+ {"key": "traveleranemo", "cons": 0, "weapon": ["primordialjadecutter", 1], "sets": {"viridescentvenerer": 4},
+  "main": {"sands": "attack_percent", "goblet": "anemo_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"attack_percent": 20, "energy_recharge": 30, "crit_damage": 40}}],
+ "team": {"character_states": {"xiangling": {"chili_pickup": false}}},
+ "rotation": [["xingqiu", "skill", "burst"], ["bennett", "burst", "skill"], ["xiangling", "burst", "skill"],
+              ["traveleranemo", "skill_hold", "burst", "normal", "normal", "normal", "normal", "normal", "normal", "charged_attack"],
+              ["bennett", "skill", "normal", "normal"],
+              ["xingqiu", "normal", "normal", "normal", "dash"], ["traveleranemo", "skill"], ["wait", 400]]}

@@ -1588,6 +1588,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.jean.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERANEMO,
+        action_loader='gi_simulator.skills.traveler_anemo.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_anemo.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_anemo.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.traveler_anemo.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.traveler_anemo.definition:MECHANISMS',
+        constellation_id=704,
+        energy_max=60,
+        variants=VARIANTS,
+        state_model='gi_simulator.skills.traveler_anemo.models:TravelerAnemoState',
+        input_model='gi_simulator.skills.traveler_anemo.models:TravelerAnemoInputs',
+        battle_adapter_loader='gi_simulator.skills.traveler_anemo.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         DILUC,
         action_loader='gi_simulator.skills.diluc.mechanics:build_effects',
         definition_loader='gi_simulator.skills.diluc.definition:DEFINITION',
