@@ -1934,6 +1934,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.barbara.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERHYDRO,
+        action_loader='gi_simulator.skills.traveler_hydro.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_hydro.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_hydro.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.traveler_hydro.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.traveler_hydro.definition:MECHANISMS',
+        constellation_id=703,
+        energy_max=80,
+        variants=VARIANTS,
+        state_model='gi_simulator.skills.traveler_hydro.models:TravelerHydroState',
+        input_model='gi_simulator.skills.traveler_hydro.models:TravelerHydroInputs',
+        battle_adapter_loader='gi_simulator.skills.traveler_hydro.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         AMBER,
         action_loader='gi_simulator.skills.amber.mechanics:build_effects',
         definition_loader='gi_simulator.skills.amber.definition:DEFINITION',

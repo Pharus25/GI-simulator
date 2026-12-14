@@ -1,0 +1,158 @@
+{
+  "character": "travelerhydro",
+  "include": "traveler_timings.json",
+  "actions": {
+    "skill": {
+      "duration_frames": 44,
+      "hit_frames": [26],
+      "cooldown_frames": 600,
+      "cooldown_start_frame": 24,
+      "transition_frames": {
+        "normal": 43,
+        "charged": 44,
+        "skill": 44,
+        "burst": 44,
+        "dash": 41,
+        "jump": 40,
+        "walk": 44,
+        "swap": 43
+      },
+      "aura_units": 1,
+      "icd_frames": 0,
+      "persist_hits": true
+    },
+    "skill_hold": {
+      "duration_frames": 89,
+      "hit_frames": [],
+      "cooldown_frames": 600,
+      "cooldown_start_frame": 56,
+      "transition_frames": {
+        "normal": 81,
+        "charged": 89,
+        "skill": 81,
+        "burst": 81,
+        "dash": 74,
+        "jump": 73,
+        "walk": 80,
+        "swap": 89
+      },
+      "aura_units": 1,
+      "icd_frames": 0,
+      "persist_hits": true
+    },
+    "dewdrop": {
+      "duration_frames": 1,
+      "hit_frames": [1],
+      "snapshot_frame": 0,
+      "aura_units": 1,
+      "icd_group": "TravelerDewdrop",
+      "icd_frames": 90,
+      "icd_sequence": [1, 0, 0, 0, 0, 0, 0, 0],
+      "persist_hits": true
+    },
+    "torrent_surge": {
+      "duration_frames": 0,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_frames": 0,
+      "persist_hits": true
+    },
+    "spiritbreath_thorn": {
+      "duration_frames": 0,
+      "hit_frames": [0],
+      "aura_units": 0,
+      "icd_frames": 0,
+      "persist_hits": true
+    },
+    "burst": {
+      "duration_frames": 78,
+      "hit_frames": [36, 66, 96, 126, 156, 186, 216, 246],
+      "snapshot_frame": 0,
+      "cooldown_frames": 1200,
+      "energy_frame": 6,
+      "energy_cost": 80,
+      "transition_frames": {
+        "normal": 77,
+        "charged": 78,
+        "skill": 77,
+        "burst": 78,
+        "dash": 77,
+        "jump": 77,
+        "walk": 78,
+        "swap": 76
+      },
+      "aura_units": 1,
+      "icd_group": "TravelerBurst",
+      "icd_frames": 480,
+      "icd_sequence": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      "persist_hits": true
+    }
+  },
+  "variants": {
+    "aether": {
+      "actions": {
+        "skill": {
+          "duration_frames": 45,
+          "hit_frames": [25],
+          "cooldown_frames": 600,
+          "cooldown_start_frame": 24,
+          "transition_frames": {
+            "normal": 44,
+            "charged": 45,
+            "skill": 45,
+            "burst": 44,
+            "dash": 40,
+            "jump": 41,
+            "walk": 44,
+            "swap": 43
+          },
+          "aura_units": 1,
+          "icd_frames": 0,
+          "persist_hits": true
+        },
+        "skill_hold": {
+          "duration_frames": 90,
+          "hit_frames": [],
+          "cooldown_frames": 600,
+          "cooldown_start_frame": 56,
+          "transition_frames": {
+            "normal": 81,
+            "charged": 90,
+            "skill": 81,
+            "burst": 81,
+            "dash": 74,
+            "jump": 74,
+            "walk": 81,
+            "swap": 90
+          },
+          "aura_units": 1,
+          "icd_frames": 0,
+          "persist_hits": true
+        },
+        "burst": {
+          "duration_frames": 78,
+          "hit_frames": [34, 64, 94, 124, 154, 184, 214, 244],
+          "snapshot_frame": 0,
+          "cooldown_frames": 1200,
+          "energy_frame": 4,
+          "energy_cost": 80,
+          "transition_frames": {
+            "normal": 76,
+            "charged": 78,
+            "skill": 78,
+            "burst": 78,
+            "dash": 78,
+            "jump": 77,
+            "walk": 78,
+            "swap": 76
+          },
+          "aura_units": 1,
+          "icd_group": "TravelerBurst",
+          "icd_frames": 480,
+          "icd_sequence": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+          "persist_hits": true
+        }
+      }
+    }
+  }
+}
