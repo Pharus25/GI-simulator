@@ -3,7 +3,7 @@
 在 compare_gcsim.py 留下的运行目录中生成 gcsim 单次样本（sample.json），与本项目同一手法的每段伤害按顺序并排列出；
 帧号已扣除 gcsim 的 1 帧起始偏移。--buffs 另列两边本段生效的增益。
 """
-import json, os, sys, subprocess
+import json, os, re, sys, subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'src'))
@@ -14,7 +14,8 @@ w = Path(sys.argv[1]); flt = sys.argv[2] if len(sys.argv) > 2 else ''
 if not (w / 'sample.json').exists():
     subprocess.run([str(GCSIM), '-c', 'config.txt', '-sample', 'sample.json', '-gz=false'], cwd=w, capture_output=True)
 g = json.load(open(w / 'sample.json'))
-names = [c['name'] for c in g['character_details']]
+# gcsim 把旅行者命名为 lumine<元素> / aether<元素>，本项目统一为 traveler<元素>。
+names = [re.sub('^(lumine|aether)', 'traveler', c['name']) for c in g['character_details']]
 gh = [(l['frame'] - 1, names[l['char_index']], l['logs']['abil'], l['logs']['damage'],
        {k: v for k, v in l['logs'].items() if isinstance(v, list) and k != 'pre_damage_mods'} | {'pre': l['logs'].get('pre_damage_mods')})
       for l in g['logs'] if l['event'] == 'damage']

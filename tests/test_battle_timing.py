@@ -14,8 +14,9 @@ from gi_simulator.skills.furina.models import FurinaState
 
 def copy_timings(tmp_path):
     """把全局参数与全部角色帧表复制到 tmp_path，布局与包内一致（供替换 ``files`` 的测试使用）。"""
-    (tmp_path / 'battle_timings.json').write_text(
-        files('gi_simulator.data').joinpath('battle_timings.json').read_text(encoding='utf-8'), encoding='utf-8')
+    for name in ('battle_timings.json', 'traveler_timings.json'):
+        (tmp_path / name).write_text(
+            files('gi_simulator.data').joinpath(name).read_text(encoding='utf-8'), encoding='utf-8')
     for label, resource in battle_timings.character_timing_files():
         folder = tmp_path / label.split('/')[2]
         folder.mkdir()
