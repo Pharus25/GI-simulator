@@ -535,16 +535,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 腐殖之剑 `festeringdesire`（2026-12-14）
 - [x] 暗巷闪光 `thealleyflash`（2026-12-14）
 - [x] 天目影打刀 `amenomakageuchi`（2026-12-14）
-- [ ] 辰砂之纺锤 `cinnabarspindle`
-- [ ] 笼钓瓶一心 `kagotsurubeisshin`
-- [ ] 「一心传」名刀 `prizedisshinblade`（三种形态 `prizedisshinblade-01/-02`；gcsim 未实现）
-- [ ] 原木刀 `sapwoodblade`
-- [ ] 西福斯的月光 `xiphosmoonlight`
-- [ ] 东花坊时雨 `toukaboushigure`
-- [ ] 海渊终曲 `finaleofthedeep`
-- [ ] 船坞长剑 `thedockhandsassistant`
-- [ ] 水仙十字之剑 `swordofnarzissenkreuz`
-- [ ] 息燧之笛 `fluteofezpitzal`
+- [x] 辰砂之纺锤 `cinnabarspindle`（2026-12-14）
+- [x] 笼钓瓶一心 `kagotsurubeisshin`（2026-12-14）
+- [x] 「一心传」名刀 `prizedisshinblade`（三种形态 `prizedisshinblade-01/-02`；gcsim 未实现）（2026-12-14）
+- [x] 原木刀 `sapwoodblade`（2026-12-14）
+- [x] 西福斯的月光 `xiphosmoonlight`（2026-12-14）
+- [x] 东花坊时雨 `toukaboushigure`（2026-12-14）
+- [x] 海渊终曲 `finaleofthedeep`（2026-12-14）
+- [x] 船坞长剑 `thedockhandsassistant`（2026-12-14）
+- [x] 水仙十字之剑 `swordofnarzissenkreuz`（2026-12-14）
+- [x] 息燧之笛 `fluteofezpitzal`（2026-12-14）
 - [ ] 弥坚骨 `sturdybone`
 - [ ] 厄水之祸 `calamityofeshu`
 - [ ] 织月者的曙色 `moonweaversdawn`
