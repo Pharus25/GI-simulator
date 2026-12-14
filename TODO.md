@@ -545,19 +545,19 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 船坞长剑 `thedockhandsassistant`（2026-12-14）
 - [x] 水仙十字之剑 `swordofnarzissenkreuz`（2026-12-14）
 - [x] 息燧之笛 `fluteofezpitzal`（2026-12-14）
-- [ ] 弥坚骨 `sturdybone`
-- [ ] 厄水之祸 `calamityofeshu`
-- [ ] 织月者的曙色 `moonweaversdawn`
-- [ ] 谧音吹哨 `serenityscall`
-- [ ] 引火之源 `emberwell`
-- [ ] 熔猎异端之刃 `hereticsmoltenblade`
-- [ ] 新枝 `newbough`
-- [ ] 银釭 `silverlight`
+- [x] 弥坚骨 `sturdybone`（2026-12-14）
+- [x] 厄水之祸 `calamityofeshu`（2026-12-14）
+- [x] 织月者的曙色 `moonweaversdawn`（2026-12-14）
+- [x] 谧音吹哨 `serenityscall`（2026-12-14）
+- [x] 引火之源 `emberwell`（2026-12-14）
+- [x] 熔猎异端之刃 `hereticsmoltenblade`（2026-12-14）
+- [x] 新枝 `newbough`（2026-12-14）
+- [x] 银釭 `silverlight`（2026-12-14）
 
 **双手剑**
 
-- [ ] 黑岩斩刀 `blackcliffslasher`
-- [ ] 西风大剑 `favoniusgreatsword`
+- [x] 黑岩斩刀 `blackcliffslasher`（2026-12-14）
+- [x] 西风大剑 `favoniusgreatsword`（2026-12-14）
 - [ ] 试作古华 `prototypearchaic`
 - [ ] 雨裁 `rainslasher`
 - [ ] 宗室大剑 `royalgreatsword`
