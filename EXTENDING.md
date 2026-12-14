@@ -365,6 +365,7 @@ register_equipment(EquipmentRegistration(
 - 动作的冷却键默认为：`burst*` → `'burst'`，`skill`/`skill_hold` → `'skill'`，其余为动作键本身。不受普通爆发冷却限制的爆发变体（如菲林斯的雷霆交响 `burst_symphony`）在 `BattleAdapter.cooldown_keys` 中映射到自己的键；冷却不受其他效果影响时，在 `sample_cast` 用 `ctx.cooldown(key, frame)` 直接记录就绪帧（如北国枪阵）。冷却在效果结束时才开始（如雅珂达的战技在秘藏瓶清空时）用 `ctx.start_cooldown(key, frames)`，与动作自带冷却一样计入冷却缩减。
 - 动作参数（gcsim 写法 `charged_attack[frames=24]`）：在 `BattleAdapter.action_params` 声明 `{动作键: frozenset(参数名)}`，调度器解析后放入 `SkillAction.params`；`adjust_timing` 中用 `ctx.action_params` 读取，`build_effects` 中读 `request.action.params`，取值的校验放在机制里（参考桑多涅 `plan_charged_attack`）。显式接口的 `cast_*` 函数用关键字参数传入。`scripts/compare_gcsim.py` 会把参数原样写入 gcsim 动作。
 - 引导类动作持续到条件满足（如雅珂达的掠影追袭持续到秘藏瓶清空）：在 `BattleAdapter.hold_action(ctx, execution, next_category)` 返回动作可以结束的帧，或 None 立即结束；调度器每次等待后重新询问。
+- 岩元素创造物用 `ctx.spawn_construct(key, frames, destroy=…)` 登记，由 [battle/constructs.py](src/gi_simulator/battle/constructs.py) 统一执行 3 个的上限，不要在角色里自己计数；需要响应「生成岩元素创造物」的角色实现 `on_construct`。
 - 以 `burst` 开头的动作键一律视为施放元素爆发（`cast_kind`，宗室、焚曜千阳等据此触发）；爆发的持续伤害、追加动作不要以 `burst` 开头（如甘雨的冰棱为 `shard_tick`）。
 - 冷却查询与重置用 `ctx.on_cooldown(key)` / `ctx.reset_cooldown(key)`（会清除多次充能中正在恢复的次数），参考祭礼剑与万叶一命；不要直接改 `ctx.cooldown()`。
 - 「场上角色开始普通攻击时协同攻击」类机制（夜兰、行秋的爆发）在 `prepare_inputs` 中用 `battle/watchers.py::normal_attack_started()` 判断，再自行加 `ctx.gate()` 限频，并用 `ctx.schedule(ctx.frame, ...)` 延后启动动作，不要在该回调里直接 `start_action`。
