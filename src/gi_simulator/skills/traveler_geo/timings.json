@@ -1,0 +1,164 @@
+{
+  "character": "travelergeo",
+  "include": "traveler_timings.json",
+  "actions": {
+    "skill": {
+      "duration_frames": 80,
+      "hit_frames": [62],
+      "snapshot_frame": 24,
+      "cooldown_start_frame": 23,
+      "cooldown_frames": 480,
+      "persist_hits": true,
+      "transition_frames": {
+        "normal": 79,
+        "charged": 80,
+        "skill": 80,
+        "burst": 80,
+        "dash": 23,
+        "jump": 24,
+        "swap": 65
+      },
+      "aura_units": 2,
+      "icd_group": "travelergeo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "blunt": true
+    },
+    "skill_hold": {
+      "duration_frames": 54,
+      "hit_frames": [29],
+      "snapshot_frame": 24,
+      "cooldown_start_frame": 25,
+      "cooldown_frames": 480,
+      "persist_hits": true,
+      "transition_frames": {
+        "normal": 54,
+        "charged": 54,
+        "skill": 54,
+        "burst": 54,
+        "dash": 31,
+        "jump": 32,
+        "swap": 40
+      },
+      "aura_units": 2,
+      "icd_group": "travelergeo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "blunt": true
+    },
+    "c2_explosion": {
+      "duration_frames": 0,
+      "hit_frames": [0],
+      "aura_units": 2,
+      "icd_group": "travelergeo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "blunt": true
+    },
+    "a4_collapse": {
+      "duration_frames": 0,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_frames": 0,
+      "blunt": true
+    },
+    "burst": {
+      "duration_frames": 64,
+      "hit_frames": [66, 81, 96, 111],
+      "snapshot_frame": 0,
+      "cooldown_start_frame": 35,
+      "cooldown_frames": 900,
+      "energy_frame": 37,
+      "energy_cost": 60,
+      "persist_hits": true,
+      "transition_frames": {
+        "normal": 62,
+        "charged": 64,
+        "skill": 64,
+        "burst": 64,
+        "dash": 42,
+        "jump": 42,
+        "swap": 49
+      },
+      "aura_units": 2,
+      "icd_group": "travelergeo.burst",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "blunt": true
+    }
+  },
+  "variants": {
+    "aether": {
+      "actions": {
+        "skill": {
+          "duration_frames": 81,
+          "hit_frames": [62],
+          "snapshot_frame": 24,
+          "cooldown_start_frame": 23,
+          "cooldown_frames": 480,
+          "persist_hits": true,
+          "transition_frames": {
+            "normal": 81,
+            "charged": 81,
+            "skill": 81,
+            "burst": 81,
+            "dash": 25,
+            "jump": 24,
+            "swap": 67
+          },
+          "aura_units": 2,
+          "icd_group": "travelergeo.skill",
+          "icd_frames": 150,
+          "icd_hits": 3,
+          "blunt": true
+        },
+        "skill_hold": {
+          "duration_frames": 54,
+          "hit_frames": [29],
+          "snapshot_frame": 24,
+          "cooldown_start_frame": 25,
+          "cooldown_frames": 480,
+          "persist_hits": true,
+          "transition_frames": {
+            "normal": 54,
+            "charged": 54,
+            "skill": 54,
+            "burst": 54,
+            "dash": 31,
+            "jump": 31,
+            "swap": 39
+          },
+          "aura_units": 2,
+          "icd_group": "travelergeo.skill",
+          "icd_frames": 150,
+          "icd_hits": 3,
+          "blunt": true
+        },
+        "burst": {
+          "duration_frames": 67,
+          "hit_frames": [66, 81, 96, 111],
+          "snapshot_frame": 0,
+          "cooldown_start_frame": 35,
+          "cooldown_frames": 900,
+          "energy_frame": 37,
+          "energy_cost": 60,
+          "persist_hits": true,
+          "transition_frames": {
+            "normal": 67,
+            "charged": 67,
+            "skill": 67,
+            "burst": 67,
+            "dash": 42,
+            "jump": 42,
+            "swap": 51
+          },
+          "aura_units": 2,
+          "icd_group": "travelergeo.burst",
+          "icd_frames": 150,
+          "icd_hits": 3,
+          "blunt": true
+        }
+      }
+    }
+  }
+}

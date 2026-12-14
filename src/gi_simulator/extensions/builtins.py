@@ -2746,6 +2746,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.ningguang.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERGEO,
+        action_loader='gi_simulator.skills.traveler_geo.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_geo.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_geo.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.traveler_geo.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.traveler_geo.definition:MECHANISMS',
+        constellation_id=706,
+        energy_max=60,
+        variants=VARIANTS,
+        state_model='gi_simulator.skills.traveler_geo.models:TravelerGeoState',
+        input_model='gi_simulator.skills.traveler_geo.models:TravelerGeoInputs',
+        battle_adapter_loader='gi_simulator.skills.traveler_geo.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         YAOYAO,
         action_loader='gi_simulator.skills.yaoyao.mechanics:build_effects',
         definition_loader='gi_simulator.skills.yaoyao.definition:DEFINITION',
