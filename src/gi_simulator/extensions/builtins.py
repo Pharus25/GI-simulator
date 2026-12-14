@@ -2352,6 +2352,52 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.flute_of_ezpitzal.definition:MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='sturdybone', identity=11430,
+        metadata=WeaponMetadata("弥坚骨", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.sturdy_bone.mechanics:SturdyBone',
+        passive_validator='gi_simulator.equipment.weapons.sturdy_bone.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sturdy_bone.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sturdy_bone.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sturdy_bone.models:SturdyBoneState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sturdy_bone.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='calamityofeshu', identity=11432,
+        metadata=WeaponMetadata("厄水之祸", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.calamity_of_eshu.mechanics:CalamityOfEshu',
+        passive_validator='gi_simulator.equipment.weapons.calamity_of_eshu.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.calamity_of_eshu.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.calamity_of_eshu.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='moonweaversdawn', identity=11434,
+        metadata=WeaponMetadata("织月者的曙色", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.moonweavers_dawn.mechanics:MoonweaversDawn',
+        passive_validator='gi_simulator.equipment.weapons.moonweavers_dawn.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.moonweavers_dawn.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.moonweavers_dawn.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='hereticsmoltenblade', identity=11435,
+        metadata=WeaponMetadata("熔猎异端之刃", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.heretics_molten_blade.mechanics:HereticsMoltenBlade',
+        passive_validator='gi_simulator.equipment.weapons.heretics_molten_blade.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.heretics_molten_blade.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.heretics_molten_blade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.heretics_molten_blade.models:HereticsMoltenBladeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.heretics_molten_blade.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='silverlight', identity=11438,
+        metadata=WeaponMetadata("银釭", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.silverlight.mechanics:Silverlight',
+        passive_validator='gi_simulator.equipment.weapons.silverlight.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.silverlight.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.silverlight.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.silverlight.models:SilverlightState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.silverlight.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
