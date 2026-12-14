@@ -10,7 +10,10 @@ Spec: {"name", "party": [{"key", "cons", "talents": [n,s,b], "weapon": [key, ref
         "main": {sands, goblet, circlet}, "subs": {ours-stat: percent-or-flat}, "gcsim_params": "...",
                  "gcsim_actions": {ours-action: gcsim-action}, "start_hp_ratio": 0.45, "revelation": true,
                  "variant": "aether"}],  旅行者的键 traveler<元素> 在 gcsim 中为荧，"variant": "aether" 时改写为 aether<元素>。
-       "rotation": [[actor, action, ...], ["wait", frames(, gcsim_frames)], ["pick_up_crystallize", element]], "gcsim_options": "...", "states": {...}}
+       "rotation": [[actor, action, ...], ["wait", frames(, gcsim_frames)], ["pick_up_crystallize", element],
+                    ["hurt", amount(, element)]], "gcsim_options": "...", "states": {...}}
+["hurt", 3000, "pyro"]：下一个动作带 3000 点受到的伤害（默认物理），在该动作结算完成时受击；gcsim 写成同一帧的
+``hurt once``。gcsim 每份配置只能受击一次，受到伤害的增减按 gcsim 的角色实现。
 """
 import json, math, subprocess, sys, tempfile
 from pathlib import Path
@@ -76,6 +79,9 @@ def gcsim_config(spec, duration, iterations):
     lines.append(f'options iteration={iterations} swap_delay=12 hitlag=false defhalt=false duration={duration:.4f} '
                  f'{spec.get("gcsim_options", "")};')
     lines.append(spec.get('gcsim_target', 'target lvl=90 resist=0.1 radius=2 pos=0,2.4;'))
+    if 'hurt_frame' in spec:
+        _, amount, *element = next(step for step in spec['rotation'] if step[0] == 'hurt')
+        lines.append(f'hurt once interval={spec["hurt_frame"]} amount={amount},{amount} element={(element or ["physical"])[0]};')
     lines.append(f'active {gcsim_key(spec, spec["party"][0]["key"])};')
     # pick_up_crystallize 按原顺序写入：gcsim 的求值器只在前一动作可以排入下一动作时（wait 结束时）才继续执行
     # 下一句，与本项目在前一动作可衔接时拾取一致。挪到下一动作之后会推迟到那个动作的衔接点，晚于它的命中。
@@ -83,6 +89,8 @@ def gcsim_config(spec, duration, iterations):
         if step[0] == 'wait':
             # ["wait", 本项目帧数, gcsim 帧数]：gcsim 的 wait 从上一动作最早可取消帧起算，可另给帧数对齐。
             lines.append(f'wait({step[2] if len(step) > 2 else step[1]});')
+        elif step[0] == 'hurt':
+            continue
         elif step[0] == 'pick_up_crystallize':
             lines.append(f'pick_up_crystallize("{step[1]}");')
         else:
@@ -108,19 +116,29 @@ def ours(spec, work):
                       'revelation': m.get('revelation', False), 'variant': m.get('variant')})
     # 与 gcsim 的 target lvl=90 一致；本项目默认敌人为 110 级。
     team = {'party': party, 'enemy': {'level': 90}, **spec.get('team', {})}
-    steps = []
+    steps, hurt, actions = [], None, 0
     for step in spec['rotation']:
         if step[0] == 'wait':
             steps.append({'wait_seconds': step[1] / 60})
         elif step[0] == 'pick_up_crystallize':
             steps.append({'pick_up_crystallize': step[1]})
+        elif step[0] == 'hurt':
+            if hurt is not None:
+                raise ValueError('gcsim supports only one "hurt" per config')
+            hurt = (actions, *step[1:])
         else:
+            actions += len(step) - 1
             steps.append({'actor': step[0], 'actions': list(step[1:])})
     (work / 'team.json').write_text(json.dumps(team))
     (work / 'seq.json').write_text(json.dumps({'rotations': [{'name': spec['name'], 'steps': steps}]}))
     (work / 'run.json').write_text(json.dumps({'team': 'team.json', 'sequence': 'seq.json', 'damage_mode': 'expected',
                                                'log_mode': 'full', 'seed': 0}))
     request = load_battle_config(work / 'run.json')
+    if hurt is not None:
+        index, amount, *element = hurt
+        commands = [c for rotation in request.rotations for c in rotation.steps if c.kind == 'action']
+        commands[index].incoming_damage = amount
+        commands[index].incoming_element = (element or [None])[0]
     ratios = {m['key']: m['start_hp_ratio'] for m in spec['party'] if 'start_hp_ratio' in m}
     if ratios:
         # 开场血量比例（gcsim 的 start_hp%）：其余队员满血。
@@ -136,7 +154,11 @@ def ours(spec, work):
             for m in spec['party']:
                 if resolve_character_id(m['key']) == member.character.id and 'start_hp_ratio' in m:
                     m['start_hp'] = hp * ratio
-    return simulate_battle(request)
+    result = simulate_battle(request)
+    if hurt is not None:
+        spec['hurt_frame'] = next(e.frame for e in result.logs if e.kind == 'shield_damage'
+                                  or e.kind == 'health' and e.details.get('reason') == 'damage')
+    return result
 
 
 def compare_shields(result, work, names):
