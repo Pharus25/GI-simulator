@@ -72,6 +72,7 @@ SHIELD_FIRST_FRAME = 81
 SHIELD_EXPIRY_FRAMES = 152
 REFRESH_FIRST = 223
 REFRESH_INTERVAL = 146
+LAST_SHIELD_FRAMES = 152  # 第 5 次刷新的护盾到期时再治疗一次；周期总时长 223 + 4 × 146 + 152 = 959 帧写在 timings.json
 SPIRITVEIN_DELAY = 29
 C2_HIT_DELAY = 13
 C2_HEAL_DELAY = 51
@@ -87,7 +88,7 @@ MECHANISMS = (
     {'id': 'character:baizhu.a1', 'name': A1_NAME, 'phase': 'buffs',
      'condition': '突破一，按当前场上角色的生命值比例', 'effect': '低于 50%：治疗加成 +20%；不低于 50%：草元素伤害加成 +25%',
      'implementation': 'gi_simulator.skills.baizhu.mechanics:collect_buffs'},
-    {'id': 'character:baizhu.a4', 'name': WOOD_NAME, 'phase': 'action',
+    {'id': 'character:baizhu.a4', 'name': WOOD_NAME, 'phase': 'action', 'snapshot': 'live',  # gcsim ReactBonusMod
      'condition': '突破四，受到无郤气护盾治疗', 'effect': '6 秒内该角色的绽放类与燃烧伤害、激化加成、月绽放按白术生命值提升（至多按 50000 计）',
      'implementation': 'gi_simulator.skills.baizhu.mechanics:shield_refresh'},
     {'id': 'character:baizhu.c2', 'name': C2_NAME, 'phase': 'after_hit',

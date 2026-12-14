@@ -149,6 +149,7 @@
     },
     "burst": {
       "duration_frames": 105.0,
+      "periodic_duration_frames": 959.0,
       "transition_frames": {
         "normal": 104.0,
         "skill": 104.0,

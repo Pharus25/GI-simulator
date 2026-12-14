@@ -124,4 +124,5 @@ def test_battle_refresh_cadence_and_c1_charges():
                                    Wait(frames=1000)])], log_mode='full'))
     assert out.completed, out.error
     veins = [e.frame for e in out.logs if e.kind == 'damage' and '灵气脉' in e.details['skill']]
-    assert len(veins) == 6 and veins[0] == 223 + 29 and veins[1] - veins[0] == 146
+    # 5 次刷新间隔 146 帧；最后一次是护盾持续 152 帧后到期。
+    assert veins == [223 + 29 + 146 * i for i in range(5)] + [223 + 146 * 4 + 152 + 29]

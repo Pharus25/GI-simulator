@@ -1,6 +1,6 @@
 """白术的时间相关特例：护盾刷新节奏、产球、二命延迟与治疗、到期。"""
 from gi_simulator.battle.hooks import BattleAdapter
-from .definition import REFRESH_FIRST, REFRESH_INTERVAL, C2_HIT_DELAY, C2_HEAL_DELAY
+from .definition import LAST_SHIELD_FRAMES, REFRESH_FIRST, REFRESH_INTERVAL, C2_HIT_DELAY, C2_HEAL_DELAY
 
 # 灵气脉在护盾刷新后 21 帧释放、8 帧飞行后命中（gcsim）；刷新时的治疗不等待它。
 SPIRITVEIN_DELAY = 29
@@ -10,6 +10,11 @@ from .mechanics import EXPIRY_KEYS, REFRESHES, expire_in_place
 def configure_period(ctx, execution, effect, period):
     if effect.effect_id == 'baizhu.shield':
         period.first, period.interval, period.count = REFRESH_FIRST, REFRESH_INTERVAL, REFRESHES
+
+
+def next_tick(ctx, effect, n):
+    """最后一次结算是第 5 次刷新的护盾到期，而不是再过一个刷新间隔。"""
+    return LAST_SHIELD_FRAMES if effect.effect_id == 'baizhu.shield' and n == REFRESHES - 2 else None
 
 
 def resolved(ctx, execution, skill):
@@ -66,5 +71,5 @@ def on_event(ctx, event):
 
 
 def battle_adapter():
-    return BattleAdapter(on_event=on_event, normal_count=4, charges=charges, configure_period=configure_period,
+    return BattleAdapter(on_event=on_event, normal_count=4, charges=charges, configure_period=configure_period, next_tick=next_tick,
                          resolved=resolved, followup_delay=followup_delay, expire_period=expire_period, expire_state=expire_state)
