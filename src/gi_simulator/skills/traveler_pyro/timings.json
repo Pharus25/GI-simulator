@@ -1,0 +1,77 @@
+{
+  "character": "travelerpyro",
+  "include": "traveler_timings.json",
+  "actions": {
+    "skill": {
+      "duration_frames": 49,
+      "hit_frames": [],
+      "transition_frames": {
+        "normal": 49,
+        "charged": 49,
+        "skill": 49,
+        "burst": 49,
+        "dash": 31,
+        "jump": 31,
+        "swap": 48
+      },
+      "cooldown_start_frame": 19,
+      "cooldown_frames": 1080
+    },
+    "skill_hold": {
+      "duration_frames": 81,
+      "hit_frames": [50],
+      "transition_frames": {
+        "normal": 61,
+        "charged": 81,
+        "skill": 77,
+        "burst": 59,
+        "dash": 60,
+        "jump": 61,
+        "swap": 59
+      },
+      "cooldown_start_frame": 48,
+      "cooldown_frames": 1080,
+      "aura_units": 1,
+      "icd_group": "travelerpyro.skill_hold",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "persist_hits": true
+    },
+    "blazing_threshold": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "travelerpyro.blazing_threshold",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "scorching_threshold": {
+      "duration_frames": 1,
+      "hit_frames": [0],
+      "aura_units": 1,
+      "icd_group": "travelerpyro.scorching_threshold",
+      "icd_frames": 150,
+      "icd_hits": 3
+    },
+    "burst": {
+      "duration_frames": 49,
+      "hit_frames": [40],
+      "transition_frames": {
+        "normal": 49,
+        "charged": 49,
+        "skill": 48,
+        "burst": 49,
+        "dash": 49,
+        "jump": 49,
+        "swap": 47
+      },
+      "cooldown_start_frame": 0,
+      "cooldown_frames": 1080,
+      "energy_frame": 19,
+      "energy_cost": 70,
+      "aura_units": 1,
+      "icd_frames": 0,
+      "persist_hits": true
+    }
+  }
+}

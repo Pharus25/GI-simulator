@@ -2748,6 +2748,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.gaming.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERPYRO,
+        action_loader='gi_simulator.skills.traveler_pyro.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_pyro.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_pyro.hooks:combat_hooks',
+        state_model='gi_simulator.skills.traveler_pyro.models:TravelerPyroState',
+        input_model='gi_simulator.skills.traveler_pyro.models:TravelerPyroInputs',
+        validate_data='gi_simulator.skills.traveler_pyro.validation:validate_data',
+        constellation_id=702,
+        energy_max=70,
+        variants=VARIANTS,
+        mechanisms_loader='gi_simulator.skills.traveler_pyro.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.skills.traveler_pyro.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         YANFEI,
         action_loader='gi_simulator.skills.yanfei.mechanics:build_effects',
         definition_loader='gi_simulator.skills.yanfei.definition:DEFINITION',
