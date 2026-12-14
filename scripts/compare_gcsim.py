@@ -40,6 +40,8 @@ def gcsim_action(action):
     if action.startswith('walk_') and action[5:].isdigit():
         return f'walk[f={action[5:]}]'
     name = GCSIM_ACTIONS.get(key, key)
+    if key == 'skill_hold' and 'hold_ticks=' in params and 'hold_ticks=0' not in params:
+        return f'skill[{params}'  # 旅行者（风、水）：hold=1 会把水的 hold_ticks 覆盖为最大值
     if bracket and name.endswith(']'):  # skill_hold[hold_c4=1] → skill[hold=1,hold_c4=1]
         return f'{name[:-1]},{params}'
     return name + bracket + params
