@@ -154,6 +154,8 @@ def ours(spec, work):
             for m in spec['party']:
                 if resolve_character_id(m['key']) == member.character.id and 'start_hp_ratio' in m:
                     m['start_hp'] = hp * ratio
+    # 受击与开场血量不在 run.json 里；gcsim_hits.py 从这份最终请求复现同一场战斗。
+    (work / 'request.json').write_text(request.model_dump_json())
     result = simulate_battle(request)
     if hurt is not None:
         spec['hurt_frame'] = next(e.frame for e in result.logs if e.kind == 'shield_damage'
