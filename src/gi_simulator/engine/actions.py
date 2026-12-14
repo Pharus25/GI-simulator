@@ -58,7 +58,7 @@ def calculate_action(request: ActionRequest, *, print_buffs: bool = False) -> Ac
     # Caller-supplied events first, then notifications emitted by this action's rules.
     request = dispatch_events(request, [*request.combat_events, *effects.emitted_events], effects)
     sync_health(request)
-    _dispatch_hook(request, 'finalize_action', effects)
+    _finalize_action(request, effects)
     effects.combat_statuses = collect_party_values(request, 'statuses')
     from .snapshots import attach_periodic_snapshots
     attach_periodic_snapshots(request, effects.periodic_effects)
@@ -222,6 +222,14 @@ def _dispatch_hook(request, hook, *args):
     from gi_simulator.skills.runtime import dispatch_party_hook
     with trace_scope(phase=hook):
         return dispatch_party_hook(request, hook, *args)
+
+
+def _finalize_action(request, effects):
+    """``finalize_action``, then the caster's equipment factors on the damage this action takes, used by both modes."""
+    _dispatch_hook(request, 'finalize_action', effects)
+    if request.incoming_damage:
+        from gi_simulator.equipment.runtime import incoming_damage_multiplier
+        effects.incoming_damage_multiplier *= incoming_damage_multiplier(request)
 
 
 def _before_hit(request, resolution, context, effects):

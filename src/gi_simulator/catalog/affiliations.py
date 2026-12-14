@@ -29,3 +29,31 @@ def hexerei_count(party) -> int:
 
 def secret_rite(party) -> bool:
     return hexerei_count(party) >= SECRET_RITE_MEMBERS
+
+
+# 上游角色记录的 ``associationType``。兹白的记录不属于挪德卡莱，gcsim 的千岩系列武器把它计为璃月角色。
+LIYUE, NATLAN, FONTAINE = 'ASSOC_LIYUE', 'ASSOC_NATLAN', 'ASSOC_FONTAINE'
+NODKRAI_ZIBAI = 'ASSOC_NODKRAI_ZIBAI'
+
+
+@lru_cache(maxsize=None)
+def _association(character_id: int, directory) -> str | None:
+    from gi_simulator.data.upstream import read_json
+    from gi_simulator.extensions.registry import character_registration
+    from .travelers import record_key
+    try:
+        key = record_key(character_registration(character_id).key)
+        return read_json(f'ChineseSimplified/characters/{key}.json', directory, keys=('associationType',))
+    except (ValueError, FileNotFoundError):
+        return None  # 仅有基础数据的队员与无上游记录的扩展角色
+
+
+def association(character) -> str | None:
+    """Upstream ``associationType`` (home region) of a loaded Character or character ID, None when unknown."""
+    from gi_simulator.data.paths import genshindb_directory
+    return _association(getattr(character, 'id', character), genshindb_directory())
+
+
+def is_liyue(character) -> bool:
+    """Counts for the Lithic weapons, as gcsim ``ZoneLiyue`` / ``ZoneNodKraiZibai``."""
+    return association(character) in (LIYUE, NODKRAI_ZIBAI)

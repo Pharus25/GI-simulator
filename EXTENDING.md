@@ -275,6 +275,9 @@ register_equipment(EquipmentRegistration(
 | `applied_effects` | 向指定角色或敌人施加 `AppliedEffect` |
 | `state_events` | 描述窗口激活、刷新、消耗和到期需求 |
 | `energy_events` | 描述恢复能量等效果 |
+| `emitted_events` | 装备产生的护盾（`ShieldEvent`），按帧战斗登记为护盾；护盾结束时装备的 `on_event` 收到 `ShieldEndEvent` |
+
+装备者「受到的伤害」提升或降低时实现 `incoming_damage_multiplier(context, request)`，返回比例（如 1.03），引擎在护盾之前乘到 `incoming_damage` 上；受击后的状态变化写在 `on_health_events`。按队员所属地区计数（如千岩系列）用 `catalog/affiliations.py` 的 `association` / `is_liyue`，在 `party_buffs` 中读取 `request.party`。
 
 避免替换装备持有者的整个 `EquipmentState`，否则会丢失其能量或其他装备状态。
 

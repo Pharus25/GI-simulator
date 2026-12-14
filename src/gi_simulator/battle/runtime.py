@@ -14,7 +14,7 @@ from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillActio
 from gi_simulator.models.skill import Skill
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.extensions.registry import character_registration
-from gi_simulator.engine.actions import _resolve_damage_phase, _resolve_healing_phase, _settle_healing_phase, _dispatch_hook
+from gi_simulator.engine.actions import _resolve_damage_phase, _resolve_healing_phase, _settle_healing_phase, _dispatch_hook, _finalize_action
 from gi_simulator.engine.effects import apply_effects_in_place, apply_equipment_changes
 from gi_simulator.engine.health import sync_health
 
@@ -468,7 +468,7 @@ class Battle:
         execution.health_events.extend(health)
         for healing in healings:
             self.log('healing',execution.actor,target=healing.target_id,amount=healing.healing.amount)
-        _dispatch_hook(self.world,'finalize_action',effects)
+        _finalize_action(self.world,effects)
         self.drain(execution)
         self.bindings.call(execution.actor,'finish',execution)
         if execution.command.incoming_damage:

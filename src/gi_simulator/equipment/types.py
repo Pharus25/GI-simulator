@@ -5,7 +5,7 @@ from gi_simulator.models import ArtifactBuild, WeaponBuild, Buff, AppliedEffect
 from gi_simulator.equipment.models import EquipmentState
 from gi_simulator.models.base import StrictModel
 from gi_simulator.models.events import EnergyEvent
-from gi_simulator.models.events import StateEvent
+from gi_simulator.models.events import ShieldEvent, StateEvent
 from gi_simulator.models.health import HealthChange
 
 
@@ -43,6 +43,8 @@ class EquipmentEffects:
     energy_events: list[EnergyEvent] = field(default_factory=list)
     # 生命值或生命之契变化（如赤月之形赋予生命之契）；须先初始化生命值，否则跳过。
     health_changes: list[HealthChange] = field(default_factory=list)
+    # 装备产生的护盾等通知；与角色的 ``ActionEffects.emitted_events`` 一样在当帧（按帧）或动作结束（显式）分发。
+    emitted_events: list[ShieldEvent] = field(default_factory=list)
 
     def extend(self, other):
         self.state_changes.extend(other.state_changes)
@@ -51,6 +53,7 @@ class EquipmentEffects:
         self.applied_effects.extend(other.applied_effects)
         self.energy_events.extend(other.energy_events)
         self.health_changes.extend(other.health_changes)
+        self.emitted_events.extend(other.emitted_events)
 
 
 @dataclass
@@ -114,6 +117,11 @@ class EquipmentEffect:
 
     def on_health_events(self, context, request, events) -> EquipmentEffects:
         return EquipmentEffects()
+
+    def incoming_damage_multiplier(self, context, request) -> float:
+        """Read-only: factor on the damage the holder is about to take (``request.incoming_damage``), before shields;
+        e.g. 1.03 for "takes 3% more DMG". State changes caused by the hit belong in ``on_health_events``."""
+        return 1
 
     def on_party_damage(self, context, request, event) -> EquipmentEffects:
         return EquipmentEffects()

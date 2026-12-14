@@ -1,9 +1,6 @@
 """夏洛蒂：动作效果与机制规则。"""
-from functools import lru_cache
-from gi_simulator.catalog.travelers import record_key
-from gi_simulator.data.upstream import read_json
+from gi_simulator.catalog.affiliations import FONTAINE, association
 from gi_simulator.engine.action_log import register_buff_source
-from gi_simulator.extensions.registry import character_registration
 from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEffect, HealingEffect
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
@@ -46,7 +43,6 @@ from .definition import (
     C6_NAME,
     CHARACTER_ID,
     DEFINITION,
-    FONTAINE_ASSOC,
     SKILL_MAX_HOLD_FRAMES,
     TALENT_NAMES,
 )
@@ -137,23 +133,13 @@ def skill_targets_of(request: ActionRequest) -> int:
     return max(inputs_of(request).skill_targets, param_targets)
 
 
-@lru_cache(maxsize=None)
-def _is_fontaine_character(key: str) -> bool:
-    try:
-        assoc = read_json(f'ChineseSimplified/characters/{record_key(key)}.json', keys=('associationType',))
-    except FileNotFoundError:
-        return False
-    return assoc == FONTAINE_ASSOC
-
-
 def a4_counts(request: ActionRequest) -> tuple[int, int]:
     fontaine = 0
     non_fontaine = 0
     for member in request.party:
         if member.character.id == ID:
             continue
-        key = character_registration(member.character.id).key
-        if _is_fontaine_character(key):
+        if association(member.character) == FONTAINE:
             fontaine += 1
         else:
             non_fontaine += 1

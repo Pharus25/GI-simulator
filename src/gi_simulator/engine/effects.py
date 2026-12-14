@@ -166,6 +166,7 @@ def apply_equipment_changes(request, equipment_effects, action_effects):
     action_effects.state_events.extend(equipment_effects.state_events)
     action_effects.applied_effects.extend(equipment_effects.applied_effects)
     action_effects.energy_events.extend(equipment_effects.energy_events)
+    action_effects.emitted_events.extend(equipment_effects.emitted_events)
     if equipment_effects.health_changes:
         if request.health_states:
             from .health import settle_health

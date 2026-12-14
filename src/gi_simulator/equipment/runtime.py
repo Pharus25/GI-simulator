@@ -130,6 +130,16 @@ def after_damage(request, skill, result, hit_context=None):
     return effects
 
 
+def incoming_damage_multiplier(request):
+    """Product of the caster's equipment factors on the damage it is about to take (``request.incoming_damage``)."""
+    context = _member_context(request, request.caster_index, query=True)
+    multiplier = 1
+    for handler in _handlers(context):
+        with trace_scope(phase='incoming_damage'):
+            multiplier *= handler.incoming_damage_multiplier(context, request)
+    return multiplier
+
+
 def on_event(request, event):
     effects = EquipmentEffects()
     for index in range(len(request.party)):
