@@ -2298,6 +2298,54 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.the_alley_flash.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='sapwoodblade', identity=11417,
+        metadata=WeaponMetadata("原木刀", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.mechanics:LeafOfConsciousness',
+        passive_validator='gi_simulator.equipment.weapons.leaf_of_consciousness.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.leaf_of_consciousness.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.leaf_of_consciousness.models:LeafOfConsciousnessState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='xiphosmoonlight', identity=11418,
+        metadata=WeaponMetadata("西福斯的月光", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.xiphos_moonlight.mechanics:XiphosMoonlight',
+        passive_validator='gi_simulator.equipment.weapons.xiphos_moonlight.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.xiphos_moonlight.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.xiphos_moonlight.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.xiphos_moonlight.models:XiphosMoonlightState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.xiphos_moonlight.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='finaleofthedeep', identity=11425,
+        metadata=WeaponMetadata("海渊终曲", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.finale_of_the_deep.mechanics:FinaleOfTheDeep',
+        passive_validator='gi_simulator.equipment.weapons.finale_of_the_deep.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.finale_of_the_deep.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.finale_of_the_deep.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.finale_of_the_deep.models:FinaleOfTheDeepState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.finale_of_the_deep.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='thedockhandsassistant', identity=11427,
+        metadata=WeaponMetadata("船坞长剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.mechanics:TheDockhandsAssistant',
+        passive_validator='gi_simulator.equipment.weapons.the_dockhands_assistant.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_dockhands_assistant.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_dockhands_assistant.models:TheDockhandsAssistantState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fluteofezpitzal', identity=11431,
+        metadata=WeaponMetadata("息燧之笛", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_DEFENSE_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.flute_of_ezpitzal.mechanics:FluteOfEzpitzal',
+        passive_validator='gi_simulator.equipment.weapons.flute_of_ezpitzal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.flute_of_ezpitzal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.flute_of_ezpitzal.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
