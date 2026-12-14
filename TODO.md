@@ -525,16 +525,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **单手剑**
 
-- [ ] 黑岩长剑 `blackclifflongsword`
-- [ ] 匣里龙吟 `lionsroar`
-- [ ] 试作斩岩 `prototyperancour`
-- [ ] 宗室长剑 `royallongsword`
-- [ ] 降临之剑 `swordofdescension`
-- [ ] 黑剑 `theblacksword`
-- [ ] 笛剑 `theflute`
-- [ ] 腐殖之剑 `festeringdesire`
-- [ ] 暗巷闪光 `thealleyflash`
-- [ ] 天目影打刀 `amenomakageuchi`
+- [x] 黑岩长剑 `blackclifflongsword`（2026-12-14）
+- [x] 匣里龙吟 `lionsroar`（2026-12-14）
+- [x] 试作斩岩 `prototyperancour`（2026-12-14）
+- [x] 宗室长剑 `royallongsword`（2026-12-14）
+- [x] 降临之剑 `swordofdescension`（2026-12-14）
+- [x] 黑剑 `theblacksword`（2026-12-14）
+- [x] 笛剑 `theflute`（2026-12-14）
+- [x] 腐殖之剑 `festeringdesire`（2026-12-14）
+- [x] 暗巷闪光 `thealleyflash`（2026-12-14）
+- [x] 天目影打刀 `amenomakageuchi`（2026-12-14）
 - [ ] 辰砂之纺锤 `cinnabarspindle`
 - [ ] 笼钓瓶一心 `kagotsurubeisshin`
 - [ ] 「一心传」名刀 `prizedisshinblade`（三种形态 `prizedisshinblade-01/-02`；gcsim 未实现）
