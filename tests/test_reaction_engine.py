@@ -403,8 +403,10 @@ def test_radiance_priority_and_expiry():
     f.enter_radiance(R.STELLAR_CONDUCT, 240)
     f.enter_radiance(R.STELLAR_SWIRL, 480)
     assert f.radiance[ESCO]['reaction'] == R.STELLAR_CONDUCT
+    # 装备等无战斗上下文的规则读取 request.radiance，与反应系统同步。
+    assert b.world.radiance[ESCO] == R.STELLAR_CONDUCT
     b.advance(240)
-    assert not f.radiance
+    assert not f.radiance and not b.world.radiance
 
 
 def test_explicit_direct_damage_consumes_dew_and_requires_capability():

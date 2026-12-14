@@ -47,6 +47,9 @@ class CharacterRegistration:
     # Action keys, besides 'skill' / 'skill_hold', that cast the Elemental Skill (for example a recast form
     # such as Vesna's Windborne Sword). Equipment reads them through equipment.common.cast_kind.
     skill_casts: tuple[str, ...] = ()
+    # Action keys, besides 'dash', that are the character's Sprint or Alternate Sprint (for example Ayaka's Senho).
+    # Equipment reads them through equipment.common.is_sprint.
+    dash_casts: tuple[str, ...] = ()
     # The character implements its "Revelation" variant (gcsim ``revelation``); members opt in with
     # ``PartyMember.revelation``. Mechanics read the flag from the party member, never from a global.
     revelation: bool = False

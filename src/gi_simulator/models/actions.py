@@ -16,7 +16,7 @@ from gi_simulator.equipment.models import EquipmentState
 from .events import CombatEvent, CombatStatus, StateEvent, EnergyEvent
 from .damage import DamageResult
 from .enemy import Enemy
-from .enums import HitReaction
+from .enums import HitReaction, Reaction
 from .reactions import ReactionDamageResult
 from .skill import Skill
 from .healing import Healing, TargetHealingResult
@@ -209,6 +209,9 @@ class ActionRequest(StrictModel):
     # Geo constructs on the field, Moondrifts excluded. Timed battles derive it from battle/constructs.py; explicit
     # callers set it themselves.
     geo_constructs: int = Field(default=0, ge=0, strict=True)
+    # Members under a Radiance (辉映·星烁) and the reaction it comes from (Stellar-Conduct / Stellar Swirl). Timed
+    # battles derive it from the reaction system; explicit callers set it themselves.
+    radiance: CharacterMap[Reaction] = Field(default_factory=dict)
     # Snapshotted caster stats for this action (for example a PeriodicEffect's stat_snapshot);
     # cleared by apply_action_result.
     stat_snapshot: StatSnapshot | None = None

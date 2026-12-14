@@ -66,6 +66,23 @@ def cast_kind(request):
     return 'skill' if key in extra else None
 
 
+def is_sprint(request):
+    """Whether this action is the caster's Sprint or Alternate Sprint (gcsim ``OnDash``).
+
+    That is ``dash`` plus the caster's registered ``dash_casts`` (for example Ayaka's ``senho``).
+    """
+    from gi_simulator.models import SkillAction
+    from gi_simulator.extensions.registry import character_registration
+    if not isinstance(request.action, SkillAction):
+        return False
+    if request.action.key == 'dash':
+        return True
+    try:
+        return request.action.key in character_registration(request.action.character_id).dash_casts
+    except ValueError:
+        return False
+
+
 def has_arkhe(character):
     """Whether the character has an Arkhe (Pneuma / Ousia), as declared by its registration.
 

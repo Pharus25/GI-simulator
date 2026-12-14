@@ -653,11 +653,16 @@ class ReactionEffects:
             extended = self.lifecycle('radiance_entered', owner, reaction, duration)
             state = dict(reaction=reaction, expires=b.frame + extended)
             self.radiance[owner] = state
+            self.sync_radiance()
             def expire(owner=owner, state=state):
                 if self.radiance.get(owner) is state:
                     del self.radiance[owner]
+                    self.sync_radiance()
             b.schedule(state['expires'], expire, priority=0)
             b.log('radiance', owner, reaction=reaction.value, expires=state['expires'])
+
+    def sync_radiance(self):
+        object.__setattr__(self.battle.world, 'radiance', {k: v['reaction'] for k, v in self.radiance.items()})
 
     def swirl_stellar(self, occurrence, owner, cast_frame):
         b = self.battle

@@ -571,6 +571,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         KAMISATOAYAKA,
+        dash_casts=('senho',),
         action_loader='gi_simulator.skills.ayaka.mechanics:build_effects',
         definition_loader='gi_simulator.skills.ayaka.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.ayaka.hooks:combat_hooks',
@@ -1166,6 +1167,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         MAVUIKA,
+        dash_casts=('bike_dash',),
         action_loader='gi_simulator.skills.mavuika.mechanics:build_effects',
         definition_loader='gi_simulator.skills.mavuika.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.mavuika.hooks:combat_hooks',
@@ -1199,6 +1201,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         MUALANI,
+        dash_casts=('surf_dash',),
         action_loader='gi_simulator.skills.mualani.mechanics:build_effects',
         definition_loader='gi_simulator.skills.mualani.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.mualani.hooks:combat_hooks',
@@ -1425,6 +1428,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         CHASCA,
+        dash_casts=('blessing_dash',),
         action_loader='gi_simulator.skills.chasca.mechanics:build_effects',
         definition_loader='gi_simulator.skills.chasca.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.chasca.hooks:combat_hooks',
@@ -1728,6 +1732,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         MONA,
+        dash_casts=('torrent',),
         action_loader='gi_simulator.skills.mona.mechanics:build_effects',
         definition_loader='gi_simulator.skills.mona.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.mona.hooks:combat_hooks',
@@ -1897,6 +1902,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         WANDERER,
+        dash_casts=('windfavored_dash',),
         action_loader='gi_simulator.skills.wanderer.mechanics:build_effects',
         definition_loader='gi_simulator.skills.wanderer.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.wanderer.hooks:combat_hooks',
@@ -3045,6 +3051,7 @@ def install():
     ))
     register_character(CharacterRegistration.for_character(
         IFA,
+        dash_casts=('blessing_dash',),
         action_loader='gi_simulator.skills.ifa.mechanics:build_effects',
         definition_loader='gi_simulator.skills.ifa.definition:DEFINITION',
         hooks_loader='gi_simulator.skills.ifa.hooks:combat_hooks',
