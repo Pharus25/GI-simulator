@@ -175,10 +175,6 @@ def battle_adapter() -> BattleAdapter:
 
             ctx.schedule(execution.start + BURST_START_FRAME, spawn_walls)
 
-    def after_switch(ctx):
-        # 切人后清除尚未触发的突破四崩毁任务（对应 gcsim QueueCharTask）。
-        ctx.version('a4_collapse')
-
     def resolved(ctx, execution, skill):
         source = skill.source
         if source is None or source.character_id != ctx.owner:
@@ -213,7 +209,6 @@ def battle_adapter() -> BattleAdapter:
         initialize=initialize,
         adjust_timing=adjust_timing,
         sample_cast=sample_cast,
-        after_switch=after_switch,
         resolved=resolved,
         expire_state=expire_state,
     )

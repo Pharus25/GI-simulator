@@ -1,6 +1,6 @@
 """旅行者（冰）示例：显式动作与星超导按帧战斗。"""
 from gi_simulator import (
-    ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Wait,
+    ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Swap, Wait,
     apply_action_result, calculate_action, load_character, simulate_battle,
 )
 from gi_simulator.catalog.characters import TRAVELERCRYO
@@ -17,7 +17,7 @@ def run_explicit():
         tick = calculate_action(req.model_copy(update={'action': cast_crystal_tick()}))
         req = apply_action_result(req, tick)
     burst = calculate_action(req.model_copy(update={'action': cast_burst()}))
-    print(f'显式爆发（8 层寒辉）总伤害: {sum(d.damage for d in burst.damages):.1f}')
+    print(f'显式爆发（8 层寒辉）期望总伤害: {sum(d.expected for d in burst.damages):.1f}')
 
 
 def run_battle():
@@ -27,14 +27,17 @@ def run_battle():
     result = simulate_battle(BattleRequest(
         party=party,
         rotations=[Rotation(steps=[
+            Swap(actor=raiden.id),
             ActionCommand(actor=raiden.id, action='skill'),
+            Swap(actor=TRAVELERCRYO.character_id),
             ActionCommand(actor=TRAVELERCRYO.character_id, action='skill'),
             ActionCommand(actor=TRAVELERCRYO.character_id, action='normal_attack_1'),
             ActionCommand(actor=TRAVELERCRYO.character_id, action='normal_attack_2'),
-            ActionCommand(actor=TRAVELERCRYO.character_id, action='burst'),
             Wait(frames=120),
         ])],
     ))
+    if not result.completed:
+        raise RuntimeError(result.error)
     print(f'按帧战斗总伤害: {result.total_damage:.1f}, 耗时 {result.duration_frames} 帧')
 
 
