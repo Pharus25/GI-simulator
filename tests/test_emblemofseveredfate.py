@@ -77,3 +77,13 @@ def test_battle_sword_rain_uses_emblem():
     assert out.completed, out.error
     usages = {u['name'] for e in out.logs if e.kind == 'damage' for u in e.details.get('buff_usages', [])}
     assert '绝缘之旗印·爆发增伤' in usages
+
+
+def test_four_piece_ignores_converted_energy_recharge():
+    """按面板换算出的充能（``Buff.extra``，如西福斯的月光）不计入爆发增伤，同 gcsim ``NonExtraStat``。"""
+    r = burst_tick_request()
+    bonus = emblem_bonus(calculate_action(r))
+    er = resolve_member_stats(r, 0)['energy_recharge']
+    r.party[0].buffs.append(Buff(name='extra ER', energy_recharge=60, extra=True))
+    assert resolve_member_stats(r, 0)['energy_recharge'] == pytest.approx(er + .6)
+    assert emblem_bonus(calculate_action(r)) == pytest.approx(bonus) == pytest.approx(.25 * er)

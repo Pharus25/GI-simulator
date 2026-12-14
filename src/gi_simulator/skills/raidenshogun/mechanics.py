@@ -155,7 +155,7 @@ def after_hit(request, resolution, context, effects, health_events):
             state_event(effects, 'restore_icd', 'refresh', ISSHIN_RESTORE_INTERVAL)
             energy = DEFINITION.named_parameter('isshin_energy', state.burst_level)
             if member.character.ascension >= 4:
-                excess = int(max(0.0, resolve_member_stats(request, index)['energy_recharge'] - 1) * 100 + 1e-9)
+                excess = int(max(0.0, resolve_member_stats(request, index, non_extra=True)['energy_recharge'] - 1) * 100 + 1e-9)
                 energy *= 1 + excess * A4_ENERGY_PER_ER / 100
             record_rule('isshin', True, f'{ISSHIN_NAME}命中，为全队恢复元素能量', energy=energy, count=state.restores)
             for m in request.party:
