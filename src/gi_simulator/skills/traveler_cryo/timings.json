@@ -1,0 +1,70 @@
+{
+  "character": "travelercryo",
+  "include": "traveler_timings.json",
+  "actions": {
+    "skill": {
+      "duration_frames": 66,
+      "hit_frames": [19],
+      "transition_frames": {
+        "normal": 32,
+        "charged": 66,
+        "skill": 33,
+        "burst": 33,
+        "dash": 33,
+        "jump": 33,
+        "swap": 32
+      },
+      "cooldown_frames": 900,
+      "cooldown_start_frame": 17,
+      "particle_count": 3,
+      "particle_frame": 19,
+      "aura_units": 1,
+      "icd_group": "travelercryo.skill",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "persist_hits": true
+    },
+    "crystal_tick": {
+      "duration_frames": 0,
+      "hit_frames": [9],
+      "snapshot_frame": 0,
+      "aura_units": 1,
+      "icd_group": "TravelerCryoIcicle",
+      "icd_frames": 150,
+      "icd_sequence": [1, 0, 0, 0],
+      "persist_hits": true
+    },
+    "crystal_pair": {
+      "duration_frames": 0,
+      "hit_frames": [9, 22],
+      "hit_snapshot_frames": {"0": 0, "1": 13},
+      "aura_units": 1,
+      "icd_group": "TravelerCryoIcicle",
+      "icd_frames": 150,
+      "icd_sequence": [1, 0, 0, 0],
+      "persist_hits": true
+    },
+    "burst": {
+      "duration_frames": 75,
+      "hit_frames": [],
+      "transition_frames": {
+        "skill": 74,
+        "jump": 74,
+        "swap": 73
+      },
+      "cooldown_frames": 900,
+      "energy_cost": 60,
+      "energy_frame": 6
+    },
+    "javelin": {
+      "duration_frames": 0,
+      "hit_frames": [6, 39, 44],
+      "snapshot_frame": 0,
+      "aura_units": 1,
+      "icd_group": "travelercryo.burst",
+      "icd_frames": 150,
+      "icd_hits": 3,
+      "persist_hits": true
+    }
+  }
+}

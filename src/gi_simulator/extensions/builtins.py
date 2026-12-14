@@ -2685,6 +2685,20 @@ def install():
         battle_adapter_loader='gi_simulator.skills.mitya.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(
+        TRAVELERCRYO,
+        action_loader='gi_simulator.skills.traveler_cryo.mechanics:build_effects',
+        definition_loader='gi_simulator.skills.traveler_cryo.definition:DEFINITION',
+        hooks_loader='gi_simulator.skills.traveler_cryo.hooks:combat_hooks',
+        validate_data='gi_simulator.skills.traveler_cryo.validation:validate_data',
+        mechanisms_loader='gi_simulator.skills.traveler_cryo.definition:MECHANISMS',
+        constellation_id=705,
+        energy_max=60,
+        state_model='gi_simulator.skills.traveler_cryo.models:TravelerCryoState',
+        input_model='gi_simulator.skills.traveler_cryo.models:TravelerCryoInputs',
+        variants=VARIANTS,
+        battle_adapter_loader='gi_simulator.skills.traveler_cryo.battle:battle_adapter',
+    ))
+    register_character(CharacterRegistration.for_character(
         LOHEN,
         action_loader='gi_simulator.skills.lohen.mechanics:build_effects',
         definition_loader='gi_simulator.skills.lohen.definition:DEFINITION',
