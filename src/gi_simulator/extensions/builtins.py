@@ -2416,6 +2416,53 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackcliffpole', identity=13404,
+        metadata=WeaponMetadata("黑岩刺枪", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
+        passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:POLE_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
+        input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='crescentpike', identity=13403,
+        metadata=WeaponMetadata("流月针", 'WEAPON_POLE', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.crescent_pike.mechanics:CrescentPike',
+        passive_validator='gi_simulator.equipment.weapons.crescent_pike.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.crescent_pike.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.crescent_pike.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.crescent_pike.models:CrescentPikeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.crescent_pike.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='deathmatch', identity=13405,
+        metadata=WeaponMetadata("决斗之枪", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.deathmatch.mechanics:Deathmatch',
+        passive_validator='gi_simulator.equipment.weapons.deathmatch.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.deathmatch.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.deathmatch.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='dragonsbane', identity=13401,
+        metadata=WeaponMetadata("匣里灭辰", 'WEAPON_POLE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.dragonsbane.mechanics:Dragonsbane',
+        passive_validator='gi_simulator.equipment.weapons.dragonsbane.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.dragonsbane.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.dragonsbane.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prototypestarglitter', identity=13402,
+        metadata=WeaponMetadata("试作星镰", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_starglitter.mechanics:PrototypeStarglitter',
+        passive_validator='gi_simulator.equipment.weapons.prototype_starglitter.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_starglitter.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_starglitter.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prototype_starglitter.models:PrototypeStarglitterState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_starglitter.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='swordofdescension', identity=11412,
         metadata=WeaponMetadata("降临之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.sword_of_descension.mechanics:SwordOfDescension',

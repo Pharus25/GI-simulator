@@ -1,0 +1,127 @@
+{
+ "name": "hutao double hydro (prototypestarglitter)",
+ "party": [
+  {
+   "key": "hutao",
+   "cons": 0,
+   "weapon": [
+    "prototypestarglitter",
+    5
+   ],
+   "sets": {
+    "crimsonwitchofflames": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "crit_damage": 40,
+    "elemental_mastery": 80
+   }
+  },
+  {
+   "key": "yelan",
+   "cons": 0,
+   "weapon": [
+    "aquasimulacra",
+    1
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "sacrificialsword",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "zhongli",
+   "cons": 0,
+   "weapon": [
+    "favoniuslance",
+    5
+   ],
+   "sets": {
+    "tenacityofthemillelith": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "hp_percent"
+   },
+   "subs": {
+    "hp_percent": 30,
+    "energy_recharge": 20
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "zhongli",
+   "skill_hold"
+  ],
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "yelan",
+   "burst",
+   "skill"
+  ],
+  [
+   "hutao",
+   "skill",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "burst"
+  ],
+  [
+   "wait",
+   120
+  ]
+ ]
+}

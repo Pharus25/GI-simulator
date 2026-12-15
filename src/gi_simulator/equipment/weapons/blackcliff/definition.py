@@ -41,3 +41,4 @@ def mechanisms_for(key, name=PASSIVE_NAME):
 
 MECHANISMS = mechanisms_for(KEY, PASSIVE_NAME)
 SLASHER_MECHANISMS = mechanisms_for('blackcliffslasher', PASSIVE_NAME)
+POLE_MECHANISMS = mechanisms_for('blackcliffpole', PASSIVE_NAME)
