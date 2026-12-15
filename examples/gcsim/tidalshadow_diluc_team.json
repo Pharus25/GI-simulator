@@ -1,0 +1,141 @@
+{
+ "name": "tidalshadow diluc vaporize (diluc / xingqiu / bennett / kazuha)",
+ "party": [
+  {
+   "key": "diluc",
+   "cons": 0,
+   "weapon": [
+    "tidalshadow",
+    5
+   ],
+   "sets": {
+    "crimsonwitchofflames": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "elemental_mastery": 80,
+    "crit_rate": 10,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "sacrificialsword",
+    5
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 30
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 6,
+   "weapon": [
+    "skywardblade",
+    1
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "hp_percent": 20
+   }
+  },
+  {
+   "key": "kaedeharakazuha",
+   "cons": 0,
+   "weapon": [
+    "favoniussword",
+    5
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "energy_recharge": 30,
+    "elemental_mastery": 100
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "bennett",
+   "burst",
+   "skill"
+  ],
+  [
+   "kaedeharakazuha",
+   "skill",
+   "high_plunge",
+   "burst"
+  ],
+  [
+   "diluc",
+   "burst",
+   "skill",
+   "normal",
+   "skill",
+   "normal",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "bennett",
+   "skill"
+  ],
+  [
+   "xingqiu",
+   "normal",
+   "normal",
+   "normal",
+   "dash"
+  ],
+  [
+   "diluc",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}

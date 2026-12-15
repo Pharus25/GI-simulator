@@ -2597,6 +2597,41 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.katsuragikiri_nagamasa.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='makhairaaquamarine', identity=12415,
+        metadata=WeaponMetadata("玛海菈的水色", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.makhaira_aquamarine.mechanics:MakhairaAquamarine',
+        passive_validator='gi_simulator.equipment.weapons.makhaira_aquamarine.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.makhaira_aquamarine.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.makhaira_aquamarine.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.makhaira_aquamarine.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='tidalshadow', identity=12425,
+        metadata=WeaponMetadata("浪影阔剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.tidal_shadow.mechanics:TidalShadow',
+        passive_validator='gi_simulator.equipment.weapons.tidal_shadow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.tidal_shadow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.tidal_shadow.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='portablepowersaw', identity=12427,
+        metadata=WeaponMetadata("便携动力锯", 'WEAPON_CLAYMORE', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.mechanics:TheDockhandsAssistant',
+        passive_validator='gi_simulator.equipment.weapons.the_dockhands_assistant.validation:validate_portable_power_saw_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_dockhands_assistant.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.definition:PORTABLE_POWER_SAW_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.the_dockhands_assistant.models:TheDockhandsAssistantState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_dockhands_assistant.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ultimateoverlordsmegamagicsword', identity=12426,
+        metadata=WeaponMetadata("「究极霸王超级魔剑」", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.ultimate_overlords_mega_magic_sword.mechanics:UltimateOverlordsMegaMagicSword',
+        passive_validator='gi_simulator.equipment.weapons.ultimate_overlords_mega_magic_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ultimate_overlords_mega_magic_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ultimate_overlords_mega_magic_sword.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',

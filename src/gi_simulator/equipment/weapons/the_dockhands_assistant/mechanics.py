@@ -1,4 +1,4 @@
-"""船坞长剑：受治疗或治疗他人获得坚忍标记；在场施放战技或爆发消耗标记提升精通并延迟回能。"""
+"""船坞长剑与同效果武器：受治疗或治疗他人获得坚忍标记；在场施放战技或爆发消耗标记提升精通并延迟回能。"""
 from gi_simulator.models import AppliedEffect, Buff
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.events import EnergyEvent, HealingResolvedEvent, StateEvent
@@ -11,9 +11,9 @@ from .definition import (
     ENERGY_DELAY,
     ICD_DURATION,
     MAX_SYMBOLS,
-    PASSIVE_NAME,
     SOURCE,
     SYMBOL_DURATION,
+    WEAPON_SPECS,
 )
 
 SYMBOL_KEY = 'thedockhandsassistant.symbol'
@@ -26,6 +26,7 @@ def refund_effects(request, source_id, consumed):
     if consumed <= 0:
         return ActionEffects()
     member = next(m for m in request.party if m.character.id == source_id)
+    passive_name = WEAPON_SPECS[member.weapon.key]['passive_name']
     meta, _, _, (_, energy_per_symbol) = resolve_weapon_properties(member.weapon)
     return ActionEffects(
         energy_events=[
@@ -34,7 +35,7 @@ def refund_effects(request, source_id, consumed):
                 source_id=source_id,
                 target_id=source_id,
                 amount=energy_per_symbol * consumed,
-                reason=f'{meta["name"]}·{PASSIVE_NAME}',
+                reason=f'{meta["name"]}·{passive_name}',
             )
         ]
     )
@@ -44,6 +45,7 @@ def gain_symbols(context, request, event):
     if not isinstance(event, HealingResolvedEvent):
         return EquipmentEffects()
     identity = context.character.id
+    source = f'weapon:{context.weapon.key}'
     if event.health_events is not None:
         gains = sum(
             1
@@ -58,40 +60,43 @@ def gain_symbols(context, request, event):
         )
     if gains <= 0:
         return EquipmentEffects()
-    state = context.state.effect(SOURCE)
+    state = context.state.effect(source)
     new_stacks = min(MAX_SYMBOLS, state.stacks + gains)
     new_state = state.model_copy(update={'stacks': new_stacks})
-    explain(SOURCE, 'symbols', owner_id=identity, stacks=new_stacks, gains=gains, duration=SYMBOL_DURATION)
+    explain(source, 'symbols', owner_id=identity, stacks=new_stacks, gains=gains, duration=SYMBOL_DURATION)
     return EquipmentEffects(
-        state_changes=[StateChange(identity, SOURCE, new_state)],
+        state_changes=[StateChange(identity, source, new_state)],
         state_events=[StateEvent(source_id=identity, key=SYMBOL_KEY, operation='refresh', duration=SYMBOL_DURATION)],
     )
 
 
 def cast_handler(context, request):
     identity = context.character.id
+    key = context.weapon.key
+    source = f'weapon:{key}'
+    passive_name = WEAPON_SPECS[key]['passive_name']
     kind = cast_kind(request)
     if kind not in ('skill', 'burst') or request.followup is not None:
         return EquipmentEffects()
     index = next(i for i, m in enumerate(request.party) if m.character.id == identity)
     if request.active_index != index:
-        observe(SOURCE, 'roused', owner_id=identity, reason='holder_off_field')
+        observe(source, 'roused', owner_id=identity, reason='holder_off_field')
         return EquipmentEffects()
-    state = context.state.effect(SOURCE)
+    state = context.state.effect(source)
     if state.stacks <= 0:
-        observe(SOURCE, 'roused', owner_id=identity, reason='no_symbols')
+        observe(source, 'roused', owner_id=identity, reason='no_symbols')
         return EquipmentEffects()
     if not state.ready:
-        observe(SOURCE, 'roused', owner_id=identity, reason='icd_not_ready')
+        observe(source, 'roused', owner_id=identity, reason='icd_not_ready')
         return EquipmentEffects()
     consumed = state.stacks
     meta, _, _, (em_per_symbol, energy_per_symbol) = resolve_weapon_properties(context.weapon)
     em_bonus = em_per_symbol * consumed
     new_state = state.model_copy(update={'stacks': 0, 'ready': False, 'last_consumed': consumed})
-    explain(SOURCE, 'roused', owner_id=identity, consumed=consumed, elemental_mastery=em_bonus,
+    explain(source, 'roused', owner_id=identity, consumed=consumed, elemental_mastery=em_bonus,
             energy=energy_per_symbol * consumed, delay=ENERGY_DELAY)
     return EquipmentEffects(
-        state_changes=[StateChange(identity, SOURCE, new_state)],
+        state_changes=[StateChange(identity, source, new_state)],
         state_events=[
             StateEvent(source_id=identity, key=SYMBOL_KEY, operation='clear'),
             StateEvent(source_id=identity, key=ICD_KEY, operation='refresh', duration=ICD_DURATION),
@@ -99,15 +104,15 @@ def cast_handler(context, request):
         ],
         applied_effects=[
             AppliedEffect(
-                origin=effect_origin(SOURCE, 'roused', identity),
-                effect_id='thedockhandsassistant.em',
+                origin=effect_origin(source, 'roused', identity),
+                effect_id=f'{key}.em',
                 source_id=identity,
                 target='member',
                 target_index=index,
                 duration=BUFF_DURATION,
                 buff=collected(
-                    Buff(name=f'{meta["name"]}·{PASSIVE_NAME}', elemental_mastery=em_bonus),
-                    SOURCE,
+                    Buff(name=f'{meta["name"]}·{passive_name}', elemental_mastery=em_bonus),
+                    source,
                     'roused',
                     owner_id=identity,
                 ),
