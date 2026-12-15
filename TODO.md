@@ -578,19 +578,19 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 便携动力锯 `portablepowersaw`（2026-12-15）
 - [x] 「究极霸王超级魔剑」 `ultimateoverlordsmegamagicsword`（2026-12-15）
 - [x] 撼地者 `earthshaker`（2026-12-15）
-- [ ] 硕果钩 `fruitfulhook`
-- [ ] 拾慧铸熔 `flameforgedinsight`
-- [ ] 万能钥匙 `masterkey`
-- [ ] 救赎之斩 `bladeofatonement`
-- [ ] 金律铸影 `forgedbythegoldenmelody`
+- [x] 硕果钩 `fruitfulhook`（2026-12-15）
+- [x] 拾慧铸熔 `flameforgedinsight`（2026-12-15）
+- [x] 万能钥匙 `masterkey`（2026-12-15）
+- [x] 救赎之斩 `bladeofatonement`（2026-12-15）
+- [x] 金律铸影 `forgedbythegoldenmelody`（2026-12-15）
 
 **长柄武器**
 
-- [ ] 黑岩刺枪 `blackcliffpole`
-- [ ] 流月针 `crescentpike`
-- [ ] 决斗之枪 `deathmatch`
-- [ ] 匣里灭辰 `dragonsbane`
-- [ ] 试作星镰 `prototypestarglitter`
+- [x] 黑岩刺枪 `blackcliffpole`（2026-12-15）
+- [x] 流月针 `crescentpike`（2026-12-15）
+- [x] 决斗之枪 `deathmatch`（2026-12-15）
+- [x] 匣里灭辰 `dragonsbane`（2026-12-15）
+- [x] 试作星镰 `prototypestarglitter`（2026-12-15）
 - [ ] 宗室猎枪 `royalspear`
 - [ ] 龙脊长枪 `dragonspinespear`
 - [ ] 千岩长枪 `lithicspear`
