@@ -119,6 +119,9 @@ class BattleContext:
         b = self.__battle
         end = b.elements.self_auras.apply(element, units, frames, b.frame)
         b.log('self_aura', self.owner, element=element, end_frame=end)
+        # 「承受元素附着」的装备（聊聊棒）在 on_event 收到 SelfAuraEvent。
+        from gi_simulator.models.events import SelfAuraEvent
+        b.external(SelfAuraEvent(source_id=self.owner, target_id=self.active_id, element=element), assumed=False)
     def self_swirl(self, units=1):
         """An Anemo attack of ``units`` on the active character swirls its self-applied auras (gcsim
         Player.ReactWithSelf, e.g. 琴的蒲公英领域): the swirl's AoE part hits the enemy 5 frames later, applying the

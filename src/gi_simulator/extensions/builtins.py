@@ -2600,6 +2600,16 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.song_of_broken_pines.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='talkingstick', identity=12424,
+        metadata=WeaponMetadata("聊聊棒", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.talking_stick.mechanics:TalkingStick',
+        passive_validator='gi_simulator.equipment.weapons.talking_stick.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.talking_stick.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.talking_stick.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.talking_stick.models:TalkingStickState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.talking_stick.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='redhornstonethresher', identity=12510,
         metadata=WeaponMetadata("赤角石溃杵", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL_HURT', 5),
         effect_loader='gi_simulator.equipment.weapons.redhorn_stonethresher.mechanics:RedhornStonethresher',

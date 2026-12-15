@@ -114,8 +114,19 @@ class NightsoulGenerateEvent(StrictModel):
     amount: float = Field(ge=0, allow_inf_nan=False)
 
 
+class SelfAuraEvent(StrictModel):
+    """An element was applied to a character (gcsim ApplySelfInfusion; 「承受元素附着」).
+
+    按帧战斗在 ``ctx.apply_self_aura`` 时发出（如鼓舞领域每次判定的火元素），``source_id`` 为施加元素的角色，
+    ``target_id`` 为被附着的场上角色。重复附着（补充已有附着）同样发出。敌人攻击附着元素未模拟；显式接口可把它当作外部事件传入。"""
+    kind: Literal['self_aura'] = 'self_aura'
+    source_id: CharacterId
+    target_id: CharacterId
+    element: Literal['pyro', 'hydro', 'electro', 'cryo', 'dendro']
+
+
 CORE_EVENT_MODELS = (ReactionEvent, NightsoulBurstEvent, ShieldEvent, ShieldEndEvent, NightsoulConsumeEvent,
-                     NightsoulGenerateEvent)
+                     NightsoulGenerateEvent, SelfAuraEvent)
 
 
 def _event_kinds(model):
