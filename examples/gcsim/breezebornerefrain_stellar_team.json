@@ -1,0 +1,136 @@
+{
+  "name": "qiqi revelation stellar-conduct team (qiqi / alyosha / odette / sandrone)",
+  "party": [
+    {
+      "key": "qiqi",
+      "cons": 0,
+      "weapon": [
+        "mistsplitterreforged",
+        1
+      ],
+      "sets": {
+        "tenacityofthemillelith": 4
+      },
+      "revelation": true,
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "cryo_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 30,
+        "energy_recharge": 30,
+        "crit_damage": 40
+      }
+    },
+    {
+      "key": "alyosha",
+      "cons": 0,
+      "weapon": [
+        "favoniuslance",
+        5
+      ],
+      "sets": {
+        "thunderingfury": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "electro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "energy_recharge": 30,
+        "crit_damage": 40
+      }
+    },
+    {
+      "key": "odette",
+      "cons": 0,
+      "weapon": [
+        "beyondthechrysalis",
+        1
+      ],
+      "sets": {
+        "disenchantmentindeepshadow": 4
+      },
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "cryo_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 40,
+        "energy_recharge": 10
+      }
+    },
+    {
+      "key": "yelan",
+      "cons": 0,
+      "weapon": [
+        "breezebornerefrain",
+        1
+      ],
+      "sets": {
+        "noblesseoblige": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "hydro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 40,
+        "energy_recharge": 20
+      }
+    }
+  ],
+  "rotation": [
+    [
+      "yelan",
+      "skill",
+      "burst",
+      "normal"
+    ],
+    [
+      "qiqi",
+      "skill"
+    ],
+    [
+      "odette",
+      "skill",
+      "burst",
+      "skill"
+    ],
+    [
+      "alyosha",
+      "skill",
+      "burst"
+    ],
+    [
+      "qiqi",
+      "burst",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "charged_attack"
+    ],
+    [
+      "alyosha",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "dash",
+      "normal",
+      "normal"
+    ],
+    [
+      "wait",
+      300
+    ]
+  ]
+}

@@ -4047,3 +4047,52 @@ def install():
         summary_builder='gi_simulator.equipment.weapons.chainbreaker.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.chainbreaker.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='jadevista', identity=15435,
+        metadata=WeaponMetadata('悬黎千钧', 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.jade_vista.mechanics:JadeVista',
+        passive_validator='gi_simulator.equipment.weapons.jade_vista.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.jade_vista.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.jade_vista.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='breezebornerefrain', identity=15437,
+        metadata=WeaponMetadata('柔风游弦', 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.breezeborne_refrain.mechanics:BreezeborneRefrain',
+        passive_validator='gi_simulator.equipment.weapons.breezeborne_refrain.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.breezeborne_refrain.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.breezeborne_refrain.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.breezeborne_refrain.models:BreezeborneRefrainState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.breezeborne_refrain.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackcliffagate', identity=14408,
+        metadata=WeaponMetadata('黑岩绯玉', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
+        passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:CATALYST_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
+        input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='eyeofperception', identity=14409,
+        metadata=WeaponMetadata('昭心', 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.eye_of_perception.mechanics:EyeOfPerception',
+        passive_validator='gi_simulator.equipment.weapons.eye_of_perception.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.eye_of_perception.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.eye_of_perception.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.eye_of_perception.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='mappamare', identity=14407,
+        metadata=WeaponMetadata('万国诸海图谱', 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.mappa_mare.mechanics:MappaMare',
+        passive_validator='gi_simulator.equipment.weapons.mappa_mare.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.mappa_mare.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.mappa_mare.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.mappa_mare.models:MappaMareState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.mappa_mare.battle:battle_adapter',
+    ))
