@@ -4116,6 +4116,64 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.breezeborne_refrain.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificialjade', identity=14424,
+        metadata=WeaponMetadata('遗祀玉珑', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.sacrificial_jade.mechanics:SacrificialJade',
+        passive_validator='gi_simulator.equipment.weapons.sacrificial_jade.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificial_jade.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_jade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sacrificial_jade.models:SacrificialJadeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificial_jade.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='balladoftheboundlessblue', identity=14426,
+        metadata=WeaponMetadata('无垠蔚蓝之歌', 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.mechanics:BalladOfTheBoundlessBlue',
+        passive_validator='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.models:BalladOfTheBoundlessBlueState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.ballad_of_the_boundless_blue.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ashgravendrinkinghorn', identity=14427,
+        metadata=WeaponMetadata('苍纹角杯', 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.ash_graven_drinking_horn.mechanics:AshGravenDrinkingHorn',
+        passive_validator='gi_simulator.equipment.weapons.ash_graven_drinking_horn.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ash_graven_drinking_horn.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ash_graven_drinking_horn.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.ash_graven_drinking_horn.models:AshGravenDrinkingHornState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.ash_graven_drinking_horn.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ringofyaxche', identity=14431,
+        metadata=WeaponMetadata('木棉之环', 'WEAPON_CATALYST', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.ring_of_yaxche.mechanics:RingOfYaxche',
+        passive_validator='gi_simulator.equipment.weapons.ring_of_yaxche.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ring_of_yaxche.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ring_of_yaxche.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.ring_of_yaxche.models:RingOfYaxcheState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.ring_of_yaxche.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='waveridingwhirl', identity=14430,
+        metadata=WeaponMetadata('乘浪的回旋', 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.waveriding_whirl.mechanics:WaveridingWhirl',
+        passive_validator='gi_simulator.equipment.weapons.waveriding_whirl.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.waveriding_whirl.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.waveriding_whirl.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.waveriding_whirl.models:WaveridingWhirlState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.waveriding_whirl.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackmarrowlantern', identity=14433,
+        metadata=WeaponMetadata('乌髓孑灯', 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackmarrow_lantern.mechanics:BlackmarrowLantern',
+        passive_validator='gi_simulator.equipment.weapons.blackmarrow_lantern.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackmarrow_lantern.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackmarrow_lantern.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='blackcliffagate', identity=14408,
         metadata=WeaponMetadata('黑岩绯玉', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
         effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
@@ -4196,4 +4254,52 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.flowing_purity.definition:MECHANISMS',
         state_model='gi_simulator.equipment.weapons.flowing_purity.models:FlowingPurityState',
         battle_adapter_loader='gi_simulator.equipment.weapons.flowing_purity.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='etherlightspindlelute', identity=14432,
+        metadata=WeaponMetadata("天光的纺琴", 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.etherlight_spindle_lute.mechanics:EtherlightSpindleLute',
+        passive_validator='gi_simulator.equipment.weapons.etherlight_spindle_lute.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.etherlight_spindle_lute.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.etherlight_spindle_lute.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.etherlight_spindle_lute.models:EtherlightSpindleLuteState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.etherlight_spindle_lute.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='dawningfrost', identity=14434,
+        metadata=WeaponMetadata("霜辰", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.dawning_frost.mechanics:DawningFrost',
+        passive_validator='gi_simulator.equipment.weapons.dawning_frost.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.dawning_frost.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.dawning_frost.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.dawning_frost.models:DawningFrostState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.dawning_frost.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='clashofkings', identity=14435,
+        metadata=WeaponMetadata("群王局戏", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.clash_of_kings.mechanics:ClashOfKings',
+        passive_validator='gi_simulator.equipment.weapons.clash_of_kings.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.clash_of_kings.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.clash_of_kings.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.clash_of_kings.models:ClashOfKingsState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.clash_of_kings.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='echoesoftheheart', identity=14436,
+        metadata=WeaponMetadata("寸心余响", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.echoes_of_the_heart.mechanics:EchoesOfTheHeart',
+        passive_validator='gi_simulator.equipment.weapons.echoes_of_the_heart.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.echoes_of_the_heart.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.echoes_of_the_heart.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.echoes_of_the_heart.models:EchoesOfTheHeartState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.echoes_of_the_heart.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wintersheavyheart', identity=14437,
+        metadata=WeaponMetadata("凝雪沉心", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.winters_heavy_heart.mechanics:WintersHeavyHeart',
+        passive_validator='gi_simulator.equipment.weapons.winters_heavy_heart.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.winters_heavy_heart.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.winters_heavy_heart.definition:MECHANISMS',
     ))
