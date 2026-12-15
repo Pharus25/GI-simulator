@@ -36,6 +36,15 @@ def test_aliases_summary_and_roundtrip(key):
     assert '香韵奏者' in weapon.to_display_json()
 
 
+def test_every_registered_weapon_builds_a_display_summary():
+    """passive_summary 收到的是本精炼的参数列表；每把注册武器的展示摘要都要能生成。"""
+    from gi_simulator.extensions.registry import equipment
+    keys = sorted(k.split(':', 1)[1] for k in equipment() if k.startswith('weapon:'))
+    for key in keys:
+        summary = load_weapon(key, refinement=5).to_display_dict()
+        assert summary['passive']['name'], key
+
+
 @pytest.mark.parametrize('kwargs', [
     {'level': 0}, {'level': 91}, {'level': True}, {'level': 90.0},
     {'level': 90, 'ascension': 5}, {'level': 19, 'ascension': 1},

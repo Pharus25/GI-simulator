@@ -568,16 +568,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 雪葬的星银 `snowtombedstarsilver`（2026-12-15）
 - [x] 千岩古剑 `lithicblade`（2026-12-15）
 - [x] 桂木斩长正 `katsuragikirinagamasa`（2026-12-15）
-- [ ] 衔珠海皇 `luxurioussealord`
-- [ ] 恶王丸 `akuoumaru`
-- [ ] 森林王器 `forestregalia`
-- [ ] 玛海菈的水色 `makhairaaquamarine`
-- [ ] 饰铁之花 `mailedflower`
-- [ ] 聊聊棒 `talkingstick`
-- [ ] 浪影阔剑 `tidalshadow`
-- [ ] 便携动力锯 `portablepowersaw`
-- [ ] 「究极霸王超级魔剑」 `ultimateoverlordsmegamagicsword`
-- [ ] 撼地者 `earthshaker`
+- [x] 衔珠海皇 `luxurioussealord`（2026-12-15）
+- [x] 恶王丸 `akuoumaru`（2026-12-15）
+- [x] 森林王器 `forestregalia`（2026-12-15）
+- [x] 玛海菈的水色 `makhairaaquamarine`（2026-12-15）
+- [x] 饰铁之花 `mailedflower`（2026-12-15）
+- [x] 聊聊棒 `talkingstick`（2026-12-15）
+- [x] 浪影阔剑 `tidalshadow`（2026-12-15）
+- [x] 便携动力锯 `portablepowersaw`（2026-12-15）
+- [x] 「究极霸王超级魔剑」 `ultimateoverlordsmegamagicsword`（2026-12-15）
+- [x] 撼地者 `earthshaker`（2026-12-15）
 - [ ] 硕果钩 `fruitfulhook`
 - [ ] 拾慧铸熔 `flameforgedinsight`
 - [ ] 万能钥匙 `masterkey`

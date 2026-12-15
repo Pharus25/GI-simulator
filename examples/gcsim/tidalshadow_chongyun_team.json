@@ -1,0 +1,164 @@
+{
+  "name": "tidalshadow chongyun, hurt 10000 before burst (chongyun_national_team.json)",
+  "party": [
+    {
+      "key": "chongyun",
+      "cons": 0,
+      "weapon": [
+        "tidalshadow",
+        5
+      ],
+      "sets": {
+        "emblemofseveredfate": 4
+      },
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "cryo_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 50,
+        "elemental_mastery": 60,
+        "energy_recharge": 20
+      }
+    },
+    {
+      "key": "bennett",
+      "cons": 5,
+      "weapon": [
+        "aquilafavonia",
+        1
+      ],
+      "sets": {
+        "noblesseoblige": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "pyro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "energy_recharge": 40,
+        "crit_damage": 30
+      },
+      "gcsim_char": "+params=[hexerei=0]"
+    },
+    {
+      "key": "xiangling",
+      "cons": 6,
+      "weapon": [
+        "thecatch",
+        5
+      ],
+      "sets": {
+        "emblemofseveredfate": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "pyro_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 25,
+        "energy_recharge": 30,
+        "crit_damage": 40,
+        "elemental_mastery": 40
+      }
+    },
+    {
+      "key": "kaedeharakazuha",
+      "cons": 0,
+      "weapon": [
+        "freedomsworn",
+        1
+      ],
+      "sets": {
+        "viridescentvenerer": 4
+      },
+      "main": {
+        "sands": "elemental_mastery",
+        "goblet": "elemental_mastery",
+        "circlet": "elemental_mastery"
+      },
+      "subs": {
+        "elemental_mastery": 80,
+        "energy_recharge": 30
+      }
+    }
+  ],
+  "team": {
+    "character_states": {
+      "xiangling": {
+        "chili_pickup": false
+      }
+    }
+  },
+  "rotation": [
+    [
+      "chongyun",
+      "skill"
+    ],
+    [
+      "kaedeharakazuha",
+      "skill",
+      "high_plunge",
+      "normal"
+    ],
+    [
+      "bennett",
+      "burst",
+      "skill",
+      "normal",
+      "normal"
+    ],
+    [
+      "xiangling",
+      "burst",
+      "skill",
+      "normal",
+      "normal"
+    ],
+    [
+      "hurt",
+      10000
+    ],
+    [
+      "chongyun",
+      "burst",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "dash",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    [
+      "kaedeharakazuha",
+      "burst",
+      "skill",
+      "high_plunge"
+    ],
+    [
+      "bennett",
+      "skill",
+      "normal",
+      "normal"
+    ],
+    [
+      "chongyun",
+      "skill",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    [
+      "wait",
+      700
+    ]
+  ]
+}
