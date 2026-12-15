@@ -2679,6 +2679,56 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.ultimate_overlords_mega_magic_sword.definition:MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='fruitfulhook', identity=12430,
+        metadata=WeaponMetadata("硕果钩", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.fruitful_hook.mechanics:FruitfulHook',
+        passive_validator='gi_simulator.equipment.weapons.fruitful_hook.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fruitful_hook.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fruitful_hook.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fruitful_hook.models:FruitfulHookState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fruitful_hook.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='flameforgedinsight', identity=12432,
+        metadata=WeaponMetadata("拾慧铸熔", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.flame_forged_insight.mechanics:FlameForgedInsight',
+        passive_validator='gi_simulator.equipment.weapons.flame_forged_insight.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.flame_forged_insight.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.flame_forged_insight.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.flame_forged_insight.models:FlameForgedInsightState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.flame_forged_insight.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='masterkey', identity=12433,
+        metadata=WeaponMetadata("万能钥匙", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.master_key.mechanics:MasterKey',
+        passive_validator='gi_simulator.equipment.weapons.master_key.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.master_key.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.master_key.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.master_key.models:MasterKeyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.master_key.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='bladeofatonement', identity=12436,
+        metadata=WeaponMetadata("救赎之斩", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blade_of_atonement.mechanics:BladeOfAtonement',
+        passive_validator='gi_simulator.equipment.weapons.blade_of_atonement.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blade_of_atonement.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blade_of_atonement.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blade_of_atonement.models:BladeOfAtonementState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blade_of_atonement.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='forgedbythegoldenmelody', identity=12435,
+        metadata=WeaponMetadata("金律铸影", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.forged_by_the_golden_melody.mechanics:ForgedByTheGoldenMelody',
+        passive_validator='gi_simulator.equipment.weapons.forged_by_the_golden_melody.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.forged_by_the_golden_melody.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.forged_by_the_golden_melody.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.forged_by_the_golden_melody.models:ForgedByTheGoldenMelodyState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.forged_by_the_golden_melody.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',

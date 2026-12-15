@@ -1,0 +1,141 @@
+{
+ "name": "alyosha / sandrone (bladeofatonement) / odette / prune stellar-conduct",
+ "party": [
+  {
+   "key": "odette",
+   "cons": 0,
+   "weapon": [
+    "beyondthechrysalis",
+    1
+   ],
+   "sets": {
+    "disenchantmentindeepshadow": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40,
+    "energy_recharge": 10
+   }
+  },
+  {
+   "key": "alyosha",
+   "cons": 0,
+   "weapon": [
+    "favoniuslance",
+    5
+   ],
+   "sets": {
+    "thunderingfury": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "electro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "prune",
+   "cons": 0,
+   "weapon": [
+    "kagurasverity",
+    1
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "anemo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 50,
+    "flat_attack": 200,
+    "crit_damage": 40,
+    "energy_recharge": 20
+   }
+  },
+  {
+   "key": "sandrone",
+   "cons": 0,
+   "weapon": [
+    "bladeofatonement",
+    5
+   ],
+   "sets": {
+    "celestialgift": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "cryo_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 80,
+    "crit_damage": 40
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "alyosha",
+   "skill",
+   "burst"
+  ],
+  [
+   "sandrone",
+   "skill",
+   "charged_attack",
+   "burst"
+  ],
+  [
+   "odette",
+   "skill",
+   "burst",
+   "skill"
+  ],
+  [
+   "prune",
+   "skill",
+   "burst"
+  ],
+  [
+   "alyosha",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "prune",
+   "normal",
+   "normal",
+   "charged_attack"
+  ],
+  [
+   "alyosha",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "odette",
+   "normal",
+   "normal"
+  ],
+  [
+   "wait",
+   300
+  ]
+ ]
+}
