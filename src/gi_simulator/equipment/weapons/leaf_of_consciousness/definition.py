@@ -40,3 +40,4 @@ def mechanisms_for(key, name=None):
 
 
 MECHANISMS = mechanisms_for(KEY, '原木刀')
+FOREST_REGALIA_MECHANISMS = mechanisms_for('forestregalia', '森林王器')

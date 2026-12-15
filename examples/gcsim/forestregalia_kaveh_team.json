@@ -1,0 +1,139 @@
+{
+ "name": "forestregalia kaveh bloom",
+ "party": [
+  {
+   "key": "kaveh",
+   "cons": 0,
+   "weapon": [
+    "forestregalia",
+    5
+   ],
+   "gcsim_weapon": "+params=[pickup_delay=60]",
+   "sets": {
+    "flowerofparadiselost": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "nahida",
+   "cons": 0,
+   "weapon": [
+    "athousandfloatingdreams",
+    1
+   ],
+   "sets": {
+    "deepwoodmemories": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "dendro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "crit_damage": 40,
+    "energy_recharge": 20
+   }
+  },
+  {
+   "key": "xingqiu",
+   "cons": 6,
+   "weapon": [
+    "sacrificialsword",
+    5
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_rate"
+   },
+   "subs": {
+    "crit_damage": 60,
+    "crit_rate": 20,
+    "attack_percent": 20
+   }
+  },
+  {
+   "key": "yelan",
+   "cons": 0,
+   "weapon": [
+    "aquasimulacra",
+    1
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_rate"
+   },
+   "subs": {
+    "crit_damage": 60,
+    "hp_percent": 20,
+    "energy_recharge": 20
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "nahida",
+   "skill",
+   "burst"
+  ],
+  [
+   "xingqiu",
+   "skill",
+   "burst"
+  ],
+  [
+   "yelan",
+   "skill",
+   "burst"
+  ],
+  [
+   "kaveh",
+   "burst",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "nahida",
+   "skill"
+  ],
+  [
+   "wait",
+   360
+  ]
+ ]
+}

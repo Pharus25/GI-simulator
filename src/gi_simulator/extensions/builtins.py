@@ -1112,6 +1112,54 @@ def install():
         always_proc=True,
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='luxurioussealord', identity=12412,
+        metadata=WeaponMetadata("衔珠海皇", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.luxurious_sea_lord.mechanics:LuxuriousSeaLord',
+        passive_validator='gi_simulator.equipment.weapons.luxurious_sea_lord.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.luxurious_sea_lord.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.luxurious_sea_lord.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.luxurious_sea_lord.models:LuxuriousSeaLordState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.luxurious_sea_lord.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='akuoumaru', identity=12416,
+        metadata=WeaponMetadata("恶王丸", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.wavebreaker.mechanics:Wavebreaker',
+        passive_validator='gi_simulator.equipment.weapons.wavebreaker.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wavebreaker.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wavebreaker.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='forestregalia', identity=12417,
+        metadata=WeaponMetadata("森林王器", 'WEAPON_CLAYMORE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.mechanics:LeafOfConsciousness',
+        passive_validator='gi_simulator.equipment.weapons.leaf_of_consciousness.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.leaf_of_consciousness.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.definition:FOREST_REGALIA_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.leaf_of_consciousness.models:LeafOfConsciousnessState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.leaf_of_consciousness.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='mailedflower', identity=12418,
+        metadata=WeaponMetadata("饰铁之花", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.mailed_flower.mechanics:MailedFlower',
+        passive_validator='gi_simulator.equipment.weapons.mailed_flower.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.mailed_flower.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.mailed_flower.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.mailed_flower.models:MailedFlowerState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.mailed_flower.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='earthshaker', identity=12431,
+        metadata=WeaponMetadata("撼地者", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.earthshaker.mechanics:Earthshaker',
+        passive_validator='gi_simulator.equipment.weapons.earthshaker.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.earthshaker.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.earthshaker.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.earthshaker.models:EarthshakerState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.earthshaker.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='artifact', key='deepwoodmemories', identity=15025,
         min_pieces=4,
         effect_loader='gi_simulator.equipment.artifacts.deepwood_memories.mechanics:DeepwoodMemories',
