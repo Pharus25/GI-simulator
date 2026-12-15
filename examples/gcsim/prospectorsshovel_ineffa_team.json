@@ -1,0 +1,24 @@
+{
+ "name": "prospectorsshovel ineffa lunar-charged team",
+ "party": [
+  {"key": "flins", "cons": 0, "weapon": ["bloodsoakedruins", 1], "sets": {"nightoftheskysunveiling": 4},
+   "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}},
+  {"key": "ineffa", "cons": 0, "weapon": ["prospectorsshovel", 5], "sets": {"silkenmoonsserenade": 4},
+   "main": {"sands": "attack_percent", "goblet": "attack_percent", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 20, "crit_damage": 40}},
+  {"key": "columbina", "cons": 0, "weapon": ["nocturnescurtaincall", 1], "sets": {"aubadeofmorningstarandmoon": 4},
+   "main": {"sands": "hp_percent", "goblet": "hp_percent", "circlet": "crit_damage"},
+   "subs": {"hp_percent": 20, "crit_damage": 40}},
+  {"key": "sucrose", "cons": 0, "weapon": ["favoniuscodex", 5], "sets": {"viridescentvenerer": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+   "subs": {"elemental_mastery": 80, "energy_recharge": 30}}
+ ],
+ "rotation": [
+  ["ineffa", "skill", "burst"],
+  ["columbina", "skill", "burst"],
+  ["sucrose", "skill"],
+  ["flins", "burst", "skill", "normal", "normal", "normal", "skill", "normal", "normal", "normal", "normal"],
+  ["wait", 300]
+ ]
+}

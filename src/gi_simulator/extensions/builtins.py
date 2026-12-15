@@ -2518,6 +2518,50 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.missive_windspear.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='mountainbracingbolt', identity=13430,
+        metadata=WeaponMetadata("镇山之钉", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.mountain_bracing_bolt.mechanics:MountainBracingBolt',
+        passive_validator='gi_simulator.equipment.weapons.mountain_bracing_bolt.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.mountain_bracing_bolt.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.mountain_bracing_bolt.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.mountain_bracing_bolt.models:MountainBracingBoltState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.mountain_bracing_bolt.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='tamayurateinoohanashi', identity=13432,
+        metadata=WeaponMetadata("且住亭御咄", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.tamayuratei_no_ohanashi.mechanics:TamayurateiNoOhanashi',
+        passive_validator='gi_simulator.equipment.weapons.tamayuratei_no_ohanashi.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.tamayuratei_no_ohanashi.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.tamayuratei_no_ohanashi.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='footprintoftherainbow', identity=13431,
+        metadata=WeaponMetadata("虹的行迹", 'WEAPON_POLE', 'FIGHT_PROP_DEFENSE_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.flute_of_ezpitzal.mechanics:FluteOfEzpitzal',
+        passive_validator='gi_simulator.equipment.weapons.flute_of_ezpitzal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.flute_of_ezpitzal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.flute_of_ezpitzal.definition:FOOTPRINT_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificersstaff', identity=13434,
+        metadata=WeaponMetadata("圣祭者的辉杖", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.sacrificers_staff.mechanics:SacrificersStaff',
+        passive_validator='gi_simulator.equipment.weapons.sacrificers_staff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificers_staff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificers_staff.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sacrificers_staff.models:SacrificersStaffState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificers_staff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prospectorsshovel', identity=13433,
+        metadata=WeaponMetadata("掘金之锹", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prospectors_shovel.mechanics:ProspectorsShovel',
+        passive_validator='gi_simulator.equipment.weapons.prospectors_shovel.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prospectors_shovel.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prospectors_shovel.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='swordofdescension', identity=11412,
         metadata=WeaponMetadata("降临之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.sword_of_descension.mechanics:SwordOfDescension',
