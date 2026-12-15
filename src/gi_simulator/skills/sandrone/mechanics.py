@@ -7,10 +7,8 @@
 import math
 from typing import NamedTuple
 from gi_simulator.engine.member_stats import resolve_member_stats
-from gi_simulator.engine.stats import resolve_combat_stats
-from gi_simulator.engine.effects import active_buffs
 from gi_simulator.models.actions import ActionEffects, ActionRequest, FollowupAction
-from gi_simulator.models.buffs import Buff
+from gi_simulator.models.buffs import Buff, StatConversion
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.events import StateEvent
 from gi_simulator.models.reactions import ReactionModifier
@@ -338,15 +336,14 @@ def on_reaction_damage(request, event, effects):
 
 
 def collect_buffs(request, index):
-    """突破四：基于桑多涅自身面板攻击力（不含队伍条件增益）提高元素精通。只读。"""
+    """突破四：基于桑多涅的攻击力（含队友增益，不含 Extra 增益与其他换算，同 gcsim ``SelectStat(true, ...)``）
+    提高元素精通，至多 160 点。只读。"""
     own_index, member = owner(request)
     if member is None or index != own_index or member.character.ascension < 4:
         return []
-    stats = resolve_combat_stats(member.character, active_buffs(member.buffs), weapon=member.weapon,
-                                 artifacts=member.artifacts, off_field=index != request.active_index,
-                                 equipment_state=request.equipment_states.get(ID)).stats
-    mastery = min(A4_MAX_EM, stats['attack'] / 100 * A4_EM_PER_100_ATK)
-    return [register_buff_source(Buff(name=A4_NAME, elemental_mastery=mastery), SOURCE, f'{SOURCE}.a4', owner_id=ID)]
+    conversion = StatConversion(source='attack', target='elemental_mastery', ratio=A4_EM_PER_100_ATK / 100,
+                                cap=A4_MAX_EM)
+    return [register_buff_source(Buff(name=A4_NAME, conversions=[conversion]), SOURCE, f'{SOURCE}.a4', owner_id=ID)]
 
 
 def finalize_action(request, effects):

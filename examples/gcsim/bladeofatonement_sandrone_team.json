@@ -81,7 +81,7 @@
     "circlet": "crit_damage"
    },
    "subs": {
-    "attack_percent": 80,
+    "attack_percent": 20,
     "crit_damage": 40
    }
   }

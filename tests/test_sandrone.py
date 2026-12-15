@@ -193,11 +193,20 @@ def test_power_reduction_builds_tactics_and_burst_spends_them():
 # ---- 突破四与星烁修正 -----------------------------------------------------------------------
 
 def test_a4_mastery_from_attack():
-    r = request(attack=1500)
-    mastery = {b.name: b for b in collect_character_buffs(r, 0)}['淑女的行事准则'].elemental_mastery
-    assert mastery == pytest.approx(120)
-    assert {b.name: b for b in collect_character_buffs(request(attack=3000), 0)}['淑女的行事准则'].elemental_mastery == 160
+    def mastery(r):
+        return resolve_member_stats(r, 0)['elemental_mastery']
+
+    # 每 100 点攻击力 8 点精通：1000 → 80、1500 → 120；2000 起到 160 上限。
+    assert mastery(request(attack=1500)) - mastery(request(attack=1000)) == pytest.approx(40)
+    assert mastery(request(attack=3000)) == pytest.approx(mastery(request(attack=2000)))
+    assert mastery(request(attack=2000)) - mastery(request(attack=1000)) == pytest.approx(80)
+    a4 = {b.name: b for b in collect_character_buffs(request(), 0)}['淑女的行事准则']
+    assert a4.conversions[0].cap == 160 and a4.conversions[0].ratio == pytest.approx(0.08)
     assert not collect_character_buffs(request(ascension=3), 0)
+    # gcsim SelectStat(true, ...)：Extra 增益（他人面板换算）不计入来源攻击力。
+    extra = request(attack=1000)
+    extra.party[0].buffs.append(Buff(name='extra ATK', flat_attack=500, extra=True))
+    assert mastery(extra) == pytest.approx(mastery(request(attack=1000)))
 
 
 def modifiers(r):
