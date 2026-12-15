@@ -2868,6 +2868,57 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.prospectors_drill.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='dialoguesofthedesertsages', identity=13426,
+        metadata=WeaponMetadata("沙中伟贤的对答", 'WEAPON_POLE', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.mechanics:DialoguesOfTheDesertSages',
+        passive_validator='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.models:DialoguesOfTheDesertSagesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.dialogues_of_the_desert_sages.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='frostbreath', identity=13435,
+        metadata=WeaponMetadata("寒息", 'WEAPON_POLE', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.frostbreath.mechanics:Frostbreath',
+        passive_validator='gi_simulator.equipment.weapons.frostbreath.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.frostbreath.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.frostbreath.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.frostbreath.models:FrostbreathState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.frostbreath.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='songofthevigil', identity=13436,
+        metadata=WeaponMetadata("戍望谣歌", 'WEAPON_POLE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.song_of_the_vigil.mechanics:SongOfTheVigil',
+        passive_validator='gi_simulator.equipment.weapons.song_of_the_vigil.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.song_of_the_vigil.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.song_of_the_vigil.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.song_of_the_vigil.models:SongOfTheVigilState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.song_of_the_vigil.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='compoundbow', identity=15407,
+        metadata=WeaponMetadata("钢轮弓", 'WEAPON_BOW', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.compound_bow.mechanics:CompoundBow',
+        passive_validator='gi_simulator.equipment.weapons.compound_bow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.compound_bow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.compound_bow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.compound_bow.models:CompoundBowState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.compound_bow.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='blackcliffwarbow', identity=15408,
+        metadata=WeaponMetadata("黑岩战弓", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
+        passive_validator='gi_simulator.equipment.weapons.blackcliff.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.blackcliff.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.blackcliff.definition:WARBOW_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffState',
+        input_model='gi_simulator.equipment.weapons.blackcliff.models:BlackcliffInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
