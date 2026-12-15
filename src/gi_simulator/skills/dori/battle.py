@@ -239,11 +239,13 @@ def battle_adapter() -> BattleAdapter:
             if cast_id is not None:
                 skill_level = DEFINITION.action_level(ctx.world, "combat2")
                 rounds = SKILL_AFTER_SALES_COUNT + (C1_EXTRA_ROUNDS if _cons(ctx) >= 1 else 0)
+                # gcsim 在断除烦恼炮命中的回调里排队售后服务弹（快照延迟 0），各发在命中时锁定此刻的面板。
+                rounds_snapshot = capture_stat_snapshot(ctx.world, ctx.index)
                 for idx in range(rounds):
                     delay = SKILL_AFTER_SALES_DELAYS[idx]
 
-                    def launch_after_sales(cid=cast_id, lv=skill_level):
-                        round_exec = ctx.start_action(cast_after_sales(level=lv, level_mode="final"))
+                    def launch_after_sales(cid=cast_id, lv=skill_level, snap=rounds_snapshot):
+                        round_exec = ctx.start_action(cast_after_sales(level=lv, level_mode="final"), snapshot=snap)
                         if round_exec is not None:
                             after_sales_cast_id[id(round_exec)] = (round_exec, cid)
 
