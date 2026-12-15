@@ -591,16 +591,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 决斗之枪 `deathmatch`（2026-12-15）
 - [x] 匣里灭辰 `dragonsbane`（2026-12-15）
 - [x] 试作星镰 `prototypestarglitter`（2026-12-15）
-- [ ] 宗室猎枪 `royalspear`
-- [ ] 龙脊长枪 `dragonspinespear`
-- [ ] 千岩长枪 `lithicspear`
-- [ ] 喜多院十文字 `kitaincrossspear`
-- [ ] 断浪长鳍 `wavebreakersfin`
-- [ ] 贯月矢 `moonpiercer`
-- [ ] 风信之锋 `missivewindspear`
-- [ ] 峡湾长歌 `balladofthefjords`
-- [ ] 公义的酬报 `rightfulreward`
-- [ ] 勘探钻机 `prospectorsdrill`
+- [x] 宗室猎枪 `royalspear`（2026-12-15）
+- [x] 龙脊长枪 `dragonspinespear`（2026-12-15）
+- [x] 千岩长枪 `lithicspear`（2026-12-15）
+- [x] 喜多院十文字 `kitaincrossspear`（2026-12-15）
+- [x] 断浪长鳍 `wavebreakersfin`（2026-12-15）
+- [x] 贯月矢 `moonpiercer`（2026-12-15）
+- [x] 风信之锋 `missivewindspear`（2026-12-15）
+- [x] 峡湾长歌 `balladofthefjords`（2026-12-15）
+- [x] 公义的酬报 `rightfulreward`（2026-12-15）
+- [x] 勘探钻机 `prospectorsdrill`（2026-12-15）
 - [ ] 沙中伟贤的对答 `dialoguesofthedesertsages`
 - [ ] 虹的行迹 `footprintoftherainbow`
 - [ ] 镇山之钉 `mountainbracingbolt`
