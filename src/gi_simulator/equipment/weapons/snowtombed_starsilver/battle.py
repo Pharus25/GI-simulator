@@ -2,7 +2,7 @@
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.engine.snapshots import capture_stat_snapshot
 from ..builds import resolve_weapon_properties
-from .definition import COOLDOWN_KEY, DAMAGE_DELAY_FRAMES
+from .definition import DAMAGE_DELAY_FRAMES, cooldown_key_for
 from .mechanics import proc_damage
 from .models import SnowtombedStarsilverInputs
 
@@ -11,7 +11,7 @@ def roll_hit(ctx, execution, skill, hit):
     if skill.damage_type not in ('normal', 'charged'):
         return
     probability = resolve_weapon_properties(ctx.member.weapon)[3][0] / 100
-    ready = ctx.ready(COOLDOWN_KEY)
+    ready = ctx.ready(cooldown_key_for(ctx.member.weapon.key))
     on_field = ctx.world.caster_index == ctx.world.active_index
     if ctx.member.weapon.always_proc or probability >= 1.0:
         proc = ready and hit.hit and on_field
@@ -23,7 +23,8 @@ def roll_hit(ctx, execution, skill, hit):
 
 
 def state_event(ctx, event):
-    if event.key == COOLDOWN_KEY and event.operation in ('activate', 'refresh'):
+    cooldown_key = cooldown_key_for(ctx.member.weapon.key)
+    if event.key == cooldown_key and event.operation in ('activate', 'refresh'):
         ctx.gate(event.key, event.duration * 60)
         damage = proc_damage(ctx.member.weapon, multiplier=event.amount)
         snapshot = capture_stat_snapshot(ctx.world, ctx.index)
@@ -32,7 +33,7 @@ def state_event(ctx, event):
 
 
 def expire_state(ctx, key, target):
-    return key == COOLDOWN_KEY
+    return key == cooldown_key_for(ctx.member.weapon.key)
 
 
 def battle_adapter():

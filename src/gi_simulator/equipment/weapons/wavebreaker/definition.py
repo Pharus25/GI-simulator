@@ -28,3 +28,4 @@ def mechanisms_for(key, name=PASSIVE_NAME):
 
 
 MECHANISMS = mechanisms_for(KEY, PASSIVE_NAME)
+SPEAR_MECHANISMS = mechanisms_for('wavebreakersfin', PASSIVE_NAME)

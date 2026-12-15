@@ -2463,6 +2463,61 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.prototype_starglitter.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='royalspear', identity=13408,
+        metadata=WeaponMetadata("宗室猎枪", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.royal.mechanics:Royal',
+        passive_validator='gi_simulator.equipment.weapons.royal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.royal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.royal.definition:SPEAR_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.royal.models:RoyalState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='dragonspinespear', identity=13409,
+        metadata=WeaponMetadata("龙脊长枪", 'WEAPON_POLE', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.mechanics:SnowtombedStarsilver',
+        passive_validator='gi_simulator.equipment.weapons.snowtombed_starsilver.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.snowtombed_starsilver.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.definition:DRAGONSPINE_MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.snowtombed_starsilver.models:SnowtombedStarsilverInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.snowtombed_starsilver.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='lithicspear', identity=13406,
+        metadata=WeaponMetadata("千岩长枪", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.lithic.mechanics:Lithic',
+        passive_validator='gi_simulator.equipment.weapons.lithic.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.lithic.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lithic.definition:SPEAR_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wavebreakersfin', identity=13416,
+        metadata=WeaponMetadata("断浪长鳍", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.wavebreaker.mechanics:Wavebreaker',
+        passive_validator='gi_simulator.equipment.weapons.wavebreaker.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wavebreaker.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wavebreaker.definition:SPEAR_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='balladofthefjords', identity=13424,
+        metadata=WeaponMetadata("峡湾长歌", 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.ballad_of_the_fjords.mechanics:BalladOfTheFjords',
+        passive_validator='gi_simulator.equipment.weapons.ballad_of_the_fjords.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ballad_of_the_fjords.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ballad_of_the_fjords.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='missivewindspear', identity=13419,
+        metadata=WeaponMetadata("风信之锋", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.missive_windspear.mechanics:MissiveWindspear',
+        passive_validator='gi_simulator.equipment.weapons.missive_windspear.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.missive_windspear.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.missive_windspear.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.missive_windspear.models:MissiveWindspearState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.missive_windspear.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='swordofdescension', identity=11412,
         metadata=WeaponMetadata("降临之剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.sword_of_descension.mechanics:SwordOfDescension',
