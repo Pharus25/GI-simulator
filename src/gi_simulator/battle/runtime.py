@@ -546,6 +546,7 @@ class Battle:
         if amount<0 and before+amount<0: raise ValueError(f'Insufficient energy for {reason}')
         state.energy=min(maximum,max(0,before+amount))
         self.log('energy',owner,before=before,after=state.energy,reason=reason)
+        if state.energy<before: self.bindings.party('on_energy_decrease',owner,before-state.energy,reason)
 
     def spend_energy(self,owner,cost):
         if self.config.ignore_burst_energy: cost=min(cost,self.world.equipment_states[owner].energy)

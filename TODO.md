@@ -633,7 +633,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [ ] 烈阳之嗣 `scionoftheblazingsun`
 - [ ] 静谧之曲 `songofstillness`
 - [ ] 测距规 `rangegauge`
-- [ ] 筑云 `cloudforged`
+- [x] 筑云 `cloudforged`（2026-12-15）
 - [ ] 碎链 `chainbreaker`
 - [ ] 缀花之翎 `flowerwreathedfeathers`
 - [ ] 冷寂迸音 `sequenceofsolitude`

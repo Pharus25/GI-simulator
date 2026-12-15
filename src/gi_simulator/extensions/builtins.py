@@ -2969,6 +2969,16 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.alley_hunter.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='cloudforged', identity=15426,
+        metadata=WeaponMetadata("筑云", 'WEAPON_BOW', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.cloudforged.mechanics:Cloudforged',
+        passive_validator='gi_simulator.equipment.weapons.cloudforged.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.cloudforged.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.cloudforged.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.cloudforged.models:CloudforgedState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.cloudforged.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
