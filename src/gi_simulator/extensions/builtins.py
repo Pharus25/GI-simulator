@@ -4174,6 +4174,63 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.blackmarrow_lantern.definition:MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='coolsteel', identity=11301,
+        metadata=WeaponMetadata('冷刃', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_coolsteel_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:COOLSTEEL_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='darkironsword', identity=11304,
+        metadata=WeaponMetadata('暗铁剑', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ELEMENT_MASTERY', 3),
+        effect_loader='gi_simulator.equipment.weapons.dark_iron_sword.mechanics:DarkIronSword',
+        passive_validator='gi_simulator.equipment.weapons.dark_iron_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.dark_iron_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.dark_iron_sword.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.dark_iron_sword.models:DarkIronSwordState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.dark_iron_sword.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='filletblade', identity=11305,
+        metadata=WeaponMetadata('吃虎鱼刀', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_ATTACK_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.fillet_blade.mechanics:FilletBlade',
+        passive_validator='gi_simulator.equipment.weapons.fillet_blade.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fillet_blade.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fillet_blade.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fillet_blade.models:FilletBladeState',
+        input_model='gi_simulator.equipment.weapons.fillet_blade.models:FilletBladeInputs',
+        hit_input_model='gi_simulator.equipment.weapons.fillet_blade.models:FilletBladeInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fillet_blade.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='harbingerofdawn', identity=11302,
+        metadata=WeaponMetadata('黎明神剑', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL_HURT', 3),
+        effect_loader='gi_simulator.equipment.weapons.harbinger_of_dawn.mechanics:HarbingerOfDawn',
+        passive_validator='gi_simulator.equipment.weapons.harbinger_of_dawn.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.harbinger_of_dawn.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.harbinger_of_dawn.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skyridersword', identity=11306,
+        metadata=WeaponMetadata('飞天御剑', 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CHARGE_EFFICIENCY', 3),
+        effect_loader='gi_simulator.equipment.weapons.skyrider_sword.mechanics:SkyriderSword',
+        passive_validator='gi_simulator.equipment.weapons.skyrider_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyrider_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyrider_sword.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.skyrider_sword.models:SkyriderSwordState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyrider_sword.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='bloodtaintedgreatsword', identity=12302,
+        metadata=WeaponMetadata('沐浴龙血的剑', 'WEAPON_CLAYMORE', 'FIGHT_PROP_ELEMENT_MASTERY', 3),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_bloodtainted_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:BLOODTAINTED_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='blackcliffagate', identity=14408,
         metadata=WeaponMetadata('黑岩绯玉', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
         effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',

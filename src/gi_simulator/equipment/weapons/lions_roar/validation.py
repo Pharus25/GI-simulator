@@ -22,3 +22,5 @@ def validate_passive_for(key):
 
 validate_passive = validate_passive_for('lionsroar')
 validate_rainslasher_passive = validate_passive_for('rainslasher')
+validate_coolsteel_passive = validate_passive_for('coolsteel')
+validate_bloodtainted_passive = validate_passive_for('bloodtaintedgreatsword')

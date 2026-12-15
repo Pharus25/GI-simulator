@@ -12,6 +12,7 @@ WEAPON_SPECS = {
         'auras': ('pyro', 'electro', 'burning'),
         'condition': '本次命中时敌人处于火元素或雷元素影响下（含燃烧、感电等并存附着），不限伤害类型与前后台',
         'description_template': '对处于火元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 20%/24%/28%/32%/36%',
         'reason': 'enemy_not_affected_by_pyro_or_electro',
     },
     'rainslasher': {
@@ -19,7 +20,25 @@ WEAPON_SPECS = {
         'auras': ('hydro', 'electro'),
         'condition': '本次命中时敌人处于水元素或雷元素影响下（含感电等水雷并存附着，不含冻结、激化），不限伤害类型与前后台',
         'description_template': '对处于水元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 20%/24%/28%/32%/36%',
         'reason': 'enemy_not_affected_by_hydro_or_electro',
+    },
+    'coolsteel': {
+        'passive_name': '止水融冰',
+        # 冻结算作冰元素影响：gcsim AuraContains(Cryo) 对冻结同样返回真。
+        'auras': ('hydro', 'cryo', 'frozen'),
+        'condition': '本次命中时敌人处于水元素或冰元素影响下（含冻结、感电等并存附着），不限伤害类型与前后台',
+        'description_template': '对处于水元素或冰元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 12%/15%/18%/21%/24%',
+        'reason': 'enemy_not_affected_by_hydro_or_cryo',
+    },
+    'bloodtaintedgreatsword': {
+        'passive_name': '踏火息雷',
+        'auras': ('pyro', 'electro', 'burning'),
+        'condition': '本次命中时敌人处于火元素或雷元素影响下（含燃烧、感电等并存附着），不限伤害类型与前后台',
+        'description_template': '对处于火元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 12%/15%/18%/21%/24%',
+        'reason': 'enemy_not_affected_by_pyro_or_electro',
     },
 }
 
@@ -39,7 +58,7 @@ def mechanisms_for(key, passive_name=None):
             'phase': 'hit',
             'snapshot': 'live',
             'condition': spec['condition'],
-            'effect': '造成的伤害提高 20%/24%/28%/32%/36%',
+            'effect': spec['effect'],
             'implementation': 'gi_simulator.equipment.weapons.lions_roar.mechanics:hit_damage_bonus',
         },
     )
@@ -47,3 +66,5 @@ def mechanisms_for(key, passive_name=None):
 
 MECHANISMS = mechanisms_for(KEY)
 RAINSLASHER_MECHANISMS = mechanisms_for('rainslasher')
+COOLSTEEL_MECHANISMS = mechanisms_for('coolsteel')
+BLOODTAINTED_MECHANISMS = mechanisms_for('bloodtaintedgreatsword')
