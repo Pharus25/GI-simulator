@@ -3962,3 +3962,38 @@ def install():
         state_model='gi_simulator.equipment.weapons.predator.models:PredatorState',
         battle_adapter_loader='gi_simulator.equipment.weapons.predator.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='scionoftheblazingsun', identity=15424,
+        metadata=WeaponMetadata('烈阳之嗣', 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.scion_of_the_blazing_sun.mechanics:ScionOfTheBlazingSun',
+        passive_validator='gi_simulator.equipment.weapons.scion_of_the_blazing_sun.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.scion_of_the_blazing_sun.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.scion_of_the_blazing_sun.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.scion_of_the_blazing_sun.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='songofstillness', identity=15425,
+        metadata=WeaponMetadata('静谧之曲', 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.song_of_stillness.mechanics:SongOfStillness',
+        passive_validator='gi_simulator.equipment.weapons.song_of_stillness.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.song_of_stillness.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.song_of_stillness.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='rangegauge', identity=15427,
+        metadata=WeaponMetadata('测距规', 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.range_gauge.mechanics:RangeGauge',
+        passive_validator='gi_simulator.equipment.weapons.range_gauge.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.range_gauge.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.range_gauge.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.range_gauge.models:RangeGaugeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.range_gauge.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='chainbreaker', identity=15431,
+        metadata=WeaponMetadata('碎链', 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.chainbreaker.mechanics:ChainBreaker',
+        passive_validator='gi_simulator.equipment.weapons.chainbreaker.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.chainbreaker.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.chainbreaker.definition:MECHANISMS',
+    ))

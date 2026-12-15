@@ -57,3 +57,8 @@ def association(character) -> str | None:
 def is_liyue(character) -> bool:
     """Counts for the Lithic weapons, as gcsim ``ZoneLiyue`` / ``ZoneNodKraiZibai``."""
     return association(character) in (LIYUE, NODKRAI_ZIBAI)
+
+
+def is_natlan(character) -> bool:
+    """Upstream ``associationType`` is Natlan, as gcsim ``ZoneNatlan``."""
+    return association(character) == NATLAN
