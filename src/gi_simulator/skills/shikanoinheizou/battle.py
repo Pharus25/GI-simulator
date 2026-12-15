@@ -26,6 +26,9 @@ from .mechanics import (
 )
 
 
+SWIRL_DAMAGE_DELAY_FRAMES = 1  # gcsim 扩散伤害 QueueAttack 的命中延迟
+
+
 def _cons(ctx) -> int:
     return constellation_level(ctx.member.character, ctx.member.constellation)
 
@@ -114,9 +117,15 @@ def on_event(ctx, event) -> None:
         or event.reaction.value not in SWIRL_REACTIONS
     ):
         return
-    if ctx.member.character.ascension < 1 or ctx.active_id != ctx.owner or not ctx.ready('a1'):
+    if ctx.member.character.ascension < 1:
         return
-    if ctx.state is None:
+    # gcsim 的突破一监听扩散伤害（OnEnemyDamage，扩散伤害在反应后 1 帧命中），不是反应事件：触发扩散的勠心拳命中回调
+    # 先清零变格，随后扩散伤害才给 1 层，这一层保留下来。在场与 0.1 秒冷却在扩散伤害命中时判断。
+    ctx.schedule(ctx.frame + SWIRL_DAMAGE_DELAY_FRAMES, lambda: _grant_a1(ctx))
+
+
+def _grant_a1(ctx) -> None:
+    if ctx.active_id != ctx.owner or not ctx.ready('a1') or ctx.state is None:
         return
     ctx.gate('a1', A1_ICD_FRAMES)
     stacks = grant_declension_in_place(ctx.state, 1)

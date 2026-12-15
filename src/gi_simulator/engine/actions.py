@@ -146,10 +146,12 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
                 continue
             from .snapshots import member_inputs, refresh_target_fields
             caster_buffs, caster_state, caster_off_field, snapshotted = member_inputs(request, request.caster_index)
+            reacted = False
             if on_reacted is not None:
                 if caster_state is not None:
                     caster_state = caster_state.model_copy(deep=True)
-                if on_reacted(index, resolution, context):
+                reacted = on_reacted(index, resolution, context)
+                if reacted:
                     if snapshotted:
                         caster_buffs = member_inputs(request, request.caster_index)[0]
                     else:
@@ -159,8 +161,9 @@ def _resolve_damage_phase(request, effects, contexts, health_events, *, indices=
             if snapshotted:
                 live_state = request.equipment_states.get(caster.character.id)
                 live_off_field = request.caster_index != request.active_index
-            if snapshotted and resolution.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
-                # 锁面板的命中：激化加算按施法者实时的元素精通结算（gcsim 同）。
+            if (snapshotted or reacted) and resolution.reaction in (Reaction.AGGRAVATE, Reaction.SPREAD):
+                # 激化加算按施法者实时的元素精通结算（gcsim ``em isn't snapshot``）：锁面板的命中不用冻结的精通；
+                # gcsim 先发 OnAggravate / OnSpread 再读精通，所以本次反应事件给的精通（如罗网勾针、饰金之梦）也计入。
                 from .member_stats import resolve_member_stats
                 live = request.model_copy(update={'stat_snapshot': None})
                 reaction_mastery = resolve_member_stats(live, request.caster_index)['elemental_mastery']

@@ -178,3 +178,18 @@ def test_battle_iris_checks_aura_after_the_slugger_swirls(wait, iris):
         Swap(actor='shikanoinheizou'), ActionCommand(action='burst'), Wait(frames=60)])]))
     assert result.completed, result.error
     assert ('聚风蹴 · 聚风真眼伤害' in result.damage_by_skill) is iris
+
+
+def test_battle_skill_swirl_keeps_the_a1_stack_after_consuming_declension():
+    """gcsim：突破一监听扩散伤害（反应后 1 帧），勠心拳命中回调先清零变格，扩散伤害随后给的 1 层保留下来。"""
+    party = [_make_party()[0], PartyMember(character=load_character('bennett'))]
+    result = simulate_battle(BattleRequest(party=party, log_mode='full', rotations=[Rotation(steps=[
+        Swap(actor='bennett'), ActionCommand(action='skill'), Wait(frames=60),
+        Swap(actor='shikanoinheizou'), ActionCommand(action='skill'), Wait(frames=60)])]))
+    assert result.completed, result.error
+    hit = next(e.frame for e in result.logs if e.kind == 'damage' and e.details['skill'] == '勠心拳 · 技能伤害')
+    swirl = next(e.frame for e in result.logs if e.kind == 'reaction' and e.details['reaction'] == 'swirl')
+    assert swirl == hit
+    changes = [(e.frame, e.details['after']['declension_stacks']) for e in result.logs
+               if e.kind == 'state_change' and 'declension_stacks' in e.details.get('after', {})]
+    assert changes[-1] == (hit + 1, 1)
