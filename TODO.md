@@ -648,16 +648,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 黑岩绯玉 `blackcliffagate`（2026-12-16）
 - [x] 昭心 `eyeofperception`（2026-12-16）
 - [x] 万国诸海图谱 `mappamare`（2026-12-16）
-- [ ] 宗室秘法录 `royalgrimoire`
-- [ ] 匣里日月 `solarpearl`
-- [ ] 忍冬之果 `frostbearer`
-- [ ] 暗巷的酒与诗 `wineandsong`
-- [ ] 嘟嘟可故事集 `dodocotales`
-- [ ] 白辰之环 `hakushinring`
-- [ ] 证誓之明瞳 `oathsworneye`
-- [ ] 盈满之实 `fruitoffulfillment`
-- [ ] 流浪的晚星 `wanderingevenstar`
-- [ ] 纯水流华 `flowingpurity`
+- [x] 宗室秘法录 `royalgrimoire`（2026-12-16）
+- [x] 匣里日月 `solarpearl`（2026-12-16）
+- [x] 忍冬之果 `frostbearer`（2026-12-16）
+- [x] 暗巷的酒与诗 `wineandsong`（2026-12-16）
+- [x] 嘟嘟可故事集 `dodocotales`（2026-12-16）
+- [x] 白辰之环 `hakushinring`（2026-12-16）
+- [x] 证誓之明瞳 `oathsworneye`（2026-12-16）
+- [x] 盈满之实 `fruitoffulfillment`（2026-12-16）
+- [x] 流浪的晚星 `wanderingevenstar`（2026-12-16）
+- [x] 纯水流华 `flowingpurity`（2026-12-16）
 - [ ] 遗祀玉珑 `sacrificialjade`
 - [ ] 无垠蔚蓝之歌 `balladoftheboundlessblue`
 - [ ] 苍纹角杯 `ashgravendrinkinghorn`
