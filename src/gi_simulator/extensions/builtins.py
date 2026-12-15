@@ -4146,3 +4146,54 @@ def install():
         state_model='gi_simulator.equipment.weapons.mappa_mare.models:MappaMareState',
         battle_adapter_loader='gi_simulator.equipment.weapons.mappa_mare.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='frostbearer', identity=14412,
+        metadata=WeaponMetadata("忍冬之果", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.frostbearer.mechanics:Frostbearer',
+        passive_validator='gi_simulator.equipment.weapons.frostbearer.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.frostbearer.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.frostbearer.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.frostbearer.models:FrostbearerInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.frostbearer.battle:battle_adapter',
+        always_proc=True,
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='hakushinring', identity=14414,
+        metadata=WeaponMetadata("白辰之环", 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.hakushin_ring.mechanics:HakushinRing',
+        passive_validator='gi_simulator.equipment.weapons.hakushin_ring.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.hakushin_ring.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.hakushin_ring.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.hakushin_ring.models:HakushinRingState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.hakushin_ring.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fruitoffulfillment', identity=14417,
+        metadata=WeaponMetadata("盈满之实", 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.fruit_of_fulfillment.mechanics:FruitOfFulfillment',
+        passive_validator='gi_simulator.equipment.weapons.fruit_of_fulfillment.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fruit_of_fulfillment.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fruit_of_fulfillment.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fruit_of_fulfillment.models:FruitOfFulfillmentState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fruit_of_fulfillment.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wanderingevenstar', identity=14416,
+        metadata=WeaponMetadata("流浪的晚星", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.wandering_evenstar.mechanics:WanderingEvenstar',
+        passive_validator='gi_simulator.equipment.weapons.wandering_evenstar.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wandering_evenstar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wandering_evenstar.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.wandering_evenstar.models:WanderingEvenstarState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.wandering_evenstar.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='flowingpurity', identity=14425,
+        metadata=WeaponMetadata("纯水流华", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.flowing_purity.mechanics:FlowingPurity',
+        passive_validator='gi_simulator.equipment.weapons.flowing_purity.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.flowing_purity.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.flowing_purity.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.flowing_purity.models:FlowingPurityState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.flowing_purity.battle:battle_adapter',
+    ))

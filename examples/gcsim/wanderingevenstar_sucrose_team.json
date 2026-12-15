@@ -1,0 +1,29 @@
+{
+ "name": "barbara vaporize team with wanderingevenstar (barbara / xiangling / bennett / sucrose)",
+ "party": [
+  {"key": "barbara", "cons": 0, "weapon": ["kagurasverity", 1], "sets": {"heartofdepth": 4},
+   "main": {"sands": "attack_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+   "subs": {"attack_percent": 25, "elemental_mastery": 80, "crit_rate": 30, "crit_damage": 60}},
+  {"key": "xiangling", "cons": 6, "weapon": ["thecatch", 5], "sets": {"emblemofseveredfate": 4},
+   "main": {"sands": "energy_recharge", "goblet": "pyro_damage_bonus", "circlet": "crit_rate"},
+   "subs": {"attack_percent": 20, "crit_rate": 25, "crit_damage": 50, "energy_recharge": 30}},
+  {"key": "bennett", "cons": 5, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+   "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+   "subs": {"hp_percent": 30, "energy_recharge": 40}},
+  {"key": "sucrose", "cons": 6, "weapon": ["wanderingevenstar", 1], "sets": {"viridescentvenerer": 4},
+   "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+   "subs": {"elemental_mastery": 80, "energy_recharge": 30}}
+ ],
+ "team": {"character_states": {"xiangling": {"chili_pickup": false}}},
+ "rotation": [
+  ["bennett", "skill", "burst"],
+  ["xiangling", "burst", "skill"],
+  ["sucrose", "skill", "normal"],
+  ["barbara", "skill",
+   "normal", "normal", "normal", "charged_attack",
+   "normal", "normal", "charged_attack",
+   "normal", "normal", "normal", "charged_attack",
+   "burst"],
+  ["wait", 300]
+ ]
+}
