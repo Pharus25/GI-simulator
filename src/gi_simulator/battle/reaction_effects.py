@@ -674,8 +674,10 @@ class ReactionEffects:
         state = self.vortex
         state.update(owner=owner, cast=cast_frame, count=state['count'] + 1)
         state['contributors'].update(occurrence.contributors)
-        self.damage(R.STELLAR_SWIRL, 'anemo', owner, cast_frame, owners=occurrence.contributors, coefficient=.75)
+        # gcsim queueStellarSwirl 先给全队加辉映·星扩散状态，再按各贡献者的面板计算本次星扩散伤害：
+        # 读辉映状态的效果（如凝雪沉心）在触发辉映的这一次星扩散里就已生效。
         self.enter_radiance(R.STELLAR_SWIRL, 480)
+        self.damage(R.STELLAR_SWIRL, 'anemo', owner, cast_frame, owners=occurrence.contributors, coefficient=.75)
         b.log('reaction_construct', owner, construct='stellar_vortex', operation='grow', count=state['count'],
               expires=state['expires'], contributors=sorted(state['contributors']))
         if state['count'] >= 6:
