@@ -2784,6 +2784,46 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.forged_by_the_golden_melody.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='kitaincrossspear', identity=13414,
+        metadata=WeaponMetadata("喜多院十文字", 'WEAPON_POLE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.kitain_cross_spear.mechanics:KitainCrossSpear',
+        passive_validator='gi_simulator.equipment.weapons.kitain_cross_spear.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.kitain_cross_spear.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.kitain_cross_spear.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.kitain_cross_spear.models:KitainCrossSpearState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.kitain_cross_spear.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='moonpiercer', identity=13417,
+        metadata=WeaponMetadata("贯月矢", 'WEAPON_POLE', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.moonpiercer.mechanics:Moonpiercer',
+        passive_validator='gi_simulator.equipment.weapons.moonpiercer.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.moonpiercer.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.moonpiercer.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.moonpiercer.models:MoonpiercerState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.moonpiercer.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='rightfulreward', identity=13425,
+        metadata=WeaponMetadata("公义的酬报", 'WEAPON_POLE', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.rightful_reward.mechanics:RightfulReward',
+        passive_validator='gi_simulator.equipment.weapons.rightful_reward.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.rightful_reward.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.rightful_reward.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.rightful_reward.models:RightfulRewardState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.rightful_reward.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='prospectorsdrill', identity=13427,
+        metadata=WeaponMetadata("勘探钻机", 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prospectors_drill.mechanics:ProspectorsDrill',
+        passive_validator='gi_simulator.equipment.weapons.prospectors_drill.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prospectors_drill.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prospectors_drill.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prospectors_drill.models:ProspectorsDrillState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prospectors_drill.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',
