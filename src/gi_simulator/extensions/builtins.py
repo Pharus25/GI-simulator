@@ -2919,6 +2919,54 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='mouunsmoon', identity=15416,
+        metadata=WeaponMetadata("曚云之月", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.wavebreaker.mechanics:Wavebreaker',
+        passive_validator='gi_simulator.equipment.weapons.wavebreaker.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wavebreaker.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wavebreaker.definition:BOW_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='fadingtwilight', identity=15411,
+        metadata=WeaponMetadata("落霞", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.fading_twilight.mechanics:FadingTwilight',
+        passive_validator='gi_simulator.equipment.weapons.fading_twilight.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.fading_twilight.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.fading_twilight.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.fading_twilight.models:FadingTwilightState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.fading_twilight.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='endoftheline', identity=15418,
+        metadata=WeaponMetadata("竭泽", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.end_of_the_line.mechanics:EndOfTheLine',
+        passive_validator='gi_simulator.equipment.weapons.end_of_the_line.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.end_of_the_line.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.end_of_the_line.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.end_of_the_line.models:EndOfTheLineState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.end_of_the_line.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='kingssquire', identity=15417,
+        metadata=WeaponMetadata("王下近侍", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.kings_squire.mechanics:KingsSquire',
+        passive_validator='gi_simulator.equipment.weapons.kings_squire.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.kings_squire.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.kings_squire.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.kings_squire.models:KingsSquireState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.kings_squire.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ibispiercer', identity=15419,
+        metadata=WeaponMetadata("鹮穿之喙", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.ibis_piercer.mechanics:IbisPiercer',
+        passive_validator='gi_simulator.equipment.weapons.ibis_piercer.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ibis_piercer.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ibis_piercer.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.ibis_piercer.models:IbisPiercerState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.ibis_piercer.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='prototypecrescent', identity=15406,
         metadata=WeaponMetadata("试作澹月", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.prototype_crescent.mechanics:PrototypeCrescent',
