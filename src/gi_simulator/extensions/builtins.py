@@ -4303,3 +4303,40 @@ def install():
         summary_builder='gi_simulator.equipment.weapons.winters_heavy_heart.definition:passive_summary',
         mechanisms_loader='gi_simulator.equipment.weapons.winters_heavy_heart.definition:MECHANISMS',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='travelershandysword', identity=11303,
+        metadata=WeaponMetadata("旅行剑", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_DEFENSE_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.travelers_handy_sword.mechanics:TravelersHandySword',
+        passive_validator='gi_simulator.equipment.weapons.travelers_handy_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.travelers_handy_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.travelers_handy_sword.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.travelers_handy_sword.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='debateclub', identity=12305,
+        metadata=WeaponMetadata("以理服人", 'WEAPON_CLAYMORE', 'FIGHT_PROP_ATTACK_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.debate_club.mechanics:DebateClub',
+        passive_validator='gi_simulator.equipment.weapons.debate_club.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.debate_club.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.debate_club.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.debate_club.models:DebateClubState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.debate_club.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ferrousshadow', identity=12301,
+        metadata=WeaponMetadata("铁影阔剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_HP_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.ferrous_shadow.mechanics:FerrousShadow',
+        passive_validator='gi_simulator.equipment.weapons.ferrous_shadow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.ferrous_shadow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.ferrous_shadow.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='skyridergreatsword', identity=12306,
+        metadata=WeaponMetadata("飞天大御剑", 'WEAPON_CLAYMORE', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 3),
+        effect_loader='gi_simulator.equipment.weapons.skyrider_greatsword.mechanics:SkyriderGreatsword',
+        passive_validator='gi_simulator.equipment.weapons.skyrider_greatsword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.skyrider_greatsword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.skyrider_greatsword.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.skyrider_greatsword.models:SkyriderGreatswordState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.skyrider_greatsword.battle:battle_adapter',
+    ))
