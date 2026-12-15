@@ -615,16 +615,16 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 黑岩战弓 `blackcliffwarbow`（2026-12-15）
 - [x] 钢轮弓 `compoundbow`（2026-12-15）
 - [x] 西风猎弓 `favoniuswarbow`（2026-11-28）
-- [ ] 试作澹月 `prototypecrescent`
-- [ ] 宗室长弓 `royalbow`
-- [ ] 弓藏 `rust`
-- [ ] 祭礼弓 `sacrificialbow`
-- [ ] 苍翠猎弓 `theviridescenthunt`
-- [ ] 暗巷猎手 `alleyhunter`
-- [ ] 风花之颂 `windblumeode`
-- [ ] 幽夜华尔兹 `mitternachtswaltz`
-- [ ] 破魔之弓 `hamayumi`
-- [ ] 掠食者 `predator`
+- [x] 试作澹月 `prototypecrescent`（2026-12-15）
+- [x] 宗室长弓 `royalbow`（2026-12-15）
+- [x] 弓藏 `rust`（2026-12-15）
+- [x] 祭礼弓 `sacrificialbow`（2026-12-15）
+- [x] 苍翠猎弓 `theviridescenthunt`（2026-12-15）
+- [x] 暗巷猎手 `alleyhunter`（2026-12-15）
+- [x] 风花之颂 `windblumeode`（2026-12-15）
+- [x] 幽夜华尔兹 `mitternachtswaltz`（2026-12-15）
+- [x] 破魔之弓 `hamayumi`（2026-12-15）
+- [x] 掠食者 `predator`（2026-12-15）
 - [ ] 曚云之月 `mouunsmoon`
 - [ ] 落霞 `fadingtwilight`
 - [ ] 竭泽 `endoftheline`
