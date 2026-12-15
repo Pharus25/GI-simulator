@@ -658,17 +658,17 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 盈满之实 `fruitoffulfillment`（2026-12-16）
 - [x] 流浪的晚星 `wanderingevenstar`（2026-12-16）
 - [x] 纯水流华 `flowingpurity`（2026-12-16）
-- [ ] 遗祀玉珑 `sacrificialjade`
-- [ ] 无垠蔚蓝之歌 `balladoftheboundlessblue`
-- [ ] 苍纹角杯 `ashgravendrinkinghorn`
-- [ ] 木棉之环 `ringofyaxche`
-- [ ] 乘浪的回旋 `waveridingwhirl`
-- [ ] 乌髓孑灯 `blackmarrowlantern`
-- [ ] 天光的纺琴 `etherlightspindlelute`
-- [ ] 霜辰 `dawningfrost`
-- [ ] 群王局戏 `clashofkings`
-- [ ] 寸心余响 `echoesoftheheart`
-- [ ] 凝雪沉心 `wintersheavyheart`
+- [x] 遗祀玉珑 `sacrificialjade`（2026-12-16）
+- [x] 无垠蔚蓝之歌 `balladoftheboundlessblue`（2026-12-16）
+- [x] 苍纹角杯 `ashgravendrinkinghorn`（2026-12-16）
+- [x] 木棉之环 `ringofyaxche`（2026-12-16）
+- [x] 乘浪的回旋 `waveridingwhirl`（2026-12-16）
+- [x] 乌髓孑灯 `blackmarrowlantern`（2026-12-16）
+- [x] 天光的纺琴 `etherlightspindlelute`（2026-12-16）
+- [x] 霜辰 `dawningfrost`（2026-12-16）
+- [x] 群王局戏 `clashofkings`（2026-12-16）
+- [x] 寸心余响 `echoesoftheheart`（2026-12-16）
+- [x] 凝雪沉心 `wintersheavyheart`（2026-12-16）
 
 ## P16：其余圣遗物（四、五星套装，gcsim 均已实现）
 
