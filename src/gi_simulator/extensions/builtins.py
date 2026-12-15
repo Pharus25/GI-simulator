@@ -3857,3 +3857,50 @@ def install():
         state_model='gi_simulator.equipment.weapons.star_sealed_edict.models:StarSealedEdictState',
         battle_adapter_loader='gi_simulator.equipment.weapons.star_sealed_edict.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='theviridescenthunt', identity=15409,
+        metadata=WeaponMetadata('苍翠猎弓', 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.the_viridescent_hunt.mechanics:TheViridescentHunt',
+        passive_validator='gi_simulator.equipment.weapons.the_viridescent_hunt.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.the_viridescent_hunt.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.the_viridescent_hunt.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.the_viridescent_hunt.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='windblumeode', identity=15413,
+        metadata=WeaponMetadata('风花之颂', 'WEAPON_BOW', 'FIGHT_PROP_ELEMENT_MASTERY', 4),
+        effect_loader='gi_simulator.equipment.weapons.windblume_ode.mechanics:WindblumeOde',
+        passive_validator='gi_simulator.equipment.weapons.windblume_ode.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.windblume_ode.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.windblume_ode.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.windblume_ode.models:WindblumeOdeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.windblume_ode.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='mitternachtswaltz', identity=15412,
+        metadata=WeaponMetadata('幽夜华尔兹', 'WEAPON_BOW', 'FIGHT_PROP_PHYSICAL_ADD_HURT', 4),
+        effect_loader='gi_simulator.equipment.weapons.mitternachtswaltz.mechanics:Mitternachtswaltz',
+        passive_validator='gi_simulator.equipment.weapons.mitternachtswaltz.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.mitternachtswaltz.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.mitternachtswaltz.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.mitternachtswaltz.models:MitternachtswaltzState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.mitternachtswaltz.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='hamayumi', identity=15414,
+        metadata=WeaponMetadata('破魔之弓', 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.hamayumi.mechanics:Hamayumi',
+        passive_validator='gi_simulator.equipment.weapons.hamayumi.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.hamayumi.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.hamayumi.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='predator', identity=15415,
+        metadata=WeaponMetadata('掠食者', 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.predator.mechanics:Predator',
+        passive_validator='gi_simulator.equipment.weapons.predator.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.predator.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.predator.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.predator.models:PredatorState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.predator.battle:battle_adapter',
+    ))

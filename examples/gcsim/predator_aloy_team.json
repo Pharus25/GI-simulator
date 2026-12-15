@@ -1,0 +1,153 @@
+{
+  "name": "aloy melt (zhongli / shenhe / bennett / aloy)",
+  "party": [
+    {
+      "key": "zhongli",
+      "cons": 0,
+      "weapon": [
+        "favoniuslance",
+        5
+      ],
+      "sets": {
+        "tenacityofthemillelith": 4
+      },
+      "main": {
+        "sands": "hp_percent",
+        "goblet": "hp_percent",
+        "circlet": "hp_percent"
+      },
+      "subs": {
+        "hp_percent": 30,
+        "energy_recharge": 20
+      },
+      "gcsim_actions": {
+        "skill_hold[nostele=1]": "skill[hold_nostele=1]"
+      }
+    },
+    {
+      "key": "shenhe",
+      "cons": 0,
+      "weapon": [
+        "calamityqueller",
+        1
+      ],
+      "sets": {
+        "gladiatorsfinale": 2
+      },
+      "main": {
+        "sands": "attack_percent",
+        "goblet": "attack_percent",
+        "circlet": "attack_percent"
+      },
+      "subs": {
+        "attack_percent": 30,
+        "energy_recharge": 30
+      }
+    },
+    {
+      "key": "bennett",
+      "cons": 5,
+      "weapon": [
+        "skywardblade",
+        1
+      ],
+      "sets": {
+        "noblesseoblige": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "pyro_damage_bonus",
+        "circlet": "healing_bonus"
+      },
+      "subs": {
+        "energy_recharge": 40,
+        "hp_percent": 20
+      }
+    },
+    {
+      "key": "aloy",
+      "cons": 0,
+      "weapon": [
+        "predator",
+        1
+      ],
+      "sets": {
+        "emblemofseveredfate": 4
+      },
+      "main": {
+        "sands": "energy_recharge",
+        "goblet": "cryo_damage_bonus",
+        "circlet": "crit_damage"
+      },
+      "subs": {
+        "attack_percent": 20,
+        "crit_damage": 40,
+        "elemental_mastery": 80,
+        "energy_recharge": 30
+      },
+      "gcsim_actions": {
+        "charged_attack": "aim",
+        "charged_attack[hold=0]": "aim[hold=0]"
+      }
+    }
+  ],
+  "rotation": [
+    [
+      "zhongli",
+      "skill_hold[nostele=1]"
+    ],
+    [
+      "shenhe",
+      "skill",
+      "normal",
+      "normal"
+    ],
+    [
+      "bennett",
+      "skill",
+      "burst"
+    ],
+    [
+      "aloy",
+      "skill",
+      "burst",
+      "charged_attack[hold=0]",
+      "charged_attack"
+    ],
+    [
+      "bennett",
+      "skill",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    [
+      "shenhe",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "skill",
+      "normal",
+      "normal"
+    ],
+    [
+      "bennett",
+      "skill",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    [
+      "aloy",
+      "charged_attack",
+      "burst"
+    ],
+    [
+      "wait",
+      60
+    ]
+  ]
+}
