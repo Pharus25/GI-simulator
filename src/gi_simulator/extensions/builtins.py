@@ -3038,6 +3038,56 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='royalgrimoire', identity=14404,
+        metadata=WeaponMetadata("宗室秘法录", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.royal.mechanics:Royal',
+        passive_validator='gi_simulator.equipment.weapons.royal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.royal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.royal.definition:CATALYST_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.royal.models:RoyalState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='solarpearl', identity=14405,
+        metadata=WeaponMetadata("匣里日月", 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 4),
+        effect_loader='gi_simulator.equipment.weapons.solar_pearl.mechanics:SolarPearl',
+        passive_validator='gi_simulator.equipment.weapons.solar_pearl.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.solar_pearl.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.solar_pearl.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.solar_pearl.models:SolarPearlState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.solar_pearl.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='wineandsong', identity=14410,
+        metadata=WeaponMetadata("暗巷的酒与诗", 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.wine_and_song.mechanics:WineAndSong',
+        passive_validator='gi_simulator.equipment.weapons.wine_and_song.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.wine_and_song.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.wine_and_song.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.wine_and_song.models:WineAndSongState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.wine_and_song.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='dodocotales', identity=14413,
+        metadata=WeaponMetadata("嘟嘟可故事集", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.dodoco_tales.mechanics:DodocoTales',
+        passive_validator='gi_simulator.equipment.weapons.dodoco_tales.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.dodoco_tales.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.dodoco_tales.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.dodoco_tales.models:DodocoTalesState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.dodoco_tales.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='oathsworneye', identity=14415,
+        metadata=WeaponMetadata("证誓之明瞳", 'WEAPON_CATALYST', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.oathsworn_eye.mechanics:OathswornEye',
+        passive_validator='gi_simulator.equipment.weapons.oathsworn_eye.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.oathsworn_eye.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.oathsworn_eye.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.oathsworn_eye.models:OathswornEyeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.oathsworn_eye.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='rust', identity=15405,
         metadata=WeaponMetadata("弓藏", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.rust.mechanics:Rust',
