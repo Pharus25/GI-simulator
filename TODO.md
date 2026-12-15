@@ -601,19 +601,19 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 峡湾长歌 `balladofthefjords`（2026-12-15）
 - [x] 公义的酬报 `rightfulreward`（2026-12-15）
 - [x] 勘探钻机 `prospectorsdrill`（2026-12-15）
-- [ ] 沙中伟贤的对答 `dialoguesofthedesertsages`
-- [ ] 虹的行迹 `footprintoftherainbow`
-- [ ] 镇山之钉 `mountainbracingbolt`
-- [ ] 且住亭御咄 `tamayurateinoohanashi`
-- [ ] 掘金之锹 `prospectorsshovel`
-- [ ] 圣祭者的辉杖 `sacrificersstaff`
-- [ ] 寒息 `frostbreath`
-- [ ] 戍望谣歌 `songofthevigil`
+- [x] 沙中伟贤的对答 `dialoguesofthedesertsages`（2026-12-15）
+- [x] 虹的行迹 `footprintoftherainbow`（2026-12-15）
+- [x] 镇山之钉 `mountainbracingbolt`（2026-12-15）
+- [x] 且住亭御咄 `tamayurateinoohanashi`（2026-12-15）
+- [x] 掘金之锹 `prospectorsshovel`（2026-12-15）
+- [x] 圣祭者的辉杖 `sacrificersstaff`（2026-12-15）
+- [x] 寒息 `frostbreath`（2026-12-15）
+- [x] 戍望谣歌 `songofthevigil`（2026-12-15）
 
 **弓**
 
-- [ ] 黑岩战弓 `blackcliffwarbow`
-- [ ] 钢轮弓 `compoundbow`
+- [x] 黑岩战弓 `blackcliffwarbow`（2026-12-15）
+- [x] 钢轮弓 `compoundbow`（2026-12-15）
 - [x] 西风猎弓 `favoniuswarbow`（2026-11-28）
 - [ ] 试作澹月 `prototypecrescent`
 - [ ] 宗室长弓 `royalbow`
