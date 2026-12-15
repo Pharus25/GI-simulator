@@ -1,5 +1,7 @@
 """宵宫的时间相关特例：放箭帧判定庭火焰硝、产球 2 秒间隔、瞄准蓄力与焰硝矢参数、
-爆发第 75 帧触发突破四、琉金火光 1 帧爆炸延迟与四命减冷却、六命 50% 额外炽焰箭抽样、退场解除战技。"""
+爆发第 75 帧触发突破四、琉金火光 1 帧爆炸延迟、爆炸间隔与四命减冷却、六命 50% 额外炽焰箭抽样、退场解除战技。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from gi_simulator.models.battle import AttachmentConfig
@@ -36,6 +38,7 @@ from .mechanics import (
 )
 from .models import YoimiyaHitInputs, YoimiyaInputs
 
+ICD_KEY = 'yoimiya.aurous_blaze_icd'
 ACTION_PARAMS = {
     **{k: NORMAL_PARAMS for k in NORMALS},
     'aimed_shot': NORMAL_PARAMS,
@@ -160,8 +163,21 @@ def battle_adapter() -> BattleAdapter:
             record_rule('skill', True, f'{SKILL_NAME}：宵宫退场，{NIWABI_TERM}解除')
 
     def state_event(ctx, event):
-        if event.source_id == ID and event.key == 'yoimiya.c4_cd_reduce':
+        if event.source_id != ID:
+            return False
+        if event.key == 'yoimiya.c4_cd_reduce':
             ctx.reduce_cooldown('skill', C4_CD_REDUCTION_FRAMES)
+            return True
+        if event.key == ICD_KEY and event.operation == 'refresh' and event.duration is not None:
+            # gcsim 的琉金火光爆炸间隔是敌人身上的 120 帧状态，到期当帧仍有效（Expiry() < f 才失效）：
+            # 恰好在第 120 帧命中的队友攻击不引发爆炸，下一帧（先于该帧的命中）才结束。
+            version = ctx.version(ICD_KEY)
+
+            def expire():
+                if ctx.current(ICD_KEY, version):
+                    expire_in_place(ctx.world, 'aurous_blaze_icd')
+
+            ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire, priority=0)
             return True
         return False
 

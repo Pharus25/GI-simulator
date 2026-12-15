@@ -426,3 +426,22 @@ def test_battle_particles_not_awarded_to_reused_execution_id(monkeypatch):
     swap_back = max(e.frame for e in res.logs if e.kind == 'damage' and e.actor == CHARACTER_ID)
     last_hits = [e for e in res.logs if e.kind == 'damage' and e.actor == CHARACTER_ID and e.frame == swap_back]
     assert all(e.details['element'] == 'none' for e in last_hits)
+
+
+@pytest.mark.parametrize('wait, explosions', [(90, 1), (91, 2)])
+def test_battle_aurous_blaze_interval_lasts_through_its_expiry_frame(wait, explosions):
+    """琉金火光的 2 秒爆炸间隔在到期当帧（第 120 帧）仍算冷却中，第 121 帧的队友命中才再次引发爆炸（gcsim）。"""
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character(k)) for k in ('zhongli', 'yoimiya')],
+        equipment_states={'yoimiya': {'energy': 60}},
+        rotations=[Rotation(steps=[
+            Swap(actor='yoimiya'), ActionCommand(action='burst'), Swap(actor='zhongli'),
+            ActionCommand(action='normal'), Wait(frames=wait), ActionCommand(action='normal'), Wait(frames=60)])],
+        damage_mode='expected', log_mode='full'))
+    assert out.completed, out.error
+    teammate = [e.frame for e in out.logs if e.kind == 'damage' and e.actor != CHARACTER_ID]
+    assert teammate[1] - teammate[0] == 30 + wait
+    blasts = [e.frame for e in out.logs if e.kind == 'damage' and e.actor == CHARACTER_ID
+              and e.details.get('action') == 'aurous_blaze']
+    assert blasts[0] == teammate[0] + 1
+    assert len(blasts) == explosions
