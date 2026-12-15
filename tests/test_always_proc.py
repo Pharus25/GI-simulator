@@ -25,7 +25,7 @@ def test_supported_weapons():
     names = {key for key, r in equipment().items() if r.always_proc}
     assert names == {f'weapon:{key}' for key in ('favoniussword', 'favoniuslance', 'favoniuscodex', 'favoniuswarbow',
                                                  'favoniusgreatsword', 'sacrificialsword', 'sacrificialfragments',
-                                                 'sacrificialgreatsword', 'swordofdescension', 'prototypearchaic',
+                                                 'sacrificialgreatsword', 'sacrificialbow', 'swordofdescension', 'prototypearchaic',
                                                  'snowtombedstarsilver', 'dragonspinespear')}
     offered = {w['key'] for w in json.loads(web.catalog())['weapons'] if w.get('always_proc')}
     assert {f'weapon:{key}' for key in offered} == names

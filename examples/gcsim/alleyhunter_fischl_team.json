@@ -1,0 +1,141 @@
+{
+ "name": "keqing aggravate (keqing / fischl / baizhu / kazuha)",
+ "party": [
+  {
+   "key": "fischl",
+   "cons": 6,
+   "weapon": [
+    "alleyhunter",
+    5
+   ],
+   "sets": {
+    "goldentroupe": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "electro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "crit_damage": 40
+   },
+   "gcsim_char": "+params=[hexerei=0]"
+  },
+  {
+   "key": "keqing",
+   "cons": 0,
+   "weapon": [
+    "mistsplitterreforged",
+    1
+   ],
+   "sets": {
+    "thundersoother": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "electro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 30,
+    "elemental_mastery": 60,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "baizhu",
+   "cons": 0,
+   "weapon": [
+    "prototypeamber",
+    5
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "hp_percent": 30,
+    "energy_recharge": 30
+   }
+  },
+  {
+   "key": "kaedeharakazuha",
+   "cons": 0,
+   "weapon": [
+    "freedomsworn",
+    1
+   ],
+   "sets": {
+    "viridescentvenerer": 4
+   },
+   "main": {
+    "sands": "elemental_mastery",
+    "goblet": "elemental_mastery",
+    "circlet": "elemental_mastery"
+   },
+   "subs": {
+    "elemental_mastery": 80,
+    "energy_recharge": 30
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "fischl",
+   "skill"
+  ],
+  [
+   "kaedeharakazuha",
+   "skill",
+   "high_plunge",
+   "burst"
+  ],
+  [
+   "baizhu",
+   "burst",
+   "skill"
+  ],
+  [
+   "keqing",
+   "skill",
+   "burst",
+   "skill",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack",
+   "normal",
+   "charged_attack"
+  ],
+  [
+   "fischl",
+   "burst",
+   "normal",
+   "normal"
+  ],
+  [
+   "kaedeharakazuha",
+   "skill",
+   "high_plunge"
+  ],
+  [
+   "keqing",
+   "skill",
+   "normal",
+   "charged_attack",
+   "normal",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "wait",
+   180
+  ]
+ ]
+}

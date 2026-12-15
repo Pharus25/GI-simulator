@@ -2919,6 +2919,56 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='prototypecrescent', identity=15406,
+        metadata=WeaponMetadata("试作澹月", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.prototype_crescent.mechanics:PrototypeCrescent',
+        passive_validator='gi_simulator.equipment.weapons.prototype_crescent.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.prototype_crescent.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.prototype_crescent.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.prototype_crescent.models:PrototypeCrescentState',
+        input_model='gi_simulator.equipment.weapons.prototype_crescent.models:PrototypeCrescentInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.prototype_crescent.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='royalbow', identity=15404,
+        metadata=WeaponMetadata("宗室长弓", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.royal.mechanics:Royal',
+        passive_validator='gi_simulator.equipment.weapons.royal.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.royal.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.royal.definition:BOW_MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.royal.models:RoyalState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.royal.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='rust', identity=15405,
+        metadata=WeaponMetadata("弓藏", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.rust.mechanics:Rust',
+        passive_validator='gi_simulator.equipment.weapons.rust.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.rust.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.rust.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sacrificialbow', identity=15403,
+        metadata=WeaponMetadata("祭礼弓", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        always_proc=True,
+        effect_loader='gi_simulator.equipment.weapons.sacrificial_sword.mechanics:SacrificialSword',
+        passive_validator='gi_simulator.equipment.weapons.sacrificial_sword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sacrificial_sword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sacrificial_sword.definition:BOW_MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.sacrificial_sword.models:SacrificialInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sacrificial_sword.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='alleyhunter', identity=15410,
+        metadata=WeaponMetadata("暗巷猎手", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.alley_hunter.mechanics:AlleyHunter',
+        passive_validator='gi_simulator.equipment.weapons.alley_hunter.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.alley_hunter.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.alley_hunter.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.alley_hunter.models:AlleyHunterState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.alley_hunter.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='whitelakefrostfeather', identity=11520,
         metadata=WeaponMetadata("白湖冬羽", 'WEAPON_SWORD_ONE_HAND', 'FIGHT_PROP_CRITICAL', 5),
         effect_loader='gi_simulator.equipment.weapons.whitelake_frostfeather.mechanics:WhitelakeFrostfeather',

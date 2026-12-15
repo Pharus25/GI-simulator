@@ -39,3 +39,4 @@ def mechanisms_for(key, name=None):
 MECHANISMS = mechanisms_for(KEY, '宗室长剑')
 GREATSWORD_MECHANISMS = mechanisms_for('royalgreatsword', '宗室大剑')
 SPEAR_MECHANISMS = mechanisms_for('royalspear', '宗室猎枪')
+BOW_MECHANISMS = mechanisms_for('royalbow', '宗室长弓')

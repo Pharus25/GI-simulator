@@ -32,3 +32,4 @@ def mechanisms_for(key):
 MECHANISMS = mechanisms_for(KEY)
 FRAGMENTS_MECHANISMS = mechanisms_for('sacrificialfragments')
 GREATSWORD_MECHANISMS = mechanisms_for('sacrificialgreatsword')
+BOW_MECHANISMS = mechanisms_for('sacrificialbow')
