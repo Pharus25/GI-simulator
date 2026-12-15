@@ -87,3 +87,15 @@ def test_four_piece_ignores_converted_energy_recharge():
     r.party[0].buffs.append(Buff(name='extra ER', energy_recharge=60, extra=True))
     assert resolve_member_stats(r, 0)['energy_recharge'] == pytest.approx(er + .6)
     assert emblem_bonus(calculate_action(r)) == pytest.approx(bonus) == pytest.approx(.25 * er)
+
+
+def test_four_piece_reads_live_energy_recharge_under_stat_snapshot():
+    """gcsim 的四件套是 AttackMod，命中时读取充能：锁面板的爆发（如旋火轮）也按当前充能计算。"""
+    from gi_simulator.engine.snapshots import capture_stat_snapshot
+    r = burst_tick_request()
+    snapshot = capture_stat_snapshot(r, 0)
+    er = resolve_member_stats(r, 0)['energy_recharge']
+    r.party[0].buffs.append(Buff(name='later ER', energy_recharge=40))
+    locked = r.model_copy(update={'stat_snapshot': snapshot})
+    assert resolve_member_stats(locked, 0)['energy_recharge'] == pytest.approx(er)
+    assert emblem_bonus(calculate_action(locked)) == pytest.approx(.25 * (er + .4))
