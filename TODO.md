@@ -635,19 +635,19 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 测距规 `rangegauge`（2026-12-16）
 - [x] 筑云 `cloudforged`（2026-12-15）
 - [x] 碎链 `chainbreaker`（2026-12-16）
-- [ ] 缀花之翎 `flowerwreathedfeathers`
-- [ ] 冷寂迸音 `sequenceofsolitude`
-- [ ] 罗网勾针 `snarehook`
-- [ ] 虹蛇的雨弦 `rainbowserpentsrainbow`
-- [ ] 霜雪誓约 `covenantoffrostandsnow`
-- [ ] 悬黎千钧 `jadevista`
-- [ ] 柔风游弦 `breezebornerefrain`
+- [x] 缀花之翎 `flowerwreathedfeathers`（2026-12-16）
+- [x] 冷寂迸音 `sequenceofsolitude`（2026-12-16）
+- [x] 罗网勾针 `snarehook`（2026-12-16）
+- [x] 虹蛇的雨弦 `rainbowserpentsrainbow`（2026-12-16）
+- [x] 霜雪誓约 `covenantoffrostandsnow`（2026-12-16）
+- [x] 悬黎千钧 `jadevista`（2026-12-16）
+- [x] 柔风游弦 `breezebornerefrain`（2026-12-16）
 
 **法器**
 
-- [ ] 黑岩绯玉 `blackcliffagate`
-- [ ] 昭心 `eyeofperception`
-- [ ] 万国诸海图谱 `mappamare`
+- [x] 黑岩绯玉 `blackcliffagate`（2026-12-16）
+- [x] 昭心 `eyeofperception`（2026-12-16）
+- [x] 万国诸海图谱 `mappamare`（2026-12-16）
 - [ ] 宗室秘法录 `royalgrimoire`
 - [ ] 匣里日月 `solarpearl`
 - [ ] 忍冬之果 `frostbearer`
