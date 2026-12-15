@@ -1,0 +1,148 @@
+{
+ "name": "yoimiya vaporize (zhongli / yelan / bennett / yoimiya)",
+ "party": [
+  {
+   "key": "zhongli",
+   "cons": 0,
+   "weapon": [
+    "favoniuslance",
+    5
+   ],
+   "sets": {
+    "tenacityofthemillelith": 4
+   },
+   "main": {
+    "sands": "hp_percent",
+    "goblet": "hp_percent",
+    "circlet": "hp_percent"
+   },
+   "subs": {
+    "hp_percent": 30,
+    "energy_recharge": 20
+   },
+   "gcsim_actions": {
+    "skill_hold[nostele=1]": "skill[hold_nostele=1]"
+   }
+  },
+  {
+   "key": "yelan",
+   "cons": 0,
+   "weapon": [
+    "aquasimulacra",
+    1
+   ],
+   "sets": {
+    "emblemofseveredfate": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "hydro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "hp_percent": 20,
+    "energy_recharge": 30,
+    "crit_damage": 40
+   }
+  },
+  {
+   "key": "bennett",
+   "cons": 5,
+   "weapon": [
+    "skywardblade",
+    1
+   ],
+   "sets": {
+    "noblesseoblige": 4
+   },
+   "main": {
+    "sands": "energy_recharge",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "healing_bonus"
+   },
+   "subs": {
+    "energy_recharge": 40,
+    "hp_percent": 20
+   }
+  },
+  {
+   "key": "yoimiya",
+   "cons": 0,
+   "weapon": [
+    "covenantoffrostandsnow",
+    1
+   ],
+   "sets": {
+    "crimsonwitchofflames": 4
+   },
+   "main": {
+    "sands": "attack_percent",
+    "goblet": "pyro_damage_bonus",
+    "circlet": "crit_damage"
+   },
+   "subs": {
+    "attack_percent": 20,
+    "crit_damage": 40,
+    "elemental_mastery": 80
+   }
+  }
+ ],
+ "rotation": [
+  [
+   "zhongli",
+   "skill_hold[nostele=1]"
+  ],
+  [
+   "yelan",
+   "skill",
+   "burst"
+  ],
+  [
+   "bennett",
+   "skill",
+   "burst"
+  ],
+  [
+   "yoimiya",
+   "skill",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "normal",
+   "burst"
+  ],
+  [
+   "zhongli",
+   "skill_hold[nostele=1]"
+  ],
+  [
+   "yelan",
+   "skill",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "bennett",
+   "skill",
+   "normal",
+   "normal",
+   "normal"
+  ],
+  [
+   "wait",
+   60
+  ]
+ ]
+}

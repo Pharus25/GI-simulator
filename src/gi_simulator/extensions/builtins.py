@@ -2919,6 +2919,56 @@ def install():
         battle_adapter_loader='gi_simulator.equipment.weapons.blackcliff.battle:battle_adapter',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='flowerwreathedfeathers', identity=15430,
+        metadata=WeaponMetadata("缀花之翎", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.flower_wreathed_feathers.mechanics:FlowerWreathedFeathers',
+        passive_validator='gi_simulator.equipment.weapons.flower_wreathed_feathers.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.flower_wreathed_feathers.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.flower_wreathed_feathers.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.flower_wreathed_feathers.models:FlowerWreathedFeathersState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.flower_wreathed_feathers.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sequenceofsolitude', identity=15432,
+        metadata=WeaponMetadata("冷寂迸音", 'WEAPON_BOW', 'FIGHT_PROP_HP_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.sequence_of_solitude.mechanics:SequenceOfSolitude',
+        passive_validator='gi_simulator.equipment.weapons.sequence_of_solitude.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sequence_of_solitude.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sequence_of_solitude.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.sequence_of_solitude.models:SequenceOfSolitudeState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.sequence_of_solitude.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='snarehook', identity=15433,
+        metadata=WeaponMetadata("罗网勾针", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.snare_hook.mechanics:SnareHook',
+        passive_validator='gi_simulator.equipment.weapons.snare_hook.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.snare_hook.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.snare_hook.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.snare_hook.models:SnareHookState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.snare_hook.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='rainbowserpentsrainbow', identity=15434,
+        metadata=WeaponMetadata("虹蛇的雨弦", 'WEAPON_BOW', 'FIGHT_PROP_CHARGE_EFFICIENCY', 4),
+        effect_loader='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.mechanics:RainbowSerpentsRainbow',
+        passive_validator='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.models:RainbowSerpentsRainbowState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.rainbow_serpents_rainbow.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='covenantoffrostandsnow', identity=15436,
+        metadata=WeaponMetadata("霜雪誓约", 'WEAPON_BOW', 'FIGHT_PROP_DEFENSE_PERCENT', 4),
+        effect_loader='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.mechanics:CovenantOfFrostAndSnow',
+        passive_validator='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.models:CovenantOfFrostAndSnowState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.covenant_of_frost_and_snow.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='mouunsmoon', identity=15416,
         metadata=WeaponMetadata("曚云之月", 'WEAPON_BOW', 'FIGHT_PROP_ATTACK_PERCENT', 4),
         effect_loader='gi_simulator.equipment.weapons.wavebreaker.mechanics:Wavebreaker',
