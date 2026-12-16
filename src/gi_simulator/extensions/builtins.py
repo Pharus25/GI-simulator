@@ -4462,3 +4462,60 @@ def install():
         state_model='gi_simulator.equipment.weapons.skyrider_greatsword.models:SkyriderGreatswordState',
         battle_adapter_loader='gi_simulator.equipment.weapons.skyrider_greatsword.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='messenger', identity=15305,
+        metadata=WeaponMetadata("信使", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 3),
+        effect_loader='gi_simulator.equipment.weapons.messenger.mechanics:Messenger',
+        passive_validator='gi_simulator.equipment.weapons.messenger.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.messenger.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.messenger.definition:MECHANISMS',
+        input_model='gi_simulator.equipment.weapons.messenger.models:MessengerInputs',
+        hit_input_model='gi_simulator.equipment.weapons.messenger.models:MessengerInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.messenger.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='sharpshootersoath', identity=15302,
+        metadata=WeaponMetadata("神射手之誓", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL_HURT', 3),
+        effect_loader='gi_simulator.equipment.weapons.sharpshooters_oath.mechanics:SharpshootersOath',
+        passive_validator='gi_simulator.equipment.weapons.sharpshooters_oath.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.sharpshooters_oath.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.sharpshooters_oath.definition:MECHANISMS',
+        input_model='gi_simulator.equipment.weapons.sharpshooters_oath.models:SharpshootersOathInputs',
+        hit_input_model='gi_simulator.equipment.weapons.sharpshooters_oath.models:SharpshootersOathInputs',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='slingshot', identity=15304,
+        metadata=WeaponMetadata("弹弓", 'WEAPON_BOW', 'FIGHT_PROP_CRITICAL', 3),
+        effect_loader='gi_simulator.equipment.weapons.slingshot.mechanics:Slingshot',
+        passive_validator='gi_simulator.equipment.weapons.slingshot.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.slingshot.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.slingshot.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.slingshot.models:SlingshotInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.slingshot.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='ravenbow', identity=15301,
+        metadata=WeaponMetadata("鸦羽弓", 'WEAPON_BOW', 'FIGHT_PROP_ELEMENT_MASTERY', 3),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_ravenbow_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:RAVENBOW_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='magicguide', identity=14301,
+        metadata=WeaponMetadata("魔导绪论", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 3),
+        effect_loader='gi_simulator.equipment.weapons.lions_roar.mechanics:LionsRoar',
+        passive_validator='gi_simulator.equipment.weapons.lions_roar.validation:validate_magicguide_passive',
+        summary_builder='gi_simulator.equipment.weapons.lions_roar.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:MAGICGUIDE_MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='emeraldorb', identity=14304,
+        metadata=WeaponMetadata("翡玉法球", 'WEAPON_CATALYST', 'FIGHT_PROP_ELEMENT_MASTERY', 3),
+        effect_loader='gi_simulator.equipment.weapons.emerald_orb.mechanics:EmeraldOrb',
+        passive_validator='gi_simulator.equipment.weapons.emerald_orb.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.emerald_orb.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.emerald_orb.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.emerald_orb.models:EmeraldOrbState',
+        battle_adapter_loader='gi_simulator.equipment.weapons.emerald_orb.battle:battle_adapter',
+    ))

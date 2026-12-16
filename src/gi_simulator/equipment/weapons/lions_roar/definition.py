@@ -40,6 +40,23 @@ WEAPON_SPECS = {
         'effect': '造成的伤害提高 12%/15%/18%/21%/24%',
         'reason': 'enemy_not_affected_by_pyro_or_electro',
     },
+    'ravenbow': {
+        'passive_name': '踏火止水',
+        'auras': ('hydro', 'pyro', 'burning'),
+        'condition': '本次命中时敌人处于水元素或火元素影响下（含燃烧、蒸发残留等并存附着），不限伤害类型与前后台',
+        'description_template': '对处于水元素或火元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 12%/15%/18%/21%/24%',
+        'reason': 'enemy_not_affected_by_hydro_or_pyro',
+    },
+    'magicguide': {
+        'passive_name': '止水息雷',
+        # 按本地描述仅计入水、雷；gcsim AuraContains 额外包含 Cryo（含冻结）。
+        'auras': ('hydro', 'electro'),
+        'condition': '本次命中时敌人处于水元素或雷元素影响下（含感电等并存附着，不含冰/冻结），不限伤害类型与前后台',
+        'description_template': '对处于水元素或雷元素影响下的敌人，造成的伤害提高{values[0]}。',
+        'effect': '造成的伤害提高 12%/15%/18%/21%/24%',
+        'reason': 'enemy_not_affected_by_hydro_or_electro',
+    },
 }
 
 
@@ -68,3 +85,5 @@ MECHANISMS = mechanisms_for(KEY)
 RAINSLASHER_MECHANISMS = mechanisms_for('rainslasher')
 COOLSTEEL_MECHANISMS = mechanisms_for('coolsteel')
 BLOODTAINTED_MECHANISMS = mechanisms_for('bloodtaintedgreatsword')
+RAVENBOW_MECHANISMS = mechanisms_for('ravenbow')
+MAGICGUIDE_MECHANISMS = mechanisms_for('magicguide')
