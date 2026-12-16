@@ -4524,6 +4524,79 @@ def install():
         state_model='gi_simulator.equipment.weapons.emerald_orb.models:EmeraldOrbState',
         battle_adapter_loader='gi_simulator.equipment.weapons.emerald_orb.battle:battle_adapter',
     ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='resolutionofsojourner', identity=10001,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.resolutionofsojourner.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.resolutionofsojourner.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.resolutionofsojourner.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='gambler', identity=10008,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.gambler.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.gambler.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.gambler.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='adventurer', identity=10010,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.adventurer.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.adventurer.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.adventurer.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='luckydog', identity=10011,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.luckydog.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.luckydog.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.luckydog.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='berserker', identity=10005,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.berserker.mechanics:Berserker',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.berserker.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.berserker.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.berserker.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='braveheart', identity=10002,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.braveheart.mechanics:Braveheart',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.braveheart.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.braveheart.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.braveheart.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.braveheart.models:BraveheartState',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='martialartist', identity=10006,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.martialartist.mechanics:MartialArtist',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.martialartist.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.martialartist.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.martialartist.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='travelingdoctor', identity=10013,
+        min_pieces=4,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.travelingdoctor.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.travelingdoctor.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.travelingdoctor.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.travelingdoctor.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='scholar', identity=10012,
+        min_pieces=4,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.scholar.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.scholar.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.scholar.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.scholar.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='theexile', identity=10009,
+        min_pieces=4,
+        artifact_rules_loader='gi_simulator.equipment.artifacts.theexile.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.theexile.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.theexile.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.theexile.battle:battle_adapter',
+    ))
     # 一、二星武器：没有副属性和被动，只注册基础攻击力的成长。
     for key, identity, name, weapon_type, rarity in (
         ('dullblade', 11101, "无锋剑", 'WEAPON_SWORD_ONE_HAND', 1),

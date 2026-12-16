@@ -738,23 +738,23 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ### 三、四星圣遗物
 
-- [ ] 冒险家 `adventurer`（gcsim 未实现）
-- [ ] 战狂 `berserker`
-- [ ] 勇士之心 `braveheart`
+- [x] 冒险家 `adventurer`（gcsim 未实现）（2026-12-16）
+- [x] 战狂 `berserker`（2026-12-16）
+- [x] 勇士之心 `braveheart`（2026-12-16）
 - [ ] 守护之心 `defenderswill`
-- [ ] 赌徒 `gambler`
+- [x] 赌徒 `gambler`（2026-12-16）
 - [x] 教官 `instructor`（2026-12-10）
-- [ ] 幸运儿 `luckydog`（gcsim 未实现）
-- [ ] 武人 `martialartist`
+- [x] 幸运儿 `luckydog`（gcsim 未实现）（2026-12-16）
+- [x] 武人 `martialartist`（2026-12-16）
 - [ ] 祭水之人 `prayersfordestiny`（gcsim 未实现）
 - [ ] 祭火之人 `prayersforillumination`（gcsim 未实现）
 - [ ] 祭雷之人 `prayersforwisdom`（gcsim 未实现）
 - [ ] 祭冰之人 `prayerstospringtime`（gcsim 未实现）
-- [ ] 行者之心 `resolutionofsojourner`
-- [ ] 学士 `scholar`
-- [ ] 流放者 `theexile`
+- [x] 行者之心 `resolutionofsojourner`（2026-12-16）
+- [x] 学士 `scholar`（2026-12-16）
+- [x] 流放者 `theexile`（2026-12-16）
 - [ ] 奇迹 `tinymiracle`（gcsim 未实现）
-- [ ] 游医 `travelingdoctor`（gcsim 未实现）
+- [x] 游医 `travelingdoctor`（gcsim 未实现）（2026-12-16）
 
 ## P18：7.2 版本新内容（至冬，gcsim 未实现）
 
