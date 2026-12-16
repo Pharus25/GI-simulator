@@ -123,6 +123,13 @@ class EquipmentEffect:
         e.g. 1.03 for "takes 3% more DMG". State changes caused by the hit belong in ``on_health_events``."""
         return 1
 
+    def resistance_bonus(self, context, request) -> dict[str, float]:
+        """Read-only: the holder's own RES increase in percent points by element (``'physical'`` for Physical RES),
+        e.g. ``{'pyro': 40}``. The engine adds every source up and turns the total into a factor on
+        ``request.incoming_damage`` of ``request.incoming_element`` (same curve as enemy RES; the holder's base RES is
+        taken as 0%)."""
+        return {}
+
     def on_party_damage(self, context, request, event) -> EquipmentEffects:
         return EquipmentEffects()
 

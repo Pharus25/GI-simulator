@@ -20,7 +20,7 @@ from gi_simulator.engine.health import sync_health
 
 SWAP_COOLDOWN_FRAMES=60  # gcsim SwapCDFrames
 # activate() 写入 world 的动作上下文字段
-ACTIVATION_FIELDS=('action','caster_index','hit','hit_contexts','followup','cast_type','incoming_damage','combat_events',
+ACTIVATION_FIELDS=('action','caster_index','hit','hit_contexts','followup','cast_type','incoming_damage','incoming_element','combat_events',
                    'character_inputs','equipment_inputs','stat_snapshot')
 
 
@@ -186,7 +186,7 @@ class Battle:
         # Atomic action context replacement; party/state objects remain shared.
         for key,value in dict(action=execution.action,caster_index=self.ids.index(execution.actor),
             hit=execution.command.hit,hit_contexts=None,followup=None,cast_type=None,
-            incoming_damage=execution.command.incoming_damage,combat_events=[],
+            incoming_damage=execution.command.incoming_damage,incoming_element=execution.command.incoming_element,combat_events=[],
             character_inputs=dict(execution.inputs),equipment_inputs={},
             stat_snapshot=execution.snapshot or snapshot).items():
             object.__setattr__(w,key,value)

@@ -16,7 +16,7 @@ ARTIFACT_RULES = {
             'pieces': 2,
             'stats': {},
             'damage_types': [],
-            'condition': '火元素抗性提高 40%（未模拟角色元素抗性，与 gcsim 一致）。',
+            'condition': '火元素抗性提高 40%；只作用于装备者受到的火元素伤害（incoming_damage 按 incoming_element 换算，gcsim 未实现）。',
         },
         {
             'pieces': 4,
@@ -29,6 +29,14 @@ ARTIFACT_RULES = {
 }
 
 MECHANISMS = (
+    {
+        'id': 'artifact:lavawalker.pyro_resistance',
+        'name': '2件套火元素抗性',
+        'phase': 'incoming_damage',
+        'condition': '至少装备2件，装备者受到火元素伤害',
+        'effect': '火元素抗性提高40%（自身基础抗性按 0%，与其他抗性提升相加后按抗性乘区换算）',
+        'implementation': 'gi_simulator.equipment.artifacts.lavawalker.mechanics:pyro_resistance',
+    },
     {
         'id': 'artifact:lavawalker.pyro_damage',
         'name': '4件套火元素影响增伤',

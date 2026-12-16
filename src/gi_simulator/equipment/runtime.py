@@ -131,13 +131,17 @@ def after_damage(request, skill, result, hit_context=None):
 
 
 def incoming_damage_multiplier(request):
-    """Product of the caster's equipment factors on the damage it is about to take (``request.incoming_damage``)."""
+    """Product of the caster's equipment factors on the damage it is about to take (``request.incoming_damage``),
+    including its summed RES increases for ``request.incoming_element`` (base RES taken as 0%)."""
+    from gi_simulator.engine.damage import resistance_multiplier
     context = _member_context(request, request.caster_index, query=True)
-    multiplier = 1
+    element = request.incoming_element or 'physical'
+    multiplier, resistance = 1, 0
     for handler in _handlers(context):
         with trace_scope(phase='incoming_damage'):
             multiplier *= handler.incoming_damage_multiplier(context, request)
-    return multiplier
+            resistance += handler.resistance_bonus(context, request).get(element, 0)
+    return multiplier * resistance_multiplier(resistance / 100)
 
 
 def on_event(request, event):

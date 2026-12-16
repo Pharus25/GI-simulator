@@ -6,4 +6,5 @@
 
 | 机制标识 / 名称 | 阶段 | 条件 | 效果 | 实现 |
 | --- | --- | --- | --- | --- |
+| `artifact:lavawalker.pyro_resistance`<br>2件套火元素抗性 | incoming_damage | 至少装备2件，装备者受到火元素伤害 | 火元素抗性提高40%（自身基础抗性按 0%，与其他抗性提升相加后按抗性乘区换算） | [pyro_resistance](../../src/gi_simulator/equipment/artifacts/lavawalker/mechanics.py) |
 | `artifact:lavawalker.pyro_damage`<br>4件套火元素影响增伤 | hit | 至少装备4件，本次命中时敌人处于火元素影响下 | 造成的伤害提升35% | [hit_damage_bonus](../../src/gi_simulator/equipment/artifacts/lavawalker/mechanics.py) |

@@ -20,6 +20,7 @@ SETS = {
     'berserker': (10005, '战狂'), 'martialartist': (10006, '武人'), 'gambler': (10008, '赌徒'),
     'theexile': (10009, '流放者'), 'adventurer': (10010, '冒险家'), 'luckydog': (10011, '幸运儿'),
     'scholar': (10012, '学士'), 'travelingdoctor': (10013, '游医'),
+    'defenderswill': (10003, '守护之心'), 'tinymiracle': (10004, '奇迹'),
 }
 
 
@@ -183,3 +184,51 @@ def test_exile_party_energy_and_no_stacking():
     start = next(e.frame for e in out.logs if e.kind == 'action_start' and e.actor == ids[0])
     gains = _energy(out, '流放者·回能')
     assert sorted(gains) == sorted((start + n * 120, actor, 2) for n in (1, 2, 3) for actor in ids[1:])
+
+
+# --- 角色元素抗性：守护之心、奇迹、渡过烈火的贤人二件套 ---
+
+def _taken(party, element, damage=1000.0, **kwargs):
+    from gi_simulator import calculate_action
+    result = calculate_action(_request(party, incoming_damage=damage, incoming_element=element, **kwargs))
+    return result.incoming_damage_after_reduction
+
+
+def test_defenders_will_party_elements():
+    party = [_member('xingqiu', 'defenderswill', 4), _member('xiangling'), _member('bennett')]
+    assert _taken(party, 'pyro') == pytest.approx(700)
+    assert _taken(party, 'hydro') == pytest.approx(700)
+    assert _taken(party, 'electro') == pytest.approx(1000)
+    assert _taken(party, None) == pytest.approx(1000)
+    assert _taken([_member('xingqiu', 'defenderswill', 2), _member('xiangling')], 'pyro') == pytest.approx(1000)
+
+
+def test_resistances_add_up_before_the_curve():
+    tiny = [_member('xingqiu', 'tinymiracle', 2)]
+    assert _taken(tiny, 'cryo') == pytest.approx(800)
+    assert _taken(tiny, 'physical') == pytest.approx(1000)
+    lava = [_member('xingqiu', 'lavawalker', 2)]
+    assert _taken(lava, 'pyro') == pytest.approx(600)
+    assert _taken(lava, 'hydro') == pytest.approx(1000)
+    both = PartyMember(character=load_character('xingqiu'), artifacts=artifacts_from_stats(
+        main_stats={'sands': 'attack_percent', 'goblet': 'attack_percent', 'circlet': 'crit_rate'},
+        substats={}, sets={'lavawalker': 2, 'tinymiracle': 2}))
+    assert _taken([both], 'pyro') == pytest.approx(400)   # 40% + 20% 相加
+    # 达到 75% 后按 1 / (4 × 抗性 + 1) 换算
+    state = EquipmentState(effects={'artifact:tinymiracle': {'element': 'pyro'}})
+    four = PartyMember(character=load_character('xingqiu'), artifacts=artifacts_from_stats(
+        main_stats={'sands': 'attack_percent', 'goblet': 'attack_percent', 'circlet': 'crit_rate'},
+        substats={}, sets={'tinymiracle': 4}))
+    assert _taken([four], 'pyro', equipment_states={four.character.id: state}) == pytest.approx(500)
+
+
+def test_tiny_miracle_hit_window_in_battle():
+    party = [_member('xingqiu', 'tinymiracle', 4)]
+    identity = party[0].character.id
+    hit = lambda element, wait=60: [ActionCommand(action='normal_attack_1', incoming_damage=1000.0,
+                                                  incoming_element=element), Wait(frames=wait)]
+    out = _battle(party, [*hit('pyro'), *hit('pyro'), *hit('electro', 600), *hit('electro'), *hit('electro')])
+    taken = [round(e.details['before'] - e.details['after']) for e in out.logs
+             if e.kind == 'health' and e.details.get('target_id') == identity and e.details.get('reason') == 'damage']
+    # 第一下 20% 后才触发；第二下火 50%；窗口内的雷不触发；10 秒后雷触发，之后雷 50%
+    assert taken == [800, 500, 800, 800, 500]

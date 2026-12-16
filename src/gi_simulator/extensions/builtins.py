@@ -2211,7 +2211,7 @@ def install():
     ))
     register_equipment(EquipmentRegistration(
         kind='artifact', key='lavawalker', identity=14003,
-        min_pieces=4,
+        min_pieces=2,
         effect_loader='gi_simulator.equipment.artifacts.lavawalker.mechanics:Lavawalker',
         artifact_rules_loader='gi_simulator.equipment.artifacts.lavawalker.definition:ARTIFACT_RULES',
         passive_validator='gi_simulator.equipment.artifacts.lavawalker.validation:validate_record',
@@ -4596,6 +4596,24 @@ def install():
         passive_validator='gi_simulator.equipment.artifacts.theexile.validation:validate_record',
         mechanisms_loader='gi_simulator.equipment.artifacts.theexile.definition:MECHANISMS',
         battle_adapter_loader='gi_simulator.equipment.artifacts.theexile.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='defenderswill', identity=10003,
+        min_pieces=4,
+        effect_loader='gi_simulator.equipment.artifacts.defenderswill.mechanics:DefendersWill',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.defenderswill.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.defenderswill.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.defenderswill.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='artifact', key='tinymiracle', identity=10004,
+        min_pieces=2,
+        effect_loader='gi_simulator.equipment.artifacts.tinymiracle.mechanics:TinyMiracle',
+        artifact_rules_loader='gi_simulator.equipment.artifacts.tinymiracle.definition:ARTIFACT_RULES',
+        passive_validator='gi_simulator.equipment.artifacts.tinymiracle.validation:validate_record',
+        mechanisms_loader='gi_simulator.equipment.artifacts.tinymiracle.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.artifacts.tinymiracle.models:TinyMiracleState',
+        battle_adapter_loader='gi_simulator.equipment.artifacts.tinymiracle.battle:battle_adapter',
     ))
     # 一、二星武器：没有副属性和被动，只注册基础攻击力的成长。
     for key, identity, name, weapon_type, rarity in (

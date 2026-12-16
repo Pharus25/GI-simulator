@@ -190,6 +190,8 @@ class ActionRequest(StrictModel):
     cast_type: Literal['skill', 'burst'] | None = None
     followup: FollowupAction | None = None
     incoming_damage: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    # 受到的伤害的元素（None 为物理）；装备的抗性提升（守护之心、奇迹等）按它换算。
+    incoming_element: Literal['physical', 'pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] | None = None
 
     action: SkillAction | Skill
     party: list[PartyMember] = Field(min_length=1, max_length=4)

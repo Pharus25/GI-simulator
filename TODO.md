@@ -741,7 +741,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 冒险家 `adventurer`（gcsim 未实现）（2026-12-16）
 - [x] 战狂 `berserker`（2026-12-16）
 - [x] 勇士之心 `braveheart`（2026-12-16）
-- [ ] 守护之心 `defenderswill`
+- [x] 守护之心 `defenderswill`（2026-12-16）
 - [x] 赌徒 `gambler`（2026-12-16）
 - [x] 教官 `instructor`（2026-12-10）
 - [x] 幸运儿 `luckydog`（gcsim 未实现）（2026-12-16）
@@ -753,7 +753,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 行者之心 `resolutionofsojourner`（2026-12-16）
 - [x] 学士 `scholar`（2026-12-16）
 - [x] 流放者 `theexile`（2026-12-16）
-- [ ] 奇迹 `tinymiracle`（gcsim 未实现）
+- [x] 奇迹 `tinymiracle`（gcsim 未实现）（2026-12-16）
 - [x] 游医 `travelingdoctor`（gcsim 未实现）（2026-12-16）
 
 ## P18：7.2 版本新内容（至冬，gcsim 未实现）
