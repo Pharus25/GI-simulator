@@ -189,6 +189,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [ ] gcsim 同帧内反应立即结算、未反应的附着（空附着或同元素补充）延到帧末：引擎目前立即附着，同帧先附着的元素会被后一段反应掉（万叶流风秋野已在角色内按此排定两段先后）
 - [ ] gcsim 的元素附着冷却在 `ICDGroupResetTimer - 1`（标准 149 帧）后重置计数，同帧时重置任务与攻击按入队先后执行（雷电恶曜之眼：重置在前；申鹤领域跳伤：攻击在前）；引擎目前按 150 帧重置。改为 149 帧后辛焱边界变体中雷电、优菈逐段一致（发现于 2026-12-09）
 - [x] 快照帧改为时间轴数据（2026-12-02）
+- [ ] 纳西妲灭净三业在 `dori_lisa_aggravate_team` 的第 9 次比 gcsim 晚 6 帧（1197 vs 1191）：伤害相同，但改变了与菲谢尔挂雷的先后，按附着判定的增益会差（魔导绪论对照丽莎 −0.30%，发现于 2026-12-16）
 - [ ] 可选 gcsim 式 `wait` 语义（从上一动作最早可取消帧开始计时）
 - [ ] 沃雅妮莎仍标为暂定的动画 / 命中帧，从 gcsim 或 KQM 查实后替换（产球已按 ellen.wiki 补上，2026-12-09）
 - [x] 班尼特二段蓄力与四命追击（2026-11-24）
@@ -708,28 +709,28 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 以理服人 `debateclub`（2026-12-16）
 - [x] 铁影阔剑 `ferrousshadow`（2026-12-16）
 - [x] 飞天大御剑 `skyridergreatsword`（2026-12-16）
-- [ ] 白铁大剑 `whiteirongreatsword`
+- [x] 白铁大剑 `whiteirongreatsword`（2026-12-16）
 
 **长柄武器**
 
-- [ ] 黑缨枪 `blacktassel`
-- [ ] 钺矛 `halberd`
-- [ ] 白缨枪 `whitetassel`
+- [x] 黑缨枪 `blacktassel`（2026-12-16）
+- [x] 钺矛 `halberd`（2026-12-16）
+- [x] 白缨枪 `whitetassel`（2026-12-16）
 
 **弓**
 
-- [ ] 信使 `messenger`
-- [ ] 鸦羽弓 `ravenbow`
-- [ ] 反曲弓 `recurvebow`
-- [ ] 神射手之誓 `sharpshootersoath`
-- [ ] 弹弓 `slingshot`
+- [x] 信使 `messenger`（2026-12-16）
+- [x] 鸦羽弓 `ravenbow`（2026-12-16）
+- [x] 反曲弓 `recurvebow`（2026-12-16）
+- [x] 神射手之誓 `sharpshootersoath`（2026-12-16）
+- [x] 弹弓 `slingshot`（2026-12-16）
 
 **法器**
 
-- [ ] 翡玉法球 `emeraldorb`
-- [ ] 魔导绪论 `magicguide`
-- [ ] 异世界行记 `otherworldlystory`
-- [ ] 甲级宝珏 `twinnephrite`
+- [x] 翡玉法球 `emeraldorb`（2026-12-16）
+- [x] 魔导绪论 `magicguide`（2026-12-16）
+- [x] 异世界行记 `otherworldlystory`（2026-12-16）
+- [x] 甲级宝珏 `twinnephrite`（2026-12-16）
 
 ### 一、二星武器
 
