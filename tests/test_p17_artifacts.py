@@ -232,3 +232,44 @@ def test_tiny_miracle_hit_window_in_battle():
              if e.kind == 'health' and e.details.get('target_id') == identity and e.details.get('reason') == 'damage']
     # 第一下 20% 后才触发；第二下火 50%；窗口内的雷不触发；10 秒后雷触发，之后雷 50%
     assert taken == [800, 500, 800, 800, 500]
+
+
+PRAYERS = {
+    'prayersforillumination': (15009, '祭火之人', 'pyro'), 'prayersfordestiny': (15010, '祭水之人', 'hydro'),
+    'prayersforwisdom': (15011, '祭雷之人', 'electro'), 'prayerstospringtime': (15013, '祭冰之人', 'cryo'),
+}
+
+
+@pytest.mark.parametrize('key', PRAYERS)
+def test_prayers_one_piece_sets(key):
+    identity, name, element = PRAYERS[key]
+    registration = equipment_registration(f'artifact:{key}')
+    assert registration.identity == identity and registration.min_pieces == 1
+    assert normalize_sets({name: 1}) == {key: 1} and normalize_sets({identity: 1, 'gladiatorsfinale': 4})[key] == 1
+    with pytest.raises(ValueError, match='only 1 piece'):
+        normalize_sets({key: 2})
+    record = read_artifact_set(key)
+    assert set(record) & {'flower', 'plume', 'sands', 'goblet'} == set() and 'effect2Pc' not in record
+    validator = resolve(registration.passive_validator)
+    validator(record)
+    with pytest.raises(ValueError, match='Artifact description changed'):
+        validator({**record, 'effect1Pc': '描述已修改'})
+    adapter = resolve(registration.battle_adapter_loader)()
+    assert adapter.self_aura_duration(None, element) == pytest.approx(0.6)
+    assert adapter.self_aura_duration(None, 'dendro') == 1.0
+    assert _static(key, 1) == []
+
+
+def _first_aura_frames(party):
+    out = _battle(party, [ActionCommand(actor='bennett', action='burst'), Wait(frames=120)])
+    first = next(e for e in out.logs if e.kind == 'self_aura')
+    return first.details['end_frame'] - first.frame
+
+
+def test_prayers_shorten_fresh_self_aura_of_the_active_holder():
+    # 鼓舞领域每次给在场角色附着 126 帧的火元素（班尼特在场）
+    assert _first_aura_frames([_member('bennett'), _member('diluc')]) == pytest.approx(126)
+    assert _first_aura_frames([_member('bennett', 'prayersforillumination', 1), _member('diluc')]) == pytest.approx(75.6)
+    # 不在场的装备者、其他元素的祭礼套不影响
+    assert _first_aura_frames([_member('bennett'), _member('diluc', 'prayersforillumination', 1)]) == pytest.approx(126)
+    assert _first_aura_frames([_member('bennett', 'prayersfordestiny', 1), _member('diluc')]) == pytest.approx(126)

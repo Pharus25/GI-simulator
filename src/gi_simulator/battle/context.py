@@ -117,6 +117,7 @@ class BattleContext:
         over ``frames``; refilling an existing one keeps its decay rate). Only absorption checks centred on the
         player (``absorbable_elements_around_player``) and self-swirls (``self_swirl``) read it."""
         b = self.__battle
+        frames *= b.bindings.self_aura_duration(self.active_id, element)
         end = b.elements.self_auras.apply(element, units, frames, b.frame)
         b.log('self_aura', self.owner, element=element, end_frame=end)
         # 「承受元素附着」的装备（聊聊棒）在 on_event 收到 SelfAuraEvent。
@@ -369,6 +370,14 @@ class BattleBindings:
                   if adapter.attack_speed is not None)
         return own + sum(adapter.party_attack_speed(context, owner) for members in self.members.values()
                          for adapter, context in members if adapter.party_attack_speed is not None)
+
+    def self_aura_duration(self, owner, element):
+        """Duration factor for a fresh ``element`` aura applied to ``owner``, multiplied over its adapters."""
+        factor = 1.0
+        for adapter, context in self.members[owner]:
+            if adapter.self_aura_duration is not None:
+                factor *= adapter.self_aura_duration(context, element)
+        return factor
 
     def cooldown_reduction(self, owner, key):
         """Extra cooldown reduction fraction for ``owner``'s cooldown ``key``, summed over party adapters."""

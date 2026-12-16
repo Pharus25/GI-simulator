@@ -746,10 +746,10 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 - [x] 教官 `instructor`（2026-12-10）
 - [x] 幸运儿 `luckydog`（gcsim 未实现）（2026-12-16）
 - [x] 武人 `martialartist`（2026-12-16）
-- [ ] 祭水之人 `prayersfordestiny`（gcsim 未实现）
-- [ ] 祭火之人 `prayersforillumination`（gcsim 未实现）
-- [ ] 祭雷之人 `prayersforwisdom`（gcsim 未实现）
-- [ ] 祭冰之人 `prayerstospringtime`（gcsim 未实现）
+- [x] 祭水之人 `prayersfordestiny`（gcsim 未实现，2026-12-16）
+- [x] 祭火之人 `prayersforillumination`（gcsim 未实现，2026-12-16）
+- [x] 祭雷之人 `prayersforwisdom`（gcsim 未实现，2026-12-16）
+- [x] 祭冰之人 `prayerstospringtime`（gcsim 未实现，2026-12-16）
 - [x] 行者之心 `resolutionofsojourner`（2026-12-16）
 - [x] 学士 `scholar`（2026-12-16）
 - [x] 流放者 `theexile`（2026-12-16）

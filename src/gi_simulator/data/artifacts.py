@@ -47,13 +47,17 @@ def _read_artifact_set(key: str, directory=None) -> dict:
             type(rarity) is not int or not 1 <= rarity <= 5 for rarity in data['rarityList']
         ):
             raise ValueError('Invalid artifact rarities')
-        for field in ('name', 'effect2Pc', 'effect4Pc'):
+        # 祭礼系列（祭水之人等）只有理之冠一个部位和一件套效果，其余套装五个部位、两件套与四件套效果。
+        one_piece = 'effect1Pc' in data
+        for field in ('name', *(('effect1Pc',) if one_piece else ('effect2Pc', 'effect4Pc'))):
             if not isinstance(data[field], str) or not data[field].strip():
                 raise ValueError(f'Missing {field}')
         validator = resolve(equipment_registration(f'artifact:{key}').passive_validator)
         if validator:
             validator(data)
         for slot, equip_type in SLOT_TYPES.items():
+            if one_piece and slot != 'circlet' and slot not in data:
+                continue
             if data[slot]['relicType'] != equip_type or not data[slot]['name']:
                 raise ValueError(f'Invalid artifact slot: {slot}')
     except (KeyError, TypeError, ValueError) as exc:
@@ -91,10 +95,23 @@ def normalize_sets(sets, *, max_pieces=5) -> dict[str, int]:
             raise ValueError(f'Unsupported artifact set: {name}; override with a registered set or sets={{}}')
         if key in result:
             raise ValueError(f'Duplicate aliases for artifact set: {key}')
+        if count > set_slot_count(key):
+            raise ValueError(f'Artifact set {key} has only {set_slot_count(key)} piece(s)')
         result[key] = count
     if sum(result.values()) > max_pieces:
         raise ValueError('Set counts exceed equipped artifact count')
     return result
+
+
+def set_slot_count(key: str) -> int:
+    """How many pieces the set has: 1 for the Prayers sets (circlet only), else 5."""
+    data = read_artifact_set(key)
+    return sum(slot in data for slot in SLOT_TYPES)
+
+
+def set_descriptions(data: dict) -> dict[str, str]:
+    """Set bonus texts by piece count, e.g. ``{'2': ..., '4': ...}`` or ``{'1': ...}`` for the Prayers sets."""
+    return {pieces: data[f'effect{pieces}Pc'] for pieces in ('1', '2', '4') if f'effect{pieces}Pc' in data}
 
 
 def set_effects(key: str, count: int) -> dict:
@@ -104,5 +121,5 @@ def set_effects(key: str, count: int) -> dict:
         'set': key, 'id': data['id'], 'name': data['name'],
         'automatic': [deepcopy(rule) for rule in rules.get('automatic', ()) if count >= rule['pieces']],
         'manual': [deepcopy(rule) for rule in rules.get('manual', ()) if count >= rule['pieces']],
-        'descriptions': {'2': data['effect2Pc'], '4': data['effect4Pc']},
+        'descriptions': set_descriptions(data),
     }

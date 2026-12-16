@@ -332,7 +332,8 @@ function SetPicker({ sets, catalog, onChange }: { sets: Record<string, number>; 
       kind="set"
       label={label}
       over="CHOISIR · 圣遗物套装"
-      items={catalog.artifact_sets.map((set) => ({ key: set.key, name: set.name, disabledReason: set.key === exclude ? '另一组已选' : undefined }))}
+      // 祭礼系列只有一件套效果，这里只能选 4 件或 2+2，先不列出。
+      items={catalog.artifact_sets.filter((set) => set.pieces.some((p) => p >= 2)).map((set) => ({ key: set.key, name: set.name, disabledReason: set.key === exclude ? '另一组已选' : undefined }))}
       selected={value}
       searchPlaceholder="搜索套装名字或英文"
       noneLabel="不选套装"

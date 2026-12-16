@@ -96,6 +96,9 @@ class BattleAdapter:
     # Extra attack speed (0.08 = 8%) for the owner's normal attack about to start; added to the configured
     # attack_speed and applied to recovery / cancel frames only (e.g. 金流监督 three stacks).
     attack_speed: Callable[[BattleContext], float] | None = None
+    # Factor on the duration of a fresh self-applied aura of ``element`` while this owner is on field:
+    # (ctx, element) -> factor, multiplied over the active character's adapters (祭火之人等一件套 0.6).
+    self_aura_duration: Callable[[BattleContext, str], float] | None = None
     # Attack speed this adapter grants to any party member's normal attack: (ctx, actor id) -> bonus (e.g. 莱欧斯利四命后台).
     party_attack_speed: Callable[[BattleContext, int], float] | None = None
     # Cooldown reduction (0.15 = 15% shorter cooldown) this adapter grants to a party member's cooldown key

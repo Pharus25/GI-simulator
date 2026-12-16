@@ -304,7 +304,7 @@ register_equipment(EquipmentRegistration(
 ))
 ```
 
-`min_pieces` 是**动态装备 Hook 和适配器的启用门槛**，不控制 `automatic` 的逐条件数判断。只有四件套有动态机制时设为 4；二件套也需要监听事件时设为 2，再由业务规则区分二/四件效果。纯常驻套装可不提供 `effect_loader`，仍须注册规则和机制说明。
+`min_pieces` 是**动态装备 Hook 和适配器的启用门槛**，不控制 `automatic` 的逐条件数判断。只有四件套有动态机制时设为 4；二件套也需要监听事件时设为 2，再由业务规则区分二/四件效果。纯常驻套装可不提供 `effect_loader`，仍须注册规则和机制说明。祭礼系列只有理之冠和一件套效果（记录里是 `effect1Pc`，没有其他部位），`min_pieces=1`，套装件数不能超过记录里的部位数；四套共用 `equipment/artifacts/prayers` 包，通过 `BattleAdapter.self_aura_duration` 缩短在场装备者新附着的自身元素。
 
 `validate_record(data)` 核对套装描述及依赖的机制数值；`data/artifacts.py` 已做 ID、稀有度、描述字段与部位记录的基础校验。套装名称/ID 解析由注册目录生成，通常不需要修改通用配装解析器。
 

@@ -4,12 +4,17 @@ from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA
 from gi_simulator.catalog.travelers import VARIANTS
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
-    register_character, register_equipment,
+    register_character, register_equipment, resolve,
 )
 
 def _basic_weapon_mechanisms(key):
     from gi_simulator.equipment.weapons.basic import mechanisms
     return mechanisms(key)
+
+
+def _prayers(target, key, *args):
+    """祭礼系列四套共用一个包：按需导入 ``module:function`` 并以套装 key 调用。"""
+    return resolve(f'gi_simulator.equipment.artifacts.prayers.{target}')(key, *args)
 
 
 def install():
@@ -4615,6 +4620,17 @@ def install():
         state_model='gi_simulator.equipment.artifacts.tinymiracle.models:TinyMiracleState',
         battle_adapter_loader='gi_simulator.equipment.artifacts.tinymiracle.battle:battle_adapter',
     ))
+    # 祭礼系列：只有理之冠一个部位和一件套效果，四套共用 prayers 包，按 key 区分元素。
+    for key, identity in (('prayersforillumination', 15009), ('prayersfordestiny', 15010),
+                          ('prayersforwisdom', 15011), ('prayerstospringtime', 15013)):
+        register_equipment(EquipmentRegistration(
+            kind='artifact', key=key, identity=identity,
+            min_pieces=1,
+            artifact_rules_loader=partial(_prayers, 'definition:artifact_rules', key),
+            passive_validator=partial(_prayers, 'validation:validate_record', key),
+            mechanisms_loader=partial(_prayers, 'definition:mechanisms', key),
+            battle_adapter_loader=partial(_prayers, 'battle:battle_adapter', key),
+        ))
     # 一、二星武器：没有副属性和被动，只注册基础攻击力的成长。
     for key, identity, name, weapon_type, rarity in (
         ('dullblade', 11101, "无锋剑", 'WEAPON_SWORD_ONE_HAND', 1),
