@@ -88,6 +88,9 @@ export const PARAM_LABELS: Record<string, string> = {
   noscreen: '不保留璇玑屏（1 = 是）', jade: '爆发本体宝石数', screen: '璇玑屏额外宝石数',
   beacons: '消耗递变信标数', c2_travel: '二命镇灵炮飞行帧数',
   nobehind: '不从背后命中（1 = 是）', no_limit: '取消 5 秒旋转上限（1 = 是）', extend: '六命爆发延长秒数（0～10）',
+  // 旅行者
+  hold_ticks: '长按切割 / 露滴次数', no_meteorite: '不留下陨石（1 = 是）', construct_limit: '留下岩壁数',
+  max_amulets: '勾玉数量上限', amulet_delay: '勾玉最早拾取帧数',
 };
 
 /** 在积木弹窗里直接用勾选框设置（1 = 是）的参数：chip 是积木上的短标记，label 是勾选框的说明。 */
