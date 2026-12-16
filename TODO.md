@@ -695,19 +695,19 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 **单手剑**
 
-- [ ] 冷刃 `coolsteel`
-- [ ] 暗铁剑 `darkironsword`
-- [ ] 吃虎鱼刀 `filletblade`
-- [ ] 黎明神剑 `harbingerofdawn`
-- [ ] 飞天御剑 `skyridersword`
-- [ ] 旅行剑 `travelershandysword`
+- [x] 冷刃 `coolsteel`（2026-12-16）
+- [x] 暗铁剑 `darkironsword`（2026-12-16）
+- [x] 吃虎鱼刀 `filletblade`（2026-12-16）
+- [x] 黎明神剑 `harbingerofdawn`（2026-12-16）
+- [x] 飞天御剑 `skyridersword`（2026-12-16）
+- [x] 旅行剑 `travelershandysword`（2026-12-16）
 
 **双手剑**
 
-- [ ] 沐浴龙血的剑 `bloodtaintedgreatsword`
-- [ ] 以理服人 `debateclub`
-- [ ] 铁影阔剑 `ferrousshadow`
-- [ ] 飞天大御剑 `skyridergreatsword`
+- [x] 沐浴龙血的剑 `bloodtaintedgreatsword`（2026-12-16）
+- [x] 以理服人 `debateclub`（2026-12-16）
+- [x] 铁影阔剑 `ferrousshadow`（2026-12-16）
+- [x] 飞天大御剑 `skyridergreatsword`（2026-12-16）
 - [ ] 白铁大剑 `whiteirongreatsword`
 
 **长柄武器**
