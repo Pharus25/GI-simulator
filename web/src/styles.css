@@ -149,6 +149,8 @@ a:hover { color: var(--ink); }
 .game-icon.rarity-5 { background: linear-gradient(160deg, #a3703c, #d6a85c); box-shadow: none; }
 .game-icon.rarity-4 { background: linear-gradient(160deg, #6a5598, #a885cc); box-shadow: none; }
 .game-icon.rarity-3 { background: linear-gradient(160deg, #4b6f95, #6fa2c6); box-shadow: none; }
+.game-icon.rarity-2 { background: linear-gradient(160deg, #4f7a55, #7aa97c); box-shadow: none; }
+.game-icon.rarity-1 { background: linear-gradient(160deg, #6b6b6b, #9a9a9a); box-shadow: none; }
 .gear-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* 没有图标时也占住位置，几行文字左边对齐。 */
 .gear-line > .gear-icons { display: inline-flex; gap: 2px; flex-shrink: 0; min-width: 22px; }

@@ -15,8 +15,11 @@ WEAPON_STAT_FIELDS = {
 }
 
 
-def load_weapon(key: str | int, *, level: int = 90, ascension: int = 6, refinement: int = 1) -> WeaponBuild:
-    build = WeaponBuild(key=key, level=level, ascension=ascension, refinement=refinement)
+def load_weapon(key: str | int, *, level: int | None = None, ascension: int | None = None,
+                refinement: int = 1) -> WeaponBuild:
+    """Level and ascension default to the weapon's cap (70/4 for one- and two-star weapons, else 90/6)."""
+    progression = {name: value for name, value in (('level', level), ('ascension', ascension)) if value is not None}
+    build = WeaponBuild(key=key, refinement=refinement, **progression)
     resolve_weapon_properties(build)
     return build
 
@@ -32,6 +35,8 @@ def weapon_stats(character, build):
         return {}
     validate_weapon_target(character, build)
     meta, attack, specialized, _ = resolve_weapon_properties(build)
+    if 'mainStatType' not in meta:
+        return {'base_attack': attack}  # 一、二星武器没有副属性
     field = WEAPON_STAT_FIELDS[meta['mainStatType']]
     return {'base_attack': attack, field: specialized}
 
@@ -40,11 +45,14 @@ def weapon_summary(build):
     meta, attack, specialized, ranks = resolve_weapon_properties(build)
     from gi_simulator.extensions.registry import equipment_registration, resolve
     registration = equipment_registration(f'weapon:{build.key}')
-    field = WEAPON_STAT_FIELDS[meta['mainStatType']]
     builder = resolve(registration.summary_builder)
-    return {**build.model_dump(), 'id': meta['id'], 'name': meta['name'], 'rarity': meta['rarity'],
-            'weapon_type': meta['weaponType'], 'base_attack': attack,
-            field: specialized if field == 'elemental_mastery' else specialized * 100,
+    summary = {**build.model_dump(), 'id': meta['id'], 'name': meta['name'], 'rarity': meta['rarity'],
+               'weapon_type': meta['weaponType'], 'base_attack': attack}
+    if 'mainStatType' not in meta:
+        # 一、二星武器没有副属性和被动。
+        return {**summary, 'units': '固定值', 'passive': None}
+    field = WEAPON_STAT_FIELDS[meta['mainStatType']]
+    return {**summary, field: specialized if field == 'elemental_mastery' else specialized * 100,
             'units': '百分比以百分数表示，其余为固定值',
             'passive': {'name': meta['effectName'], 'description': passive_record(meta, build.refinement)['description'],
                         **(builder(ranks) if builder else {})}}

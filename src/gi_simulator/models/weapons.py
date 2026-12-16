@@ -2,16 +2,31 @@
 from pydantic import Field, field_validator, model_validator
 
 from .base import StrictModel
-from gi_simulator.data.weapons import resolve_weapon, supports_always_proc, validate_progression
+from gi_simulator.data.weapons import (
+    WEAPON_RARITIES, max_progression, resolve_weapon, supports_always_proc, validate_progression,
+)
 
 
 class WeaponBuild(StrictModel):
     key: str
+    # 省略时取该武器的满级：一、二星武器 70 级（突破 4 阶），其余 90 级（突破 6 阶）。
     level: int = Field(default=90, strict=True)
     ascension: int = Field(default=6, strict=True)
     refinement: int = Field(default=1, strict=True)
     # 概率触发的被动（西风、祭礼系列）改为必定触发：在场命中且冷却就绪就触发，不看概率，西风也不要求暴击。
     always_proc: bool = Field(default=False, strict=True)
+
+    @model_validator(mode='before')
+    @classmethod
+    def default_progression(cls, data):
+        if isinstance(data, dict) and ('level' not in data or 'ascension' not in data):
+            try:
+                level, ascension = max_progression(data.get('key'))
+            except (ValueError, TypeError):
+                return data  # 键无效时交给字段校验报错
+            if (level, ascension) != (90, 6):
+                data = {'level': level, 'ascension': ascension, **data}
+        return data
 
     @field_validator('key', mode='before')
     @classmethod
@@ -20,7 +35,7 @@ class WeaponBuild(StrictModel):
 
     @model_validator(mode='after')
     def check_progression(self):
-        validate_progression(self.level, self.ascension, self.refinement)
+        validate_progression(self.level, self.ascension, self.refinement, WEAPON_RARITIES[self.key])
         if self.always_proc and not supports_always_proc(self.key):
             raise ValueError(f'Weapon {self.key} has no chance-based passive for always_proc')
         return self

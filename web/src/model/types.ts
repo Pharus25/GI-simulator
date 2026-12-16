@@ -24,7 +24,8 @@ export interface CatalogWeapon {
   name: string;
   rarity: number;
   weapon: string;
-  main_stat: string;
+  /** 一、二星武器没有副属性。 */
+  main_stat: string | null;
   /** 被动靠概率触发，可以设成必定触发（西风、祭礼系列）。 */
   always_proc?: boolean;
 }

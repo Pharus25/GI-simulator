@@ -38,15 +38,31 @@ def supports_always_proc(key):
     return equipment_registration(f'weapon:{key}').always_proc
 
 
-def validate_progression(level, ascension, refinement):
+def max_ascension(rarity):
+    """One- and two-star weapons stop at level 70 (ascension 4); the rest reach 90 (ascension 6)."""
+    return 4 if rarity <= 2 else 6
+
+
+def max_refinement(rarity):
+    """One- and two-star weapons cannot be refined."""
+    return 1 if rarity <= 2 else 5
+
+
+def max_progression(key):
+    """The highest (level, ascension) a registered weapon reaches."""
+    ascension = max_ascension(WEAPON_RARITIES[resolve_weapon(key)])
+    return (20, 40, 50, 60, 70, 80, 90)[ascension], ascension
+
+
+def validate_progression(level, ascension, refinement, rarity=5):
     if any(type(value) is not int for value in (level, ascension, refinement)):
         raise ValueError('Weapon level, ascension and refinement must be integers')
     minimum = (1, 20, 40, 50, 60, 70, 80)
     maximum = (20, 40, 50, 60, 70, 80, 90)
-    if not 0 <= ascension <= 6 or not minimum[ascension] <= level <= maximum[ascension]:
+    if not 0 <= ascension <= max_ascension(rarity) or not minimum[ascension] <= level <= maximum[ascension]:
         raise ValueError('Invalid weapon level/ascension combination')
-    if not 1 <= refinement <= 5:
-        raise ValueError('Weapon refinement must be between 1 and 5')
+    if not 1 <= refinement <= max_refinement(rarity):
+        raise ValueError(f'Weapon refinement must be between 1 and {max_refinement(rarity)}')
 
 
 def _number(value, *, positive=False):
@@ -74,29 +90,38 @@ def read_weapon_data(key, directory=None):
     try:
         record = records[key]
         name, weapon_type, stat_type = WEAPON_IDENTITIES[key]
+        rarity = WEAPON_RARITIES[key]
         if (type(meta['id']) is not int or meta['id'] != WEAPONS[key]
                 or meta['name'] != name or meta['weaponType'] != weapon_type
-                or type(meta['rarity']) is not int or meta['rarity'] != WEAPON_RARITIES[key]
-                or meta['mainStatType'] != stat_type
-                or record['specialized'] != meta['mainStatType']
+                or type(meta['rarity']) is not int or meta['rarity'] != rarity):
+            raise ValueError('Unexpected weapon identity or stat type')
+        if stat_type is None:
+            # One- and two-star weapons have neither a secondary stat nor a passive upstream.
+            if (rarity > 2 or any(field in meta for field in ('mainStatType', 'effectName', 'r1'))
+                    or 'specialized' in record or record['base']['specialized'] != 0):
+                raise ValueError('Unexpected weapon identity or stat type')
+        elif (meta['mainStatType'] != stat_type or record['specialized'] != meta['mainStatType']
                 or not isinstance(meta['effectName'], str) or not meta['effectName']):
             raise ValueError('Unexpected weapon identity or stat type')
         base = record['base']
+        top = (20, 40, 50, 60, 70, 80, 90)[max_ascension(rarity)]
         for stat in ('attack', 'specialized'):
             # The broken Prized Isshin Blade has no secondary stat: its base value is 0.
             _number(base[stat], positive=stat == 'attack')
-            for level in range(1, 91):
+            for level in range(1, top + 1):
                 _number(curves[str(level)][record['curve'][stat]], positive=True)
         if _number(meta['baseAtkValue'], positive=True) != base['attack']:
             raise ValueError('Inconsistent weapon base attack')
         promotion = record['promotion']
-        if (len(promotion) != 7 or any(type(p['maxlevel']) is not int for p in promotion)
-                or [p['maxlevel'] for p in promotion] != [20, 40, 50, 60, 70, 80, 90]):
+        stages = [20, 40, 50, 60, 70, 80, 90][:max_ascension(rarity) + 1]
+        if (len(promotion) != len(stages) or any(type(p['maxlevel']) is not int for p in promotion)
+                or [p['maxlevel'] for p in promotion] != stages):
             raise ValueError('Unexpected weapon promotion stages')
         for p in promotion:
             _number(p['attack'])
         validator = resolve(equipment_registration(f'weapon:{key}').passive_validator)
-        ranks = [validator(passive_record(meta, rank), rank) if validator else [] for rank in range(1, 6)]
+        ranks = [validator(passive_record(meta, rank), rank) if validator else []
+                 for rank in range(1, max_refinement(rarity) + 1)]
     except (KeyError, TypeError, ValueError, IndexError, OverflowError) as exc:
         raise ValueError(f'Invalid genshin-db weapon record: {key}: {exc}') from exc
     return meta, record, curves, ranks
@@ -104,7 +129,7 @@ def read_weapon_data(key, directory=None):
 
 def weapon_properties(key, level, ascension, refinement, directory=None):
     """Metadata, base attack, main stat and passive values; cached and read-only."""
-    validate_progression(level, ascension, refinement)
+    validate_progression(level, ascension, refinement, WEAPON_RARITIES[resolve_weapon(key)])
     return _weapon_properties(resolve_weapon(key), level, ascension, refinement, directory)
 
 
@@ -122,6 +147,7 @@ def _weapon_properties(key, level, ascension, refinement, directory=None):
 def validate_weapon_data(directory):
     for key in WEAPONS:
         read_weapon_data(key, directory)
-        for ascension, (minimum, maximum) in enumerate(zip((1, 20, 40, 50, 60, 70, 80), (20, 40, 50, 60, 70, 80, 90))):
+        top = max_ascension(WEAPON_RARITIES[key]) + 1
+        for ascension, (minimum, maximum) in enumerate(zip((1, 20, 40, 50, 60, 70, 80)[:top], (20, 40, 50, 60, 70, 80, 90)[:top])):
             for level in (minimum, maximum):
                 weapon_properties(key, level, ascension, 1, directory)

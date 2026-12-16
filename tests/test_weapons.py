@@ -38,9 +38,15 @@ def test_aliases_summary_and_roundtrip(key):
 
 def test_every_registered_weapon_builds_a_display_summary():
     """passive_summary 收到的是本精炼的参数列表；每把注册武器的展示摘要都要能生成。"""
+    from gi_simulator.data.weapons import WEAPON_RARITIES
     from gi_simulator.extensions.registry import equipment
     keys = sorted(k.split(':', 1)[1] for k in equipment() if k.startswith('weapon:'))
     for key in keys:
+        if WEAPON_RARITIES[key] <= 2:
+            # 一、二星武器不能精炼，也没有副属性和被动。
+            summary = load_weapon(key).to_display_dict()
+            assert (summary['level'], summary['ascension'], summary['passive']) == (70, 4, None), key
+            continue
         summary = load_weapon(key, refinement=5).to_display_dict()
         assert summary['passive']['name'], key
 

@@ -91,7 +91,8 @@ class CharacterRegistration:
 class WeaponMetadata:
     name: str
     weapon_type: str
-    main_stat: str
+    # None for one- and two-star weapons, which have no secondary stat.
+    main_stat: str | None
     rarity: int = 5
     # Tells apart weapons that share one Chinese name (the forms of the "Prized Isshin Blade"); the web picker appends it.
     label: str = ''

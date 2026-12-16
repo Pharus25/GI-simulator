@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ascensionsFor, CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
+  weaponMaxLevel, weaponMaxRefinement,
 } from './progression';
 
 describe('progression', () => {
@@ -23,6 +24,20 @@ describe('progression', () => {
     expect(validAscension(80, 5, CHARACTER_MAX_LEVEL)).toBe(5);
     expect(validAscension(90, 5, CHARACTER_MAX_LEVEL)).toBe(6);
     expect(validAscension(30, undefined, CHARACTER_MAX_LEVEL)).toBe(1);
+  });
+
+  it('caps one- and two-star weapons at level 70 / ascension 4', () => {
+    expect(weaponMaxLevel(2)).toBe(70);
+    expect(weaponMaxLevel(3)).toBe(WEAPON_MAX_LEVEL);
+    expect(weaponMaxLevel(undefined)).toBe(WEAPON_MAX_LEVEL);
+    expect(weaponMaxRefinement(1)).toBe(1);
+    expect(weaponMaxRefinement(4)).toBe(5);
+    expect(ascensionsFor(70, 70)).toEqual([4]);
+    expect(ascensionsFor(60, 70)).toEqual([3, 4]);
+    expect(ascensionsFor(75, 70)).toEqual([]);
+    expect(defaultAscension(70, 70)).toBe(4);
+    expect(validAscension(70, 6, 70)).toBe(4);
+    expect(ascensionsFor(90, WEAPON_MAX_LEVEL)).toEqual([6]);
   });
 
   it('reports locked passives', () => {

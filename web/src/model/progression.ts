@@ -1,20 +1,36 @@
 /**
  * 等级与突破阶段。与后端校验一致（data/upstream.py 的 character_properties、data/weapons.py 的 validate_progression）：
  * 突破 n 阶的等级范围是 MIN_LEVEL[n]..maxLevel[n]；20/40/50/60/70/80 级正好卡在两阶之间，突破前后都合法。
+ * 一、二星武器只到 70 级（突破 4 阶）。
  */
 const MIN_LEVEL = [1, 20, 40, 50, 60, 70, 80];
 
 export const CHARACTER_MAX_LEVEL = 100;
 export const WEAPON_MAX_LEVEL = 90;
 
+/** 武器的等级上限：一、二星 70 级，其余 90 级。 */
+export function weaponMaxLevel(rarity: number | undefined): number {
+  return rarity !== undefined && rarity <= 2 ? 70 : WEAPON_MAX_LEVEL;
+}
+
+/** 一、二星武器不能精炼。 */
+export function weaponMaxRefinement(rarity: number | undefined): number {
+  return rarity !== undefined && rarity <= 2 ? 1 : 5;
+}
+
+/** 等级上限对应的最高突破阶段：70 级是 4 阶，80 级以上是 6 阶。 */
+function topAscension(cap: number) {
+  return cap >= 90 ? 6 : MIN_LEVEL.indexOf(cap) - 1;
+}
+
 function maxLevel(ascension: number, cap: number) {
-  return ascension === 6 ? cap : MIN_LEVEL[ascension + 1];
+  return ascension === topAscension(cap) ? cap : MIN_LEVEL[ascension + 1];
 }
 
 /** 这个等级能取的突破阶段，从低到高；节点等级有两个，其余只有一个。 */
 export function ascensionsFor(level: number, cap: number): number[] {
   const result: number[] = [];
-  for (let ascension = 0; ascension <= 6; ascension++) {
+  for (let ascension = 0; ascension <= topAscension(cap); ascension++) {
     if (MIN_LEVEL[ascension] <= level && level <= maxLevel(ascension, cap)) result.push(ascension);
   }
   return result;
@@ -23,7 +39,7 @@ export function ascensionsFor(level: number, cap: number): number[] {
 /** 等级改动后的默认突破：取能到的最高阶（节点等级按「已突破」算）。 */
 export function defaultAscension(level: number, cap: number): number {
   const options = ascensionsFor(level, cap);
-  return options[options.length - 1] ?? 6;
+  return options[options.length - 1] ?? topAscension(cap);
 }
 
 /** 配置里的突破阶段和等级不匹配时（旧数据或手写 JSON），改用默认值。 */

@@ -81,7 +81,8 @@ export function WeaponCompare({ result, request, mainMs, catalog }: Props) {
   const current = member.weapon;
   const candidates = useMemo(() => (catalog ? weaponCandidates(catalog, characterKey) : []), [catalog, characterKey]);
   const weaponInfo = (key: string) => catalog?.weapons.find((w) => w.key === key);
-  const offered = candidates.filter((w) => w.key !== current?.key && rarities.includes(w.rarity >= 4 ? w.rarity : 3));
+  // 一、二星武器没有被动，不参加对比。
+  const offered = candidates.filter((w) => w.key !== current?.key && w.rarity >= 3 && rarities.includes(w.rarity >= 4 ? w.rarity : 3));
   const chosen = offered.filter((w) => !excluded.has(w.key));
 
   const always = alwaysChoice ?? current?.always_proc ?? false;

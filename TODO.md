@@ -734,7 +734,7 @@ P0–P11 以现有队伍为核心挑选；P12 起是截至 7.2 版本的其余�
 
 ### 一、二星武器
 
-- [ ] 一、二星武器（没有被动，只需注册）：银剑 `silversword`、佣兵重剑 `oldmercspal`、铁尖枪 `ironpoint`、历练的猎弓 `seasonedhuntersbow`、口袋魔导书 `pocketgrimoire`、无锋剑 `dullblade`、训练大剑 `wastergreatsword`、新手长枪 `beginnersprotector`、猎弓 `huntersbow`、学徒笔记 `apprenticesnotes`
+- [x] 一、二星武器（没有被动，只需注册）：银剑 `silversword`、佣兵重剑 `oldmercspal`、铁尖枪 `ironpoint`、历练的猎弓 `seasonedhuntersbow`、口袋魔导书 `pocketgrimoire`、无锋剑 `dullblade`、训练大剑 `wastergreatsword`、新手长枪 `beginnersprotector`、猎弓 `huntersbow`、学徒笔记 `apprenticesnotes`（2026-12-16）
 
 ### 三、四星圣遗物
 

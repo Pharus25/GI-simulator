@@ -5,13 +5,13 @@ import {
 import { rollsToValue, switchArtifactMode, valueToRolls } from '../model/artifacts';
 import type { ArtifactDrafts, Artifacts, Catalog, StatMap, SubstatInput, TeamMember } from '../model/types';
 import {
-  CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, WEAPON_MAX_LEVEL,
+  CHARACTER_MAX_LEVEL, defaultAscension, lockedPassives, validAscension, weaponMaxLevel, weaponMaxRefinement,
 } from '../model/progression';
 import { PickerField, type PickerFilter, type PickerItem } from './ItemPicker';
 import { Avatar, Icon, NumberInput } from './ui';
 
 type Tab = 'character' | 'weapon' | 'artifacts';
-const RARITY_DOTS: Record<number, string> = { 5: '#c4934a', 4: '#8d6bb8', 3: '#5b88b0' };
+const RARITY_DOTS: Record<number, string> = { 5: '#c4934a', 4: '#8d6bb8', 3: '#5b88b0', 2: '#6a9a6e', 1: '#8a8a8a' };
 const SLOTS: ['sands' | 'goblet' | 'circlet', string][] = [['sands', '时之沙'], ['goblet', '空之杯'], ['circlet', '理之冠']];
 
 interface Props {
@@ -150,15 +150,20 @@ function LevelField({ label, cap, level, ascension, onChange }: {
   );
 }
 
+const WEAPON_DEFAULT_LEVEL = 90;
+
 function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember; catalog: Catalog; weaponType?: string; update: (p: Partial<TeamMember>) => void }) {
   const options = catalog.weapons.filter((w) => !weaponType || w.weapon === weaponType).sort((a, b) => b.rarity - a.rarity);
   const current = catalog.weapons.find((w) => w.key === member.weapon?.key);
   const weapon: NonNullable<TeamMember['weapon']> = member.weapon ?? { key: '', level: 90, ascension: 6, refinement: 1 };
+  const cap = weaponMaxLevel(current?.rarity);
+  const level = Math.min(weapon.level ?? cap, cap);
   const typeName = weaponType ? (WEAPON_NAMES[weaponType] ?? '') : '';
   const items: PickerItem[] = options.map((w) => ({
-    key: w.key, name: w.name, rarity: w.rarity, subtitle: `副属性 ${WEAPON_MAIN_STATS[w.main_stat] ?? w.main_stat}`,
+    key: w.key, name: w.name, rarity: w.rarity,
+    subtitle: w.main_stat ? `副属性 ${WEAPON_MAIN_STATS[w.main_stat] ?? w.main_stat}` : '无副属性',
   }));
-  const rarityFilters: PickerFilter[] = [5, 4, 3]
+  const rarityFilters: PickerFilter[] = [5, 4, 3, 2, 1]
     .filter((r) => options.some((w) => w.rarity === r))
     .map((r) => ({ id: String(r), label: `${r} 星`, dot: RARITY_DOTS[r], match: (item) => item.rarity === r }));
   return (
@@ -177,8 +182,13 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
           onChange={(key) => {
             // 换到不支持必定触发的武器时去掉这个开关，引擎不接受。
             const { always_proc, ...rest } = weapon;
-            const keep = always_proc && catalog.weapons.find((w) => w.key === key)?.always_proc;
-            update({ weapon: key ? { ...rest, key, ...(keep ? { always_proc } : {}) } : undefined });
+            const next = catalog.weapons.find((w) => w.key === key);
+            const keep = always_proc && next?.always_proc;
+            // 一、二星武器只到 70 级且不能精炼：超出的等级降到上限，精炼回到 1。
+            const nextCap = weaponMaxLevel(next?.rarity);
+            const clamped = (rest.level ?? WEAPON_DEFAULT_LEVEL) > nextCap ? { level: nextCap, ascension: defaultAscension(nextCap, nextCap) } : {};
+            const refinement = Math.min(rest.refinement ?? 1, weaponMaxRefinement(next?.rarity));
+            update({ weapon: key ? { ...rest, ...clamped, refinement, key, ...(keep ? { always_proc } : {}) } : undefined });
           }}
         />
       </div>
@@ -187,7 +197,7 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
           <div className="block">
             <h3 className="block-title">精炼</h3>
             <div className="pills" role="group" aria-label="精炼等级">
-              {[1, 2, 3, 4, 5].map((r) => (
+              {[1, 2, 3, 4, 5].slice(0, weaponMaxRefinement(current?.rarity)).map((r) => (
                 <button key={r} type="button" className="pill" aria-pressed={(weapon.refinement ?? 1) === r} onClick={() => update({ weapon: { ...weapon, refinement: r } })}>{r}</button>
               ))}
             </div>
@@ -205,9 +215,9 @@ function WeaponTab({ member, catalog, weaponType, update }: { member: TeamMember
             <h3 className="block-title">等级</h3>
             <LevelField
               label="武器等级"
-              cap={WEAPON_MAX_LEVEL}
-              level={weapon.level ?? 90}
-              ascension={validAscension(weapon.level ?? 90, weapon.ascension, WEAPON_MAX_LEVEL)}
+              cap={cap}
+              level={level}
+              ascension={validAscension(level, weapon.ascension, cap)}
               onChange={(lv, asc) => update({ weapon: { ...weapon, level: lv, ascension: asc } })}
             />
           </div>

@@ -10084,5 +10084,325 @@
         "attack": 116.7
       }
     ]
+  },
+  "dullblade": {
+    "base": {
+      "attack": 23.245,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "silversword": {
+    "base": {
+      "attack": 32.93,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "wastergreatsword": {
+    "base": {
+      "attack": 23.245,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "oldmercspal": {
+    "base": {
+      "attack": 32.93,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "beginnersprotector": {
+    "base": {
+      "attack": 23.245,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "ironpoint": {
+    "base": {
+      "attack": 32.93,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "huntersbow": {
+    "base": {
+      "attack": 23.245,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "seasonedhuntersbow": {
+    "base": {
+      "attack": 32.93,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "apprenticesnotes": {
+    "base": {
+      "attack": 23.245,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
+  },
+  "pocketgrimoire": {
+    "base": {
+      "attack": 32.93,
+      "specialized": 0
+    },
+    "curve": {
+      "attack": "GROW_CURVE_ATTACK_101",
+      "specialized": "GROW_CURVE_CRITICAL_101"
+    },
+    "promotion": [
+      {
+        "maxlevel": 20,
+        "attack": 0
+      },
+      {
+        "maxlevel": 40,
+        "attack": 11.7
+      },
+      {
+        "maxlevel": 50,
+        "attack": 23.3
+      },
+      {
+        "maxlevel": 60,
+        "attack": 35
+      },
+      {
+        "maxlevel": 70,
+        "attack": 46.7
+      }
+    ]
   }
 }

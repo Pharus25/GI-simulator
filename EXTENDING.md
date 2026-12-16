@@ -258,6 +258,8 @@ register_equipment(EquipmentRegistration(
 
 上游有多件同名武器时（「一心传」名刀的三种形态），在 `WeaponMetadata` 写 `label` 说明区别，网页的武器列表把它附在名称后；中文名解析到先注册的一件，其余用英文键或数值 ID 指定。
 
+一、二星武器没有副属性和被动，上游记录也没有 `mainStatType`、`effectName` 与 `r1`～`r5`：`WeaponMetadata` 的副属性写 `None`，只注册身份并用 `equipment/weapons/basic.py` 的 `mechanisms` 声明机制（见 `extensions/builtins.py` 末尾的循环）。它们最高 70 级（突破 4 阶）且不能精炼，`validate_progression` 按星级检查，`WeaponBuild` 省略等级时取 70 级、突破 4。
+
 同效果的概率武器（西风、祭礼系列的其余武器）注册时加 `always_proc=True`，网页才会显示「必定触发」开关；机制里读 `context.weapon.always_proc`（适配器读 `ctx.member.weapon.always_proc`）跳过概率判定。
 
 按持有者面板换算的属性（如「元素精通提升攻击力的 8%」、护摩之杖的生命值转攻击力、「元素充能效率超过 100% 的部分」）使用 `Buff.conversions` 中的 `StatConversion(source, target, ratio, cap, threshold, element)`：引擎在其余增益结算出面板后换算一次，来源属性不含任何换算结果，因此不会递归，也不要在 `collect_buffs()` 中自行读取持有者面板来计算这类数值。

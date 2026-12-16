@@ -1,10 +1,15 @@
 """Built-in registration metadata. All implementation references are lazy."""
+from functools import partial
 from gi_simulator.catalog.characters import ESCOFFIER, SKIRK, FURINA, VODYANITSA, SHENHE, CITLALI, YELAN, XINGQIU, KAEDEHARAKAZUHA, ODETTE, SANDRONE, VESNA, VARKA, SUCROSE, KAMISATOAYAKA, SANGONOMIYAKOKOMI, XIANGLING, BENNETT, INEFFA, FLINS, AINO, LAUMA, COLUMBINA, RAIDENSHOGUN, NAHIDA, NILOU, BAIZHU, KUKISHINOBU, GANYU, ZHONGLI, HUTAO, XILONEN, NEUVILLETTE, MAVUIKA, MUALANI, CHEVREUSE, FISCHL, ALHAITHAM, ARLECCHINO, TARTAGLIA, WRIOTHESLEY, CLORINDE, YAEMIKO, CHASCA, ORORON, NAVIA, KINICH, EMILIE, NICOLE, DAHLIA, LANYAN, ZIBAI, ILLUGA, JAHODA, ALYOSHA, PRUNE, JEAN, DILUC, KEQING, KLEE, MONA, QIQI, VENTI, ALBEDO, XIAO, EULA, YOIMIYA, ALOY, ARATAKIITTO, KAMISATOAYATO, YUMEMIZUKIMIZUKI, TIGHNARI, CYNO, WANDERER, DEHYA, LYNEY, XIANYUN, CHIORI, VARESA, SIGEWINNE, DURIN, BARBARA, AMBER, KAEYA, LISA, NOELLE, RAZOR, MIKA, ROSARIA, DIONA, BEIDOU, CHONGYUN, LINNEA, KACHINA, VALERIY, MITYA, LOHEN, NEFER, YUNJIN, XINYAN, GAMING, YANFEI, NINGGUANG, YAOYAO, THOMA, KUJOUSARA, SAYU, GOROU, KIRARA, SHIKANOINHEIZOU, IFA, IANSAN, FREMINET, LYNETTE, CHARLOTTE, COLLEI, DORI, CANDACE, KAVEH, SETHOS, LAYLA, FARUZAN, TRAVELERANEMO, TRAVELERGEO, TRAVELERELECTRO, TRAVELERDENDRO, TRAVELERHYDRO, TRAVELERPYRO, TRAVELERCRYO
 from gi_simulator.catalog.travelers import VARIANTS
 from .registry import (
     CharacterRegistration, EquipmentRegistration, WeaponMetadata,
     register_character, register_equipment,
 )
+
+def _basic_weapon_mechanisms(key):
+    from gi_simulator.equipment.weapons.basic import mechanisms
+    return mechanisms(key)
 
 
 def install():
@@ -4519,3 +4524,21 @@ def install():
         state_model='gi_simulator.equipment.weapons.emerald_orb.models:EmeraldOrbState',
         battle_adapter_loader='gi_simulator.equipment.weapons.emerald_orb.battle:battle_adapter',
     ))
+    # 一、二星武器：没有副属性和被动，只注册基础攻击力的成长。
+    for key, identity, name, weapon_type, rarity in (
+        ('dullblade', 11101, "无锋剑", 'WEAPON_SWORD_ONE_HAND', 1),
+        ('silversword', 11201, "银剑", 'WEAPON_SWORD_ONE_HAND', 2),
+        ('wastergreatsword', 12101, "训练大剑", 'WEAPON_CLAYMORE', 1),
+        ('oldmercspal', 12201, "佣兵重剑", 'WEAPON_CLAYMORE', 2),
+        ('beginnersprotector', 13101, "新手长枪", 'WEAPON_POLE', 1),
+        ('ironpoint', 13201, "铁尖枪", 'WEAPON_POLE', 2),
+        ('huntersbow', 15101, "猎弓", 'WEAPON_BOW', 1),
+        ('seasonedhuntersbow', 15201, "历练的猎弓", 'WEAPON_BOW', 2),
+        ('apprenticesnotes', 14101, "学徒笔记", 'WEAPON_CATALYST', 1),
+        ('pocketgrimoire', 14201, "口袋魔导书", 'WEAPON_CATALYST', 2),
+    ):
+        register_equipment(EquipmentRegistration(
+            kind='weapon', key=key, identity=identity,
+            metadata=WeaponMetadata(name, weapon_type, None, rarity),
+            mechanisms_loader=partial(_basic_weapon_mechanisms, key),
+        ))
