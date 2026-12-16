@@ -4231,6 +4231,71 @@ def install():
         mechanisms_loader='gi_simulator.equipment.weapons.lions_roar.definition:BLOODTAINTED_MECHANISMS',
     ))
     register_equipment(EquipmentRegistration(
+        kind='weapon', key='whiteirongreatsword', identity=12303,
+        metadata=WeaponMetadata('白铁大剑', 'WEAPON_CLAYMORE', 'FIGHT_PROP_DEFENSE_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.white_iron_greatsword.mechanics:WhiteIronGreatsword',
+        passive_validator='gi_simulator.equipment.weapons.white_iron_greatsword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.white_iron_greatsword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.white_iron_greatsword.definition:MECHANISMS',
+        input_model='gi_simulator.equipment.weapons.white_iron_greatsword.models:WhiteIronGreatswordInputs',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='recurvebow', identity=15303,
+        metadata=WeaponMetadata('反曲弓', 'WEAPON_BOW', 'FIGHT_PROP_HP_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.white_iron_greatsword.mechanics:WhiteIronGreatsword',
+        passive_validator='gi_simulator.equipment.weapons.white_iron_greatsword.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.white_iron_greatsword.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.white_iron_greatsword.definition:RECURVE_MECHANISMS',
+        input_model='gi_simulator.equipment.weapons.white_iron_greatsword.models:WhiteIronGreatswordInputs',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='twinnephrite', identity=14305,
+        metadata=WeaponMetadata('甲级宝珏', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL', 3),
+        effect_loader='gi_simulator.equipment.weapons.twin_nephrite.mechanics:TwinNephrite',
+        passive_validator='gi_simulator.equipment.weapons.twin_nephrite.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.twin_nephrite.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.twin_nephrite.definition:MECHANISMS',
+        state_model='gi_simulator.equipment.weapons.twin_nephrite.models:TwinNephriteState',
+        input_model='gi_simulator.equipment.weapons.twin_nephrite.models:TwinNephriteInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.twin_nephrite.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='blacktassel', identity=13303,
+        metadata=WeaponMetadata('黑缨枪', 'WEAPON_POLE', 'FIGHT_PROP_HP_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.black_tassel.mechanics:BlackTassel',
+        passive_validator='gi_simulator.equipment.weapons.black_tassel.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.black_tassel.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.black_tassel.definition:MECHANISMS',
+        input_model='gi_simulator.equipment.weapons.black_tassel.models:BlackTasselInputs',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='halberd', identity=13302,
+        metadata=WeaponMetadata('钺矛', 'WEAPON_POLE', 'FIGHT_PROP_ATTACK_PERCENT', 3),
+        effect_loader='gi_simulator.equipment.weapons.halberd.mechanics:Halberd',
+        passive_validator='gi_simulator.equipment.weapons.halberd.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.halberd.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.halberd.definition:MECHANISMS',
+        hit_input_model='gi_simulator.equipment.weapons.halberd.models:HalberdInputs',
+        battle_adapter_loader='gi_simulator.equipment.weapons.halberd.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='whitetassel', identity=13301,
+        metadata=WeaponMetadata('白缨枪', 'WEAPON_POLE', 'FIGHT_PROP_CRITICAL', 3),
+        effect_loader='gi_simulator.equipment.weapons.white_tassel.mechanics:WhiteTassel',
+        passive_validator='gi_simulator.equipment.weapons.white_tassel.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.white_tassel.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.white_tassel.definition:MECHANISMS',
+    ))
+    register_equipment(EquipmentRegistration(
+        kind='weapon', key='otherworldlystory', identity=14303,
+        metadata=WeaponMetadata('异世界行记', 'WEAPON_CATALYST', 'FIGHT_PROP_CHARGE_EFFICIENCY', 3),
+        effect_loader='gi_simulator.equipment.weapons.otherworldly_story.mechanics:OtherworldlyStory',
+        passive_validator='gi_simulator.equipment.weapons.otherworldly_story.validation:validate_passive',
+        summary_builder='gi_simulator.equipment.weapons.otherworldly_story.definition:passive_summary',
+        mechanisms_loader='gi_simulator.equipment.weapons.otherworldly_story.definition:MECHANISMS',
+        battle_adapter_loader='gi_simulator.equipment.weapons.otherworldly_story.battle:battle_adapter',
+    ))
+    register_equipment(EquipmentRegistration(
         kind='weapon', key='blackcliffagate', identity=14408,
         metadata=WeaponMetadata('黑岩绯玉', 'WEAPON_CATALYST', 'FIGHT_PROP_CRITICAL_HURT', 4),
         effect_loader='gi_simulator.equipment.weapons.blackcliff.mechanics:Blackcliff',
