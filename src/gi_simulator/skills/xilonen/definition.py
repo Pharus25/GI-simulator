@@ -44,11 +44,15 @@ TALENT_NAMES = {'combat1': '锐锋攫猎', 'combat2': SKILL_NAME, 'combat3': BUR
                 'passive2': A4_NAME}
 C1_NAME = '献予慵眠的休假日'
 C2_NAME = '献予灼原的五重奏'
-CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME}
+C4_NAME = '献予午后的花之梦'
+C6_NAME = '献予永夜的狂欢舞'
+CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME, 'c4': C4_NAME, 'c6': C6_NAME}
+C4_BUFF_NAME = '荣花之赐'
+C6_BUFF_NAME = '永夜的祝福'
 SAMPLER_NAME = '源音采样'
 ROLLER_NAME = '刃轮巡猎'
 TERMS = {SAMPLER_NAME: ('talents', 'combat2'), ROLLER_NAME: ('talents', 'combat1'), '欢兴': ('talents', 'combat3'),
-         '燥烈': ('talents', 'combat3')}
+         '燥烈': ('talents', 'combat3'), C4_BUFF_NAME: ('constellations', 'c4'), C6_BUFF_NAME: ('constellations', 'c6')}
 
 SKILL_NIGHTSOUL = 45
 A1_NIGHTSOUL = 35
@@ -59,6 +63,17 @@ A4_DURATION = 15
 A4_INTERVAL = 14
 C1_CONSUMPTION = 30  # 夜魂值消耗降低 30%
 C1_TIME_LIMIT = 45   # 时间限制延长 45%
+C4_DEFENSE = 65     # 荣花之赐：伤害提升希诺宁防御力的 65%
+C4_STACKS = 6
+C4_DURATION = 15
+C4_DAMAGE_TYPES = ('normal', 'charged', 'plunge')
+C6_DEFENSE = 300    # 永夜的祝福：夜魂加持下的普攻与下落伤害提升防御力的 300%
+C6_DURATION = 5
+C6_INTERVAL = 15
+C6_HEAL_DEFENSE = 120
+C6_HEAL_INTERVAL = 1.5
+C6_HEALS = 3        # gcsim：获得后第 90、180、270 帧治疗，「永夜的祝福」已结束则不治疗
+C6_DAMAGE_TYPES = ('normal', 'plunge')
 C2_BONUSES = {'geo': {'damage_bonus': 50}, 'pyro': {'attack_percent': 45}, 'hydro': {'hp_percent': 45},
               'cryo': {'crit_damage': 60}}
 
@@ -72,6 +87,9 @@ SAMPLER_LINGER = 1
 RHYTHM_FIRST = 185
 RHYTHM_LAST = 805
 RHYTHM_TICKS = 8
+# gcsim：夜魂加持中冲刺消耗 5 点夜魂值，冲刺中跳跃消耗 20 点（一命同样降低 30%）；本地数据没有这两个数值。
+DASH_NIGHTSOUL = 5
+DASH_JUMP_NIGHTSOUL = 20
 PARTICLE_GATE_FRAMES = 30
 PARTICLES = 4
 
@@ -98,8 +116,15 @@ MECHANISMS = (
     {'id': 'character:xilonen.c2', 'name': C2_NAME, 'phase': 'buffs',
      'condition': '二命，采样激活', 'effect': '岩元素采样始终激活；同元素角色获得增伤 / 攻击力 / 生命值 / 暴伤（雷元素回能不模拟）',
      'implementation': 'gi_simulator.skills.xilonen.mechanics:collect_buffs'},
+    {'id': 'character:xilonen.c4', 'name': C4_NAME, 'phase': 'action / before_hit',
+     'condition': '四命，施放音火锻淬', 'effect': f'全队获得{C4_BUFF_NAME} 15 秒：普攻、重击、下落伤害提升希诺宁防御力的 65%，每名角色 6 次',
+     'implementation': 'gi_simulator.skills.xilonen.mechanics:apply_c4'},
+    {'id': 'character:xilonen.c6', 'name': C6_NAME, 'phase': 'battle / before_hit',
+     'condition': '六命，夜魂加持中的希诺宁在场上冲刺、腾跃、普通攻击、下落攻击（15 秒一次）',
+     'effect': f'{C6_BUFF_NAME} 5 秒：夜魂值不消耗、时间限制顺延；夜魂性质的普攻与下落伤害提升防御力的 300%；每 1.5 秒治疗全队',
+     'implementation': 'gi_simulator.skills.xilonen.mechanics:apply_c6'},
     {'id': 'character:xilonen.expire', 'name': '希诺宁状态到期', 'phase': 'expiry',
-     'condition': '夜魂加持时间限制、采样、突破限频或防御力提升结束', 'effect': '清除对应状态',
+     'condition': '夜魂加持时间限制、采样、突破限频、防御力提升、荣花之赐、永夜的祝福或其限频结束', 'effect': '清除对应状态',
      'implementation': 'gi_simulator.skills.xilonen.mechanics:expire_xilonen'},
     {'id': 'character:xilonen.talent_levels', 'name': '命座与队伍天赋等级', 'phase': 'talent_bonus',
      'condition': '输入为基础等级；达到对应命座，或元素战技受队伍天赋加成',

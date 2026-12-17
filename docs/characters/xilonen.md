@@ -13,5 +13,7 @@
 | `character:xilonen.a4`<br>便携铠装护层 | after_hit / on_event | 突破四，夜魂值达到上限（14 秒一次）；队伍触发夜魂迸发 | 触发一次夜魂迸发；防御力提升 20%，持续 15 秒 | [on_event](../../src/gi_simulator/skills/xilonen/mechanics.py) |
 | `character:xilonen.c1`<br>献予慵眠的休假日 | battle | 一命 | 夜魂值消耗降低 30%，时间限制延长 45%（抗打断不模拟） | [time_limit](../../src/gi_simulator/skills/xilonen/mechanics.py) |
 | `character:xilonen.c2`<br>献予灼原的五重奏 | buffs | 二命，采样激活 | 岩元素采样始终激活；同元素角色获得增伤 / 攻击力 / 生命值 / 暴伤（雷元素回能不模拟） | [collect_buffs](../../src/gi_simulator/skills/xilonen/mechanics.py) |
-| `character:xilonen.expire`<br>希诺宁状态到期 | expiry | 夜魂加持时间限制、采样、突破限频或防御力提升结束 | 清除对应状态 | [expire_xilonen](../../src/gi_simulator/skills/xilonen/mechanics.py) |
+| `character:xilonen.c4`<br>献予午后的花之梦 | action / before_hit | 四命，施放音火锻淬 | 全队获得荣花之赐 15 秒：普攻、重击、下落伤害提升希诺宁防御力的 65%，每名角色 6 次 | [apply_c4](../../src/gi_simulator/skills/xilonen/mechanics.py) |
+| `character:xilonen.c6`<br>献予永夜的狂欢舞 | battle / before_hit | 六命，夜魂加持中的希诺宁在场上冲刺、腾跃、普通攻击、下落攻击（15 秒一次） | 永夜的祝福 5 秒：夜魂值不消耗、时间限制顺延；夜魂性质的普攻与下落伤害提升防御力的 300%；每 1.5 秒治疗全队 | [apply_c6](../../src/gi_simulator/skills/xilonen/mechanics.py) |
+| `character:xilonen.expire`<br>希诺宁状态到期 | expiry | 夜魂加持时间限制、采样、突破限频、防御力提升、荣花之赐、永夜的祝福或其限频结束 | 清除对应状态 | [expire_xilonen](../../src/gi_simulator/skills/xilonen/mechanics.py) |
 | `character:xilonen.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/xilonen/definition.py) |

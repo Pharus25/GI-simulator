@@ -2,20 +2,24 @@
 
 规则来源：genshin-db ChineseSimplified/talents/xilonen.json、constellations/xilonen.json。
 采样按队伍其他角色的元素转化（火、水、冰、雷各转化一枚；有未转化的采样时保留岩元素）。夜魂值随时间的消耗
-由按帧战斗推进；显式接口用 sampler_effects 取得采样减抗。燃素、夜魂传递、四命荣花之赐、六命永夜的祝福不模拟。
+由按帧战斗推进；显式接口用 sampler_effects 取得采样减抗。燃素、夜魂传递不模拟。六命「永夜的祝福」由按帧战斗在
+希诺宁的动作开始时触发（battle.py），本模块只提供其状态与伤害提升。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import ELEMENT_LABELS, emit_trace, register_buff_source
+from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects, ActionRequest, AppliedEffect, HealingEffect, PeriodicEffect
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.enums import ScalingStat
 from gi_simulator.models.events import CombatStatus, NightsoulBurstEvent, NightsoulConsumeEvent, StateEvent
 from gi_simulator.models.healing import Healing
-from gi_simulator.models.trace import BuffOrigin
+from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, BURST_NAME, SAMPLER_NAME, A1_NAME, A4_NAME, C2_NAME,
                          SKILL_NIGHTSOUL, A1_NIGHTSOUL, A1_INTERVAL, A1_BONUS, A4_DEFENSE, A4_DURATION, A4_INTERVAL,
-                         C1_TIME_LIMIT, C2_BONUSES, RHYTHM_FIRST, RHYTHM_LAST, RHYTHM_TICKS)
+                         C1_TIME_LIMIT, C2_BONUSES, RHYTHM_FIRST, RHYTHM_LAST, RHYTHM_TICKS, C4_NAME, C4_BUFF_NAME,
+                         C4_DEFENSE, C4_STACKS, C4_DURATION, C4_DAMAGE_TYPES, C6_NAME, C6_BUFF_NAME, C6_DEFENSE,
+                         C6_DURATION, C6_INTERVAL, C6_HEAL_DEFENSE, C6_DAMAGE_TYPES)
 from .models import XilonenState
 from gi_simulator.skills.nightsoul import consumed, generated
 
@@ -78,6 +82,11 @@ def samplers(request):
     return converted, frozenset(elements)
 
 
+def can_use_nightsoul(state):
+    """能否使用夜魂加持下的刃轮巡猎与夜魂下落：夜魂值不为 0，或处于永夜的祝福（gcsim canUseNightsoul）。"""
+    return state is not None and state.blessing and (state.nightsoul >= .001 or state.c6)
+
+
 def time_limit(member, level):
     """夜魂加持的时间限制（秒）；一命延长 45%。"""
     seconds = DEFINITION.named_parameter('time_limit', level)
@@ -131,14 +140,58 @@ def collect_buffs(request, index):
     return result
 
 
+def live_defense(request):
+    """希诺宁当前的防御力（gcsim 在命中时读取 ``TotalDef``；希诺宁自己锁面板的命中也按实时面板）。"""
+    index, _ = owner(request)
+    if getattr(request, 'stat_snapshot', None) is not None:
+        request = request.model_copy(update={'stat_snapshot': None})
+    return resolve_member_stats(request, index)['defense']
+
+
+def add_flat(request, resolution, rule, name, ratio, recipient):
+    addition = ratio / 100 * live_defense(request)
+    resolution.additive_base_damage += addition
+    resolution.modifier_usages.append(BuffUsage(name=name, origin=origin(rule), recipient_id=recipient,
+                                                values={'additive_base_damage': addition}, category='modifier'))
+    return addition
+
+
+def apply_c4(request, resolution):
+    """四命荣花之赐：持有者的普攻、重击、下落伤害提升希诺宁防御力的 65%，每次命中消耗一次（gcsim OnEnemyHit）。"""
+    state = request.character_states.get(ID)
+    skill = resolution.skill
+    holder = request.party[request.caster_index].character.id
+    remaining = state.c4.get(holder, 0) if state is not None else 0
+    if not remaining or skill.damage_type not in C4_DAMAGE_TYPES or skill.reaction_damage is not None:
+        return
+    state.c4[holder] = remaining - 1
+    addition = add_flat(request, resolution, 'c4', f'{C4_NAME}·{C4_BUFF_NAME}', C4_DEFENSE, holder)
+    record_rule('c4', True, f'{C4_BUFF_NAME}按希诺宁防御力提高本次伤害', holder=holder, addition=addition,
+                remaining=state.c4[holder])
+
+
+def apply_c6(request, resolution):
+    """六命永夜的祝福：希诺宁夜魂性质的普攻与下落伤害提升防御力的 300%（gcsim AttackMod，命中时读取防御力）。"""
+    state = request.character_states.get(ID)
+    skill = resolution.skill
+    if (state is None or not state.c6 or own_key(request, skill) is None or not skill.nightsoul
+            or skill.damage_type not in C6_DAMAGE_TYPES or skill.reaction_damage is not None):
+        return
+    addition = add_flat(request, resolution, 'c6', f'{C6_NAME}·{C6_BUFF_NAME}', C6_DEFENSE, ID)
+    record_rule('c6', True, f'{C6_BUFF_NAME}按防御力提高本次伤害', addition=addition)
+
+
 def apply_hit_modifiers(request, resolution, context, effects):
-    """突破一（转化采样少于两枚）：夜魂加持期间普通攻击与下落攻击伤害提升 30%。"""
+    """突破一（转化采样少于两枚）：夜魂加持期间普通攻击与下落攻击伤害提升 30%；四命、六命的附加伤害。"""
+    apply_c4(request, resolution)
+    apply_c6(request, resolution)
     key = own_key(request, resolution.skill)
     if key not in ROLLER and key not in PLUNGES:
         return
     _, member = owner(request)
     state = request.character_states[ID]
-    if member.character.ascension < 1 or not state.blessing or samplers(request)[0] >= 2:
+    # gcsim：按攻击的夜魂性质判断（夜魂加持中出手的刃轮巡猎在加持结束后命中也享受加成）。
+    if member.character.ascension < 1 or not resolution.skill.nightsoul or samplers(request)[0] >= 2:
         return
     resolution.buffs.append(_buff('a1', name=A1_NAME, damage_bonus=A1_BONUS))
 
@@ -198,12 +251,40 @@ def enter_blessing(request, effects, state, member, level):
     record_rule('blessing', True, '进入夜魂加持', nightsoul=SKILL_NIGHTSOUL)
 
 
+def grant_c4(request, effects, state):
+    """四命：施放音火锻淬后全队获得荣花之赐（各 6 次，15 秒）。"""
+    state.c4 = {m.character.id: C4_STACKS for m in request.party}
+    state_event(effects, 'c4', C4_DURATION)
+    record_rule('c4_grant', True, f'为全队施加{C4_BUFF_NAME}', stacks=C4_STACKS)
+
+
+def grant_c6(request, effects):
+    """六命：获得永夜的祝福 5 秒（15 秒一次），夜魂加持的时间限制顺延 5 秒。返回是否获得。"""
+    state = request.character_states.get(ID)
+    _, member = owner(request)
+    if member is None or state is None or cons_of(member) < 6 or not state.blessing or not state.c6_ready:
+        return False
+    state.c6, state.c6_ready = True, False
+    state_event(effects, 'c6', C6_DURATION)
+    state_event(effects, 'c6_icd', C6_INTERVAL)
+    # gcsim：把夜魂加持的结束时刻改为剩余时间 + 5 秒（期间夜魂值也不消耗，见 battle.py）。
+    state_event(effects, 'blessing', C6_DURATION, operation='extend')
+    record_rule('c6_grant', True, f'获得{C6_BUFF_NAME}')
+    return True
+
+
+def c6_heal():
+    """永夜的祝福：治疗全队，回复量为希诺宁防御力的 120%。"""
+    return HealingEffect(target='party', healing=Healing(name=f'{C6_NAME}·{C6_BUFF_NAME}', scaling_stat=ScalingStat.DEFENSE,
+                                                         multiplier=C6_HEAL_DEFENSE))
+
+
 def exit_blessing(request):
-    """夜魂加持结束（耗尽、时间限制、退场或再次施放）；返回是否原本处于夜魂加持。"""
+    """夜魂加持结束（耗尽、时间限制、退场或再次施放）；返回是否原本处于夜魂加持。永夜的祝福随之结束（gcsim）。"""
     state = request.character_states.get(ID)
     if state is None or not state.blessing:
         return False
-    state.blessing, state.nightsoul = False, 0
+    state.blessing, state.nightsoul, state.c6, state.blessing_expiring = False, 0, False, False
     record_rule('blessing_end', True, '夜魂加持结束')
     return True
 
@@ -234,6 +315,8 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         skill_level = DEFINITION.action_level(request, 'combat2')
         effects.damages = [DEFINITION.damage('skill', skill_level, 'final')]
         enter_blessing(request, effects, state, member, skill_level)
+        if cons_of(member) >= 4:
+            grant_c4(request, effects, state)
     elif key == 'skill_exit':
         exit_blessing(request)
         state_event(effects, 'blessing', operation='clear')
@@ -263,7 +346,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
 
 # ---- 到期 ---------------------------------------------------------------------------------
 
-EXPIRY_KEYS = ('blessing', 'samplers', 'a1_icd', 'a4_icd', 'a4_defense')
+EXPIRY_KEYS = ('blessing', 'samplers', 'a1_icd', 'a4_icd', 'a4_defense', 'c4', 'c6', 'c6_icd')
 
 
 def expire_xilonen(request, key):
@@ -287,5 +370,11 @@ def expire_in_place(request, key):
         state.a4_ready = True
     elif key == 'a4_defense':
         state.a4_defense = False
+    elif key == 'c4':
+        state.c4 = {}
+    elif key == 'c6':
+        state.c6 = False
+    elif key == 'c6_icd':
+        state.c6_ready = True
     else:
         raise ValueError(f'Unknown Xilonen effect: {key}')

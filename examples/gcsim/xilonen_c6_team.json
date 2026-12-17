@@ -1,0 +1,18 @@
+{"name": "xilonen c6 blade roller", "party": [
+ {"key": "mualani", "cons": 0, "weapon": ["surfsup", 1], "sets": {"obsidiancodex": 4},
+  "main": {"sands": "hp_percent", "goblet": "hydro_damage_bonus", "circlet": "crit_damage"},
+  "subs": {"hp_percent": 30, "crit_damage": 40}},
+ {"key": "xilonen", "cons": 6, "weapon": ["peakpatrolsong", 1], "sets": {"scrolloftheheroofcindercity": 4},
+  "main": {"sands": "defense_percent", "goblet": "defense_percent", "circlet": "defense_percent"},
+  "subs": {"defense_percent": 30, "energy_recharge": 30}},
+ {"key": "kaedeharakazuha", "cons": 0, "weapon": ["freedomsworn", 1], "sets": {"viridescentvenerer": 4},
+  "main": {"sands": "elemental_mastery", "goblet": "elemental_mastery", "circlet": "elemental_mastery"},
+  "subs": {"elemental_mastery": 80, "energy_recharge": 30}},
+ {"key": "bennett", "cons": 6, "weapon": ["skywardblade", 1], "sets": {"noblesseoblige": 4},
+  "main": {"sands": "energy_recharge", "goblet": "hp_percent", "circlet": "healing_bonus"},
+  "subs": {"energy_recharge": 30, "hp_percent": 20}}],
+ "rotation": [["bennett", "burst", "skill"],
+              ["xilonen", "skill", "normal", "normal", "dash", "normal", "normal", "normal", "normal", "normal", "normal",
+               "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal"],
+              ["wait", 90], ["kaedeharakazuha", "skill", "high_plunge"], ["xilonen", "normal", "normal", "normal"],
+              ["mualani", "skill", "walk_90", "normal", "walk_130", "normal", "burst"], ["wait", 300]]}

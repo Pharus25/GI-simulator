@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from enka.enums.gi import Element
 
-from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Swap, Wait,
+from gi_simulator import (ActionCommand, ActionRequest, BattleRequest, PartyMember, Rotation, Skill, Swap, Wait,
                           apply_action_result, calculate_action, load_character, simulate_battle)
 from gi_simulator.extensions.registry import character_registration, resolve
 from gi_simulator.models.actions import ActionEffects
@@ -132,8 +132,51 @@ def test_c2_buffs():
 
 
 def test_state_roundtrip():
-    s = XilonenState(blessing=True, nightsoul=62.5, samplers=True, skill_level=13, a1_ready=False, a4_defense=True)
+    s = XilonenState(blessing=True, nightsoul=62.5, samplers=True, skill_level=13, a1_ready=False, a4_defense=True,
+                     c4={10000089: 3}, c6=True, c6_ready=False, blessing_expiring=True)
     assert XilonenState.model_validate_json(s.model_dump_json()) == s
+    with pytest.raises(ValueError, match='Gift of Blossoms'):
+        XilonenState(c4={10000089: 7})
+
+
+def defense(r):
+    return mechanics.live_defense(r)
+
+
+def test_c4_gift_of_blossoms():
+    r, _ = step(request(4, party=('kaedeharakazuha', 'xingqiu', 'bennett')), xl.cast_skill())
+    assert state(r).c4 == {m.character.id: 6 for m in r.party}
+    kazuha = r.party[1].character.id
+    hit = Skill(name='probe', multiplier=100, element='anemo', damage_type='normal')
+    r, out = step(r, hit, caster_index=1, active_index=1)
+    assert out.damages[0].breakdown.additive_base_damage == pytest.approx(.65 * defense(r))
+    assert state(r).c4[kazuha] == 5 and state(r).c4[ID] == 6
+    # 只计普攻、重击、下落攻击；战技、元素反应伤害不消耗。
+    r, out = step(r, hit.model_copy(update={'damage_type': 'skill'}), caster_index=1, active_index=1)
+    assert out.damages[0].breakdown.additive_base_damage == 0 and state(r).c4[kazuha] == 5
+    for _ in range(5):
+        r, _ = step(r, hit.model_copy(update={'damage_type': 'charged'}), caster_index=1, active_index=1)
+    assert state(r).c4[kazuha] == 0
+    r, out = step(r, hit, caster_index=1, active_index=1)
+    assert out.damages[0].breakdown.additive_base_damage == 0
+    r3, _ = step(request(3), xl.cast_skill())
+    assert state(r3).c4 == {}
+    assert mechanics.expire_xilonen(r, 'c4').character_states[ID].c4 == {}
+
+
+def test_c6_flat_damage_only_on_nightsoul_normal_and_plunge():
+    r, _ = step(request(6), xl.cast_skill())
+    effects = ActionEffects()
+    assert mechanics.grant_c6(r, effects) and state(r).c6 and not state(r).c6_ready
+    assert [(e.key, e.operation, e.duration) for e in effects.state_events] == [
+        ('xilonen.c6', 'refresh', 5), ('xilonen.c6_icd', 'refresh', 15), ('xilonen.blessing', 'extend', 5)]
+    assert not mechanics.grant_c6(r, ActionEffects())
+    r, roller = step(r, xl.cast_roller(1))
+    # 四命荣花之赐也作用于希诺宁自己的普攻。
+    assert roller.damages[0].breakdown.additive_base_damage == pytest.approx(3.65 * defense(r))
+    r, _ = step(r, xl.cast_skill_exit())
+    assert not state(r).c6 and not state(r).c6_ready
+    assert not mechanics.grant_c6(step(request(5), xl.cast_skill())[0], ActionEffects())
 
 
 # ---- 按帧战斗 ----------------------------------------------------------------------------
@@ -183,3 +226,52 @@ def test_battle_blessing_high_plunge():
     assert out.completed, out.error
     hit, = [e for e in out.logs if e.kind == 'damage' and e.actor == ID]
     assert hit.frame == 50 and hit.details['element'] == 'none'
+
+
+def starts(out):
+    return [(e.frame, e.details['action']) for e in out.logs if e.kind == 'action_start' and e.actor == ID]
+
+
+def test_battle_c6_keeps_empty_blessing_and_heals():
+    # 两枚转化：第二段刃轮巡猎充满夜魂值后清空；永夜的祝福（第一段刃轮巡猎开始时获得，持续 300 帧）期间夜魂值为 0
+    # 也不退出。祝福结束后正在进行的刃轮巡猎打完，下一次普攻是普通的第一段普攻。
+    out = battle([ActionCommand(action='skill'), *(ActionCommand(action='normal') for _ in range(14)),
+                  Wait(frames=60)], cons=6)
+    assert out.completed, out.error
+    actions = [a for _, a in starts(out)]
+    assert actions == ['skill', *[f'roller_attack_{n}' for n in (1, 2, 3, 4, 1, 2, 3, 4, 1)],
+                       'normal_attack_1', 'normal_attack_2', 'normal_attack_3', 'normal_attack_1', 'normal_attack_2']
+    first = starts(out)[1][0]
+    heals = sorted({e.frame for e in out.logs if e.kind == 'healing' and e.actor == ID})
+    assert heals == [first + 90, first + 180, first + 270]
+    boosted = [e for e in out.logs if e.kind == 'damage' and e.actor == ID
+               and e.details['breakdown']['additive_base_damage'] > 0]
+    # 第 9 段刃轮巡猎在祝福结束后命中，不再提高伤害。
+    assert len(boosted) == 8 and all(e.frame < first + 300 for e in boosted)
+    final = out.final_state['characters'][str(ID)]
+    assert not final['blessing'] and not final['c6'] and not final['c6_ready']
+
+
+def test_battle_blessing_exit_resets_combo_to_three_hits():
+    # 夜魂值充满后清空（无六命）：下一次普攻开始前退出加持，之后按普通状态的三段循环。
+    out = battle([ActionCommand(action='skill'), *(ActionCommand(action='normal') for _ in range(6)), Wait(frames=60)])
+    assert out.completed, out.error
+    assert [a for _, a in starts(out)] == ['skill', 'roller_attack_1', 'roller_attack_2', 'normal_attack_1',
+                                           'normal_attack_2', 'normal_attack_3', 'normal_attack_1']
+
+
+def test_battle_dash_consumes_nightsoul():
+    # gcsim：夜魂加持中冲刺消耗 5 点，冲刺中跳跃再消耗 20 点（另有每 6 帧 0.5 点的持续消耗）。
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='dash'), ActionCommand(action='jump'),
+                  Wait(frames=1)], party=ANEMO_TEAM)
+    assert out.completed, out.error
+    assert [a for _, a in starts(out)] == ['skill', 'dash', 'jump']
+    points = {e.frame: e.details['after']['nightsoul'] for e in out.logs if e.kind == 'state_change' and e.actor == ID}
+    assert points[12] == 44 and points[18] == pytest.approx(44 - .5 - 5) and points[24] == pytest.approx(44 - 1 - 25)
+
+
+def test_battle_c2_geo_sampler_uses_skill_level_before_cast():
+    # 二命岩元素采样从开场起生效，施放战技之前也按三命后的战技等级（13 级）计算减抗。
+    out = battle([Wait(frames=30)], party=ANEMO_TEAM, cons=3)
+    assert out.completed, out.error
+    assert out.final_state['characters'][str(ID)]['skill_level'] == 13

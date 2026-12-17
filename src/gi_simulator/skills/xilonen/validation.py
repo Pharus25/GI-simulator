@@ -1,7 +1,8 @@
 """固定上游数据的参数与名称校验，调用时才读取资源。"""
 from gi_simulator.data.upstream import read_json, validate_character_names, validate_skill_arrays
 from .definition import (DEFINITION, TALENT_NAMES, CONSTELLATION_NAMES, TERMS, ENERGY_MAX, SKILL_NIGHTSOUL, A1_NIGHTSOUL,
-                         A1_BONUS, A4_DEFENSE, A4_DURATION, A4_INTERVAL, C1_CONSUMPTION, C1_TIME_LIMIT)
+                         A1_BONUS, A4_DEFENSE, A4_DURATION, A4_INTERVAL, C1_CONSUMPTION, C1_TIME_LIMIT, C4_DEFENSE,
+                         C4_STACKS, C4_DURATION, C6_DEFENSE, C6_DURATION, C6_INTERVAL, C6_HEAL_DEFENSE, C6_HEAL_INTERVAL)
 
 
 def _mentions(record, part, phrases):
@@ -27,3 +28,6 @@ def validate_data(directory) -> None:
     cons = read_json('ChineseSimplified/constellations/xilonen.json', directory)
     _mentions(cons, 'c1', (f'降低{C1_CONSUMPTION}%', f'延长{C1_TIME_LIMIT}%'))
     _mentions(cons, 'c2', ('造成的伤害提升50%', '攻击力提升45%', '生命值上限提升45%', '暴击伤害提升60%'))
+    _mentions(cons, 'c4', (f'持续{C4_DURATION}秒', f'防御力的{C4_DEFENSE}%', f'生效{C4_STACKS}次', '普通攻击、重击与下落攻击'))
+    _mentions(cons, 'c6', (f'持续{C6_DURATION}秒', f'防御力的{C6_DEFENSE}%', f'每{C6_HEAL_INTERVAL}秒',
+                           f'防御力的{C6_HEAL_DEFENSE}%', f'每{C6_INTERVAL}秒至多', '冲刺、腾跃、普通攻击、下落攻击'))
