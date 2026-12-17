@@ -138,6 +138,26 @@ export interface BurstEnergy {
   missing: number;
 }
 
+/** 一个在场动作：从开始到可以接下一个动作的那一帧。 */
+export interface TimelineAction {
+  actor: number;
+  action: string;
+  start: number;
+  end: number;
+}
+
+/** 在场动作的时间线；后台动作（召唤物、协同攻击等）不在其中，它们的伤害见逐段伤害。 */
+export interface Timeline {
+  /** 队伍顺序。 */
+  party: number[];
+  initial_active: number;
+  actions: TimelineAction[];
+  /** frame 是切入的角色登场的那一帧。 */
+  swaps: { frame: number; from: number; to: number }[];
+  /** swap_cooldown：等切人冷却结束。 */
+  waits: { start: number; frames: number; reason: 'wait' | 'swap_cooldown' }[];
+}
+
 export interface BattleSummary {
   completed: boolean;
   error: string | null;
@@ -157,4 +177,6 @@ export interface BattleSummary {
   energy?: EnergyTrack[];
   /** 只有打开「爆发无视能量」时才有内容。 */
   burst_energy?: BurstEnergy[];
+  /** 旧版引擎的结果里没有。 */
+  timeline?: Timeline;
 }

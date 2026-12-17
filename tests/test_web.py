@@ -93,6 +93,34 @@ def test_simulate_reports_energy_over_time(tmp_path):
     assert full_pickup['change'] == 0 and full_pickup['wasted'] > 0 and full_pickup['after'] == 60
 
 
+def test_simulate_reports_action_timeline(tmp_path):
+    (tmp_path / 'team.json').write_text(json.dumps(TEAM), encoding='utf-8')
+    (tmp_path / 'sequence.json').write_text(json.dumps(SEQUENCE), encoding='utf-8')
+    (tmp_path / 'run.json').write_text(json.dumps({'team': 'team.json', 'sequence': 'sequence.json',
+                                                   'log_mode': 'full'}), encoding='utf-8')
+    full = simulate_battle(load_battle_config(tmp_path / 'run.json'))
+    result = json.loads(web.simulate(json.dumps(TEAM), json.dumps(SEQUENCE)))['result']
+    timeline = result['timeline']
+    assert timeline['party'] == [10000089, 10000112] and timeline['initial_active'] == 10000089
+    # 在场动作与完整日志里的 action_end 一一对应，按时间先后、互不重叠，后台动作不算。
+    ends = [(e.actor, e.details['action'], e.details['start_frame'], e.frame) for e in full.logs if e.kind == 'action_end']
+    actions = timeline['actions']
+    assert [(a['actor'], a['action'], a['start'], a['end']) for a in actions] == ends
+    assert all(a['end'] <= b['start'] for a, b in zip(actions, actions[1:]))
+    assert actions[-1]['end'] <= result['duration_frames']
+    assert [(s['frame'], s['from'], s['to']) for s in timeline['swaps']] == [
+        (e.frame, e.details['previous'], e.actor) for e in full.logs if e.kind == 'swap']
+    waits = [e for e in full.logs if e.kind in ('wait', 'swap_wait')]
+    assert [(w['start'], w['frames']) for w in timeline['waits']] == [(e.frame, e.details['frames']) for e in waits]
+
+
+def test_timeline_closes_the_action_a_failed_battle_stopped_in():
+    sequence = {'rotations': [{'steps': [{'actor': 'furina', 'actions': ['burst', 'burst']}]}]}
+    result = json.loads(web.simulate(json.dumps(TEAM), json.dumps(sequence)))['result']
+    assert not result['completed']
+    assert all(a['end'] is not None and a['end'] <= result['duration_frames'] for a in result['timeline']['actions'])
+
+
 def test_lunar_reaction_logs_each_contributor():
     root = Path(__file__).parents[1] / 'configs' / 'battle'
     team, sequence = (root / 'linnea.team.json').read_text(), (root / 'linnea.sequence.json').read_text()

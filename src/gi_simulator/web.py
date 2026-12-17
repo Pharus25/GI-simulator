@@ -211,15 +211,21 @@ def _summary(result):
 
 
 def _run_with_energy(request):
-    """Run a battle and also return each member's energy over time.
+    """Run a battle and also return each member's energy over time and the timeline of on-field actions.
 
     The ``attacks`` log mode keeps damage only, so energy changes are caught by wrapping the battle's ``log``
     instead of switching to the much larger ``full`` log. Particle pickups log one energy change per member
     and then a ``particles_pickup`` naming the source; that source is copied back onto those changes.
     ``battle.energy`` is wrapped too, to see how much of a gain was lost to the energy cap (``wasted``).
+
+    The timeline comes from the same wrapper: each foreground action from its ``action_start`` to its
+    ``action_end`` (an action still running when the battle stops ends at the last frame), every swap (logged
+    when the incoming member takes the field), and every wait, including waits for the swap cooldown.
     """
     battle = Battle(request)
     ids = [member.character.id for member in request.party]
+    timeline = {'party': ids, 'initial_active': ids[battle.world.active_index], 'actions': [], 'swaps': [], 'waits': []}
+    running = [None]
     tracks = {owner: {'id': owner, 'max': battle.energy_max(owner),
                       'initial': battle.world.equipment_states[owner].energy or 0, 'events': []} for owner in ids}
     pickups, requested = [], [None]
@@ -233,6 +239,17 @@ def _run_with_energy(request):
             requested[0] = None
 
     def record(kind, actor=None, **details):
+        if kind == 'action_start' and not details.get('background'):
+            running[0] = {'actor': actor, 'action': details.get('action', ''), 'start': battle.frame, 'end': None}
+            timeline['actions'].append(running[0])
+        elif kind == 'action_end' and running[0] is not None:
+            running[0]['end'] = battle.frame
+            running[0] = None
+        elif kind == 'swap':
+            timeline['swaps'].append({'frame': battle.frame, 'from': details.get('previous'), 'to': actor})
+        elif kind in ('wait', 'swap_wait') and details.get('frames'):
+            timeline['waits'].append({'start': battle.frame, 'frames': details['frames'],
+                                      'reason': 'swap_cooldown' if kind == 'swap_wait' else 'wait'})
         if kind == 'energy' and actor in tracks:
             reason = details.get('reason')
             after = details.get('after', 0)
@@ -255,7 +272,11 @@ def _run_with_energy(request):
         log(kind, actor, **details)
 
     battle.log, battle.energy = record, energy
-    return battle.run(), [tracks[owner] for owner in ids]
+    result = battle.run()
+    for action in timeline['actions']:
+        if action['end'] is None:
+            action['end'] = result.duration_frames
+    return result, [tracks[owner] for owner in ids], timeline
 
 
 def simulate(team_json: str, sequence_json: str, options_json: str = '{}') -> str:
@@ -264,8 +285,8 @@ def simulate(team_json: str, sequence_json: str, options_json: str = '{}') -> st
         request = _request(team_json, sequence_json, json.loads(options_json))
     except (ValidationError, ValueError, KeyError, TypeError) as error:
         return _fail(error)
-    result, energy = _run_with_energy(request)
-    return _ok(result={**_summary(result), 'energy': energy})
+    result, energy, timeline = _run_with_energy(request)
+    return _ok(result={**_summary(result), 'energy': energy, 'timeline': timeline})
 
 
 def brief(team_json: str, sequence_json: str, options_json: str = '{}') -> str:

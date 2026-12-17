@@ -7,6 +7,7 @@ import { Icon, namecardUrl, Sticker } from './ui';
 import { WeaponCompare } from './WeaponCompare';
 import { EnergyChart } from './EnergyChart';
 import { BurstEnergyCard } from './BurstEnergyCard';
+import { TimelineChart } from './Timeline';
 import { isShort } from '../model/energy';
 import type { RunRequest } from '../model/compare';
 
@@ -33,7 +34,7 @@ interface Props {
   onBack: () => void;
 }
 
-type Tab = 'overview' | 'log' | 'energy' | 'panels' | 'compare';
+type Tab = 'overview' | 'timeline' | 'log' | 'energy' | 'panels' | 'compare';
 const PAGE = 60;
 
 export function Report({ result, request, elapsedMs, stale, title, team, options, catalog, onBack }: Props) {
@@ -111,7 +112,7 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
       </div>
 
       <div className="tabs" role="tablist" aria-label="报告内容">
-        {([['overview', '概览'], ['log', '逐段伤害'], ['energy', '能量'], ['panels', '开场面板'], ...(request ? [['compare', '换武器对比']] : [])] as [Tab, string][]).map(([id, label]) => (
+        {([['overview', '概览'], ['timeline', '时间轴'], ['log', '逐段伤害'], ['energy', '能量'], ['panels', '开场面板'], ...(request ? [['compare', '换武器对比']] : [])] as [Tab, string][]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (id === 'compare') setCompareOpened(true); }}>{label}</button>
         ))}
       </div>
@@ -165,6 +166,10 @@ export function Report({ result, request, elapsedMs, stale, title, team, options
             </div>
           </section>
         </div>
+      )}
+
+      {tab === 'timeline' && (
+        <TimelineChart result={result} catalog={catalog} onJump={(row) => { setWho('all'); setTab('log'); jumpTo(row); }} />
       )}
 
       {tab === 'log' && (

@@ -9,7 +9,7 @@ const PAD = { left: 34, right: 14, top: 10, bottom: 8 };
 const AXIS = 18; // 每张图下方的时间刻度
 const SNAP = 8; // 指针离事件多少像素内算「指着这次变化」
 
-function useWidth() {
+export function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -23,7 +23,7 @@ function useWidth() {
   return [ref, width] as const;
 }
 
-function tickStep(seconds: number, width: number): number {
+export function tickStep(seconds: number, width: number): number {
   const most = Math.max(2, Math.floor(width / 72));
   return [1, 2, 5, 10, 15, 20, 30, 60, 120].find((step) => seconds / step <= most) ?? 300;
 }
