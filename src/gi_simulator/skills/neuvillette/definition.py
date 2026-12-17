@@ -20,7 +20,7 @@ DEFINITION = CharacterDefinition.for_character(NEUVILLETTE, {
     # 两道水瀑使用同一倍率，分开命名以区分各自生成的源水之滴数。
     'waterfall_1': DamageComponent('combat3', 'param2', 'hydro', 'hp', 'burst'),
     'waterfall_2': DamageComponent('combat3', 'param2', 'hydro', 'hp', 'burst'),
-}, talent_upgrades={'combat2': 3, 'combat3': 5}, extra_parameters={
+}, talent_upgrades={'combat1': 3, 'combat3': 5}, extra_parameters={
     'droplet_heal': ('combat1', 'param7'),
     'judgment_drain': ('combat1', 'param8'),
     'drain_interval': ('combat1', 'param9'),
@@ -111,6 +111,6 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.neuvillette.mechanics:expire_neuvillette'},
     {'id': 'character:neuvillette.talent_levels', 'name': '命座与队伍天赋等级', 'phase': 'talent_bonus',
      'condition': '输入为基础等级；达到对应命座，或元素战技受队伍天赋加成',
-     'effect': '战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级',
+     'effect': '普通攻击在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级',
      'implementation': 'gi_simulator.skills.neuvillette.definition:talent_level'},
 )

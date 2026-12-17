@@ -19,7 +19,7 @@ DEFINITION = CharacterDefinition.for_character(KUKISHINOBU, {
     'ring': DamageComponent('combat2', 'param4', 'electro', 'attack', 'skill'),
     'burst_tick': DamageComponent('combat3', 'param1', 'electro', 'hp', 'burst'),
     'c4_thunder': DamageComponent(None, None, 'electro', 'hp', None, fixed_multiplier=9.7, name='雷草标'),
-}, talent_upgrades={'combat3': 3, 'combat2': 5}, extra_parameters={
+}, talent_upgrades={'combat2': 3, 'combat3': 5}, extra_parameters={
     'ring_heal_hp': ('combat2', 'param2'),
     'ring_heal_flat': ('combat2', 'param3'),
     'skill_hp_cost': ('combat2', 'param5'),
@@ -99,6 +99,6 @@ MECHANISMS = (
      'implementation': 'gi_simulator.skills.kukishinobu.mechanics:expire_kuki'},
     {'id': 'character:kukishinobu.talent_levels', 'name': '命座与队伍天赋等级', 'phase': 'talent_bonus',
      'condition': '输入为基础等级；达到对应命座，或元素战技受队伍天赋加成',
-     'effect': '爆发在3命提升三级；战技在5命提升三级；总等级封顶十五，最终等级不重复升级',
+     'effect': '战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级',
      'implementation': 'gi_simulator.skills.kukishinobu.definition:talent_level'},
 )

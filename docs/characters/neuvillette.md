@@ -15,4 +15,4 @@
 | `character:neuvillette.c1`<br>尊荣的创定 | before_hit | 一命 | 视为常驻一层遗龙之荣（登场即获得；抗打断不模拟） | [glory_stacks](../../src/gi_simulator/skills/neuvillette/mechanics.py) |
 | `character:neuvillette.c2`<br>律法的命诫 | before_hit | 二命 | 每层遗龙之荣使衡平推裁暴击伤害提升 14% | [apply_hit_modifiers](../../src/gi_simulator/skills/neuvillette/mechanics.py) |
 | `character:neuvillette.expire`<br>那维莱特状态到期 | expiry | 源水之滴、遗龙之荣或灵息之刺限频结束 | 清除对应状态 | [expire_neuvillette](../../src/gi_simulator/skills/neuvillette/mechanics.py) |
-| `character:neuvillette.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/neuvillette/definition.py) |
+| `character:neuvillette.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 普通攻击在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/neuvillette/definition.py) |

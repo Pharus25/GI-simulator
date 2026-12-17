@@ -15,4 +15,4 @@
 | `character:kukishinobu.c4`<br>割舍封闭之心 | after_hit | 四命，越祓草轮期间当前场上角色普攻、重击或下落命中，5 秒一次 | 造成久岐忍生命值上限 9.7% 的雷元素伤害 | [after_hit](../../src/gi_simulator/skills/kukishinobu/mechanics.py) |
 | `character:kukishinobu.c6`<br>割舍软弱之心 | on_health_events | 六命，生命值降至 25% 以下，60 秒一次 | 元素精通提升 150 点，持续 15 秒（免死部分不模拟） | [on_health_events](../../src/gi_simulator/skills/kukishinobu/mechanics.py) |
 | `character:kukishinobu.expire`<br>久岐忍状态到期 | expiry | 越祓草轮、四命或六命限频结束 | 清除对应状态 | [expire_kuki](../../src/gi_simulator/skills/kukishinobu/mechanics.py) |
-| `character:kukishinobu.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 爆发在3命提升三级；战技在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/kukishinobu/definition.py) |
+| `character:kukishinobu.talent_levels`<br>命座与队伍天赋等级 | talent_bonus | 输入为基础等级；达到对应命座，或元素战技受队伍天赋加成 | 战技在3命提升三级；爆发在5命提升三级；总等级封顶十五，最终等级不重复升级 | [talent_level](../../src/gi_simulator/skills/kukishinobu/definition.py) |
