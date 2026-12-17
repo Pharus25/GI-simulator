@@ -13,7 +13,7 @@ from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, STELE_NAME, SHIELD_NAME, A4_NAME, SHIELD_SHRED, A4_ATTACKS, A4_SKILL,
                          A4_BURST, C1_STELES, PRESS_STELE_FRAME, HOLD_FRAME, RESONANCE_INTERVAL, RESONANCE_TICKS,
                          SHRED_FRAMES, A1_FORTIFY, FORTIFY_NAME, HOLD_PARAMS)
-from .models import ZhongliState
+from .models import ZhongliInputs, ZhongliState
 
 ID = CHARACTER_ID
 SOURCE = 'character:zhongli'
@@ -154,7 +154,9 @@ def build_effects(request: ActionRequest) -> ActionEffects:
         if not state.defer_shield:
             jade_shield(request, effects, level, request.caster_index)
     elif key in ('resonance', 'resonance_2'):
-        effects.damages.append(DEFINITION.damage('resonance', state.skill_level, 'final'))
+        inputs = request.character_inputs.get(ID)
+        extra = inputs.resonating if isinstance(inputs, ZhongliInputs) else 0
+        effects.damages.extend(DEFINITION.damage('resonance', state.skill_level, 'final') for _ in range(1 + extra))
     elif key == 'burst':
         effects.damages.append(DEFINITION.damage('burst', DEFINITION.action_level(request, 'combat3'), 'final'))
         if cons_of(member) >= 2:

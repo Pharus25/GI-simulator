@@ -179,3 +179,24 @@ def test_hold_without_stele():
     assert [e for e in out.logs if e.kind == 'buff' and e.details.get('effect') == 'zhongli.shield']
     with pytest.raises(ValueError, match='does not accept'):
         step(request(), zl.cast_skill_hold().model_copy(update={'params': {'hold': 1}}))
+
+
+def test_battle_resonance_with_other_constructs():
+    """场上每个其他岩元素创造物各再造成一次共鸣伤害；一命的两块岩脊之间不共鸣（gcsim）。"""
+    def resonance(out):
+        frames = [e.frame for e in out.logs if e.kind == 'damage' and e.details['skill'] == '地心 · 共鸣伤害']
+        return {f: frames.count(f) for f in frames}
+    out = simulate_battle(BattleRequest(
+        party=[PartyMember(character=load_character('zhongli')), PartyMember(character=load_character('albedo'))],
+        rotations=[Rotation(steps=[ActionCommand(action='skill'), Swap(actor='albedo'), ActionCommand(action='skill'),
+                                   Wait(frames=1900)])], log_mode='full', seed=1))
+    assert out.completed, out.error
+    isotoma = [e for e in out.logs if e.kind == 'geo_construct' and e.details['construct'] == 'isotoma']
+    created, expired = isotoma[0].frame, isotoma[-1].frame
+    counts = resonance(out)
+    assert counts and all(n == (2 if created <= f < expired else 1) for f, n in counts.items())
+    assert any(n == 2 for n in counts.values())
+    c1 = battle([ActionCommand(action='skill'), Wait(frames=240), ActionCommand(action='skill'), Wait(frames=600)],
+                cons=1)
+    assert c1.completed, c1.error
+    assert set(resonance(c1).values()) == {1}

@@ -1237,6 +1237,7 @@ def install():
         constellation_id=3001,
         energy_max=40,
         state_model='gi_simulator.skills.zhongli.models:ZhongliState',
+        input_model='gi_simulator.skills.zhongli.models:ZhongliInputs',
         battle_adapter_loader='gi_simulator.skills.zhongli.battle:battle_adapter',
     ))
     register_character(CharacterRegistration.for_character(

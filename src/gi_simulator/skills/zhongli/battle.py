@@ -62,9 +62,23 @@ def initialize(ctx, supplied):
         ctx.state.defer_shield = True
 
 
+def resonate(ctx, execution):
+    """原岩共鸣：场上每个其他岩元素创造物（钟离的岩脊之间不共鸣）各再造成一次同面板的共鸣伤害（gcsim ``resonance``）。
+
+    gcsim 只计岩脊 8 米内的造物；本项目不模拟站位，视为都在范围内。"""
+    from .models import ZhongliInputs
+    others = sum(1 for owner_id, key in ctx.construct_owners if not (owner_id == ctx.owner and key in STELE_EFFECTS))
+    execution.inputs[ctx.owner] = ctx.world.character_inputs[ctx.owner] = ZhongliInputs(resonating=others)
+    execution.timing.hit_frames = execution.timing.hit_frames[:1] * (1 + others)
+
+
 def sample_cast(ctx, execution):
     """长按：gcsim 在第 48 帧先结算长按伤害与岩脊初始伤害，再形成玉璋护盾，两段都吃不到护盾减抗与岩共鸣。"""
-    if execution.actor != ctx.owner or execution.background or getattr(execution.action, 'key', '') != 'skill_hold':
+    key = getattr(execution.action, 'key', '')
+    if execution.actor == ctx.owner and key in ('resonance', 'resonance_2'):
+        resonate(ctx, execution)
+        return
+    if execution.actor != ctx.owner or execution.background or key != 'skill_hold':
         return
     level = DEFINITION.action_level(ctx.world, 'combat2')
 

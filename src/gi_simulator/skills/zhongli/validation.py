@@ -19,7 +19,7 @@ def validate_data(directory) -> None:
         raise ValueError('zhongli burst energy changed upstream')
     validate_character_names('zhongli', directory, talents=TALENT_NAMES, constellations=CONSTELLATION_NAMES, terms=TERMS)
     talents = read_json('ChineseSimplified/talents/zhongli.json', directory)
-    _mentions(talents, 'combat2', (f'所有元素抗性与物理抗性降低{SHIELD_SHRED}%',))
+    _mentions(talents, 'combat2', (f'所有元素抗性与物理抗性降低{SHIELD_SHRED}%', '与周围的其他岩元素创造物间歇进行原岩共鸣'))
     _mentions(talents, 'passive1', (FORTIFY_NAME, f'护盾强效提升{A1_FORTIFY}%', f'至多叠加{A1_MAX_STACKS}次',
                                     '持续直到玉璋护盾消失'))
     _mentions(talents, 'passive2', (f'生命值上限的{A4_ATTACKS}%', f'生命值上限的{A4_SKILL}%', f'生命值上限的{A4_BURST}%'))

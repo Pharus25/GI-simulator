@@ -76,7 +76,8 @@ PARTICLE_CHANCE = .5
 
 MECHANISMS = (
     {'id': 'character:zhongli.stele', 'name': STELE_NAME, 'phase': 'action / periodic',
-     'condition': '点按或长按地心（长按在岩脊未达上限时）', 'effect': '造成岩元素伤害并创造岩脊，岩脊间歇进行原岩共鸣（锁面板）',
+     'condition': '点按或长按地心（长按在岩脊未达上限时）', 'effect': '造成岩元素伤害并创造岩脊，岩脊间歇进行原岩共鸣（锁面板）；场上每个其他岩元素创造物各再造成一次共鸣伤害'
+                '（钟离的岩脊之间不共鸣，gcsim；不模拟站位，视为都在范围内）',
      'implementation': 'gi_simulator.skills.zhongli.mechanics:build_effects'},
     {'id': 'character:zhongli.shield', 'name': SHIELD_NAME, 'phase': 'action',
      'condition': '长按地心（二命：天星）', 'effect': '岩元素护盾（按帧战斗中受击时吸收伤害）；附近敌人全元素与物理抗性降低 20%，'
@@ -93,7 +94,7 @@ MECHANISMS = (
      'condition': '突破四', 'effect': '普攻、重击、下落 +1.39%、地心 +1.9%、天星 +33% 生命值上限的伤害',
      'implementation': 'gi_simulator.skills.zhongli.mechanics:apply_hit_modifiers'},
     {'id': 'character:zhongli.c1', 'name': C1_NAME, 'phase': 'action',
-     'condition': '一命', 'effect': '岩脊至多同时存在 2 个（两块岩脊之间的额外共鸣不模拟）',
+     'condition': '一命', 'effect': '岩脊至多同时存在 2 个（两块岩脊之间不共鸣，gcsim）',
      'implementation': 'gi_simulator.skills.zhongli.mechanics:build_effects'},
     {'id': 'character:zhongli.c2', 'name': C2_NAME, 'phase': 'action',
      'condition': '二命，施放天星', 'effect': '为当前场上角色赋予玉璋护盾',

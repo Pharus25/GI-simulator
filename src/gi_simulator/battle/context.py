@@ -309,6 +309,10 @@ class BattleContext:
         self.__battle.constructs.spawn(self.owner, key, frames, destroy, limited)
     def remove_construct(self, key): self.__battle.constructs.remove(self.owner, key)
     @property
+    def construct_owners(self):
+        """(owner, key) of each Geo construct on the field, oldest first, Moondrifts excluded."""
+        return [(c.owner, c.key) for c in self.__battle.constructs.active]
+    @property
     def geo_constructs(self):
         """Number of Geo constructs on the field, Moondrifts excluded (see ``moondrift``)."""
         return len(self.__battle.constructs.active)

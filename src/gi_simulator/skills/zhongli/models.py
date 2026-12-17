@@ -3,6 +3,7 @@ from typing import ClassVar
 from pydantic import Field
 from gi_simulator.catalog.characters import CharacterIdentity, ZHONGLI
 from gi_simulator.catalog.references import CharacterId
+from gi_simulator.models.base import StrictModel
 from gi_simulator.models.character_state import OwnedCharacterState
 
 
@@ -17,3 +18,8 @@ class ZhongliState(OwnedCharacterState):
     defer_shield: bool = Field(default=False, strict=True)
     # 突破一的坚璧层数（按帧战斗中玉璋护盾受击时叠加，护盾消失时清零）。
     fortify_stacks: int = Field(default=0, ge=0, le=5, strict=True)
+
+
+class ZhongliInputs(StrictModel):
+    """原岩共鸣时与岩脊共鸣的其他岩元素创造物数（按帧战斗在共鸣时清点），每个额外造成一次共鸣伤害。"""
+    resonating: int = Field(default=0, ge=0, le=20, strict=True)
