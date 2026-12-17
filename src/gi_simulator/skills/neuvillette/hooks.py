@@ -22,8 +22,11 @@ def on_event(request, event, effects):
     return mechanics.on_event(request, event, effects)
 
 
+def on_party_healing(request, event, effects):
+    return mechanics.on_party_healing(request, event, effects)
+
 
 def combat_hooks():
     from gi_simulator.skills.hooks import CharacterHooks
     return CharacterHooks(initialize=initialize, buffs=buffs, before_hit=before_hit, after_hit=after_hit,
-                          on_event=on_event)
+                          on_event=on_event, on_party_healing=on_party_healing)

@@ -20,6 +20,9 @@ DEFINITION = CharacterDefinition.for_character(NEUVILLETTE, {
     # 两道水瀑使用同一倍率，分开命名以区分各自生成的源水之滴数。
     'waterfall_1': DamageComponent('combat3', 'param2', 'hydro', 'hp', 'burst'),
     'waterfall_2': DamageComponent('combat3', 'param2', 'hydro', 'hp', 'burst'),
+    # 六命：额外的洪流，视为衡平推裁造成的伤害（本地描述：生命值上限的 10%）。
+    'judgment_current': DamageComponent(None, None, 'hydro', 'hp', 'charged', fixed_multiplier=10,
+                                        name='忿怒的报偿·洪流'),
 }, talent_upgrades={'combat1': 3, 'combat3': 5}, extra_parameters={
     'droplet_heal': ('combat1', 'param7'),
     'judgment_drain': ('combat1', 'param8'),
@@ -41,7 +44,9 @@ TALENT_NAMES = {'combat1': '如水从平', 'combat2': SKILL_NAME, 'combat3': BUR
                 'passive2': A4_NAME}
 C1_NAME = '尊荣的创定'
 C2_NAME = '律法的命诫'
-CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME}
+C4_NAME = '悲悯的冠冕'
+C6_NAME = '忿怒的报偿'
+CONSTELLATION_NAMES = {'c1': C1_NAME, 'c2': C2_NAME, 'c4': C4_NAME, 'c6': C6_NAME}
 JUDGMENT_NAME = '衡平推裁'
 DROPLET_NAME = '源水之滴'
 GLORY_NAME = '遗龙之荣'
@@ -55,6 +60,11 @@ A4_THRESHOLD = 30
 A4_PER_PERCENT = .6
 A4_CAP = 30
 C2_CRIT_DAMAGE = 14
+C4_INTERVAL = 4          # 四命：在场受到治疗时生成 1 枚源水之滴，4 秒一次
+C6_EXTEND = 1            # 六命：衡平推裁每吸收 1 枚源水之滴延长 1 秒
+C6_CURRENT_HP = 10       # 六命：每 2 秒额外两道洪流，各为生命值上限的 10%
+C6_INTERVAL = 2
+C6_CURRENTS = 2
 
 # 按帧战斗（gcsim）：重击从待机、冲刺、跳跃、切人起手多 14 帧前摇；第 3 帧吸收至多 3 枚源水之滴（每枚 5 帧后治疗
 # 16% 生命值上限），蓄力时间按吸收数为 209/152/98/0 帧；衡平推裁持续 173 帧，在第 6、28 帧及之后每 25 帧、最后在
@@ -76,6 +86,12 @@ def judgment_ticks(params):
     return JUDGMENT_TICKS if ticks is None else JUDGMENT_TICKS[:max(1, ticks)]
 DRAIN_START = 40
 MAX_PICKUP = 3
+# 六命（gcsim）：衡平推裁开始后每 18 帧检查一次，剩余不足 60 帧时吸收 1 枚源水之滴并延长 60 帧；洪流在触发它的那次
+# 衡平推裁命中后第 29 帧命中，2 秒一次（gcsim 的状态在到期帧仍有效，故按 121 帧限频）。
+C6_CHECK_INTERVAL = 18
+C6_CHECK_WINDOW = 60
+C6_CURRENT_DELAY = 29
+C6_GATE_FRAMES = 121
 DROPLETS = {'skill': 3, 'burst': 3, 'waterfall_1': 2, 'waterfall_2': 1}
 PARTICLE_GATE_FRAMES = 18
 PARTICLES = 4
@@ -106,8 +122,15 @@ MECHANISMS = (
     {'id': 'character:neuvillette.c2', 'name': C2_NAME, 'phase': 'before_hit',
      'condition': '二命', 'effect': '每层遗龙之荣使衡平推裁暴击伤害提升 14%',
      'implementation': 'gi_simulator.skills.neuvillette.mechanics:apply_hit_modifiers'},
+    {'id': 'character:neuvillette.c4', 'name': C4_NAME, 'phase': 'on_party_healing',
+     'condition': '四命，那维莱特在场上受到治疗（4 秒一次）', 'effect': f'生成 1 枚{DROPLET_NAME}',
+     'implementation': 'gi_simulator.skills.neuvillette.mechanics:on_party_healing'},
+    {'id': 'character:neuvillette.c6', 'name': C6_NAME, 'phase': 'battle',
+     'condition': '六命，衡平推裁期间；衡平推裁命中（2 秒一次）',
+     'effect': f'剩余不足 1 秒时逐枚吸收{DROPLET_NAME}，每枚延长 1 秒；额外两道各为生命值上限 10% 的洪流（视为衡平推裁伤害）',
+     'implementation': 'gi_simulator.skills.neuvillette.battle:battle_adapter'},
     {'id': 'character:neuvillette.expire', 'name': '那维莱特状态到期', 'phase': 'expiry',
-     'condition': '源水之滴、遗龙之荣或灵息之刺限频结束', 'effect': '清除对应状态',
+     'condition': '源水之滴、遗龙之荣、灵息之刺或四命限频结束', 'effect': '清除对应状态',
      'implementation': 'gi_simulator.skills.neuvillette.mechanics:expire_neuvillette'},
     {'id': 'character:neuvillette.talent_levels', 'name': '命座与队伍天赋等级', 'phase': 'talent_bonus',
      'condition': '输入为基础等级；达到对应命座，或元素战技受队伍天赋加成',

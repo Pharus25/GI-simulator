@@ -60,7 +60,7 @@ def test_fixture_validation_and_registration():
         assert resolve(mechanism['implementation'])
 
 
-@pytest.mark.parametrize('key', list(DEFINITION.components))
+@pytest.mark.parametrize('key', [k for k, c in DEFINITION.components.items() if c.rule[0] is not None])
 def test_components_from_pinned_fixture(key):
     combat, name, _, _ = DEFINITION.components[key].rule
     assert nv.damage(key, level=10).multiplier == pytest.approx(param(combat, name))
@@ -134,10 +134,10 @@ def test_state_roundtrip():
 
 # ---- 按帧战斗 ----------------------------------------------------------------------------
 
-def battle(steps):
-    return simulate_battle(BattleRequest(
-        party=[PartyMember(character=load_character('neuvillette')), PartyMember(character=load_character('xingqiu'))],
-        rotations=[Rotation(steps=steps)], log_mode='full', seed=1))
+def battle(steps, cons=0, healer=None):
+    party = [PartyMember(character=load_character('neuvillette'), constellation=cons),
+             PartyMember(character=load_character(healer or 'xingqiu'))]
+    return simulate_battle(BattleRequest(party=party, rotations=[Rotation(steps=steps)], log_mode='full', seed=1))
 
 
 @pytest.mark.parametrize('prefix,start', [([], 14 + 3 + 209), ([ActionCommand(action='skill')], 3 + 0)])
@@ -176,3 +176,51 @@ def test_battle_judgment_ticks_early_end_and_drain_cutoff():
     for steps in ([ActionCommand(action='normal')], [Swap(actor='xingqiu')], [Wait(frames=10), ActionCommand(action='normal')]):
         bad = battle([ActionCommand(action='skill'), ActionCommand(action='charged_attack[ticks=2]'), *steps])
         assert not bad.completed and 'ended early by ticks' in bad.error
+
+
+def judgment_hits(out, key='衡平推裁'):
+    cast = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'charged_attack'][0]
+    return [e.frame - cast for e in out.logs if e.kind == 'damage' and key in e.details['skill']]
+
+
+def test_c6_extends_judgment_and_releases_currents():
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='charged_attack'), ActionCommand(action='dash')],
+                 cons=6)
+    assert out.completed, out.error
+    # 开始时吸收战技的 3 枚；其治疗触发四命再生成 1 枚，剩余不足 60 帧时吸收并延长 60 帧（gcsim c6DropletCheck）。
+    assert [e.details['duration'] for e in out.logs if e.kind == 'judgment_extended'] == [233]
+    # 之后每 25 帧一次，最后在结束帧（233）结算；冲刺在结束帧接上。
+    assert judgment_hits(out) == [3 + t for t in (6, 28, 53, 78, 103, 128, 153, 178, 203, 228, 233)]
+    cast = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'charged_attack'][0]
+    assert [e.frame - cast for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'dash'] == [236]
+    # 生命值消耗持续到延长后的结束帧。
+    drains = [e.frame - cast for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'judgment_drain']
+    assert drains == [3 + t for t in range(40, 234, 30)]
+    # 每 2 秒（121 帧）一次，两道洪流在命中 29 帧后结算，视为重击。
+    assert judgment_hits(out, '洪流') == [3 + 6 + 29] * 2 + [3 + 128 + 29] * 2
+
+
+def test_c6_extension_ends_with_double_tick_on_boundary():
+    out = battle([ActionCommand(action='skill'), ActionCommand(action='burst'), ActionCommand(action='charged_attack'),
+                  ActionCommand(action='dash')], cons=6)
+    assert out.completed, out.error
+    extended = [e.details['duration'] for e in out.logs if e.kind == 'judgment_extended']
+    assert extended == [173 + 60 * (i + 1) for i in range(len(extended))] and len(extended) > 3
+    ticks = judgment_hits(out)
+    start = ticks[0] - 6
+    # gcsim：下一次恰好落在结束帧时，常规那次与结束那次都结算。
+    assert ticks[-2:] == [start + extended[-1]] * 2
+    dash = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'dash'][0]
+    cast = [e.frame for e in out.logs if e.kind == 'action_start' and e.details['action'] == 'charged_attack'][0]
+    assert dash - cast == start + extended[-1]
+
+
+def test_c4_heal_spawns_droplet_with_icd():
+    def icd(cons):
+        out = battle([Swap(actor='barbara'), ActionCommand(action='skill'), Swap(actor='neuvillette'), Wait(frames=600)],
+                     cons=cons, healer='barbara')
+        assert out.completed, out.error
+        return [e.frame for e in out.logs if e.kind == 'state' and e.details.get('key') == 'neuvillette.c4_icd']
+    spawned = icd(4)
+    assert len(spawned) >= 2 and all(b - a >= 240 for a, b in zip(spawned, spawned[1:]))
+    assert icd(3) == []

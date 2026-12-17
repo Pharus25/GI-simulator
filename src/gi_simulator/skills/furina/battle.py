@@ -171,8 +171,9 @@ def expire_state(ctx, key, target):
 def refresh_period(ctx, effect, previous):
     if effect.effect_id == 'furina.passive_tick' and previous and previous['end'] > ctx.frame:
         # 停不了的圆舞：再次溢出治疗只把持续时间刷新为 4 秒，治疗仍按首次触发起每 2 秒一次（gcsim 同）。
+        # 到期当帧仍生效，该帧的跳照常结算（gcsim StatusIsActive），故晚于同帧的跳到期。
         previous['end'] = ctx.frame + round(PASSIVE_HEAL_DURATION * 60)
-        ctx.schedule(previous['end'], lambda: ctx.expire_period(effect.effect_id, previous), priority=0)
+        ctx.schedule(previous['end'], lambda: ctx.expire_period(effect.effect_id, previous), priority=2)
         return True
     if effect.effect_id == 'furina.c6_healing_tick' and previous and previous['end'] > ctx.frame:
         previous['end'] += C6_HEAL_DURATION * 60

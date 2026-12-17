@@ -188,6 +188,31 @@
       "effect_frame": 0.0,
       "persist_hits": true,
       "provisional": false
+    },
+    "judgment_tick": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        0.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "neuvillette.judgment",
+      "persist_hits": true,
+      "provisional": false
+    },
+    "judgment_current": {
+      "duration_frames": 0.0,
+      "transition_frames": {},
+      "hit_frames": [
+        29.0,
+        29.0
+      ],
+      "effect_frame": 0.0,
+      "aura_units": 1.0,
+      "icd_group": "neuvillette.c6",
+      "persist_hits": true,
+      "provisional": false
     }
   }
 }

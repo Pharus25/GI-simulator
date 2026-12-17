@@ -1,7 +1,8 @@
 """那维莱特：衡平推裁、源水之滴、灵息之刺、遗龙之荣与生命值相关规则；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/neuvillette.json、constellations/neuvillette.json。
-源水之滴视为都在吸收范围内；四命（受治疗生成源水之滴）与六命（延长与额外洪流）不模拟。
+源水之滴视为都在吸收范围内。四命受治疗时生成源水之滴；六命的延长与额外洪流随时间发生，由按帧战斗处理（battle.py），
+显式接口的衡平推裁仍为 8 次结算。
 """
 from enka.enums.gi import Element
 from gi_simulator.engine.action_log import emit_trace, register_buff_source
@@ -11,14 +12,14 @@ from gi_simulator.models.actions import ActionEffects, ActionRequest, HealingEff
 from gi_simulator.models.buffs import Buff
 from gi_simulator.models.constellations import constellation_level
 from gi_simulator.models.enums import Reaction, ScalingStat
-from gi_simulator.models.events import ReactionEvent, StateEvent
+from gi_simulator.models.events import HealingResolvedEvent, ReactionEvent, StateEvent
 from gi_simulator.models.healing import Healing
 from gi_simulator.models.health import HealthChange
 from gi_simulator.skills.sourcewater import take_droplets
 from gi_simulator.models.trace import BuffOrigin, BuffUsage
 from .definition import (CHARACTER_ID, DEFINITION, DROPLET_NAME, A1_NAME, A4_NAME, C2_NAME, LOW_HP, A1_MULTIPLIERS,
                          A1_DURATION, A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE, JUDGMENT_TICKS, MAX_PICKUP, judgment_ticks,
-                         DROPLETS)
+                         DROPLETS, C4_NAME, C4_INTERVAL, C6_CURRENTS)
 from .models import NeuvilletteInputs, NeuvilletteState
 
 ID = CHARACTER_ID
@@ -100,9 +101,12 @@ def collect_buffs(request, index):
     return [_buff('a4', name=A4_NAME, elemental_damage_bonus={Element.HYDRO: bonus})]
 
 
+JUDGMENT_KEYS = ('judgment', 'judgment_current')
+
+
 def apply_hit_modifiers(request, resolution, context, effects):
-    """突破一：衡平推裁按遗龙之荣层数提高伤害；二命：每层暴击伤害 +14%。"""
-    if own_key(request, resolution.skill) != 'judgment':
+    """突破一：衡平推裁（含六命洪流）按遗龙之荣层数提高伤害；二命：每层暴击伤害 +14%。"""
+    if own_key(request, resolution.skill) not in JUDGMENT_KEYS:
         return
     stacks = glory_stacks(request)
     if not stacks:
@@ -116,15 +120,33 @@ def apply_hit_modifiers(request, resolution, context, effects):
         resolution.buffs.append(_buff('c2', name=C2_NAME, crit_damage=C2_CRIT_DAMAGE * stacks))
 
 
+def add_droplets(state, effects, count):
+    state.droplets = min(MAX_DROPLETS, state.droplets + count)
+    state_event(effects, 'droplets', DEFINITION.named_parameter('droplet_duration', 1))
+
+
 def after_hit(request, resolution, context, effects, health_events):
     """战技、爆发与水瀑命中时生成源水之滴（各一次）。"""
     key = own_key(request, resolution.skill)
     if not context.hit or key not in DROPLETS:
         return
     state = request.character_states[ID]
-    state.droplets = min(MAX_DROPLETS, state.droplets + DROPLETS[key])
-    state_event(effects, 'droplets', DEFINITION.named_parameter('droplet_duration', 1))
+    add_droplets(state, effects, DROPLETS[key])
     record_rule('droplets', True, f'生成{DROPLET_NAME}', count=DROPLETS[key], total=state.droplets)
+
+
+def on_party_healing(request, event: HealingResolvedEvent, effects):
+    """四命：那维莱特在场上受到治疗时生成 1 枚源水之滴，4 秒一次（gcsim OnHeal，满血时的治疗也算）。"""
+    state = request.character_states.get(ID)
+    _, member = owner(request)
+    if (state is None or member is None or cons_of(member) < 4 or not state.c4_ready or event.active_id != ID
+            or not any(h.target_id == ID for h in event.healings)):
+        return
+    state.c4_ready = False
+    # gcsim 冷却在到期当帧仍有效（该帧的治疗不触发），按帧计长 1 帧。
+    state_event(effects, 'c4_icd', (round(C4_INTERVAL * 60) + 1) / 60)
+    add_droplets(state, effects, 1)
+    record_rule('c4', True, f'{C4_NAME}：受到治疗，生成{DROPLET_NAME}', total=state.droplets)
 
 
 def on_event(request, event, effects):
@@ -168,7 +190,10 @@ def judgment(request, effects, state, member):
     else:
         picked = pickup_droplets(request)
         effects.healings = [droplet_heal(request) for _ in range(picked)]
-    effects.damages = [DEFINITION.damage('judgment', level, 'final') for _ in judgment_ticks(request.action.params)]
+    ticks = judgment_ticks(request.action.params)
+    if isinstance(inputs, NeuvilletteInputs) and inputs.deferred_final:
+        ticks = ticks[:-1]
+    effects.damages = [DEFINITION.damage('judgment', level, 'final') for _ in ticks]
     record_rule('judgment', True, '施放衡平推裁', droplets=picked)
 
 
@@ -196,6 +221,12 @@ def build_effects(request: ActionRequest) -> ActionEffects:
             pickup_droplets(request)
     elif key == 'charged_attack':
         judgment(request, effects, state, member)
+    elif key == 'judgment_tick':
+        # 六命按帧战斗：最后一次结算与延长后的各次结算。
+        effects.damages = [DEFINITION.damage('judgment', DEFINITION.action_level(request, 'combat1'), 'final')]
+    elif key == 'judgment_current':
+        effects.damages = [DEFINITION.damage('judgment_current') for _ in range(C6_CURRENTS)]
+        record_rule('c6', True, '释放额外的洪流')
     elif key == 'judgment_drain':
         judgment_drain(request, effects)
     elif key == 'droplet_heal':
@@ -219,7 +250,7 @@ def build_effects(request: ActionRequest) -> ActionEffects:
 # ---- 到期 ---------------------------------------------------------------------------------
 
 def expire_neuvillette(request, key):
-    """清除指定状态并返回新请求：droplets、thorn_icd 或 glory_<反应>。"""
+    """清除指定状态并返回新请求：droplets、thorn_icd、c4_icd 或 glory_<反应>。"""
     request = request.model_copy(deep=True)
     expire_in_place(request, key)
     return request
@@ -233,6 +264,8 @@ def expire_in_place(request, key):
         state.droplets = 0
     elif key == 'thorn_icd':
         state.thorn_ready = True
+    elif key == 'c4_icd':
+        state.c4_ready = True
     elif key.startswith('glory_'):
         state.glory = [g for g in state.glory if g != key.removeprefix('glory_')]
     else:

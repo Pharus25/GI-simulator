@@ -1,7 +1,8 @@
 """固定上游数据的参数与名称校验，调用时才读取资源。"""
 from gi_simulator.data.upstream import read_json, validate_character_names, validate_skill_arrays
 from .definition import (DEFINITION, TALENT_NAMES, CONSTELLATION_NAMES, TERMS, ENERGY_MAX, LOW_HP, A1_DURATION,
-                         A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE)
+                         A4_THRESHOLD, A4_PER_PERCENT, A4_CAP, C2_CRIT_DAMAGE, C4_INTERVAL, C6_EXTEND, C6_CURRENT_HP,
+                         C6_INTERVAL, C6_CURRENTS)
 
 
 def _mentions(record, part, phrases):
@@ -26,3 +27,8 @@ def validate_data(directory) -> None:
     cons = read_json('ChineseSimplified/constellations/neuvillette.json', directory)
     _mentions(cons, 'c1', ('获得一层',))
     _mentions(cons, 'c2', (f'暴击伤害提升{C2_CRIT_DAMAGE}%',))
+    _mentions(cons, 'c4', ('受到治疗时', '产生1枚源水之滴', f'每{C4_INTERVAL}秒至多触发一次'))
+    _mentions(cons, 'c6', (f'持续时间延长{C6_EXTEND}秒', f'每{C6_INTERVAL}秒', '额外释放两道洪流',
+                           f'生命值上限{C6_CURRENT_HP}%', '视为重击·衡平推裁造成的伤害'))
+    if C6_CURRENTS != 2:
+        raise ValueError('neuvillette C6 current count changed')
