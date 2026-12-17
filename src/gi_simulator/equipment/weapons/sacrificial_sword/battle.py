@@ -20,7 +20,7 @@ def state_event(ctx, event):
         ctx.reset_cooldown('skill')
         return True
     if event.key == COOLDOWN_KEY and event.operation in ('activate', 'refresh'):
-        ctx.gate(COOLDOWN_KEY, event.duration * 60)
+        ctx.gate(COOLDOWN_KEY, event.duration * 60, inclusive=True)
     return False
 
 

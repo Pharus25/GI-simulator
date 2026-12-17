@@ -176,11 +176,11 @@ def battle_adapter():
             return
         if source.key == 'skill':
             if ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(3, 'electro')
         elif source.key in ('mortuary_rite', 'duststalker_bolt'):
             if ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
                 count = 2 if ctx.random() < PARTICLE_BONUS_CHANCE else 1
                 ctx.particles(count, 'electro')
 

@@ -80,7 +80,7 @@ def battle_adapter() -> BattleAdapter:
         if _cons(ctx) < 6 or ctx.state is None:
             return
         if ctx.ready("c6"):
-            ctx.gate("c6", C6_COOLDOWN_FRAMES)
+            ctx.gate("c6", C6_COOLDOWN_FRAMES, inclusive=False)
             ctx.state.conductive_stacks = MAX_CONDUCTIVE_STACKS
             record_rule("c6", True, "六命登场施加满层引雷", stacks=MAX_CONDUCTIVE_STACKS)
 

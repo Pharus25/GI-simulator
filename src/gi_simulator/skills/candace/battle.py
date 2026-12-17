@@ -117,7 +117,7 @@ def battle_adapter() -> BattleAdapter:
     def resolved(ctx, execution, skill):
         key = skill.source.key if skill.source else ""
         if key in ("skill_tap", "skill_charged") and ctx.ready("particles"):
-            ctx.gate("particles", PARTICLE_GATE_FRAMES)
+            ctx.gate("particles", PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(SKILL_TAP_PARTICLES if key == "skill_tap" else SKILL_HOLD_PARTICLES, "hydro")
 
     def observe_hit(ctx, execution, skill):
@@ -125,7 +125,7 @@ def battle_adapter() -> BattleAdapter:
                 or skill.element == Element.NONE or execution.actor == CHARACTER_ID or execution.actor != ctx.active_id
                 or not ctx.ready("c6")):
             return
-        ctx.gate("c6", C6_GATE_FRAMES)
+        ctx.gate("c6", C6_GATE_FRAMES, inclusive=True)
         ctx.schedule(ctx.frame, lambda: ctx.start_action(cast_overflow()))
         record_rule("c6", True, f"{C6_NAME}：普通攻击造成元素伤害，触发衍潮冲击", trigger=execution.actor)
 

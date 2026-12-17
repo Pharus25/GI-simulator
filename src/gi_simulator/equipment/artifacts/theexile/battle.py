@@ -15,7 +15,7 @@ def sample_cast(ctx, execution):
     if not ctx.party_ready('active'):
         explain(SOURCE, 'party_energy', owner_id=ctx.owner, triggered=False, reason='already_active')
         return
-    ctx.party_gate('active', INTERVAL_FRAMES * TICKS)
+    ctx.party_gate('active', INTERVAL_FRAMES * TICKS, inclusive=True)
     explain(SOURCE, 'party_energy', owner_id=ctx.owner, ticks=TICKS)
     for n in range(1, TICKS + 1):
         ctx.schedule(execution.start + n * INTERVAL_FRAMES, lambda: ctx.run_effects(tick_effects(ctx.world, ctx.owner), NAME))

@@ -37,14 +37,14 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner:
         return
     if source.key == 'skill' and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLE_COUNTS[ctx.random() >= 0.5], 'cryo')
     if (_cons(ctx) >= 1 and skill.damage_type in ('normal', 'charged') and skill.element == Element.CRYO
             and ctx.ready('c1')):
         # gcsim：先判定几率，成功后才进入零点一秒的冷却。
         if ctx.random() < C1_CHANCE:
             ctx.reduce_cooldown('skill', round(C1_COOLDOWN_REDUCTION * 60))
-            ctx.gate('c1', round(C1_ICD * 60))
+            ctx.gate('c1', round(C1_ICD * 60), inclusive=True)
             record_rule('c1', True, '冰元素普攻或重击使冰华冷却缩减', frames=round(C1_COOLDOWN_REDUCTION * 60))
 
 

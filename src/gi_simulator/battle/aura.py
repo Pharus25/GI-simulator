@@ -263,7 +263,7 @@ class ElementalSystem:
             b.log('self_swirl', owner, element=element, consumed=consumed, aura_units=attack_units)
             if not b.ready(0, ('self_swirl', element)):
                 continue
-            b.gate(0, ('self_swirl', element), SELF_SWIRL_GCD)
+            b.gate(0, ('self_swirl', element), SELF_SWIRL_GCD, inclusive=False)
             cast = b.frame
 
             def aoe(element=element, attack_units=attack_units, cast=cast):

@@ -24,7 +24,7 @@ def resolved(ctx, execution, skill):
         return
     if ctx.random() > PROC_CHANCE:
         return
-    ctx.gate(ICD_KEY, COOLDOWN_SECONDS * 60)
+    ctx.gate(ICD_KEY, COOLDOWN_SECONDS * 60, inclusive=True)
     snapshot = capture_stat_snapshot(ctx.world, ctx.index)
     damage = cloud_proc_damage(ctx.member.weapon)
     explain(SOURCE, 'cloud', owner_id=ctx.owner, multiplier=damage.multiplier)

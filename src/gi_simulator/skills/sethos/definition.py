@@ -53,7 +53,7 @@ TRAVEL_PARAMS = frozenset(("travel",))
 AIM_START_FRAME = 16  # 起手（无蓄力瞄准射击的出手帧）；突破一最多把出手帧缩短到这里
 
 SKILL_PARTICLES = 2
-PARTICLE_GATE_FRAMES = 31  # gcsim 0.5 秒，状态到期当帧仍有效
+PARTICLE_GATE_FRAMES = 30  # gcsim AddStatus 0.5 秒，StatusIsActive 判断
 
 # 突破一：每点能量缩短 0.285 秒蓄力，至多计入 20 点；一段蓄力消耗其 50%。
 A1_SECONDS_PER_ENERGY = 0.285

@@ -128,11 +128,11 @@ FROST_DELAY_FRAMES = {
 }
 
 SPIRITBREATH_DELAY_FRAMES = 62
-SPIRITBREATH_GATE_FRAMES = 541  # 9 秒 = 540 帧，+1 帧对齐 gcsim 到期当帧仍有效
+SPIRITBREATH_GATE_FRAMES = 540  # gcsim AddStatus 9 秒，StatusIsActive 判断
 
 SKILL_PARTICLES = 2.0
 SKILL_PARTICLES_BURST = 1.0
-SKILL_PARTICLE_GATE_FRAMES = 19  # 0.3 秒 = 18 帧，+1 帧对齐 gcsim
+SKILL_PARTICLE_GATE_FRAMES = 18  # gcsim AddStatus 0.3 秒，StatusIsActive 判断
 
 A1_COOLDOWN_REDUCTION_FRAMES = 60  # 1 秒
 A4_PRESSURE_DMG_BONUS = 40.0
@@ -146,7 +146,7 @@ C4_MAX_STACKS = 2
 C6_CD_PER_STACK = 12.0
 C6_MAX_STACKS = 3
 C4_C6_DURATION = 6.0
-C4_C6_ICD_FRAMES = 19  # 0.3 秒 = 18 帧，+1 帧对齐 gcsim
+C4_C6_ICD_FRAMES = 18  # gcsim internal/characters/freminet/cons.go:73,77（AddStatus 18 帧，StatusIsActive 判断）
 
 PRESSURE_KEYS = frozenset((
     "skill_pressure_lv0_cryo",

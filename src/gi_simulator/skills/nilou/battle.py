@@ -28,11 +28,11 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner:
         return
     if source.key == 'skill' and ctx.ready('skill_particles'):
-        ctx.gate('skill_particles', 6)
+        ctx.gate('skill_particles', 6, inclusive=True)
         ctx.particles(2 if ctx.random() < .5 else 1, 'hydro')
     elif (source.key in STEP_KEYS and (ctx.state.pirouette or source.key in ('luminous_illusion', 'water_wheel'))
           and ctx.ready('step_particles')):
-        ctx.gate('step_particles', 6)
+        ctx.gate('step_particles', 6, inclusive=True)
         ctx.particles(1, 'hydro')
 
 

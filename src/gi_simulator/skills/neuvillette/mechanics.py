@@ -143,8 +143,7 @@ def on_party_healing(request, event: HealingResolvedEvent, effects):
             or not any(h.target_id == ID for h in event.healings)):
         return
     state.c4_ready = False
-    # gcsim 冷却在到期当帧仍有效（该帧的治疗不触发），按帧计长 1 帧。
-    state_event(effects, 'c4_icd', (round(C4_INTERVAL * 60) + 1) / 60)
+    state_event(effects, 'c4_icd', C4_INTERVAL)
     add_droplets(state, effects, 1)
     record_rule('c4', True, f'{C4_NAME}：受到治疗，生成{DROPLET_NAME}', total=state.droplets)
 

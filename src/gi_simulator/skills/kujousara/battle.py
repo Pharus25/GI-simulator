@@ -54,7 +54,7 @@ TALENT_CATEGORIES = {
 
 def _try_trigger_c1(ctx) -> None:
     if cons_of(ctx.member) >= 1 and ctx.ready('c1'):
-        ctx.gate('c1', C1_ICD_FRAMES)
+        ctx.gate('c1', C1_ICD_FRAMES, inclusive=True)
         ctx.reduce_cooldown('skill', C1_CD_REDUCTION_FRAMES)
         record_rule('c1', True, f'{C1_NAME}：战技冷却时间减少 1 秒')
 
@@ -62,7 +62,7 @@ def _try_trigger_c1(ctx) -> None:
 def _apply_atk_buff_and_c1(ctx) -> None:
     if not ctx.ready('atk_buff_tick'):
         return
-    ctx.gate('atk_buff_tick', 1)
+    ctx.gate('atk_buff_tick', 1, inclusive=False)
     ctx.run_effects(atk_buff_effects(ctx.world), 'kujousara.atk_buff')
     _try_trigger_c1(ctx)
 
@@ -176,10 +176,10 @@ def battle_adapter() -> BattleAdapter:
             return
         if source.key in ('tengu_juurai_ambush', 'tengu_juurai_ambush_c2'):
             if source.key == 'tengu_juurai_ambush' and ctx.ready('particles'):
-                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLE_COUNT, 'electro')
             if ctx.member.character.ascension >= 4 and ctx.ready('a4'):
-                ctx.gate('a4', A4_ICD_FRAMES)
+                ctx.gate('a4', A4_ICD_FRAMES, inclusive=True)
                 ctx.run_effects(a4_effects(ctx.world), 'kujousara.a4')
             ctx.schedule(ctx.frame + 1, lambda: _apply_atk_buff_and_c1(ctx))
             return

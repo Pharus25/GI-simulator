@@ -63,7 +63,7 @@ PERFECT_WINDUP_FRAMES = 55
 SKILL_HOLD_COOLDOWN_START = 89
 SKILL_TAP_PARTICLES = 2
 SKILL_HOLD_PARTICLES = 3
-PARTICLE_GATE_FRAMES = 31  # gcsim 0.5 秒，状态到期当帧仍有效
+PARTICLE_GATE_FRAMES = 30  # gcsim AddStatus 0.5 秒，StatusIsActive 判断
 
 # 爆发：赤冕祝祷从命中帧开始计时；每 30 帧与切人时给场上近战角色附魔 60 帧（退场、爆发结束后残留到期为止）。
 BURST_HITMARK = 33
@@ -74,7 +74,7 @@ C1_EXTRA_SECONDS = 3.0
 A4_BONUS_PER_1000_HP = 0.5
 C2_HP_PERCENT = 20.0
 C2_DURATION = 15.0
-C6_GATE_FRAMES = 139  # 2.3 秒（138 帧），gcsim 状态到期当帧仍有效
+C6_GATE_FRAMES = 138  # gcsim AddStatus 2.3 秒，StatusIsActive 判断
 
 _MECHANICS = "gi_simulator.skills.candace.mechanics"
 _BATTLE = "gi_simulator.skills.candace.battle"

@@ -194,7 +194,7 @@ def battle_adapter():
             return
         if source.key in A1_COMPONENTS and ctx.member.character.ascension >= 1 and ctx.ready('a1'):
             if ctx.random() < A1_CHANCE:
-                ctx.gate('a1', A1_ICD_FRAMES)
+                ctx.gate('a1', A1_ICD_FRAMES, inclusive=True)
                 if ctx.state is not None and not ctx.state.spark:
                     ctx.state.spark = True
                     ctx.state_event(StateEvent(source_id=ID, key='klee.spark', operation='activate',

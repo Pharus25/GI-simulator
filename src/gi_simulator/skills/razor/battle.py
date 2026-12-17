@@ -110,11 +110,11 @@ def resolved(ctx, execution, skill):
     burst_active = state is not None and state.burst_active
     if source.key == 'skill_press' and not burst_active:
         if ctx.ready('razor.press_particle_icd'):
-            ctx.gate('razor.press_particle_icd', PARTICLE_ICD_FRAMES)
+            ctx.gate('razor.press_particle_icd', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(PRESS_PARTICLES, 'electro')
     elif source.key == 'skill_hold' and not burst_active:
         if ctx.ready('razor.hold_particle_icd'):
-            ctx.gate('razor.hold_particle_icd', PARTICLE_ICD_FRAMES)
+            ctx.gate('razor.hold_particle_icd', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(HOLD_PARTICLES, 'electro')
 
 

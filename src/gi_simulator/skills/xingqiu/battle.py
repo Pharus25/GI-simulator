@@ -24,7 +24,7 @@ def prepare_inputs(ctx, execution):
     watch_normal_attacks(ctx, execution, 'sword_rain', WAVE_GATE_FRAMES,
                          lambda: bool(ctx.state and ctx.state.stance_active),
                          lambda: ctx.schedule(ctx.frame, lambda: ctx.state.stance_active and ctx.start_action('sword_rain')),
-                         delay_key='xingqiu')
+                         delay_key='xingqiu', inclusive=True)
 
 
 def heal(ctx, count):

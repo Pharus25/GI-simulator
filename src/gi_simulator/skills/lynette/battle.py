@@ -200,8 +200,8 @@ def battle_adapter() -> BattleAdapter:
             def check_aligned():
                 if not ctx.ready('aligned'):
                     return
-                # gcsim 状态在到期当帧仍有效，故门控 +1 帧。
-                ctx.gate('aligned', SKILL_ALIGNED_ICD_FRAMES + 1)
+                # gcsim AddStatus，StatusIsActive 判断。
+                ctx.gate('aligned', SKILL_ALIGNED_ICD_FRAMES, inclusive=True)
                 delay_frames = aligned_hitmark - hitmark
                 if delay_frames <= 0:
                     ctx.start_action('surging_blade')
@@ -258,7 +258,7 @@ def battle_adapter() -> BattleAdapter:
         if not execution.command.hit:
             return
         if ctx.ready('particle'):
-            ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES + 1)
+            ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, 'anemo')
         if done_skill_execs.get(id(execution)) is execution:
             return

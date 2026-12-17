@@ -72,7 +72,7 @@ def battle_adapter():
         if (state is None or not state.favor or execution.actor != ctx.active_id or skill.damage_type != 'normal'
                 or state.benison_generated >= BENISON_LIMIT or not ctx.ready('benison_hit')):
             return
-        ctx.gate('benison_hit', BENISON_HIT_GATE_FRAMES)
+        ctx.gate('benison_hit', BENISON_HIT_GATE_FRAMES, inclusive=True)
         effects = ActionEffects()
         gained(ctx, effects, count_normal_hit(ctx.world, effects, state, ctx.member))
 
@@ -84,7 +84,7 @@ def battle_adapter():
             try_regen(ctx, REGEN_AFTER_BREAK_FRAMES)
         elif (isinstance(event, ReactionEvent) and event.reaction == Reaction.FREEZE and state.favor
               and ctx.member.character.ascension >= 1 and ctx.ready('a1')):
-            ctx.gate('a1', A1_INTERVAL * 60)
+            ctx.gate('a1', A1_INTERVAL * 60, inclusive=True)
             effects = ActionEffects()
             count = gain_benison(ctx.world, effects, state, ctx.member, A1_STACKS)
             gained(ctx, effects, count)
@@ -95,7 +95,7 @@ def battle_adapter():
         if (source is None or source.character_id != ctx.owner or source.key != 'skill'
                 or not ctx.ready('particles')):
             return
-        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLES, 'hydro')
 
     def party_attack_speed(ctx, actor):

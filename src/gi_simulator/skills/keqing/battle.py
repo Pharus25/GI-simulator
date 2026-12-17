@@ -46,7 +46,7 @@ def roll_hit(ctx, execution, skill, hit_context):
             or not ctx.ready('c2')):
         return
     if ctx.random() < C2_PARTICLE_CHANCE:
-        ctx.gate('c2', C2_COOLDOWN_FRAMES)
+        ctx.gate('c2', C2_COOLDOWN_FRAMES, inclusive=True)
         ctx.particles(1, 'electro')
         record_rule('c2', True, '普通攻击或重击命中受雷元素影响的敌人，产生 1 个雷元素微粒')
 
@@ -57,7 +57,7 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner or source.key not in PARTICLE_COMPONENTS:
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(3 if ctx.random() < SKILL_TRIPLE_PARTICLE_CHANCE else 2, 'electro')
 
 

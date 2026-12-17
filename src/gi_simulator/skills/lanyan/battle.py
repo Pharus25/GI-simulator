@@ -123,7 +123,7 @@ def battle_adapter():
         current = ctx.shield(SHIELD_KEY)
         if current is None or not ctx.ready('c2'):
             return
-        ctx.gate('c2', C2_INTERVAL * 60)
+        ctx.gate('c2', C2_INTERVAL * 60, inclusive=True)
         effects = ActionEffects()
         restore_shield(ctx.world, effects, ctx.state, current, current.expires - ctx.frame)
         ctx.run_effects(effects, C2_NAME)

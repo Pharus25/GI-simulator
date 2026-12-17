@@ -22,7 +22,7 @@ def resolved(ctx, execution, skill):
     source = skill.source
     if source is None or source.character_id != ctx.owner or source.key != 'sprite' or not ctx.ready('particles'):
         return
-    ctx.gate('particles', 120)
+    ctx.gate('particles', 120, inclusive=False)
     ctx.particles(4 if ctx.random() < .5 else 3, 'dendro')
 
 def followup_delay(ctx, followup, ordinal):

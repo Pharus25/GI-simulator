@@ -65,7 +65,7 @@ def test_cooldown_by_natlan_count(monkeypatch, count, seconds):
         config=SimpleNamespace(auto_nightsoul_burst=True), world=SimpleNamespace(party=[]), frame=100,
         assume=assumed.append, log=lambda *a, **k: logs.append((a, k)),
         ready=lambda owner, key: stub.frame >= gates.get((owner, key), -1),
-        gate=lambda owner, key, frames: gates.__setitem__((owner, key), stub.frame + frames),
+        gate=lambda owner, key, frames, *, inclusive=False: gates.__setitem__((owner, key), stub.frame + frames + (1 if inclusive else 0)),
         schedule=lambda frame, callback: None)
     trigger = nightsoul.NightsoulBurst(stub)
     assert trigger.cooldown == seconds * 60

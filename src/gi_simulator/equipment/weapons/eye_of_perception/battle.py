@@ -20,8 +20,8 @@ def resolved(ctx, execution, skill):
         explain(SOURCE, 'orb', owner_id=ctx.owner, triggered=False, reason='probability_failed')
         return
     _, _, _, (_, cooldown_seconds) = resolve_weapon_properties(ctx.member.weapon)
-    # gcsim Expiry() < f：到期帧仍在冷却，下一帧就绪。
-    ctx.gate(ICD_KEY, round(cooldown_seconds * 60) + 1)
+    # gcsim AddStatus，StatusIsActive 判断。
+    ctx.gate(ICD_KEY, round(cooldown_seconds * 60), inclusive=True)
     snapshot = capture_stat_snapshot(ctx.world, ctx.index)
     damage = orb_proc_damage(ctx.member.weapon)
     explain(SOURCE, 'orb', owner_id=ctx.owner, multiplier=damage.multiplier, cooldown=cooldown_seconds)

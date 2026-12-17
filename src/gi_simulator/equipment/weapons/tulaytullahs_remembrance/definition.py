@@ -7,8 +7,8 @@ MAX_STACKS = 10
 WINDOW_DURATION = 14
 TICK_INTERVAL_SECONDS = 1
 HIT_STACKS = 2
-# gcsim 的 0.3 秒限频状态在到期帧仍有效（FindCheckExpiry：expiry < F 才失效），第 19 帧起才能再次叠层。
-HIT_ICD_FRAMES = 19
+# gcsim internal/weapons/catalyst/tulaytullahsremembrance/tulaytullahsremembrance.go:95,98：AddStatus 0.3 秒，StatusIsActive 判断。
+HIT_ICD_FRAMES = 18
 WINDOW_KEY = f'{KEY}.window'
 ICD_KEY = f'{KEY}.icd'
 

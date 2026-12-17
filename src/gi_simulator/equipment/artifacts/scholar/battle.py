@@ -12,7 +12,7 @@ def on_particles(ctx, count, element):
     if not ctx.ready('cooldown'):
         observe(SOURCE, 'party_energy', owner_id=ctx.owner, reason='cooldown')
         return
-    ctx.gate('cooldown', COOLDOWN_FRAMES)
+    ctx.gate('cooldown', COOLDOWN_FRAMES, inclusive=True)
     effects = energy_effects(ctx.world, ctx.owner)
     explain(SOURCE, 'party_energy', owner_id=ctx.owner, targets=[e.target_id for e in effects.energy_events])
     if effects.energy_events:

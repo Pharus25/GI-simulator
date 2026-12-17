@@ -31,6 +31,7 @@ def prepare_inputs(ctx, execution):
         lambda: bool(ctx.state and ctx.state.burst_active),
         lambda: ctx.schedule(ctx.frame, lambda: ctx.state.burst_active and ctx.start_action('fiery_collapse')),
         delay_key='xingqiu',
+        inclusive=True,
     )
 
 
@@ -44,7 +45,7 @@ def _grant_battle_shield(ctx, kind):
     effects = ActionEffects()
     grant_shield(ctx.world, effects, ctx.state, ctx.member, kind=kind, existing_hp=existing_hp, a1_ready=a1_ready)
     if ctx.state.a1_stacks > prev_stacks:
-        ctx.gate('a1', A1_ICD_FRAMES)
+        ctx.gate('a1', A1_ICD_FRAMES, inclusive=True)
         version = ctx.version('a1')
 
         def expire_a1():
@@ -82,7 +83,7 @@ def resolved(ctx, execution, skill):
         return
     if source.key == 'skill_damage':
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(4 if ctx.random() < PARTICLE_CHANCE_4 else 3, 'pyro')
     elif source.key == 'fiery_collapse':
         ctx.schedule(ctx.frame + 1, lambda: _grant_battle_shield(ctx, 'burst'))
@@ -101,7 +102,7 @@ def shield_damaged(ctx, key, damage):
         return
     if (constellation_level(ctx.member.character, ctx.member.constellation) >= 1
             and ctx.active_id != ctx.owner and ctx.ready('c1')):
-        ctx.gate('c1', C1_COOLDOWN_FRAMES)
+        ctx.gate('c1', C1_COOLDOWN_FRAMES, inclusive=False)
         ctx.reduce_cooldown('skill', C1_CD_REDUCTION_SECONDS * 60)
         ctx.reduce_cooldown('burst', C1_CD_REDUCTION_SECONDS * 60)
         record_rule('c1', True, '一命受击减少战技与爆发冷却', reduction=C1_CD_REDUCTION_SECONDS)

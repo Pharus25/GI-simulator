@@ -255,7 +255,7 @@ def battle_adapter() -> BattleAdapter:
             return
 
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(1, 'anemo')
 
         # resolved 在同一次命中的 mechanics.after_hit 之前执行：这里按战斗门控写好就绪标记，
@@ -264,16 +264,16 @@ def battle_adapter() -> BattleAdapter:
         if 'electro' in state.a1_elements:
             state.a1_electro_ready = ctx.ready('a1_electro')
             if state.a1_electro_ready:
-                ctx.gate('a1_electro', A1_ELECTRO_ICD_FRAMES)
+                ctx.gate('a1_electro', A1_ELECTRO_ICD_FRAMES, inclusive=True)
 
         if (_cons(ctx) >= 6 and action_key != 'windfavored_charged' and state.points > 0
                 and state.c6_count < C6_MAX_PROCS and state.points < C6_POINT_THRESHOLD):
             state.c6_ready = ctx.ready('c6')
             if state.c6_ready:
-                ctx.gate('c6', C6_ICD_FRAMES)
+                ctx.gate('c6', C6_ICD_FRAMES, inclusive=True)
 
         if ctx.member.character.ascension >= 4 and not ctx.state.a4_active and ctx.ready('a4'):
-            ctx.gate('a4', A4_ICD_FRAMES)
+            ctx.gate('a4', A4_ICD_FRAMES, inclusive=True)
             if ctx.random() <= ctx.state.a4_prob:
                 ctx.state.a4_active = True
                 ctx.state.a4_prob = A4_BASE_PROB

@@ -233,7 +233,7 @@ def battle_adapter() -> BattleAdapter:
         if source is None or source.character_id != ctx.owner:
             return
         if source.key == 'skill' and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(PARTICLE_COUNT, 'geo')
 
     def observe_hit(ctx, execution, skill):
@@ -248,7 +248,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready('c1'):
             return
-        ctx.gate('c1', C1_ICD_FRAMES)
+        ctx.gate('c1', C1_ICD_FRAMES, inclusive=False)
         ctx.reduce_cooldown('skill', C1_CD_REDUCTION_FRAMES)
         record_rule('c1', True, '犬奔·疾如风：元素战技冷却减少 2 秒')
 
@@ -265,7 +265,7 @@ def battle_adapter() -> BattleAdapter:
         )
         if not triggered:
             return
-        ctx.gate('c2', C2_ICD_FRAMES)
+        ctx.gate('c2', C2_ICD_FRAMES, inclusive=False)
         state.c2_extensions += 1
         _schedule_glory_expiry(ctx, glory_end_frame + round(C2_EXTEND_SECONDS * 60))
         record_rule('c2', True, '犬坐·稳如钟：大将威仪持续时间延长 1 秒', extensions=state.c2_extensions)

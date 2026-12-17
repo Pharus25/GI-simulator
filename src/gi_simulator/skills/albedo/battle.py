@@ -1,6 +1,8 @@
 """阿贝多的时间相关特例：阳华第 0 帧锁面板与第 25 帧生成/重置间隔、刹那之花 1 帧延迟与 67% 产球、
 爆发第 75 帧突破四与生灭之花（单目标首朵必中 + 6 朵 11/40 命中，沿用阳华锁面板、二命重算防御力）、
 四命 / 六命 18 帧周期施加 1 秒效果、下落碰撞参数。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.engine.member_stats import resolve_member_stats
 from gi_simulator.models.actions import ActionEffects
@@ -91,9 +93,22 @@ def battle_adapter():
     def state_event(ctx, event):
         if event.source_id != ID:
             return False
-        if event.key == 'albedo.blossom_icd' and event.operation == 'clear':
-            # 刹那之花 2 秒间隔在第 25 帧阳华成形时才重置（同 gcsim）。
-            return True
+        if event.key == 'albedo.blossom_icd':
+            if event.operation == 'clear':
+                # 刹那之花 2 秒间隔在第 25 帧阳华成形时才重置（同 gcsim）。
+                return True
+            if event.operation == 'refresh' and event.duration is not None:
+                # gcsim internal/characters/albedo/skill.go:113,129（AddStatus 120 帧 + StatusIsActive）：
+                # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除
+                # （恰好每 2 秒一次的钟离岩脊共鸣因此隔次触发）。
+                version = ctx.version('albedo.blossom_icd')
+
+                def expire_icd():
+                    if ctx.current('albedo.blossom_icd', version):
+                        expire_state(ctx, 'albedo.blossom_icd', None)
+
+                ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire_icd, priority=0)
+                return True
         if event.key != 'albedo.isotoma' or event.operation != 'refresh':
             return False
         state = ctx.state
@@ -109,6 +124,7 @@ def battle_adapter():
             version = ctx.version('isotoma')
             ctx.state.isotoma_active = True
             ctx.state.blossom_ready = True
+            ctx.version('albedo.blossom_icd')
             ctx.invalidate_state('albedo.blossom_icd')
 
             def expire_isotoma():
@@ -156,7 +172,7 @@ def battle_adapter():
             return
         if not ctx.ready('particles'):
             return
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         if ctx.random() < PARTICLE_CHANCE:
             ctx.particles(1, 'geo')
 

@@ -368,7 +368,7 @@ def battle_adapter() -> BattleAdapter:
         if source is None or source.character_id != ctx.owner or source.key != 'skill':
             return
         if ctx.ready('particles'):
-            ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             count = SKILL_PARTICLE_MAX if ctx.random() < SKILL_PARTICLE_BONUS_CHANCE else SKILL_PARTICLE_MIN
             ctx.particles(count, 'geo')
 

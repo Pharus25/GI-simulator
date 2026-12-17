@@ -1,4 +1,6 @@
 """菲米尼的时间相关特例：灵息之刺延迟、霜寒延迟、产球限频、爆发重置与减冷却、退场解除潜猎模式。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from .definition import (
     A1_COOLDOWN_REDUCTION_FRAMES,
@@ -80,7 +82,7 @@ def battle_adapter() -> BattleAdapter:
                 ctx.reduce_cooldown("skill", A1_COOLDOWN_REDUCTION_FRAMES)
         elif key == "skill":
             if ctx.ready("spiritbreath"):
-                ctx.gate("spiritbreath", SPIRITBREATH_GATE_FRAMES)
+                ctx.gate("spiritbreath", SPIRITBREATH_GATE_FRAMES, inclusive=True)
                 ctx.schedule(
                     execution.start + SPIRITBREATH_DELAY_FRAMES,
                     lambda: ctx.start_action("spiritbreath_thorn"),
@@ -100,11 +102,11 @@ def battle_adapter() -> BattleAdapter:
     def resolved(ctx, execution, skill):
         source_key = skill.source.key if getattr(skill, "source", None) is not None else ""
         if source_key == "skill_upward_thrust" and ctx.ready("particle_thrust"):
-            ctx.gate("particle_thrust", SKILL_PARTICLE_GATE_FRAMES)
+            ctx.gate("particle_thrust", SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
             count = SKILL_PARTICLES_BURST if (ctx.state and ctx.state.stalking) else SKILL_PARTICLES
             ctx.particles(count, "cryo")
         elif source_key == "skill_pressure_lv4_phys" and ctx.ready("particle_lv4"):
-            ctx.gate("particle_lv4", SKILL_PARTICLE_GATE_FRAMES)
+            ctx.gate("particle_lv4", SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
             count = SKILL_PARTICLES_BURST if (ctx.state and ctx.state.stalking) else SKILL_PARTICLES
             ctx.particles(count, "cryo")
 
@@ -114,6 +116,20 @@ def battle_adapter() -> BattleAdapter:
             ctx.invalidate_state("freminet.stalking")
             ctx.log("state_expire", key="freminet.stalking", target_id=None, reason="switch")
             record_rule("burst.stalking_exit", True, f"{BURST_NAME}：退场解除{STALKING_TERM}")
+
+    def state_event(ctx, event):
+        if event.key == "freminet.c4_c6_icd" and event.duration is not None:
+            # gcsim internal/characters/freminet/cons.go:73,77（AddStatus 18 帧 + StatusIsActive）：
+            # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
+            version = ctx.version(event.key)
+
+            def expire_icd():
+                if ctx.current(event.key, version):
+                    expire_state(ctx, event.key, None)
+
+            ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire_icd, priority=0)
+            return True
+        return False
 
     def expire_state(ctx, key, target):
         return expire_in_place(ctx.state, key)
@@ -129,5 +145,6 @@ def battle_adapter() -> BattleAdapter:
         sample_cast=sample_cast,
         resolved=resolved,
         before_switch=before_switch,
+        state_event=state_event,
         expire_state=expire_state,
     )

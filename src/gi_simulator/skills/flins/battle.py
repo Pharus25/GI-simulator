@@ -59,7 +59,7 @@ def resolved(ctx, execution, skill):
     if (source is None or source.character_id != ctx.owner or not source.key.startswith('flame_normal')
             or not ctx.ready('particles')):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     ctx.particles(1, 'electro')
 
 

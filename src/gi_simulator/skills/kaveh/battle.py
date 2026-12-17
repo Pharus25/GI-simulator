@@ -49,14 +49,14 @@ def battle_adapter() -> BattleAdapter:
 
     def resolved(ctx, execution, skill):
         if skill.source is not None and skill.source.key == "skill_scan" and ctx.ready("particles"):
-            ctx.gate("particles", PARTICLE_GATE_FRAMES)
+            ctx.gate("particles", PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, "dendro")
         if not ctx.state.burst_active or not own_basic_attack(skill):
             return
         if ctx.ready("a4") and add_mastery_stack(ctx.world):
-            ctx.gate("a4", A4_GATE_FRAMES)
+            ctx.gate("a4", A4_GATE_FRAMES, inclusive=True)
         if cons_of(ctx.member) >= 6 and ctx.ready("c6"):
-            ctx.gate("c6", C6_GATE_FRAMES)
+            ctx.gate("c6", C6_GATE_FRAMES, inclusive=True)
             record_rule("c6", True, f"{C6_NAME}：释放天园之光")
             ctx.schedule(ctx.frame, lambda: ctx.start_action(cast_light()))
             ctx.schedule(ctx.frame + C6_LIGHT_DELAY, lambda: rupture(ctx, "天园之光"))
@@ -66,7 +66,7 @@ def battle_adapter() -> BattleAdapter:
         if event.source_id != CHARACTER_ID or event.key != "kaveh.a1":
             return False
         if ctx.ready("a1"):
-            ctx.gate("a1", A1_GATE_FRAMES)
+            ctx.gate("a1", A1_GATE_FRAMES, inclusive=True)
             record_rule("a1", True, f"{A1_NAME}：草原核伤害命中卡维，恢复生命值")
             ctx.run_effects(ActionEffects(healings=[a1_healing()]), A1_NAME)
         return True

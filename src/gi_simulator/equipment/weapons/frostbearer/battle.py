@@ -24,8 +24,8 @@ def roll_hit(ctx, execution, skill, hit):
 
 def state_event(ctx, event):
     if event.key == COOLDOWN_KEY and event.operation in ('activate', 'refresh'):
-        # gcsim Expiry() < f：到期帧仍在冷却，下一帧就绪。
-        ctx.gate(event.key, event.duration * 60 + 1)
+        # gcsim AddStatus 10 秒，StatusIsActive 判断。
+        ctx.gate(event.key, event.duration * 60, inclusive=True)
         damage = proc_damage(ctx.member.weapon, multiplier=event.amount)
         snapshot = capture_stat_snapshot(ctx.world, ctx.index)
         ctx.schedule(ctx.frame + DAMAGE_DELAY_FRAMES, lambda: ctx.start_action(damage, snapshot=snapshot))

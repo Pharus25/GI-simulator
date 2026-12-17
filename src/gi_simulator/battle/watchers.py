@@ -23,7 +23,8 @@ def normal_attack_ongoing(ctx) -> bool:
             and ctx.frame <= current.end)
 
 
-def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, interval=TICK_FRAMES, delay_key=None):
+def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, interval=TICK_FRAMES, delay_key=None,
+                         inclusive):
     """Normal-attack coordinated trigger, as gcsim's ``minazuki`` watcher.
 
     Every normal attack start triggers when ``key``'s gate is ready. Each trigger then re-checks
@@ -41,11 +42,11 @@ def watch_normal_attacks(ctx, execution, key, gate_frames, active, trigger, *, i
     if delay > 0:
         def check():
             if active() and ctx.ready(key):
-                _fire(ctx, key, gate_frames, active, trigger, interval, delay_key)
+                _fire(ctx, key, gate_frames, active, trigger, interval, delay_key, inclusive)
         ctx.schedule(ctx.frame + delay, check)
         return
     if active() and ctx.ready(key):
-        _fire(ctx, key, gate_frames, active, trigger, interval, delay_key)
+        _fire(ctx, key, gate_frames, active, trigger, interval, delay_key, inclusive)
 
 
 def _too_early_in_n1(ctx, delay_key):
@@ -55,8 +56,8 @@ def _too_early_in_n1(ctx, delay_key):
     return ctx.frame - ctx.foreground.start < ctx.coordinated_delay(delay_key)
 
 
-def _fire(ctx, key, gate_frames, active, trigger, interval, delay_key=None):
-    ctx.gate(key, gate_frames)
+def _fire(ctx, key, gate_frames, active, trigger, interval, delay_key, inclusive):
+    ctx.gate(key, gate_frames, inclusive=inclusive)
     trigger()
     ticker = key + '.ticker'
     version = ctx.version(ticker)
@@ -64,5 +65,5 @@ def _fire(ctx, key, gate_frames, active, trigger, interval, delay_key=None):
     def tick():
         if (ctx.current(ticker, version) and active() and not ctx.swapping and normal_attack_ongoing(ctx)
                 and not _too_early_in_n1(ctx, delay_key)):
-            _fire(ctx, key, gate_frames, active, trigger, interval, delay_key)
+            _fire(ctx, key, gate_frames, active, trigger, interval, delay_key, inclusive)
     ctx.schedule(ctx.frame + interval, tick)

@@ -211,7 +211,7 @@ def battle_adapter() -> BattleAdapter:
         source = skill.source
         if source is not None and source.character_id == ctx.owner and source.key == 'skill':
             if ctx.ready('particles'):
-                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 count = SKILL_PARTICLE_MAX if ctx.random() < SKILL_PARTICLE_MAX_CHANCE else SKILL_PARTICLE_MIN
                 ctx.particles(count, 'dendro')
 

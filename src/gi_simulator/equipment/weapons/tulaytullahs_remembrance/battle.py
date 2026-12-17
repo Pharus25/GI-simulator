@@ -1,4 +1,5 @@
 """图莱杜拉的回忆：普攻速度、战技后每秒叠层、退场与到期。"""
+import math
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.watchers import normal_attack_ongoing
 from ...explanation import explain
@@ -43,6 +44,21 @@ def before_switch(ctx):
     ctx.version('timer')
 
 
+def state_event(ctx, event):
+    if event.key == ICD_KEY and event.operation == 'refresh' and event.duration is not None:
+        # gcsim internal/weapons/catalyst/tulaytullahsremembrance/tulaytullahsremembrance.go:95,98
+        # （AddStatus 0.3 秒 + StatusIsActive）：到期当帧仍处于冷却，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
+        version = ctx.version(ICD_KEY)
+
+        def expire():
+            if ctx.current(ICD_KEY, version):
+                expire_in_place(ctx.equipment_state(), ICD_KEY)
+
+        ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire, priority=0)
+        return True
+    return False
+
+
 def expire_state(ctx, window_key, target):
     if window_key not in (WINDOW_KEY, ICD_KEY):
         return False
@@ -55,5 +71,6 @@ def battle_adapter():
         attack_speed=attack_speed,
         sample_cast=sample_cast,
         before_switch=before_switch,
+        state_event=state_event,
         expire_state=expire_state,
     )

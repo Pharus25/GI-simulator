@@ -86,7 +86,7 @@ def resolved(ctx, execution, skill):
             or (source.key == 'charged_attack' and ctx.state.vaulting)):
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(1, 'cryo')
 
 

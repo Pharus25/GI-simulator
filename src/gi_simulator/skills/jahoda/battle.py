@@ -175,12 +175,12 @@ def battle_adapter():
             return
         if source.key in FLASK_KEYS:
             if ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_GATE_FRAMES)
+                ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLES, 'anemo')
         elif source.key == 'meowball':
             if ctx.ready('meowball_energy'):
                 interval = DEFINITION.named_parameter('meowball_energy_interval', 10)
-                ctx.gate('meowball_energy', round(interval * 60))
+                ctx.gate('meowball_energy', round(interval * 60), inclusive=True)
                 energy(ctx, DEFINITION.named_parameter('meowball_energy', 10), MEOWBALL_NAME)
             if cons_of(ctx.member) >= 1 and ctx.random() >= C1_CHANCE / 100:
                 record_rule('c1', True, '猫猫球弹跳', element=ctx.state.flask_element)

@@ -242,11 +242,11 @@ def battle_adapter():
             return
         if source.key in ('skill_kick', 'skill_flipclaw'):
             if ctx.ready('kick_particle'):
-                ctx.gate('kick_particle', SKILL_KICK_PARTICLE_ICD)
+                ctx.gate('kick_particle', SKILL_KICK_PARTICLE_ICD, inclusive=True)
                 ctx.particles(SKILL_PRESS_PARTICLES, 'dendro')
         elif source.key == 'skill_parcel_hit':
             if ctx.ready('roll_particle'):
-                ctx.gate('roll_particle', SKILL_ROLL_PARTICLE_ICD)
+                ctx.gate('roll_particle', SKILL_ROLL_PARTICLE_ICD, inclusive=True)
                 ctx.particles(SKILL_ROLL_PARTICLES, 'dendro')
             if (
                 ctx.member.character.ascension >= 1
@@ -254,7 +254,7 @@ def battle_adapter():
                 and ctx.state.a1_stacks < A1_MAX_STACKS
                 and ctx.ready('a1_stack')
             ):
-                ctx.gate('a1_stack', A1_STACK_ICD_FRAMES)
+                ctx.gate('a1_stack', A1_STACK_ICD_FRAMES, inclusive=True)
                 ctx.state.a1_stacks += 1
 
     def observe_hit(ctx, execution, skill):
@@ -272,7 +272,7 @@ def battle_adapter():
         )
         if not protected or not ctx.ready('c4_cardamom'):
             return
-        ctx.gate('c4_cardamom', C4_ICD_FRAMES)
+        ctx.gate('c4_cardamom', C4_ICD_FRAMES, inclusive=True)
         ctx.start_action(c4_cardamom())
 
     return BattleAdapter(

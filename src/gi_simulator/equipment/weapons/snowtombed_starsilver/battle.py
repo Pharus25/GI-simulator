@@ -25,7 +25,7 @@ def roll_hit(ctx, execution, skill, hit):
 def state_event(ctx, event):
     cooldown_key = cooldown_key_for(ctx.member.weapon.key)
     if event.key == cooldown_key and event.operation in ('activate', 'refresh'):
-        ctx.gate(event.key, event.duration * 60)
+        ctx.gate(event.key, event.duration * 60, inclusive=True)
         damage = proc_damage(ctx.member.weapon, multiplier=event.amount)
         snapshot = capture_stat_snapshot(ctx.world, ctx.index)
         ctx.schedule(ctx.frame + DAMAGE_DELAY_FRAMES, lambda: ctx.start_action(damage, snapshot=snapshot))

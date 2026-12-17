@@ -10,7 +10,9 @@ from gi_simulator.skills.nightsoul import emit_generated
 from .mechanics import (EXPIRY_KEYS, MOMENTUM_MAX, is_surf, consume_nightsoul, exit_blessing, expire_in_place,
                         gain_momentum, generate_nightsoul, record_rule)
 
-CONTACT_INTERVAL = round(MOMENTUM_ICD * 60) + 2  # 0.7 秒限制自回调帧起算，且到期当帧仍有效
+# gcsim internal/characters/mualani/skill.go:146-210：OnTick 排入 0 延迟攻击，surfingCB 在下一帧（+1）
+# 叠层并给敌人加 42 帧（0.7 秒）momentumIcdKey，StatusIsActive 在到期当帧仍有效（+1），故两次接触间隔 42 + 2 = 44 帧。
+CONTACT_INTERVAL = round(MOMENTUM_ICD * 60) + 2
 BITE_COOLDOWN = 'shark_bite'
 
 

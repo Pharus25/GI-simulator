@@ -395,7 +395,7 @@ def test_registered_battle_adapters_use_existing_combat_effects(extension, monke
                 observations.append(event)
                 ctx.state.reactions += 1
                 # An identically named gate in the weapon must not collide.
-                ctx.gate('test.gate', 60)
+                ctx.gate('test.gate', 60, inclusive=False)
                 ctx.log('test_role_reaction', count=len(observations))
         return BattleAdapter(normal_count=2,
             resolve_action=lambda state, key: 'alternate_' + key if key.startswith('normal_attack') and state.stance == 'alternate' else key,

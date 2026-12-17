@@ -23,7 +23,7 @@ def roll_hit(ctx, execution, skill, hit):
 
 def state_event(ctx, event):
     if event.key == COOLDOWN_KEY and event.operation in ('activate', 'refresh'):
-        ctx.gate(event.key, event.duration * 60)
+        ctx.gate(event.key, event.duration * 60, inclusive=True)
         damage = descension_proc_damage(ctx.member.weapon)
         ctx.schedule(ctx.frame + DAMAGE_DELAY_FRAMES, lambda: ctx.start_action(damage))
     return False

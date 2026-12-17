@@ -152,7 +152,7 @@ def battle_adapter() -> BattleAdapter:
         ):
             return
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, 'pyro')
 
     def followup_delay(ctx, followup, ordinal):

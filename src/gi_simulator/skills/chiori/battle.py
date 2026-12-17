@@ -218,7 +218,7 @@ def battle_adapter():
             return
         if not ctx.ready('particles'):
             return
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         count = 2 if ctx.random() < PARTICLE_DOUBLE_CHANCE else 1
         ctx.particles(count, 'geo')
 

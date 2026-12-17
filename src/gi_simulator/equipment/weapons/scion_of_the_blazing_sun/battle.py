@@ -21,8 +21,8 @@ def resolved(ctx, execution, skill):
         return
     if not ctx.ready(ICD_KEY):
         return
-    # gcsim AddStatus 在到期帧仍生效（Expiry() < f 才失效），冷却门槛 +1 帧对齐
-    ctx.gate(ICD_KEY, ICD_DURATION * 60 + 1)
+    # gcsim AddStatus 10 秒，StatusIsActive 判断。
+    ctx.gate(ICD_KEY, ICD_DURATION * 60, inclusive=True)
     damage = sunfire_arrow_damage(ctx.member.weapon)
     explain(SOURCE, 'sunfire_arrow', owner_id=ctx.owner, multiplier=damage.multiplier, cooldown=ICD_DURATION)
     ctx.schedule(ctx.frame + ARROW_DELAY_FRAMES, lambda dmg=damage: ctx.start_action(dmg))

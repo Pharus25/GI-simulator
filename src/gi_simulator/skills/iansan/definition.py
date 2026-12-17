@@ -85,19 +85,21 @@ A1_DURATION = 15.0
 A1_ATK_PERCENT = 20.0
 A1_BASE_RESTORE = 1.0
 A1_ENHANCED_RESTORE = 4.0
-# gcsim AddStatus(..., 2.8*60, true) 到期当帧仍有效，故门控取 169 帧。
-A1_ICD_FRAMES = 169
+# gcsim internal/characters/iansan/asc.go:36,40（AddStatus 2.8 秒，StatusIsActive 判断）
+A1_ICD_FRAMES = 168
 
 A4_NAME = TALENT_NAMES["passive2"]
 A4_STATUS_NAME = "热身效应"
 A4_DURATION = 10.0
 A4_HEAL_ATK_PERCENT = 60.0
-A4_ICD_FRAMES = 169
+# gcsim internal/characters/iansan/asc.go:103,115（AddStatus 2.8 秒，StatusIsActive 判断）
+A4_ICD_FRAMES = 168
 
 C1_NAME = CONSTELLATION_NAMES["c1"]
 C1_THRESHOLD = 6.0
 C1_ENERGY = 15.0
-C1_ICD_FRAMES = 18 * 60 + 1
+# gcsim internal/characters/iansan/cons.go:21,30（AddStatus 18 秒，StatusIsActive 判断）
+C1_ICD_FRAMES = 18 * 60
 
 C2_NAME = CONSTELLATION_NAMES["c2"]
 C2_ATK_PERCENT = 30.0

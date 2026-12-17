@@ -99,7 +99,7 @@ def resolved(ctx, execution, skill) -> None:
         return
     if not execution.command.hit or not ctx.ready('particles'):
         return
-    ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
     stacks = ctx.state.declension_stacks if ctx.state is not None else 0
     if stacks >= MAX_DECLENSION:
         count = 3
@@ -127,7 +127,7 @@ def on_event(ctx, event) -> None:
 def _grant_a1(ctx) -> None:
     if ctx.active_id != ctx.owner or not ctx.ready('a1') or ctx.state is None:
         return
-    ctx.gate('a1', A1_ICD_FRAMES)
+    ctx.gate('a1', A1_ICD_FRAMES, inclusive=True)
     stacks = grant_declension_in_place(ctx.state, 1)
     duration = DEFINITION.named_parameter('declension_duration', 10)
     ctx.state_event(
@@ -144,8 +144,8 @@ def _grant_a1(ctx) -> None:
 def after_switch(ctx) -> None:
     if _cons(ctx) < 1 or not ctx.ready('c1'):
         return
-    ctx.gate('c1', round(C1_ICD * 60))
-    ctx.gate('c1_buff', round(C1_DURATION * 60))
+    ctx.gate('c1', round(C1_ICD * 60), inclusive=True)
+    ctx.gate('c1_buff', round(C1_DURATION * 60), inclusive=False)
     stacks = None
     if ctx.state is not None:
         stacks = grant_declension_in_place(ctx.state, 1)

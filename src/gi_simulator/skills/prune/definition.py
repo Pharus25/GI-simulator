@@ -81,18 +81,18 @@ talent_level = DEFINITION.talent_level
 # 被扩散的元素（星扩散为冰元素）。重新施放（咚锵锵·裁魔之惩）第 30 帧命中（1U 对应元素），不进入冷却、不产球。
 # 爆发第 34 帧命中；寻猎模式在第 57 帧开始，饵铃自第 137 帧起每 117 帧（寻猎期间）攻击一次（1U 风，无附着冷却）。
 # 饵铃的伤害触发扩散时（1.2 秒共享冷却），45 帧后狩灾誓锤砸下；四命弹跳在誓锤命中后 63 帧落下（0.1 秒冷却），沿用誓锤
-# 命中时的攻击属性。六命的场上角色加成每 30 帧检查一次（窗口 5.5 秒）。gcsim 的冷却状态在到期当帧仍有效，门控多 1 帧。
+# 命中时的攻击属性。六命的场上角色加成每 30 帧检查一次（窗口 5.5 秒）。gcsim 各冷却用 AddStatus / StatusIsActive 判断。
 SKILL_PARTICLES = 5
-PARTICLE_GATE_FRAMES = 19
-SKILL_SWIRL_GATE_FRAMES = 13
+PARTICLE_GATE_FRAMES = 18
+SKILL_SWIRL_GATE_FRAMES = 12
 HUNT_DELAY_FRAMES = 57
 BELL_FIRST_FRAMES = 137
 BELL_INTERVAL_FRAMES = 117
 A1_DELAY_FRAMES = 45
-A1_GATE_FRAMES = 73
-C1_GATE_FRAMES = 109
+A1_GATE_FRAMES = 72
+C1_GATE_FRAMES = 108
 C4_DELAY_FRAMES = 63
-C4_GATE_FRAMES = 7
+C4_GATE_FRAMES = 6
 C6_WINDOW_FRAMES = 330
 C6_TICK_FRAMES = 30
 

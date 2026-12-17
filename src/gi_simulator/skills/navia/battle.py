@@ -87,7 +87,7 @@ def battle_adapter():
             if ctx.ready('arkhe'):
                 # 射击时判定冷却，28 帧后进入 7 秒冷却（等价于从射击起门控 28 + 420 帧），再过 36 帧命中。
                 interval = DEFINITION.named_parameter('arkhe_interval', execution.action.level)
-                ctx.gate('arkhe', ARKHE_GATE_DELAY + round(interval * 60))
+                ctx.gate('arkhe', ARKHE_GATE_DELAY + round(interval * 60), inclusive=True)
                 ctx.state.blade_shrapnel = count
                 ctx.schedule(ctx.frame + ARKHE_GATE_DELAY + ARKHE_HIT_DELAY, lambda: ctx.start_action('arkhe'))
             else:
@@ -101,10 +101,10 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner or not source.key.startswith('shot_'):
             return
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(PARTICLE_COUNTS[ctx.random() >= 0.5], 'geo')
         if ctx.state.c2_ready and ctx.ready('c2'):
-            ctx.gate('c2', C2_CANNON_GATE)
+            ctx.gate('c2', C2_CANNON_GATE, inclusive=True)
             ctx.schedule(ctx.frame, lambda: ctx.start_action('c2_cannon'))
 
     def expire_state(ctx, key, target):

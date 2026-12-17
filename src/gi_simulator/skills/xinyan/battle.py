@@ -168,7 +168,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready('xinyan.particle_icd'):
             return
-        ctx.gate('xinyan.particle_icd', SKILL_PARTICLE_ICD_FRAMES)
+        ctx.gate('xinyan.particle_icd', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLES, 'pyro')
 
     def attack_speed(ctx) -> float:

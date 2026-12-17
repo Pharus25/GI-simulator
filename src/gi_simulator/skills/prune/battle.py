@@ -60,21 +60,21 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key == 'skill_press' and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, 'anemo')
         action = converted_action(skill)
         if action is None:
             return
         level = cons_of(ctx.member)
         if level >= 1 and ctx.ready('c1'):
-            ctx.gate('c1', C1_GATE_FRAMES)
+            ctx.gate('c1', C1_GATE_FRAMES, inclusive=True)
             record_rule('c1', True, '狩灾誓锤命中，恢复元素能量', energy=C1_ENERGY)
             ctx.run_effects(ActionEffects(energy_events=[EnergyEvent(
                 kind='direct_energy', source_id=ctx.owner, target_id=ctx.owner, amount=C1_ENERGY, reason=C1_NAME)]),
                 C1_NAME)
         if action in RICOCHETS and level >= 4 and ctx.ready('c4'):
             from gi_simulator.engine.snapshots import capture_stat_snapshot
-            ctx.gate('c4', C4_GATE_FRAMES)
+            ctx.gate('c4', C4_GATE_FRAMES, inclusive=True)
             element = source.key.rsplit('_', 1)[1]
             snapshot = capture_stat_snapshot(ctx.world, ctx.index)
             record_rule('c4', True, '狩灾誓锤弹起', element=element, hammer=action)
@@ -82,7 +82,10 @@ def battle_adapter():
                 RICOCHETS[action], inputs={ctx.owner: PruneInputs(element=element)}, snapshot=snapshot))
 
     def c6_tick(ctx, token):
-        """六命：窗口内每 30 帧检查当前场上角色是否处于振铃鼓舞（gcsim 窗口到期当帧仍有效，下一次检查时移除）。"""
+        """六命：窗口内每 30 帧检查当前场上角色是否处于振铃鼓舞。
+
+        gcsim internal/characters/prune/cons.go:173,206,220（AddStatus 330 帧 + StatusIsActive）：
+        窗口到期当帧仍有效（ctx.frame <= c6_end），超过到期帧后在下一次 30 帧检查时移除。"""
         if token != timers['c6']:
             return
         state = ctx.state
@@ -105,12 +108,12 @@ def battle_adapter():
         if event.source_id != ctx.owner or element is None:
             return
         if event.skill_key == 'skill_press' and ctx.ready('skill_swirl'):
-            ctx.gate('skill_swirl', SKILL_SWIRL_GATE_FRAMES)
+            ctx.gate('skill_swirl', SKILL_SWIRL_GATE_FRAMES, inclusive=True)
             effects = ActionEffects()
             open_recast(state, effects, element, f'{SKILL_NAME}触发{event.reaction.value}')
             ctx.run_effects(effects, SKILL_NAME)
         elif event.skill_key == 'bell' and ctx.member.character.ascension >= 1 and ctx.ready('a1'):
-            ctx.gate('a1', A1_GATE_FRAMES)
+            ctx.gate('a1', A1_GATE_FRAMES, inclusive=True)
             record_rule('a1', True, '诱巫饵铃触发扩散，狩灾誓锤砸下', element=element, reaction=event.reaction.value)
             ctx.schedule(ctx.frame + A1_DELAY_FRAMES, lambda: ctx.start_action(
                 'hammer', inputs={ctx.owner: PruneInputs(element=element)}))

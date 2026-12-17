@@ -15,7 +15,7 @@ def resolved(ctx, execution, skill):
     _, _, _, (_, prob_percent, cooldown_seconds) = resolve_weapon_properties(ctx.member.weapon)
     if ctx.random() > prob_percent / 100.0:
         return
-    ctx.gate(ICD_KEY, round(cooldown_seconds * 60))
+    ctx.gate(ICD_KEY, round(cooldown_seconds * 60), inclusive=True)
     damage = harp_proc_damage(ctx.member.weapon)
     explain(SOURCE, 'proc', owner_id=ctx.owner, multiplier=damage.multiplier)
     ctx.schedule(ctx.frame + 1, lambda: ctx.start_action(damage))

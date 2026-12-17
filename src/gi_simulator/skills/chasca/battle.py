@@ -155,7 +155,7 @@ def battle_adapter():
         """六命：装填转化后的子弹时获得 3 秒「命袭」（3 秒一次）。"""
         if _cons(ctx) < 6 or ctx.member.character.ascension < 1 or not ctx.ready('c6'):
             return
-        ctx.gate('c6', C6_FRAMES)
+        ctx.gate('c6', C6_FRAMES, inclusive=True)
         c6['until'] = ctx.frame + C6_FRAMES
         record_rule('c6', True, '装填转化后的追影弹：获得命袭', until=c6['until'])
 

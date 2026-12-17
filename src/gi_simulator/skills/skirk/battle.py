@@ -45,7 +45,7 @@ def sample_cast(ctx, execution):
 def resolved(ctx, execution, skill):
     from enka.enums.gi import Element
     if skill.element == Element.CRYO and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLE_COUNT, 'cryo')
 
 
@@ -90,9 +90,9 @@ def state_event(ctx, event):
                 ctx.schedule(ctx.frame + duration, expire_stack, priority=0)
             return True
     if event.operation == 'consume':
-        if key == 'wither_remaining': ctx.gate('wither', WITHER_INTERVAL * 60)
-        if key == 'c6_stacks': ctx.gate('c6', C6_TRIGGER_GATE_FRAMES)
-        if key == 'void_rifts': ctx.gate('drain_pause', RIFT_ABSORB_DRAIN_PAUSE_FRAMES * (event.amount or 0))
+        if key == 'wither_remaining': ctx.gate('wither', WITHER_INTERVAL * 60, inclusive=True)
+        if key == 'c6_stacks': ctx.gate('c6', C6_TRIGGER_GATE_FRAMES, inclusive=True)
+        if key == 'void_rifts': ctx.gate('drain_pause', RIFT_ABSORB_DRAIN_PAUSE_FRAMES * (event.amount or 0), inclusive=False)
     if key == 'stance':
         if event.operation == 'activate': start_drain(ctx)
         if event.operation == 'clear':
@@ -126,7 +126,7 @@ def on_event(ctx, event):
     qualifies = event.reaction in (Reaction.FREEZE, Reaction.SUPERCONDUCT, Reaction.STELLAR_CONDUCT) or (
         event.reaction in (Reaction.SWIRL, Reaction.STELLAR_SWIRL, Reaction.CRYSTALLIZE) and Element.CRYO in event.elements)
     if not qualifies or not ctx.ready('rift') or ctx.member.character.ascension < 1: return
-    ctx.gate('rift', RIFT_INTERVAL * 60)
+    ctx.gate('rift', RIFT_INTERVAL * 60, inclusive=True)
     ctx.start_action('record_rift', inputs={ctx.owner: SkirkInputs(rift_created=True)})
 
 

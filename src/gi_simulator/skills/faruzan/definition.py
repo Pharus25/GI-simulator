@@ -109,8 +109,8 @@ BURST_SHRED_DURATION_SECONDS = 4.0
 
 A4_BASE_ATK_RATIO = 0.32
 A4_ICD_SECONDS = 0.8
-# gcsim 使用 48 帧且到期当帧仍有效，因此最小触发间隔为 49 帧
-A4_ICD_FRAMES = 49
+# gcsim internal/characters/faruzan/asc.go:51,59（AddStatus 48 帧，StatusIsActive 判断）
+A4_ICD_FRAMES = 48
 
 C4_ENERGY_SINGLE = 2.0
 C4_ENERGY_EXTRA = 0.5
@@ -118,8 +118,8 @@ C4_ENERGY_MAX = 4.0
 
 C6_ANEMO_CRIT_DAMAGE = 40.0
 C6_ICD_SECONDS = 3.0
-# gcsim 使用 180 帧且到期当帧仍有效，因此最小触发间隔为 181 帧
-C6_ICD_FRAMES = 181
+# gcsim internal/characters/faruzan/cons.go:76,79（AddStatus 180 帧，StatusIsActive 判断）
+C6_ICD_FRAMES = 180
 
 NORMAL_PARAMS = frozenset(('travel',))
 AIM_PARAMS = frozenset(('hold', 'travel'))

@@ -107,7 +107,7 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key in ('skill_tap', 'skill_hold') and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=False)
             ctx.particles(PARTICLE_COUNT, 'electro')
 
     def on_event(ctx, event):

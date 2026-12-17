@@ -37,7 +37,7 @@ def resolved(ctx, execution, skill):
         start_blossom(ctx)
     # 彼岸蝶舞期间普攻、重击命中：5 秒内一次，2 个火元素微粒（50% 为 3 个）。
     if ctx.state.paramita and skill.damage_type in ('normal', 'charged') and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(3 if ctx.random() < PARTICLE_TRIPLE_CHANCE else 2, 'pyro')
 
 

@@ -348,6 +348,10 @@ python scripts/compare_gcsim.py examples/gcsim/skirk_team.json --detail
 - gcsim 的攻击按 `QueueAttack` 的快照延迟锁定属性，本项目按帧表的 `snapshot_frame` 同样冻结（见 [BATTLE.md](BATTLE.md#运行和结算顺序) 的锁面板；早于 `effect_frame` 的也在该帧冻结），未填写的动作在命中时读取（gcsim 快照延迟等于命中延迟时同为命中时）；纳西妲六命、白术二命这类 1～13 帧的追加攻击，以及爱诺、珊德罗涅重击、布伦妮四命这类差距仅数帧的仍按命中时读取。锁面板的命中中，超激化 / 蔓激化加算按实时元素精通，声明为 `'snapshot': 'live'` 的增益（含持有者装备，如黄金剧团的后台加成）按命中时状态判断（均与 gcsim 一致）。
 - 锁面板的攻击（如万叶流风秋野、梦见月瑞希梦浮持续攻击）触发扩散、超载、感电、燃烧等剧变反应时，反应伤害与角色的反应增伤钩子按触发者当时的实时属性结算（gcsim `char.Stat` 同）；只有感电、燃烧持续伤害沿用反应开始时记录的面板。
 - 芙宁娜沙龙成员的出手间隔，gcsim 带随机抖动，本项目取均值；申鹤领域的持续伤害按 gcsim 的成对时序结算。沙龙成员、荒性泡沫与万众狂欢的基础伤害按出手 / 施放时的生命值上限计算（gcsim `FlatDmg`），增伤、暴击等仍在命中时读取。
+- 到期当帧边界规则：
+  - 状态 / 修饰器的**激活查询**（gcsim `StatusIsActive` / `StatModIsActive` / `ResistModIsActive` 等，`FindCheckExpiry` 以 `Expiry < f` 判定失效）：到期帧 `E` 当帧**仍有效**。角色与装备的冷却、产球间隔、触发间隔在 gcsim 中几乎都写为 `StatusIsActive` + `AddStatus`，实际要 `D + 1` 帧后才就绪；本项目常量保留描述里的标称帧数 `D`，在门控调用处以 `ctx.gate(..., D, inclusive=True)` 表达「含到期帧」（与显式模式共用 `StateEvent` 的冷却则在适配器的 `state_event` 中于到期帧 `+ 1` 帧清除）。
+  - 修饰器的**数值结算**（`Stats()`、`ApplyAttackMods`、`CDReduction`、`DamageReduction`、`HealBonus`、`ReactBonus`、敌人 `resist` / `defAdj`，以 `Expiry > f` 判定生效）、**护盾**（`Expiry == f` 时移除）与**技能冷却**（到期当帧任务先于动作恢复）：到期帧 `E` 当帧**已失效 / 已可用**，不加 1 帧。
+  - **附着 ICD**：gcsim 在 `ResetTimer - 1` 时重置（提前 1 帧），本项目按约定保留完整长度，不对齐该 −1 帧。
 
 ### 按本地数据描述而与 gcsim 不同
 

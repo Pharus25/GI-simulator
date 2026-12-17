@@ -87,11 +87,11 @@ def judgment_ticks(params):
 DRAIN_START = 40
 MAX_PICKUP = 3
 # 六命（gcsim）：衡平推裁开始后每 18 帧检查一次，剩余不足 60 帧时吸收 1 枚源水之滴并延长 60 帧；洪流在触发它的那次
-# 衡平推裁命中后第 29 帧命中，2 秒一次（gcsim 的状态在到期帧仍有效，故按 121 帧限频）。
+# 衡平推裁命中后第 29 帧命中，2 秒一次（gcsim internal/characters/neuvillette/cons.go:114,117 AddStatus 2 秒，StatusIsActive 判断）。
 C6_CHECK_INTERVAL = 18
 C6_CHECK_WINDOW = 60
 C6_CURRENT_DELAY = 29
-C6_GATE_FRAMES = 121
+C6_GATE_FRAMES = 120
 DROPLETS = {'skill': 3, 'burst': 3, 'waterfall_1': 2, 'waterfall_2': 1}
 PARTICLE_GATE_FRAMES = 18
 PARTICLES = 4

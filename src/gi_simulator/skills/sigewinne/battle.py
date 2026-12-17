@@ -238,7 +238,7 @@ def battle_adapter() -> BattleAdapter:
 
         if key == 'bubble_bounce':
             if ctx.ready('surging_blade'):
-                ctx.gate('surging_blade', SURGING_BLADE_ICD_FRAMES)
+                ctx.gate('surging_blade', SURGING_BLADE_ICD_FRAMES, inclusive=True)
                 ctx.schedule(execution.start + SURGING_BLADE_HITMARK, lambda: ctx.start_action('surging_blade'))
             return
 

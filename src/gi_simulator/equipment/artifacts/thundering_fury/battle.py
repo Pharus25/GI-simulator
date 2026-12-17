@@ -11,7 +11,7 @@ def on_event(ctx, event):
             or event.source_id != ctx.owner or ctx.active_id != ctx.owner
             or event.reaction.value not in COOLDOWN_REACTIONS or not ctx.ready('cooldown')):
         return
-    ctx.gate('cooldown', round(INTERVAL * 60))
+    ctx.gate('cooldown', round(INTERVAL * 60), inclusive=True)
     ctx.reduce_cooldown('skill', COOLDOWN_REDUCTION * 60)
     explain(SOURCE, 'cooldown', owner_id=ctx.owner, reaction=event.reaction.value, reduction=COOLDOWN_REDUCTION)
 

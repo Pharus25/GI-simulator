@@ -80,7 +80,7 @@ def battle_adapter() -> BattleAdapter:
 
     def resolved(ctx, execution, skill):
         if skill.source is not None and skill.source.key == "skill_hit" and ctx.ready("particles"):
-            ctx.gate("particles", PARTICLE_GATE_FRAMES)
+            ctx.gate("particles", PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, "electro")
 
     def state_event(ctx, event):

@@ -141,7 +141,7 @@ def make_resolved(memory):
         if source.key == 'ring':
             memory['ring_resolved'] = ctx.frame
         if source.key == 'skill' and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(PARTICLES, 'pyro')
     return resolved
 

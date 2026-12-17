@@ -49,7 +49,7 @@ def resolved(ctx, execution, skill):
         return
     if not ctx.ready('particles'):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     if ctx.random() < PARTICLE_CHANCE:
         ctx.particles(1, 'electro')
 

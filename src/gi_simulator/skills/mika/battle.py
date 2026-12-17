@@ -39,7 +39,7 @@ def battle_adapter() -> BattleAdapter:
         if not ctx.ready(gate_key):
             return
         icd_frames = eagleplume_heal_icd_frames(state, ctx.member)
-        ctx.gate(gate_key, icd_frames)
+        ctx.gate(gate_key, icd_frames, inclusive=True)
         attacker_idx = next((i for i, m in enumerate(ctx.world.party) if m.character.id == execution.actor), None)
         if attacker_idx is None:
             return

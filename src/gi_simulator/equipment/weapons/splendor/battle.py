@@ -12,7 +12,7 @@ def prepare_inputs(ctx, execution):
 
 def state_event(ctx, event):
     if event.key.startswith('splendor.') and event.operation in ('activate', 'refresh'):
-        ctx.gate(event.key, TRIGGER_INTERVAL * 60)
+        ctx.gate(event.key, TRIGGER_INTERVAL * 60, inclusive=True)
     return False
 
 

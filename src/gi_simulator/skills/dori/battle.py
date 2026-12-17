@@ -231,7 +231,7 @@ def battle_adapter() -> BattleAdapter:
 
         if source_key == "skill_shot":
             if ctx.ready("skill_particles"):
-                ctx.gate("skill_particles", SKILL_PARTICLE_GATE_FRAMES)
+                ctx.gate("skill_particles", SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLES, "electro")
 
             entry = after_sales_cast_id.pop(id(execution), None)
@@ -276,7 +276,7 @@ def battle_adapter() -> BattleAdapter:
                 and ctx.state.c6_infusion
                 and ctx.ready("c6_heal")
             ):
-                ctx.gate("c6_heal", C6_HEAL_ICD_FRAMES)
+                ctx.gate("c6_heal", C6_HEAL_ICD_FRAMES, inclusive=True)
                 ctx.run_effects(ActionEffects(healings=[c6_healing_effect()]), C6_NAME)
                 record_rule("c6", True, f"{C6_NAME}：普攻命中全队治疗")
 
@@ -294,7 +294,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready("a1_icd"):
             return
-        ctx.gate("a1_icd", A1_ICD_FRAMES)
+        ctx.gate("a1_icd", A1_ICD_FRAMES, inclusive=True)
         ctx.reduce_cooldown("skill", A1_COOLDOWN_REDUCTION_FRAMES)
         record_rule("a1", True, f"{A1_NAME}：战技冷却缩短 1 秒", reaction=event.reaction.value)
 

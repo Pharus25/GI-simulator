@@ -257,7 +257,7 @@ def battle_adapter() -> BattleAdapter:
                             drain_effects = ActionEffects()
                             flat_bonus, events = apply_suffusion_drain(ctx.world, drain_effects, skill_level)
                             if flat_bonus > 0 or events:
-                                ctx.gate('suffusion', SUFFUSION_ICD_FRAMES + 1)
+                                ctx.gate('suffusion', SUFFUSION_ICD_FRAMES, inclusive=True)
                                 for he in events:
                                     ctx.log('health', **he.model_dump(exclude={'source_id'}))
                                 if drain_effects.state_events or drain_effects.energy_events or drain_effects.applied_effects:
@@ -275,7 +275,7 @@ def battle_adapter() -> BattleAdapter:
                 ctx.schedule(execution.start + SKILL_HOLD_TORRENT_HITMARK + extend, fire_torrent)
 
             if ctx.ready('thorn'):
-                ctx.gate('thorn', THORN_ICD_FRAMES + 1)
+                ctx.gate('thorn', THORN_ICD_FRAMES, inclusive=True)
 
                 def fire_thorn():
                     ctx.start_action('spiritbreath_thorn')
@@ -289,7 +289,7 @@ def battle_adapter() -> BattleAdapter:
         key = source.key
         if key == 'skill_torrent':
             if ctx.ready('particle'):
-                ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES + 1)
+                ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 count = SKILL_PARTICLES_EXTRA if ctx.random() < SKILL_PARTICLES_EXTRA_CHANCE else SKILL_PARTICLES_BASE
                 ctx.particles(count, 'hydro')
             return
@@ -297,13 +297,13 @@ def battle_adapter() -> BattleAdapter:
         if key == 'skill_dewdrop':
             if ctx.member.character.ascension >= 1 and skill_state['droplets_spawned'] < A1_DROPLET_MAX_PER_SKILL:
                 if ctx.ready('a1_droplet'):
-                    ctx.gate('a1_droplet', A1_DROPLET_ICD_FRAMES + 1)
+                    ctx.gate('a1_droplet', A1_DROPLET_ICD_FRAMES, inclusive=True)
                     skill_state['droplets_spawned'] += 1
                     eff = ActionEffects()
                     if spawn_droplet(ctx.world, eff):
                         ctx.run_effects(eff, A1_NAME)
             if cons_of(ctx.member) >= 4 and ctx.ready('c4_refresh'):
-                ctx.gate('c4_refresh', C4_SHIELD_REFRESH_ICD_FRAMES + 1)
+                ctx.gate('c4_refresh', C4_SHIELD_REFRESH_ICD_FRAMES, inclusive=True)
                 existing = ctx.shield(C4_SHIELD_KEY)
                 if existing is not None:
                     rem_frames = max(1, existing.expires - ctx.frame)

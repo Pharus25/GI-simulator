@@ -77,13 +77,13 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner:
         return
     if source.key == 'jellyfish' and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         if ctx.random() < PARTICLE_CHANCE:
             ctx.particles(1, 'hydro')
     state = ctx.state
     if (_cons(ctx) >= 4 and state is not None and state.garment_active and skill.damage_type == 'normal'
             and ctx.ready('c4')):
-        ctx.gate('c4', round(C4_ICD * 60))
+        ctx.gate('c4', round(C4_ICD * 60), inclusive=True)
         ctx.run_effects(ActionEffects(energy_events=[EnergyEvent(
             kind='direct_energy', source_id=ctx.owner, target_id=ctx.owner, amount=C4_ENERGY,
             reason=C4_NAME)]), C4_NAME)

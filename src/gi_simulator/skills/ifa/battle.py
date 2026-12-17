@@ -175,10 +175,10 @@ def battle_adapter():
             ctx.particles(count, 'anemo')
         gate_key = 'heal_tap' if getattr(execution.action, 'key', '') == 'tonic_normal_tap' else 'heal_hold'
         if ctx.ready(gate_key):
-            ctx.gate(gate_key, HEAL_ICD_FRAMES)
+            ctx.gate(gate_key, HEAL_ICD_FRAMES, inclusive=True)
             ctx.run_effects(ActionEffects(healings=[tonic_shot_healing(ctx.world)]), '援护射击治疗')
         if _cons(ctx) >= 1 and ctx.ready('c1_energy'):
-            ctx.gate('c1_energy', C1_ICD_FRAMES + 1)
+            ctx.gate('c1_energy', C1_ICD_FRAMES, inclusive=True)
             ctx.run_effects(
                 ActionEffects(energy_events=[EnergyEvent(
                     kind='direct_energy',

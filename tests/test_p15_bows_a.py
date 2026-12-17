@@ -509,9 +509,10 @@ def test_sacrificial_bow_explicit_reset_and_negative_cases(refinement, expected_
 
 
 def test_sacrificial_bow_cooldown_960_frame_boundary_in_battle():
-    # R5 祭礼弓 CD 为 16s (960 帧)：第 0 帧释放战技触发重置并进入 960 帧武器 CD；
-    # 959 帧时 CD 未结束，第 2 次 E 施放后无法重置冷却（cooldown 停在 959）；
-    # 960 帧时 CD 结束，第 2 次 E 施放后再次重置冷却（cooldown 归零且第 3 次 E 可立即施放）。
+    # R5 祭礼弓 CD 为 16s (960 帧)，到期当帧仍在冷却（inclusive=True，同 gcsim StatusIsActive）：
+    # 第 0 帧释放战技触发重置并进入 960 帧武器 CD；
+    # 960 帧时 CD 未结束，第 2 次 E 施放后无法重置冷却（cooldown 停在 960 + 18 + 1500 = 2478）；
+    # 961 帧时 CD 结束，第 2 次 E 施放后再次重置冷却（第 3 次 E 可立即施放）。
     instant_hit = ActionTiming(duration_frames=1.0, hit_frames=[0.0], snapshot_frame=0.0)
     party = [_battle_member(FISCHL, 'sacrificialbow', 5, always_proc=True)]
     res_early = simulate_battle(
@@ -523,7 +524,7 @@ def test_sacrificial_bow_cooldown_960_frame_boundary_in_battle():
                 Rotation(
                     steps=[
                         ActionCommand(actor=FISCHL.character_id, action='skill', timing=instant_hit),
-                        Wait(frames=958),
+                        Wait(frames=959),
                         ActionCommand(actor=FISCHL.character_id, action='skill', timing=instant_hit),
                     ]
                 )
@@ -531,8 +532,8 @@ def test_sacrificial_bow_cooldown_960_frame_boundary_in_battle():
         )
     )
     assert res_early.completed, res_early.error
-    # 959 帧第 2 次 E 未触发重置，战技进入完整冷却（959 + 18 + 1500 = 2477）
-    assert res_early.final_state['cooldowns'][f'{FISCHL.character_id}.skill'] == 2477
+    # 960 帧第 2 次 E 未触发重置，战技进入完整冷却（960 + 18 + 1500 = 2478）
+    assert res_early.final_state['cooldowns'][f'{FISCHL.character_id}.skill'] == 2478
 
     res_ready = simulate_battle(
         BattleRequest(
@@ -543,7 +544,7 @@ def test_sacrificial_bow_cooldown_960_frame_boundary_in_battle():
                 Rotation(
                     steps=[
                         ActionCommand(actor=FISCHL.character_id, action='skill', timing=instant_hit),
-                        Wait(frames=959),
+                        Wait(frames=960),
                         ActionCommand(actor=FISCHL.character_id, action='skill', timing=instant_hit),
                         ActionCommand(actor=FISCHL.character_id, action='skill', timing=instant_hit),
                     ]
@@ -556,7 +557,7 @@ def test_sacrificial_bow_cooldown_960_frame_boundary_in_battle():
         e.frame for e in res_ready.logs
         if e.kind == 'action_start' and e.details.get('action') == 'skill'
     ]
-    assert skill_starts == [0, 960, 961]
+    assert skill_starts == [0, 961, 962]
 
 
 # ---------------------------------------------------------------------------

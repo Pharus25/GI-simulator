@@ -78,11 +78,11 @@ SKILL_RELEASE_FRAME = 16
 SKILL_DEFAULT_TRAVEL_FRAMES = 10
 SKILL_AFTER_SALES_DELAYS = (46, 59, 59)
 SKILL_PARTICLES = 2
-SKILL_PARTICLE_GATE_FRAMES = 91  # gcsim 1.5s (90 帧)，状态到期当帧仍有效
+SKILL_PARTICLE_GATE_FRAMES = 90  # gcsim AddStatus 1.5 秒，StatusIsActive 判断
 
 # 突破一：披沙沥金
 A1_COOLDOWN_REDUCTION_FRAMES = 60  # 1 秒
-A1_ICD_FRAMES = 181  # gcsim 3s (180 帧)，状态到期当帧仍有效
+A1_ICD_FRAMES = 180  # gcsim AddStatus 3 秒，StatusIsActive 判断
 
 # 突破四：利上加利
 A4_ENERGY_PER_100_ER = 5.0
@@ -114,7 +114,7 @@ C4_ER_BONUS = 30.0
 C6_INFUSION_DURATION_SECONDS = 3.0  # 按本地描述 3 秒（180 帧）；gcsim 写 228 帧
 C6_INFUSION_FRAMES = 180
 C6_HEAL_HP_PERCENT = 4.0
-C6_HEAL_ICD_FRAMES = 7  # gcsim 0.1s (6 帧)，状态到期当帧仍有效
+C6_HEAL_ICD_FRAMES = 6  # gcsim AddStatus 0.1 秒，StatusIsActive 判断
 
 MECHANISMS = (
     {

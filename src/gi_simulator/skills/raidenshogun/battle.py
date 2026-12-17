@@ -17,7 +17,7 @@ def resolved(ctx, execution, skill):
     source = skill.source
     if source is None or source.character_id != ctx.owner or source.key != 'eye_strike' or not ctx.ready('particles'):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     if ctx.random() < PARTICLE_CHANCE:
         ctx.particles(1, 'electro')
 
@@ -43,7 +43,7 @@ def after_hit(ctx, execution):
 
 def on_particles(ctx, count, element):
     if ctx.ready('a1') and particles_resolve(ctx.world):
-        ctx.gate('a1', A1_INTERVAL * 60)
+        ctx.gate('a1', A1_INTERVAL * 60, inclusive=False)
 
 
 def finish_isshin(ctx):
@@ -94,7 +94,7 @@ def state_event(ctx, event):
     def activate():
         if ctx.current('eye_start', version):
             ctx.state.eye_active = True
-            ctx.gate('eye_end', end - ctx.frame)
+            ctx.gate('eye_end', end - ctx.frame, inclusive=False)
     ctx.schedule(ctx.frame + EYE_START_FRAMES, activate)
     return False
 

@@ -259,7 +259,7 @@ def battle_adapter() -> BattleAdapter:
             )
             record_rule('c1', True, f'{C1_NAME}：草缘剑命中恢复元素能量', amount=C1_ENERGY_RESTORE)
         if ctx.ready('particle'):
-            ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES + 1)
+            ctx.gate('particle', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             count = SKILL_PARTICLES_BASE + (1 if ctx.random() < SKILL_PARTICLES_EXTRA_CHANCE else 0)
             ctx.particles(count, 'dendro')
 

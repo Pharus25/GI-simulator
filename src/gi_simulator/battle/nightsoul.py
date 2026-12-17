@@ -30,7 +30,7 @@ class NightsoulBurst:
         b = self.battle
         if self.cooldown is None or element not in ELEMENTS or not b.ready(*GATE):
             return
-        b.gate(*GATE, self.cooldown)
+        b.gate(*GATE, self.cooldown, inclusive=False)
         b.log('nightsoul_burst', owner, element=element, ready_frame=b.frame + self.cooldown)
         # Dispatch after the current damage settles, on the same frame.
         b.schedule(b.frame, lambda: b.external(NightsoulBurstEvent(source_id=owner), assumed=False))

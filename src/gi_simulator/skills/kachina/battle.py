@@ -83,7 +83,7 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key in ('twirly_independent', 'twirly_ride') and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=False)
             if ctx.random() >= (1 - PARTICLE_CHANCE):
                 ctx.particles(1, 'geo')
 

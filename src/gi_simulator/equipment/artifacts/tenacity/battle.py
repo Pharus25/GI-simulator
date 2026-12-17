@@ -9,7 +9,7 @@ def prepare_hit(ctx, execution, hit):
 
 def state_event(ctx, event):
     if event.key == 'tenacity.cooldown' and event.operation in ('activate', 'refresh'):
-        ctx.gate(event.key, event.duration * 60)
+        ctx.gate(event.key, event.duration * 60, inclusive=True)
     return False
 
 

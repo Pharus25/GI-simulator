@@ -47,7 +47,7 @@ def timing_key(state, key):
 def adjust_timing(ctx, key, previous, timing, origins):
     """转化采样至少两枚时爆发只有一次伤害（「欢兴」）；记下冲刺中的跳跃（gcsim 消耗夜魂值，见 prepare_inputs）。"""
     if key == 'jump' and previous == 'dash':
-        ctx.gate('dash_jump', 1)
+        ctx.gate('dash_jump', 1, inclusive=False)
     if key == 'burst' and origins.get('hit_frames') == 'builtin' and samplers(ctx.world)[0] >= 2:
         timing.hit_frames = timing.hit_frames[:1]
 
@@ -242,7 +242,7 @@ def resolved(ctx, execution, skill):
     source = skill.source
     if (source is not None and source.character_id == ctx.owner and source.key == 'skill'
             and ctx.ready('particles')):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLES, 'geo')
 
 

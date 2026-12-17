@@ -58,7 +58,7 @@ def battle_adapter():
         if (source is None or source.character_id != ctx.owner or source.key != 'skill_damage'
                 or not ctx.ready('particles')):
             return
-        ctx.gate('particles', 30)
+        ctx.gate('particles', 30, inclusive=False)
         ctx.particles(SKILL_PARTICLES, 'electro')
 
     def expire_state(ctx, key, target):

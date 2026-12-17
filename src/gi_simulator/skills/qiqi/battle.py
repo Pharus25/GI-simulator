@@ -60,7 +60,7 @@ def battle_adapter():
         gate = f'coordinated_{actor}'
         if not ctx.ready(gate):
             return
-        ctx.gate(gate, COORDINATED_GATE_FRAMES)
+        ctx.gate(gate, COORDINATED_GATE_FRAMES, inclusive=True)
         skill = DEFINITION.damage('coordinated', _talent_level(ctx, 'combat2'), 'final')
         ctx.schedule(ctx.frame + COORDINATED_DELAY, lambda: ctx.start_action(skill))
         record_rule('coordinated', True, f'{HERALD_NAME}协同攻击', trigger=actor)
@@ -143,11 +143,11 @@ def battle_adapter():
     def herald_hit(ctx):
         """启示版：寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次）；一命处于辉映时回 6 点能量（6 秒一次）。"""
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(PARTICLE_COUNT, 'cryo')
         if (constellation_level(ctx.member.character, ctx.member.constellation) >= 1
                 and current_radiance(ctx) != 'none' and ctx.ready('c1_revelation')):
-            ctx.gate('c1_revelation', C1_REV_GATE_FRAMES)
+            ctx.gate('c1_revelation', C1_REV_GATE_FRAMES, inclusive=True)
             name = f'{C1_NAME}·{REVELATION_NAME}'
             ctx.run_effects(ActionEffects(energy_events=[EnergyEvent(
                 kind='direct_energy', source_id=ID, target_id=ID, amount=C1_REV_ENERGY, reason=name)]), name)
@@ -173,7 +173,7 @@ def battle_adapter():
             radiant = revealed(ctx.member) and current_radiance(ctx) != 'none'
             chance, icd = (A4_REV_CHANCE, A4_REV_ICD_FRAMES) if radiant else (A4_CHANCE, A4_ICD_FRAMES)
             if (chance >= 1 or ctx.random() <= chance) and _apply_talisman(ctx, A4_TALISMAN_FRAMES):
-                ctx.gate('a4', icd)
+                ctx.gate('a4', icd, inclusive=True)
                 record_rule('a4', True, f'{A4_NAME}：施加{TALISMAN_NAME}', duration=A4_TALISMAN_FRAMES / 60)
 
     def after_hit(ctx, execution):
@@ -189,7 +189,7 @@ def battle_adapter():
         attacker_idx = next((i for i, m in enumerate(ctx.world.party) if m.character.id == execution.actor), None)
         if attacker_idx is None:
             return
-        ctx.gate('talisman_heal', TALISMAN_HEAL_ICD_FRAMES)
+        ctx.gate('talisman_heal', TALISMAN_HEAL_ICD_FRAMES, inclusive=True)
         burst_level = _talent_level(ctx, 'combat3')
         healings = [talisman_heal_effect(burst_level, attacker_idx)]
         extra = c4_heal_effect(ctx.world)

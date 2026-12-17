@@ -66,23 +66,23 @@ def prepare_hit(ctx, execution, hit):
 
 def resolved(ctx, execution, skill):
     if skill.damage_type in ('normal', 'charged') and skill.element == Element.CRYO and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=False)
         ctx.particles(PARTICLE_COUNT, 'cryo')
 
 
 def state_event(ctx, event):
     key = event.key
     if key == 'joy_cd':
-        ctx.gate('joy', JOY_GAIN_CD_FRAMES)
+        ctx.gate('joy', JOY_GAIN_CD_FRAMES, inclusive=False)
         return True
     if key == 'a3_cd':
-        ctx.gate('a3', round(A3_COOLDOWN * 60))
+        ctx.gate('a3', round(A3_COOLDOWN * 60), inclusive=False)
         return True
     if key == 'c2_blade_cd':
-        ctx.gate('c2_blade', round(C2_BLADE_COOLDOWN * 60))
+        ctx.gate('c2_blade', round(C2_BLADE_COOLDOWN * 60), inclusive=False)
         return True
     if key == 'c6_extend_cd':
-        ctx.gate('c6_extend', round(C6_EXTEND_COOLDOWN * 60))
+        ctx.gate('c6_extend', round(C6_EXTEND_COOLDOWN * 60), inclusive=False)
         return True
     return False
 

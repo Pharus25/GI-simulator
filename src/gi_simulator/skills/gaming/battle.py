@@ -136,7 +136,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready('gaming.particle_icd'):
             return
-        ctx.gate('gaming.particle_icd', SKILL_PARTICLE_ICD_FRAMES)
+        ctx.gate('gaming.particle_icd', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLE_COUNT, 'pyro')
 
     def state_event(ctx, event):

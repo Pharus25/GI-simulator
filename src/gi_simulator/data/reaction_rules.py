@@ -21,8 +21,9 @@ EC_TICK_INTERVAL = 60
 EC_WANE_DELAY = 6
 LUNAR_CLOUD_LIFETIME = 330
 LUNAR_CLOUD_FIRST_TICK = 9
-# 雷击后 2 秒内同一目标不再雷击；gcsim 的敌人状态在到期当帧仍有效，按每 6 帧检查时实际间隔为 126 帧。
-LUNAR_CLOUD_STRIKE_GATE = 121
+# 雷击后 2 秒内同一目标不再雷击（gcsim pkg/reactable/lunarcharged.go:251,259 AddStatus 120 帧，StatusIsActive 判断）；
+# 按每 6 帧检查时实际间隔为 126 帧。
+LUNAR_CLOUD_STRIKE_GATE = 120
 LUNAR_CLOUD_EXTRA_DELAY = 36  # 额外雷击（如哥伦比娅突破四）在本次雷击后 36 帧（gcsim）
 MOONDRIFT_LIFETIME = 540
 MOONDRIFT_HIT_FRAMES = (23, 35, 47)

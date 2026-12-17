@@ -464,7 +464,7 @@ Path("attacks.txt").write_text(result.format_attacks(), encoding="utf-8")
 
 完整参数类型见 `battle/hooks.py`。`configure_period` 使用 `PeriodTiming(first, interval, count)`；`refresh_period` 返回 `True` 表示已延长旧周期，通用调度器不再重建周期。
 
-回调通过 `BattleContext` 访问引擎持有的状态和既有调度能力，包括 `schedule`、`ready/gate`、`random`、`start_action`、产球、周期和日志。触发间隔、私有版本和独立层数记录按持有者与扩展标识隔离。回调不得替换整个请求或直接操作事件堆，效果仍通过现有模型和应用入口流转。
+回调通过 `BattleContext` 访问引擎持有的状态和既有调度能力，包括 `schedule`、`ready/gate`（及跨持有者共享的 `party_ready/party_gate`）、`random`、`start_action`、产球、周期和日志。触发间隔、私有版本和独立层数记录按持有者与扩展标识隔离。`gate(key, frames, *, inclusive=...)` 与 `party_gate(key, frames, *, inclusive=...)` 用于设置门控：`inclusive=False` 时第 `当前帧 + ceil(frames)` 帧即就绪，`inclusive=True` 时到期当帧仍在冷却内、第 `当前帧 + ceil(frames) + 1` 帧就绪（对应 gcsim 中 `AddStatus` 配合 `StatusIsActive` 判断的冷却、产球与触发间隔；常量应保留标称帧数，不要手动 +1）。回调不得替换整个请求或直接操作事件堆，效果仍通过现有模型和应用入口流转。
 
 时间回调按队伍顺序执行，同一成员内依次为角色、武器、圣遗物声明顺序。行动者专属阶段与全队观察阶段分开，现有机制 Hook 的顺序不变。`roll_hit` 在伤害记录前执行，`resolved` 和 `observe_hit` 在记录后、原子命中收尾前执行；`after_hit` 在原子命中结束后执行。`on_event` 不会再次执行角色或装备的机制 Hook。自定义状态事件应使用扩展专属键，避免与同持有者的其他效果重名。
 

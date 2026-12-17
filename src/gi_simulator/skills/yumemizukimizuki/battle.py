@@ -130,7 +130,7 @@ def battle_adapter() -> BattleAdapter:
         if (source is None or source.character_id != ctx.owner or source.key not in ('skill', 'cloud')
                 or not execution.command.hit or particles_left <= 0 or not ctx.ready('particles')):
             return
-        ctx.gate('particles', PARTICLE_ICD_FRAMES)
+        ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
         particles_left -= 1
         ctx.particles(1, 'anemo')
 

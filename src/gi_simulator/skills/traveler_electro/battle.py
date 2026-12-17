@@ -88,7 +88,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready('travelerelectro.burst_icd'):
             return
-        ctx.gate('travelerelectro.burst_icd', BURST_TRIGGER_ICD_FRAMES)
+        ctx.gate('travelerelectro.burst_icd', BURST_TRIGGER_ICD_FRAMES, inclusive=False)
         snap = burst_snapshot['snap']
         ctx.schedule(
             ctx.frame + BURST_LIGHTNING_DELAY_FRAMES,

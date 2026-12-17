@@ -119,7 +119,7 @@ def battle_adapter():
             return
         if key == 'skill':
             if ctx.ready('arkhe'):
-                ctx.gate('arkhe', _frames(DEFINITION.named_parameter('spiritbreath_interval', 1)))
+                ctx.gate('arkhe', _frames(DEFINITION.named_parameter('spiritbreath_interval', 1)), inclusive=True)
                 # 灵息之刺在战技施放后 62 帧命中：此刻（第 16 帧）启动，timings 的命中帧为 62 - 16。
                 ctx.schedule(ctx.frame, lambda: ctx.start_action('spiritbreath'))
             case['reset_until'] = ctx.frame + RESET_FRAMES
@@ -142,7 +142,7 @@ def battle_adapter():
         if (source is None or source.character_id != ctx.owner or source.key not in CASE_KEYS
                 or not ctx.ready('particles')):
             return
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLE_COUNT, 'dendro')
 
     def observe_hit(ctx, execution, skill):
@@ -156,7 +156,7 @@ def battle_adapter():
 
     def state_event(ctx, event):
         if event.key == 'emilie.trace' and event.operation == 'refresh':
-            ctx.gate('c6', _frames(C6_INTERVAL))
+            ctx.gate('c6', _frames(C6_INTERVAL), inclusive=True)
         return False
 
     def expire_state(ctx, key, target):

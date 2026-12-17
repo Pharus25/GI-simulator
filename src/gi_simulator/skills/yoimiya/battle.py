@@ -153,7 +153,7 @@ def battle_adapter() -> BattleAdapter:
         if source is None or source.character_id != ctx.owner:
             return
         if source.key in NORMAL_HITS and particle_execs.get(id(execution)) is execution and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(PARTICLE_COUNT, 'pyro')
 
     def before_switch(ctx):
@@ -169,8 +169,8 @@ def battle_adapter() -> BattleAdapter:
             ctx.reduce_cooldown('skill', C4_CD_REDUCTION_FRAMES)
             return True
         if event.key == ICD_KEY and event.operation == 'refresh' and event.duration is not None:
-            # gcsim 的琉金火光爆炸间隔是敌人身上的 120 帧状态，到期当帧仍有效（Expiry() < f 才失效）：
-            # 恰好在第 120 帧命中的队友攻击不引发爆炸，下一帧（先于该帧的命中）才结束。
+            # gcsim internal/characters/yoimiya/burst.go:116,145（AddStatus 120 帧 + StatusIsActive）：
+            # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
             version = ctx.version(ICD_KEY)
 
             def expire():

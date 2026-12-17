@@ -142,12 +142,12 @@ def battle_adapter() -> BattleAdapter:
         if source.key == 'skill':
             if not ctx.ready('press_particles'):
                 return
-            ctx.gate('press_particles', SKILL_PRESS_PARTICLE_GATE_FRAMES)
+            ctx.gate('press_particles', SKILL_PRESS_PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(2 if ctx.random() < SKILL_PRESS_EXTRA_PARTICLE_CHANCE else 1, 'cryo')
         elif source.key == 'skill_hold':
             if not ctx.ready('hold_particles'):
                 return
-            ctx.gate('hold_particles', SKILL_HOLD_PARTICLE_GATE_FRAMES)
+            ctx.gate('hold_particles', SKILL_HOLD_PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(3 if ctx.random() < SKILL_HOLD_EXTRA_PARTICLE_CHANCE else 2, 'cryo')
 
     def before_switch(ctx):

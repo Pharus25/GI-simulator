@@ -1,4 +1,6 @@
 """伊安珊的时间相关特例：夜魂加持持续消耗与退出、疾速雷霆飞缒映射、冲刺/跳跃消耗、动能标示每0.3秒刷新与每秒恢复、战技产球。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.models.actions import ActionEffects
 from .definition import (
@@ -25,6 +27,10 @@ from .mechanics import (
     restore_points_tick,
     update_burst_atk_bonus,
 )
+
+# gcsim internal/characters/iansan/asc.go:36,40,103,115、cons.go:21,30（AddStatus + StatusIsActive）：
+# 冷却状态在到期当帧仍有效，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
+ICD_KEYS = ("iansan.a1_icd", "iansan.a4_icd", "iansan.c1_icd")
 
 TALENT_CATEGORIES = {
     "swift_stormflight": "normal",
@@ -161,6 +167,15 @@ def battle_adapter() -> BattleAdapter:
             if event.operation == "clear":
                 ctx.version("burst")
                 return True
+        if event.key in ICD_KEYS and event.duration is not None:
+            key, version = event.key, ctx.version(event.key)
+
+            def expire_icd():
+                if ctx.current(key, version):
+                    expire_state(ctx, key, None)
+
+            ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire_icd, priority=0)
+            return True
         return False
 
     def expire_state(ctx, key, target) -> bool:

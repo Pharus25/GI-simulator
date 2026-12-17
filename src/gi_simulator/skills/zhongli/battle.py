@@ -47,7 +47,7 @@ def resolved(ctx, execution, skill):
     if (source is None or source.character_id != ctx.owner or source.key not in ('stele', 'resonance')
             or not ctx.ready('particles')):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     if ctx.random() < PARTICLE_CHANCE:
         ctx.particles(1, 'geo')
 

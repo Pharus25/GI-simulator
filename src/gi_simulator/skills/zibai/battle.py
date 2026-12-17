@@ -65,7 +65,7 @@ def battle_adapter():
             ctx.schedule(ctx.frame, lambda: tick(ctx, version))
         elif key == 'skill_stride':
             # 施放灵驹飞踏重置月结晶积攒的冷却。
-            ctx.gate('lunar_radiance', 0)
+            ctx.gate('lunar_radiance', 0, inclusive=False)
 
     def resolved(ctx, execution, skill):
         """模式普攻（含第四段额外伤害）命中：5 点时隙浮光（0.5 秒一次）；模式普攻与灵驹飞踏命中：67% 概率产球。"""
@@ -73,10 +73,10 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner or ctx.state is None:
             return
         if source.key in RADIANCE_HIT_KEYS and ctx.ready('normal_radiance'):
-            ctx.gate('normal_radiance', RADIANCE_NORMAL_GATE_FRAMES)
+            ctx.gate('normal_radiance', RADIANCE_NORMAL_GATE_FRAMES, inclusive=True)
             add_radiance(ctx.state, ctx.member, RADIANCE_NORMAL_HIT, '普攻命中')
         if source.key in PARTICLE_KEYS and ctx.ready('particles') and ctx.random() <= PARTICLE_CHANCE:
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(1, 'geo')
 
     def on_event(ctx, event):
@@ -85,7 +85,7 @@ def battle_adapter():
         if (not isinstance(event, ReactionEvent) or event.reaction != Reaction.LUNAR_CRYSTALLIZE or state is None
                 or not state.phase_shift or not ctx.ready('lunar_radiance')):
             return
-        ctx.gate('lunar_radiance', RADIANCE_LUNAR_GATE_FRAMES)
+        ctx.gate('lunar_radiance', RADIANCE_LUNAR_GATE_FRAMES, inclusive=True)
         add_radiance(state, ctx.member, RADIANCE_LUNAR, '队伍触发月结晶')
 
     def before_switch(ctx):

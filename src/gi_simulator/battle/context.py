@@ -200,10 +200,12 @@ class BattleContext:
         return self.world.equipment_states[self.owner].effect(self.extension)
 
     def ready(self, key): return self.__battle.ready(self.owner, (self.extension, key))
-    def gate(self, key, frames): self.__battle.gate(self.owner, (self.extension, key), frames)
+    def gate(self, key, frames, *, inclusive):
+        self.__battle.gate(self.owner, (self.extension, key), frames, inclusive=inclusive)
     # Like ready/gate but shared by every holder of this extension (e.g. 流放者「无法叠加」).
     def party_ready(self, key): return self.__battle.ready(None, (self.extension, key))
-    def party_gate(self, key, frames): self.__battle.gate(None, (self.extension, key), frames)
+    def party_gate(self, key, frames, *, inclusive):
+        self.__battle.gate(None, (self.extension, key), frames, inclusive=inclusive)
     def random(self): return self.__battle.rng.random()
     def schedule(self, frame, callback, *, priority=1):
         self.__battle.schedule(frame, callback, priority=priority)

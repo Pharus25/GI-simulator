@@ -25,7 +25,7 @@ def resolved(ctx, execution, skill):
     if ctx.random() > PROC_CHANCE:
         return
     _, _, _, (_, cooldown_seconds) = resolve_weapon_properties(ctx.member.weapon)
-    ctx.gate(ICD_KEY, round(cooldown_seconds * 60))
+    ctx.gate(ICD_KEY, round(cooldown_seconds * 60), inclusive=True)
     snapshot = capture_stat_snapshot(ctx.world, ctx.index)
     damage = cyclone_proc_damage(ctx.member.weapon)
     explain(SOURCE, 'cyclone', owner_id=ctx.owner, multiplier=damage.multiplier, cooldown=cooldown_seconds)

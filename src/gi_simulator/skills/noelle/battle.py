@@ -151,7 +151,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready("noelle.a4_icd"):
             return
-        ctx.gate("noelle.a4_icd", A4_ICD_FRAMES)
+        ctx.gate("noelle.a4_icd", A4_ICD_FRAMES, inclusive=False)
         if state.a4_hits + 1 >= A4_HIT_COUNT:
             state.a4_hits = 0
             if ctx.on_cooldown("skill"):

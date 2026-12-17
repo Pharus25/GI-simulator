@@ -249,11 +249,11 @@ def battle_adapter() -> BattleAdapter:
             return
         if source.key == 'skill_initial_storm':
             if ctx.ready('press_particle'):
-                ctx.gate('press_particle', SKILL_PARTICLE_ICD_FRAMES + 1)
+                ctx.gate('press_particle', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLES_PRESS, 'anemo')
         elif source.key == 'skill_max_storm':
             if ctx.ready('hold_particle'):
-                ctx.gate('hold_particle', SKILL_PARTICLE_ICD_FRAMES + 1)
+                ctx.gate('hold_particle', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 count = SKILL_PARTICLES_HOLD_BASE + (
                     1 if ctx.random() < SKILL_PARTICLES_HOLD_EXTRA_CHANCE else 0
                 )

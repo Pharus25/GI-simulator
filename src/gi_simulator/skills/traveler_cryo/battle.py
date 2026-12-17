@@ -93,7 +93,7 @@ def battle_adapter():
         sync_radiance(ctx)
         if state.radiance != 'stellar_conduct' or not ctx.ready('skill_ssc_icd'):
             return
-        ctx.gate('skill_ssc_icd', SKILL_SSC_ICD_FRAMES)
+        ctx.gate('skill_ssc_icd', SKILL_SSC_ICD_FRAMES, inclusive=True)
         ctx.schedule(ctx.frame + SKILL_SSC_DELAY, lambda: ctx.start_action('crystal_tick') if state.skill_active else None)
 
     def expire_state(ctx, key, target):

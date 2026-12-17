@@ -87,7 +87,7 @@ def battle_adapter():
             return
         if source.key in ('skill_white', 'skill_black_1', 'skill_black_2', 'skill_black_3'):
             if ctx.ready('particle_icd'):
-                ctx.gate('particle_icd', SKILL_PARTICLE_ICD_FRAMES)
+                ctx.gate('particle_icd', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLE_COUNT, 'pyro')
 
     def observe_hit(ctx, execution, skill):
@@ -107,7 +107,7 @@ def battle_adapter():
             and event.operation == 'refresh'
             and event.duration is not None
         ):
-            ctx.gate('skill_energy_icd', int(round(event.duration * 60)))
+            ctx.gate('skill_energy_icd', int(round(event.duration * 60)), inclusive=True)
         return False
 
     def expire_state(ctx, key, target):

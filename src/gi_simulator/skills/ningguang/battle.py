@@ -290,7 +290,7 @@ def battle_adapter() -> BattleAdapter:
         if source.key == "skill":
             if not ctx.ready("ningguang.particle_icd"):
                 return
-            ctx.gate("ningguang.particle_icd", SKILL_PARTICLE_ICD_FRAMES)
+            ctx.gate("ningguang.particle_icd", SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             count = 4 if ctx.random() < SKILL_PARTICLE_FOUR_CHANCE else 3
             ctx.particles(count, "geo")
 

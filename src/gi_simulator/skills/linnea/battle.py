@@ -58,13 +58,13 @@ def battle_adapter():
         starting = ctx.frame == execution.start
         if own and key == 'skill' and starting:
             # 投喂须在战技动作结束后 SKILL_FEED_WINDOW_FRAMES 帧内（含）开始。
-            ctx.gate('feed_window', execution.timing.duration_frames + SKILL_FEED_WINDOW_FRAMES + 1)
+            ctx.gate('feed_window', execution.timing.duration_frames + SKILL_FEED_WINDOW_FRAMES, inclusive=True)
         if own and key == 'skill_feed' and starting:
             if ctx.ready('feed_window'):
                 state.can_feed = False
             elif ctx.ready('feed_pause'):
                 # 同一动作开始帧可能多次调用 prepare_inputs，只顺延一次。
-                ctx.gate('feed_pause', 1)
+                ctx.gate('feed_pause', 1, inclusive=False)
                 ctx.schedule(ctx.frame, lambda: _pause_for_feed(ctx, execution), priority=2)
         if own and key == 'lumi_tick':
             state.moondrift = ctx.moondrift is not None
@@ -130,7 +130,7 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key in ('lumi_pummel', 'lumi_heavy', 'lumi_megaton') and ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=False)
             ctx.particles(PARTICLE_COUNT, 'geo')
         if source.key in ('lumi_heavy', 'lumi_megaton') and _cons(ctx) >= 2 and gleam(ctx.world):
             contributors = {m.character.id for m in ctx.world.party if m.character.element in (Element.HYDRO, Element.GEO)}

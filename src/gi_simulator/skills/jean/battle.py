@@ -59,10 +59,10 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner or source.key != 'skill':
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLES, 'anemo')
     if ctx.ready('extra_particle'):
-        ctx.gate('extra_particle', SKILL_EXTRA_PARTICLE_GATE_FRAMES)
+        ctx.gate('extra_particle', SKILL_EXTRA_PARTICLE_GATE_FRAMES, inclusive=True)
         if ctx.random() < SKILL_EXTRA_PARTICLE_CHANCE:
             ctx.particles(1, 'anemo')
 
@@ -99,7 +99,7 @@ def battle_adapter():
         """二命：琴在场上时获得元素微粒或晶球，全队普通攻击攻击速度提升 15 秒。"""
         if constellation_level(ctx.member.character, ctx.member.constellation) < 2 or ctx.active_id != ctx.owner:
             return
-        ctx.gate('c2', C2_DURATION * 60)
+        ctx.gate('c2', C2_DURATION * 60, inclusive=False)
         record_rule('c2', True, '获得元素微粒，全队攻击速度提升', speed=C2_ATTACK_SPEED)
 
     def party_attack_speed(ctx, actor):

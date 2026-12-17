@@ -175,7 +175,9 @@ def battle_adapter() -> BattleAdapter:
                 if ctx.current(A4_ICD_STATE_KEY, version) and ctx.state is not None:
                     ctx.state.a4_ready = True
 
-            ctx.schedule(ctx.frame + A4_ICD_FRAMES, reset_a4, priority=0)
+            # gcsim internal/characters/faruzan/asc.go:51,59（AddStatus 48 帧 + StatusIsActive）：
+            # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在 +1 帧（priority=0）恢复就绪。
+            ctx.schedule(ctx.frame + A4_ICD_FRAMES + 1, reset_a4, priority=0)
             return True
 
         if event.key == C6_ICD_STATE_KEY:
@@ -185,7 +187,9 @@ def battle_adapter() -> BattleAdapter:
                 if ctx.current(C6_ICD_STATE_KEY, version) and ctx.state is not None:
                     ctx.state.c6_ready = True
 
-            ctx.schedule(ctx.frame + C6_ICD_FRAMES, reset_c6, priority=0)
+            # gcsim internal/characters/faruzan/cons.go:76,79（AddStatus 180 帧 + StatusIsActive）：
+            # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在 +1 帧（priority=0）恢复就绪。
+            ctx.schedule(ctx.frame + C6_ICD_FRAMES + 1, reset_c6, priority=0)
             return True
 
         return False
@@ -220,7 +224,7 @@ def battle_adapter() -> BattleAdapter:
 
         if source.key == 'pressurized_collapse':
             if ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(PARTICLE_COUNT, 'anemo')
             burst_level = ctx.state.burst_level if ctx.state is not None else DEFINITION.action_level(ctx.world, 'combat3')
             applied = []

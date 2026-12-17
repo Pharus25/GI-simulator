@@ -102,7 +102,7 @@ SKILL_HOLD_BASE_CD = 480             # 8.0 秒
 
 A1_STACK_RATIO = 0.2                 # 每层提供 20% 护盾吸收量
 A1_MAX_STACKS = 3
-A1_STACK_ICD_FRAMES = 31             # 0.5 秒（gcsim StatusIsActive 到期当帧仍有效，实际间隔 31 帧）
+A1_STACK_ICD_FRAMES = 30             # gcsim AddStatus 0.5 秒，StatusIsActive 判断
 
 A4_HP_STEP = 1000.0
 A4_SKILL_BONUS = 0.4                 # 每 1000 生命值提升战技 0.4%

@@ -22,8 +22,8 @@ def battle_adapter():
 
     def state_event(ctx, event):
         if event.key == COOLDOWN_KEY and event.operation in ('activate', 'refresh'):
-            # gcsim AddStatus(10*60) 到期帧仍生效（Expiry() < f 才失效），冷却门控 +1 帧对齐。
-            ctx.gate(event.key, COOLDOWN_FRAMES + 1)
+            # gcsim AddStatus 10 秒，StatusIsActive 判断。
+            ctx.gate(event.key, COOLDOWN_FRAMES, inclusive=True)
             damage = messenger_proc_damage(ctx.member.weapon)
             snapshot = pending.pop('snapshot', None) or capture_stat_snapshot(ctx.world, ctx.index)
             ctx.schedule(ctx.frame + DAMAGE_DELAY_FRAMES, lambda: ctx.start_action(damage, snapshot=snapshot))

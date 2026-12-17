@@ -136,7 +136,7 @@ def battle_adapter():
         if source.key == 'skill_windwheel':
             if state.skill_active:
                 if ctx.ready('roll_particles'):
-                    ctx.gate('roll_particles', SKILL_ROLL_PARTICLE_GATE)
+                    ctx.gate('roll_particles', SKILL_ROLL_PARTICLE_GATE, inclusive=True)
                     ctx.particles(1, 'anemo')
                 if cons_of(ctx.member) >= 2 and state.c2_stacks < C2_MAX_STACKS:
                     state.c2_stacks += 1
@@ -144,7 +144,7 @@ def battle_adapter():
                     ctx.schedule(ctx.frame + 1, lambda: ctx.start_action('skill_windwheel_elemental'))
         elif source.key in ('skill_kick_press', 'skill_kick_hold'):
             if ctx.ready('kick_particles'):
-                ctx.gate('kick_particles', SKILL_KICK_PARTICLE_GATE)
+                ctx.gate('kick_particles', SKILL_KICK_PARTICLE_GATE, inclusive=True)
                 ctx.particles(2, 'anemo')
             if state.skill_active and state.absorbed is not None and ctx.frame <= state.skill_end_frame:
                 ctx.schedule(ctx.frame + 1, lambda: ctx.start_action('skill_kick_elemental'))
@@ -156,11 +156,11 @@ def battle_adapter():
         healings = []
         energy_events = []
         if ctx.member.character.ascension >= 1 and ctx.ready('a1_icd'):
-            ctx.gate('a1_icd', int(A1_ICD_SECONDS * 60))
+            ctx.gate('a1_icd', int(A1_ICD_SECONDS * 60), inclusive=True)
             healings.append(a1_healing())
             record_rule('a1', True, '触发扩散反应，为全队恢复生命值')
         if cons_of(ctx.member) >= 4 and ctx.ready('c4_icd'):
-            ctx.gate('c4_icd', int(C4_ICD_SECONDS * 60))
+            ctx.gate('c4_icd', int(C4_ICD_SECONDS * 60), inclusive=True)
             energy_events.append(EnergyEvent(
                 kind='direct_energy', source_id=ID, target_id=ID, amount=C4_ENERGY, reason=C4_NAME,
             ))

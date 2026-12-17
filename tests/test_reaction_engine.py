@@ -588,7 +588,10 @@ def test_multiple_off_field_contributors_consume_chorus_pool_only_once():
 
 
 def test_skirk_stellar_conduct_uses_existing_150_frame_rift_gate():
-    _, out = run([hit('electro'), hit('cryo'), hit('electro'), hit('cryo'), Wait(frames=150),
+    _, locked = run([hit('electro'), hit('cryo'), hit('electro'), hit('cryo'), Wait(frames=150),
+                     hit('electro'), hit('cryo')], party=[dict(character='skirk')], variants={R.STELLAR_CONDUCT})
+    assert locked.final_state['characters'][str(SKIRK)]['void_rifts'] == 1
+    _, out = run([hit('electro'), hit('cryo'), hit('electro'), hit('cryo'), Wait(frames=151),
                   hit('electro'), hit('cryo')], party=[dict(character='skirk')], variants={R.STELLAR_CONDUCT})
     assert out.final_state['characters'][str(SKIRK)]['void_rifts'] == 2
 

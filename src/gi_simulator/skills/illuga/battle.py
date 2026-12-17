@@ -21,7 +21,7 @@ def resolved(ctx, execution, skill):
         return
     if not ctx.ready('particles'):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     ctx.particles(5 if ctx.random() < .5 else 4, 'geo')
 
 
@@ -30,7 +30,7 @@ def on_event(ctx, event):
     if (not isinstance(event, ReactionEvent) or event.reaction not in GEO_REACTIONS or event.source_id != ctx.owner
             or ctx.active_id != ctx.owner or cons_of(ctx.member) < 1 or not ctx.ready('c1')):
         return
-    ctx.gate('c1', C1_INTERVAL * 60)
+    ctx.gate('c1', C1_INTERVAL * 60, inclusive=True)
     record_rule('c1', True, '叶洛亚触发岩元素相关反应，恢复元素能量', energy=C1_ENERGY)
     ctx.run_effects(ActionEffects(energy_events=[EnergyEvent(
         kind='direct_energy', source_id=ctx.owner, target_id=ctx.owner, amount=C1_ENERGY, reason=C1_NAME)]), C1_NAME)

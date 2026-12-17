@@ -191,7 +191,7 @@ def battle_adapter() -> BattleAdapter:
         action_key = getattr(execution.action, 'key', '')
 
         if action_key == 'skill_radish' and ctx.ready('skill_particles'):
-            ctx.gate('skill_particles', SKILL_PARTICLE_ICD_FRAMES)
+            ctx.gate('skill_particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(1, 'dendro')
 
         inputs = execution.inputs.get(CHARACTER_ID)

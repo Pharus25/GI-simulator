@@ -106,9 +106,8 @@ def _trigger_blossom(request: ActionRequest, effects: ActionEffects) -> None:
         record_rule('transient_blossom', False, f'{BLOSSOM_TERM}触发间隔中')
         return
     state.blossom_ready = False
-    # gcsim 的冷却状态在到期当帧仍有效（该帧的命中不触发），按帧计长 1 帧（恰好每 2 秒一次的钟离岩脊共鸣因此隔次触发）。
     effects.state_events.append(StateEvent(source_id=ID, key='albedo.blossom_icd', operation='refresh',
-                                           duration=(BLOSSOM_ICD * 60 + 1) / 60))
+                                           duration=BLOSSOM_ICD))
     effects.followups.append(FollowupAction(
         source_id=ID, reason=BLOSSOM_TERM, phase='after_hit',
         skill=DEFINITION.damage('transient_blossom', state.skill_level, 'final'),

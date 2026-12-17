@@ -123,11 +123,11 @@ def battle_adapter() -> BattleAdapter:
         if icd_kind == 'skill':
             if not ctx.ready(STAR_SKILL_GATE):
                 return
-            ctx.gate(STAR_SKILL_GATE, STAR_SKILL_ICD_FRAMES + 1)
+            ctx.gate(STAR_SKILL_GATE, STAR_SKILL_ICD_FRAMES, inclusive=True)
         elif icd_kind == 'burst':
             if not ctx.ready(STAR_BURST_GATE):
                 return
-            ctx.gate(STAR_BURST_GATE, STAR_BURST_ICD_FRAMES + 1)
+            ctx.gate(STAR_BURST_GATE, STAR_BURST_ICD_FRAMES, inclusive=True)
 
         gained = add_night_stars_to_state(state, count, ascension=ctx.member.character.ascension)
         if gained > 0:
@@ -296,7 +296,7 @@ def battle_adapter() -> BattleAdapter:
         if source.key == 'shooting_star':
             particle_key = round_particle_keys.pop(id(execution), None)
             if particle_key is not None and ctx.ready(particle_key):
-                ctx.gate(particle_key, PARTICLE_ICD_FRAMES + 1)
+                ctx.gate(particle_key, PARTICLE_ICD_FRAMES, inclusive=True)
                 count = 2.0 if ctx.random() < PARTICLE_BONUS_CHANCE else 1.0
                 ctx.particles(count, 'cryo')
         elif source.key == 'starlight_slug':

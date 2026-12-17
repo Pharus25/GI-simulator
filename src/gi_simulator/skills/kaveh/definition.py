@@ -51,23 +51,23 @@ INFUSION_DAMAGE_TYPES = frozenset(("normal", "charged", "plunge"))
 SKILL_HITMARK = 35
 SKILL_RUPTURE_DELAY = 3  # 命中后 3 帧令草原核迸发（gcsim）
 SKILL_PARTICLES = 2
-PARTICLE_GATE_FRAMES = 13  # gcsim 0.2 秒，状态到期当帧仍有效
+PARTICLE_GATE_FRAMES = 12  # gcsim AddStatus 0.2 秒，StatusIsActive 判断
 
 # 爆发：状态从命中帧开始计时，退场解除。
 BURST_HITMARK = 36
 
 A1_HEAL_EM_PERCENT = 300.0
-A1_GATE_FRAMES = 31  # 0.5 秒，同上
+A1_GATE_FRAMES = 30  # gcsim AddStatus 0.5 秒，StatusIsActive 判断
 A4_MASTERY_PER_STACK = 25.0
 A4_MAX_STACKS = 4
-A4_GATE_FRAMES = 7  # 0.1 秒，同上
+A4_GATE_FRAMES = 6  # gcsim AddStatus 0.1 秒，StatusIsActive 判断
 
 C1_START_FRAME = 33
 C1_DURATION = 3.0
 C1_INCOMING_HEALING = 25.0
 C2_ATTACK_SPEED = 0.15
 C4_CORE_BONUS = 60.0
-C6_GATE_FRAMES = 181  # 3 秒，同上
+C6_GATE_FRAMES = 180  # gcsim AddStatus 3 秒，StatusIsActive 判断
 C6_LIGHT_DELAY = 18
 
 _MECHANICS = "gi_simulator.skills.kaveh.mechanics"

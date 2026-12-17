@@ -110,7 +110,7 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key == 'skill' and ctx.ready('particles'):
-            ctx.gate('particles', 1)
+            ctx.gate('particles', 1, inclusive=False)
             ctx.particles(2 if ctx.random() < PARTICLE_TWO_CHANCE else 3, 'dendro')
         elif source.key == 'phantasm_shade_1' and ctx.reaction_context.dew >= PHANTASM_DEW_COST:
             ctx.consume_verdant_dew(PHANTASM_DEW_COST)

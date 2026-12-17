@@ -91,20 +91,22 @@ def prepare_hit(ctx, execution, hit):
 
 def after_hit(ctx, execution):
     before = execution.cursors.get(f'furina.c6:{ctx.owner}')
-    if before is not None and ctx.state.c6_remaining < before: ctx.gate('c6', C6_TRIGGER_INTERVAL * 60)
+    if before is not None and ctx.state.c6_remaining < before: ctx.gate('c6', C6_TRIGGER_INTERVAL * 60, inclusive=True)
 
 
 def resolved(ctx, execution, skill):
     key = skill.source.key if skill.source else ''
     if key in ('usher', 'chevalmarin', 'crabaletta') and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLE_COUNT, 'hydro')
     if skill.damage_type == 'normal' and key != 'arkhe' and ctx.ready('arkhe'):
-        ctx.gate('arkhe', parameter('arkhe_interval', 1) * 60)
+        ctx.gate('arkhe', parameter('arkhe_interval', 1) * 60, inclusive=True)
         ctx.schedule(ctx.frame + ARKHE_DELAY_FRAMES, lambda: ctx.start_action('arkhe'))
 
 
-# gcsim（估计值）：生命值变化 6 帧后才转为气氛值；之后 35 帧内的变化合并到窗口结束时一起结算。
+# gcsim internal/characters/furina/burst.go:25-26,52-73（估计值）：
+# 生命值变化 6 帧后转为气氛值，并于 +1 帧开启 35 帧防抖状态（fanfareDebounceKey）；
+# 窗口内（含到期当帧，StatusIsActive 为真、StatusDuration 为 0）延迟至窗口结束帧一并结算。
 FANFARE_GAIN_DELAY = 6
 FANFARE_DEBOUNCE_FRAMES = 30 + FANFARE_GAIN_DELAY - 1
 
@@ -118,7 +120,7 @@ def queue_fanfare(ctx, debounce):
     """结算待定的气氛值：窗口外 6 帧后，窗口内在窗口结束时。``debounce`` 为本场战斗的窗口结束帧。"""
     from gi_simulator.models.constellations import constellation_level
     points, ctx.state.fanfare_pending = ctx.state.fanfare_pending, 0
-    if ctx.frame < debounce['end']:
+    if ctx.frame <= debounce['end']:
         delay = debounce['end'] - ctx.frame
     else:
         delay = FANFARE_GAIN_DELAY
@@ -141,7 +143,7 @@ def state_event(ctx, event, debounce=None):
     if event.key == 'fanfare_pending':
         queue_fanfare(ctx, debounce)
         return True
-    if event.operation in ('activate', 'refresh') and event.key == 'energy': ctx.gate('c4', C4_INTERVAL * 60)
+    if event.operation in ('activate', 'refresh') and event.key == 'energy': ctx.gate('c4', C4_INTERVAL * 60, inclusive=True)
     if event.key == 'alignment':
         salon_keys = ('usher', 'chevalmarin', 'crabaletta', 'singer_tick')
         end = max(((ctx.get_period('furina.' + k) or {}).get('end', 0) for k in salon_keys), default=0)
@@ -170,8 +172,9 @@ def expire_state(ctx, key, target):
 
 def refresh_period(ctx, effect, previous):
     if effect.effect_id == 'furina.passive_tick' and previous and previous['end'] > ctx.frame:
-        # 停不了的圆舞：再次溢出治疗只把持续时间刷新为 4 秒，治疗仍按首次触发起每 2 秒一次（gcsim 同）。
-        # 到期当帧仍生效，该帧的跳照常结算（gcsim StatusIsActive），故晚于同帧的跳到期。
+        # 停不了的圆舞（gcsim internal/characters/furina/asc.go:40-67）：
+        # 再次溢出治疗只把 4 秒状态刷新，治疗仍按首次触发起每 2 秒一次；
+        # 状态在到期当帧仍有效（StatusIsActive），故以 priority=2 晚于同帧的治疗跳到期。
         previous['end'] = ctx.frame + round(PASSIVE_HEAL_DURATION * 60)
         ctx.schedule(previous['end'], lambda: ctx.expire_period(effect.effect_id, previous), priority=2)
         return True

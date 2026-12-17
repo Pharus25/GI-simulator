@@ -5,7 +5,8 @@ from gi_simulator.battle.hooks import BattleAdapter
 from .definition import KARMA_DELAY_FRAMES, C6_DELAY_FRAMES, PARTICLE_GATE_FRAMES, PARTICLE_COUNT
 from .mechanics import EXPIRY_KEYS, expire_in_place
 
-# gcsim 的冷却状态在到期当帧仍有效（Expiry() < f 才失效），灭净三业 / 六命的触发间隔到期后再过 1 帧才能再次触发。
+# gcsim internal/characters/nahida/skill.go:185,191、cons.go:151,154（AddStatus + StatusIsActive）：
+# 冷却状态在到期当帧仍有效，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
 ICD_KEYS = ('nahida.karma_icd', 'nahida.c6_icd')
 
 
@@ -19,7 +20,7 @@ def resolved(ctx, execution, skill):
         ctx.schedule(ctx.frame + 1, lambda: _seed_active(ctx), priority=0)
     if source.key != 'tri_karma' or not ctx.ready('particles'):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     ctx.particles(PARTICLE_COUNT, 'dendro')
 
 

@@ -77,7 +77,6 @@ def battle_adapter():
         'mark_token': 0,
         'mark_expires': -1,
         'c4_window_active': False,
-        'c1_expires': {},
         'c1_token': {},
     }
 
@@ -153,10 +152,10 @@ def battle_adapter():
 
         if source.key == 'charged_attack':
             def trigger_arkhe():
-                # gcsim 状态在到期当帧仍有效（Expiry() < f 才失效），门控 +1 帧。
+                # gcsim AddStatus 6 秒，StatusIsActive 判断。
                 if ctx.ready('arkhe'):
                     interval_f = round(DEFINITION.named_parameter('spiritbreath_interval', 1) * 60)
-                    ctx.gate('arkhe', interval_f + 1)
+                    ctx.gate('arkhe', interval_f, inclusive=True)
                     ctx.start_action('spiritbreath_thorn')
             ctx.schedule(ctx.frame + ARKHE_DELAY_FRAMES, trigger_arkhe)
 
@@ -167,8 +166,8 @@ def battle_adapter():
             return
         if not ctx.ready('c6'):
             return
-        # gcsim 6 秒冷却在到期当帧仍有效，门控 +1 帧。
-        ctx.gate('c6', round(C6_COOLDOWN_SECONDS * 60) + 1)
+        # gcsim AddStatus 6 秒，StatusIsActive 判断。
+        ctx.gate('c6', round(C6_COOLDOWN_SECONDS * 60), inclusive=True)
         ctx.schedule(ctx.frame + C6_DELAY_FRAMES, lambda: ctx.start_action('c6_coordinated'))
 
     def finish(ctx, execution):
@@ -193,17 +192,20 @@ def battle_adapter():
             interval_f = round(C1_INTERVAL * 60)
             for idx, member in targets:
                 target_id = member.character.id
-                if timers['c1_expires'].get(target_id, -1) > ctx.frame:
+                c1_gate = f'c1_{target_id}'
+                if not ctx.ready(c1_gate):
                     continue
-                timers['c1_expires'][target_id] = ctx.frame + duration_f + 1
+                # gcsim internal/characters/charlotte/cons.go:24-55（AddStatus 6 秒 + StatusIsActive）：
+                # 到期当帧仍有效，既阻挡重施也允许第 6 秒第 4 跳治疗结算。
+                ctx.gate(c1_gate, duration_f, inclusive=True)
                 token = timers['c1_token'].get(target_id, 0) + 1
                 timers['c1_token'][target_id] = token
                 if ctx.state is not None and target_id not in ctx.state.verification_targets:
                     ctx.state.verification_targets.append(target_id)
                 record_rule('c1', True, f'{C1_NAME}：施加「核实」印记', target_id=target_id)
 
-                def run_c1_tick(t_idx=idx, tid=target_id, tok=token):
-                    if timers['c1_token'].get(tid) != tok or timers['c1_expires'].get(tid, -1) <= ctx.frame:
+                def run_c1_tick(t_idx=idx, tid=target_id, tok=token, gate=c1_gate):
+                    if timers['c1_token'].get(tid) != tok or ctx.ready(gate):
                         return
                     # 匹配目标当前在队伍中的索引（索引不变，直接传递）。
                     ctx.run_effects(ActionEffects(healings=[c1_healing(t_idx)]), C1_NAME)
@@ -220,7 +222,8 @@ def battle_adapter():
 
     def expire_state(ctx, key, target):
         if key == 'charlotte.mark':
-            # 按帧战斗中印记在到期当帧仍需结算第 4/8 跳，由内部定时器在 +1 帧清除。
+            # gcsim internal/characters/charlotte/skill.go:175,197,206,230（StatusIsActive 检查印记状态）：
+            # 本地持续 6/12 秒，到期当帧仍需结算第 4/8 跳，由内部定时器在 duration_f + 1 帧清除。
             if timers['mark_expires'] > ctx.frame:
                 return True
             if ctx.state is not None:

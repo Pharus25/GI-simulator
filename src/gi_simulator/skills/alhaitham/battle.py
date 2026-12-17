@@ -42,7 +42,7 @@ def battle_adapter():
         state = ctx.state
         if ctx.active_id != ctx.owner or not state.mirrors or not ctx.ready('projection'):
             return
-        ctx.gate('projection', _frames(DEFINITION.named_parameter('projection_interval', 10)))
+        ctx.gate('projection', _frames(DEFINITION.named_parameter('projection_interval', 10)), inclusive=True)
         count = state.mirrors
         ctx.schedule(ctx.frame, lambda: ctx.start_action(f'projection_{count}'))
 
@@ -52,10 +52,10 @@ def battle_adapter():
             return
         if source.key in PROJECTIONS:
             if ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_GATE_FRAMES)
+                ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
                 ctx.particles(1, 'dendro')
             if _cons(ctx) >= 1 and ctx.ready('c1'):
-                ctx.gate('c1', _frames(C1_INTERVAL))
+                ctx.gate('c1', _frames(C1_INTERVAL), inclusive=True)
                 ctx.reduce_cooldown('skill', _frames(C1_REDUCTION))
                 record_rule('c1', True, '光幕攻击命中：共相·理式摹写冷却缩短', frames=_frames(C1_REDUCTION))
             return
@@ -63,7 +63,7 @@ def battle_adapter():
             return
         # 突破一先于本次光幕攻击判定（gcsim 回调顺序）。
         if skill.damage_type in ('charged', 'plunge') and ctx.member.character.ascension >= 1 and ctx.ready('a1'):
-            ctx.gate('a1', _frames(A1_INTERVAL))
+            ctx.gate('a1', _frames(A1_INTERVAL), inclusive=False)
             record_rule('a1', True, '重击或下落攻击命中：产生琢光镜')
             gain(ctx, 1, 'a1')
         projection(ctx)

@@ -72,10 +72,10 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner:
         return
     if source.key == 'skill_press' and ctx.ready('press_particles'):
-        ctx.gate('press_particles', PRESS_PARTICLE_GATE_FRAMES)
+        ctx.gate('press_particles', PRESS_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(3 if ctx.random() < PRESS_PARTICLE_THIRD else 2, 'pyro', PARTICLE_DELAY_FRAMES)
     elif source.key.startswith('skill_hold') and ctx.ready('hold_particles'):
-        ctx.gate('hold_particles', HOLD_PARTICLE_GATE_FRAMES)
+        ctx.gate('hold_particles', HOLD_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(HOLD_PARTICLES, 'pyro', PARTICLE_DELAY_FRAMES)
 
 

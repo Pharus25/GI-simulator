@@ -146,7 +146,7 @@ class ReactionEffects:
             key = ('reaction_generation', reaction, element)
             if not b.ready(0, key):
                 return False
-            b.gate(0, key, rule.generation_interval)
+            b.gate(0, key, rule.generation_interval, inclusive=False)
         recent.append(b.frame)
         return True
 
@@ -208,7 +208,7 @@ class ReactionEffects:
         if reaction in (R.VAPORIZE, R.MELT, R.FREEZE, R.QUICKEN, R.AGGRAVATE, R.SPREAD):
             return
         if reaction == R.CRYSTALLIZE:
-            self.battle.gate(0, 'crystallize', 60)
+            self.battle.gate(0, 'crystallize', 60, inclusive=False)
             element = 'cryo' if occurrence.aura_element == 'frozen' else occurrence.aura_element
             self.battle.schedule(self.battle.frame + SHARD_SPAWN_DELAY, lambda: self.crystal(owner, element))
         elif reaction in (R.BLOOM, R.LUNAR_BLOOM):
@@ -477,7 +477,7 @@ class ReactionEffects:
             self.damage(R.LUNAR_CHARGED, 'electro', state['owner'], state['cast'], owners=owners)
             self.gauge.consume('hydro', .4)
             self.gauge.consume('electro', .4)
-            b.gate(0, 'lunar_cloud_damage', LUNAR_CLOUD_STRIKE_GATE)
+            b.gate(0, 'lunar_cloud_damage', LUNAR_CLOUD_STRIKE_GATE, inclusive=True)
             # 额外雷击：同一批贡献者，36 帧后，不消耗元素量（gcsim）。
             self.maybe_extra_hit(R.LUNAR_CHARGED, lambda: self.damage(
                 R.LUNAR_CHARGED, 'electro', state['owner'], state['cast'], owners=owners), LUNAR_CLOUD_EXTRA_DELAY)
@@ -585,7 +585,7 @@ class ReactionEffects:
             return False
         state['expires'] = b.frame + MOONDRIFT_LIFETIME
         self.expiry('moondrift', state)
-        b.gate(0, 'moondrift_harmony', 37)
+        b.gate(0, 'moondrift_harmony', 37, inclusive=False)
         # 月笼谐奏通知（gcsim OnMoondriftHarmony，在谐奏攻击排入之前），如兹白突破一。
         self.lifecycle('moondrift_harmony', owner, R.LUNAR_CRYSTALLIZE)
         for delay in MOONDRIFT_HIT_FRAMES:
@@ -633,8 +633,8 @@ class ReactionEffects:
         b = self.battle
         if self.field and element in ('cryo', 'electro') and b.ready(owner, 'polestar_record'):
             self.field['recorded'] = min(12, self.field['recorded'] + 1)
-            # gcsim 为角色加 6 帧的计数冷却状态，状态在到期当帧仍有效，因此第 7 帧起才能再次计数。
-            b.gate(owner, 'polestar_record', 7)
+            # gcsim AddStatus 6 帧，StatusIsActive 判断。
+            b.gate(owner, 'polestar_record', 6, inclusive=True)
 
     def direct_coefficient(self, reaction):
         if reaction == R.STELLAR_CONDUCT and self.battle.frame < self.conduct_until:

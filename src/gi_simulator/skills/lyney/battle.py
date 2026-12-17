@@ -215,14 +215,14 @@ def battle_adapter() -> BattleAdapter:
                     return
                 hat_count = 1
                 if _cons(ctx) >= 1 and ctx.ready('c1'):
-                    ctx.gate('c1', C1_ICD_FRAMES)
+                    ctx.gate('c1', C1_ICD_FRAMES, inclusive=True)
                     hat_count = 2
                     increase_prop_surplus(ctx.state, 1)
                     record_rule('c1', True, f'{C1_NAME}：额外召唤怪笑猫猫帽并获得 1 层隐具余数')
                 for _ in range(hat_count):
                     spawn_hat(ctx, drained['value'], HAT_AIMED_DURATION_FRAMES, pyro_travel)
                 if ctx.ready('thorn'):
-                    ctx.gate('thorn', THORN_ICD_FRAMES)
+                    ctx.gate('thorn', THORN_ICD_FRAMES, inclusive=True)
                     ctx.schedule(ctx.frame + THORN_DELAY_FRAMES, lambda: ctx.start_action('spiritbreath_thorn'), priority=0)
 
             ctx.schedule(start + release, do_drain, priority=5)
@@ -267,7 +267,7 @@ def battle_adapter() -> BattleAdapter:
         source = skill.source
         if source is not None and source.character_id == ctx.owner and source.key == 'skill':
             if ctx.ready('particles'):
-                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLE_COUNT, 'pyro')
 
     def before_switch(ctx):

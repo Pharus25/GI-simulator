@@ -125,7 +125,7 @@ def battle_adapter() -> BattleAdapter:
         if source is None or source.character_id != CHARACTER_ID:
             return
         if source.key == "skill" and ctx.ready("yanfei.particle_icd"):
-            ctx.gate("yanfei.particle_icd", SKILL_PARTICLE_ICD_FRAMES)
+            ctx.gate("yanfei.particle_icd", SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             ctx.particles(SKILL_PARTICLES, "pyro")
 
     def followup_delay(ctx, followup, index):

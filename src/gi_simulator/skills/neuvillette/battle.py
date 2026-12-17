@@ -1,4 +1,6 @@
 """那维莱特的时间相关特例：衡平推裁的蓄力与持续帧（可提前结束）、生命值消耗节奏、灵息之刺命中帧、产球、到期与六命。"""
+import math
+
 from gi_simulator.battle.hooks import BattleAdapter
 from gi_simulator.battle.timing import category
 from gi_simulator.models.constellations import constellation_level
@@ -84,9 +86,9 @@ def sample_cast(ctx, execution, judgment=None):
     key = getattr(execution.action, 'key', '')
     if key in DROPLET_HITS:
         for i, (frame, _) in enumerate(DROPLET_HITS[key]):
-            ctx.gate(_gate(key, i), frame)
+            ctx.gate(_gate(key, i), frame, inclusive=False)
             for window in WINDOWS:
-                ctx.gate(_gate(key, i, window), max(0, frame - window))
+                ctx.gate(_gate(key, i, window), max(0, frame - window), inclusive=False)
         return
     if key != 'charged_attack':
         return
@@ -179,7 +181,7 @@ def c6_current(ctx, skill):
     if (source is None or source.character_id != ctx.owner or source.key != 'judgment' or not _c6(ctx)
             or not ctx.ready('c6')):
         return
-    ctx.gate('c6', C6_GATE_FRAMES)
+    ctx.gate('c6', C6_GATE_FRAMES, inclusive=True)
     ctx.schedule(ctx.frame, lambda: ctx.start_action('judgment_current'))
 
 
@@ -188,8 +190,23 @@ def resolved(ctx, execution, skill):
     source = skill.source
     if (source is not None and source.character_id == ctx.owner and source.key == 'skill'
             and ctx.ready('particles')):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLES, 'hydro')
+
+
+def state_event(ctx, event):
+    if event.key == 'neuvillette.c4_icd' and event.duration is not None:
+        # gcsim internal/characters/neuvillette/cons.go:56,61（AddStatus 4 秒 + StatusIsActive）：
+        # 到期当帧仍处于冷却，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
+        version = ctx.version(event.key)
+
+        def expire():
+            if ctx.current(event.key, version):
+                expire_state(ctx, event.key, None)
+
+        ctx.schedule(ctx.frame + math.ceil(event.duration * 60) + 1, expire, priority=0)
+        return True
+    return False
 
 
 def expire_state(ctx, key, target):
@@ -230,7 +247,8 @@ def battle_adapter():
 
     return BattleAdapter(normal_count=3, adjust_timing=timing,
                          sample_cast=lambda ctx, execution: sample_cast(ctx, execution, judgment),
-                         resolved=resolved, expire_state=expire_state, before_switch=before_switch, hold_action=hold,
+                         resolved=resolved, state_event=state_event, expire_state=expire_state,
+                         before_switch=before_switch, hold_action=hold,
                          action_params={'charged_attack': JUDGMENT_PARAMS},
                          talent_categories={'charged_attack_short': 'normal', 'judgment_drain': 'normal',
                                             'droplet_heal': 'normal', 'judgment_tick': 'normal',

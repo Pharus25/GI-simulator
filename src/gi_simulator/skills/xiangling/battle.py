@@ -44,7 +44,7 @@ def sample_cast(ctx, execution):
 def resolved(ctx, execution, skill):
     source = skill.source
     if source is not None and source.character_id == ctx.owner and source.key == 'guoba' and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(1, 'pyro')
 
 

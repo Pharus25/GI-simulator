@@ -238,7 +238,7 @@ def battle_adapter() -> BattleAdapter:
         if source.key in DRIFTCLOUD_KEYS:
             ctx.version('skill_state')
             if not skill_was_c6 and ctx.ready('particles'):
-                ctx.gate('particles', PARTICLE_ICD_FRAMES)
+                ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
                 ctx.particles(SKILL_PARTICLES, 'anemo')
                 record_rule('skill', True, f'闲云冲击波命中，产生 {SKILL_PARTICLES} 个风元素微粒')
             skill_was_c6 = False

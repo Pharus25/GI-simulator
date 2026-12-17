@@ -131,7 +131,7 @@ def battle_adapter() -> BattleAdapter:
         if source is None or source.character_id != ctx.owner or source.key not in SHUNSUIKEN_KEYS:
             return
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', PARTICLE_ICD_FRAMES, inclusive=True)
             count = 2 if ctx.random() < PARTICLE_EXTRA_CHANCE else 1
             ctx.particles(count, 'hydro')
 

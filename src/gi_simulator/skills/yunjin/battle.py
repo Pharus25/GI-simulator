@@ -118,7 +118,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready('yunjin.particle_icd'):
             return
-        ctx.gate('yunjin.particle_icd', SKILL_PARTICLE_ICD_FRAMES)
+        ctx.gate('yunjin.particle_icd', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
         if source.key == 'skill_press':
             count = 2
         elif source.key == 'skill_charge_1':

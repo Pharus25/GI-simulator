@@ -74,8 +74,8 @@ C2_BONUS = 15
 
 # 「启示」版（gcsim ``revelation=1``）：成员以 ``PartyMember.revelation`` 开启，默认按本地描述的原版。协同攻击倍率、
 # 协同间隔与缩短后的冷却取本地数值表（combat2 param9/10/11、combat3 param7），其余数值与时序取自 gcsim：
-# 战技冷却 15 秒；寒病鬼差存在时当前场上角色的攻击命中后 1 帧协同攻击（每名角色 2.2 秒一次，gcsim 状态到期当帧仍有效，
-# 即 133 帧），与寒病鬼差共用附着冷却；寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次，361 帧）；
+# 战技冷却 15 秒；寒病鬼差存在时当前场上角色的攻击命中后 1 帧协同攻击（每名角色 2.2 秒一次，gcsim AddStatus / StatusIsActive 判断），
+# 与寒病鬼差共用附着冷却；寒病鬼差周期伤害与协同攻击命中产 2 个冰元素微粒（6 秒一次，gcsim AddStatus / StatusIsActive 判断）；
 # 辉映·星耀：寒病鬼差存在且七七处于辉映·星超导时全队超导与星超导伤害 +50%（反应加成），处于辉映·星扩散时
 # 全队冰扩散与星扩散伤害 +50%；施放爆发时处于辉映·星超导则同帧追加星超导伤害（直接）；
 # 突破四处于辉映时必定触发、冷却 15 秒；一命处于辉映时寒病鬼差周期伤害与协同攻击命中回 6 点能量（6 秒一次）；
@@ -87,14 +87,14 @@ RADIANCE_NAME = '辉映·星耀'
 REVELATION_SKILL_COOLDOWN = 15
 COORDINATED_INTERVAL = 2.2
 COORDINATED_DELAY = 1
-COORDINATED_GATE_FRAMES = 133
+COORDINATED_GATE_FRAMES = 132  # gcsim AddStatus 2.2 秒，StatusIsActive 判断
 PARTICLE_COUNT = 2
-PARTICLE_GATE_FRAMES = 361
+PARTICLE_GATE_FRAMES = 360  # gcsim AddStatus 6 秒，StatusIsActive 判断
 RADIANCE_REACTION_BONUS = 50
 A4_REV_CHANCE = 1.0
 A4_REV_ICD_FRAMES = 900
 C1_REV_ENERGY = 6
-C1_REV_GATE_FRAMES = 361
+C1_REV_GATE_FRAMES = 360  # gcsim AddStatus 6 秒，StatusIsActive 判断
 C2_REV_ATTACK = 50
 C4_REV_HEAL_ATTACK = 180
 C6_REV_STACKS = 4
@@ -107,7 +107,7 @@ C6_REV_FLAT_ATTACK = 600
 # 之后每 270 帧（4.5s）持续治疗当前场上角色（共 4 次：32/302/572/842 帧）；
 # 寒病鬼差路径伤害在初始命中后 64 帧首跳（第 96 帧），此后按 135/60 帧交替（共 9 跳：96/231/291/426/486/621/681/816/876 帧）；
 # 仙法·救苦度厄第 0 帧进 20 秒冷却、第 8 帧耗 80 能量、第 40 帧施加 15 秒度厄真符、第 82 帧造成 2U 冰元素伤害；
-# 度厄真符治疗冷却为 60 帧闭区间（gcsim Tag >= F，即至少间隔 61 帧）。
+# 度厄真符治疗冷却为 60 帧（gcsim GetTag >= F 含到期当帧）。
 SKILL_HITMARK = 32
 SKILL_DURATION_FRAMES = 901
 SKILL_HEAL_INTERVAL = 270
@@ -116,7 +116,7 @@ SKILL_TICK_INTERVALS = (135, 60)
 BURST_TALISMAN_FRAMES = 900
 A4_TALISMAN_FRAMES = 360
 A4_ICD_FRAMES = 1800
-TALISMAN_HEAL_ICD_FRAMES = 61
+TALISMAN_HEAL_ICD_FRAMES = 60
 
 MECHANISMS = (
     {'id': 'character:qiqi.skill', 'name': SKILL_NAME, 'phase': 'action / battle adapter',

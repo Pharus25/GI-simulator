@@ -22,7 +22,7 @@ def resolved(ctx, execution, skill):
     _, _, _, (_, _, prob_percent, _) = resolve_weapon_properties(ctx.member.weapon)
     if ctx.random() > prob_percent / 100.0:
         return
-    ctx.gate(ICD_KEY, COOLDOWN_SECONDS * 60)
+    ctx.gate(ICD_KEY, COOLDOWN_SECONDS * 60, inclusive=True)
     damage = vacuum_blade_damage(ctx.member.weapon)
     explain(SOURCE, 'vacuum_blade', owner_id=ctx.owner, multiplier=damage.multiplier)
     ctx.schedule(ctx.frame + 1, lambda: ctx.start_action(damage))

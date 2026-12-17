@@ -154,12 +154,12 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner:
             return
         if source.key == 'skill_explosion' and ctx.ready('particles'):
-            ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES)
+            ctx.gate('particles', SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
             count = SKILL_PARTICLE_BASE + (1 if ctx.random() < SKILL_PARTICLE_EXTRA_CHANCE else 0)
             ctx.particles(count, 'hydro')
         if source.key in NORMALS and _cons(ctx) >= 2:
             if ctx.random() <= C2_CHANCE and ctx.ready('c2'):
-                ctx.gate('c2', C2_ICD_FRAMES)
+                ctx.gate('c2', C2_ICD_FRAMES, inclusive=True)
                 ca = DEFINITION.damage('charged_attack', _talent_level(ctx, 'combat1'), 'final')
                 ctx.schedule(ctx.frame + C2_CA_DELAY, lambda: ctx.start_action(ca))
                 record_rule('c2', True, f'{C2_NAME}：普攻命中自动触发重击', delay=C2_CA_DELAY)

@@ -51,7 +51,7 @@ def resolved(ctx, execution, skill):
             or skill.source.character_id != ctx.owner or skill.damage_type not in ('normal', 'charged')
             or not ctx.ready('c4')):
         return
-    ctx.gate('c4', round(C4_COUNT_INTERVAL * 60))
+    ctx.gate('c4', round(C4_COUNT_INTERVAL * 60), inclusive=False)
     if state.c4_hits + 1 < C4_HITS:
         state.c4_hits += 1
         return

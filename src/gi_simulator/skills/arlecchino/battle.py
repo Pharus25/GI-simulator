@@ -50,11 +50,11 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner:
         return
     if source.key == 'skill_cleave' and ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(PARTICLE_COUNT, 'pyro')
     elif skill.damage_type == 'normal' and masque_active(ctx.world) and ctx.ready('masque'):
         # 红死之宴普攻命中消耗生命之契（在命中后结算，见 prepare_hit）时缩短战技冷却，0.03 秒一次。
-        ctx.gate('masque', MASQUE_GATE_FRAMES)
+        ctx.gate('masque', MASQUE_GATE_FRAMES, inclusive=True)
         ctx.reduce_cooldown('skill', round(MASQUE_CD_REDUCTION * 60))
 
 
@@ -80,13 +80,13 @@ def state_event(ctx, event):
         return False
     cons, level = _cons(ctx), int(event.amount or 0)
     if cons >= 4 and ctx.ready('c4'):
-        ctx.gate('c4', C4_INTERVAL * 60)
+        ctx.gate('c4', C4_INTERVAL * 60, inclusive=True)
         ctx.reduce_cooldown('burst', C4_CD_REDUCTION * 60)
         ctx.run_effects(ActionEffects(energy_events=[EnergyEvent(
             kind='direct_energy', source_id=ctx.owner, target_id=ctx.owner, amount=C4_ENERGY, reason=C4_NAME)]), C4_NAME)
         record_rule('c4', True, '回收血偿勒令：爆发冷却缩短并恢复能量')
     if cons >= 2 and level >= 2 and ctx.member.character.ascension >= 1 and ctx.ready('c2'):
-        ctx.gate('c2', C2_INTERVAL * 60)
+        ctx.gate('c2', C2_INTERVAL * 60, inclusive=True)
         record_rule('c2', True, '回收血偿勒令·结：唤出厄月血火')
         ctx.schedule(ctx.frame + C2_DELAY, lambda: ctx.start_action('c2_bloodfire'))
     return True

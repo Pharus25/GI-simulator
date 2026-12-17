@@ -46,7 +46,7 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner or source.key not in PARTICLE_KEYS:
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(1, 'electro')
 
 

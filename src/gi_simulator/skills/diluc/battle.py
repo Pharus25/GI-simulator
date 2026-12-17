@@ -48,7 +48,7 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner or source.key not in SKILL_COMPONENTS:
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(2 if ctx.random() < SKILL_DOUBLE_PARTICLE_CHANCE else 1, 'pyro')
     if constellation_level(ctx.member.character, ctx.member.constellation) >= 4:
         def activate():

@@ -152,7 +152,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready("chongyun.particle_icd"):
             return
-        ctx.gate("chongyun.particle_icd", SKILL_PARTICLE_ICD_FRAMES)
+        ctx.gate("chongyun.particle_icd", SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLES, "cryo")
 
     def prepare_hit(ctx, execution, context):
@@ -161,7 +161,7 @@ def battle_adapter() -> BattleAdapter:
 
     def state_event(ctx, event):
         if event.key == "chongyun.c4_icd":
-            ctx.gate("chongyun.c4_icd", C4_ICD_FRAMES)
+            ctx.gate("chongyun.c4_icd", C4_ICD_FRAMES, inclusive=True)
             return True
         return False
 

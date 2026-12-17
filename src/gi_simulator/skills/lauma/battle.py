@@ -35,7 +35,7 @@ def resolved(ctx, execution, skill):
     source = skill.source
     if source is None or source.character_id != ctx.owner or source.key != 'sanctuary' or not ctx.ready('particles'):
         return
-    ctx.gate('particles', PARTICLE_GATE_FRAMES)
+    ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
     ctx.particles(2 if ctx.random() < PARTICLE_DOUBLE_CHANCE else 1, 'dendro')
 
 
@@ -46,7 +46,7 @@ def on_event(ctx, event):
     state = ctx.state
     if state is None or not state.c1_active or not ctx.ready('c1'):
         return
-    ctx.gate('c1', round(C1_INTERVAL * 60))
+    ctx.gate('c1', round(C1_INTERVAL * 60), inclusive=True)
     ctx.schedule(ctx.frame + C1_HEAL_DELAY_FRAMES, lambda: ctx.start_action('c1_heal') if ctx.state.c1_active else None)
 
 

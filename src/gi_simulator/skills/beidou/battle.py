@@ -87,7 +87,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready("beidou.particle_icd"):
             return
-        ctx.gate("beidou.particle_icd", SKILL_PARTICLE_ICD_FRAMES)
+        ctx.gate("beidou.particle_icd", SKILL_PARTICLE_ICD_FRAMES, inclusive=True)
         action_key = getattr(execution.action, "key", "skill")
         params = getattr(execution.action, "params", None) or {}
         default_counter = SKILL_MAX_COUNTER if action_key == "skill_hold" else 0
@@ -104,7 +104,7 @@ def battle_adapter() -> BattleAdapter:
             return
         if not ctx.ready("beidou.burst_icd"):
             return
-        ctx.gate("beidou.burst_icd", BURST_LIGHTNING_ICD_FRAMES)
+        ctx.gate("beidou.burst_icd", BURST_LIGHTNING_ICD_FRAMES, inclusive=True)
         snap = burst_snapshot["snap"]
         ctx.schedule(
             ctx.frame + BURST_LIGHTNING_DELAY_FRAMES,

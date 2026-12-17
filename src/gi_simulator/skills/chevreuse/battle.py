@@ -29,13 +29,13 @@ def battle_adapter():
             return
         cast = SKILL_HITS[source.key]
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             ctx.particles(PARTICLES, 'pyro')
         if ctx.ready('arkhe'):
-            ctx.gate('arkhe', ARKHE_GATE)
+            ctx.gate('arkhe', ARKHE_GATE, inclusive=True)
             ctx.schedule(ctx.frame + ARKHE_DELAY[cast], lambda: ctx.start_action('arkhe'))
         if cast == 'skill_hold' and _cons(ctx) >= 2 and ctx.ready('c2'):
-            ctx.gate('c2', C2_INTERVAL * 60)
+            ctx.gate('c2', C2_INTERVAL * 60, inclusive=True)
             record_rule('c2', True, '长按施放命中，引发连锁殉爆')
             low, high = C2_DELAY
             for _ in range(2):

@@ -175,7 +175,9 @@ class Battle:
         # Configured attack speed plus adapter bonuses (e.g. 金流监督), capped at 60% as gcsim; read when an action starts.
         return min(.6,self.config.attack_speed.get(actor,0)+self.bindings.attack_speed(actor))
     def ready(self,owner,key): return self.frame>=self.gates.get((owner,key),-1)
-    def gate(self,owner,key,frames): self.gates[owner,key]=self.frame+math.ceil(frames)
+    def gate(self,owner,key,frames,*,inclusive):
+        """Lock ``key`` for ``frames`` frames. ``inclusive``: the expiry frame itself is still locked."""
+        self.gates[owner,key]=self.frame+math.ceil(frames)+(1 if inclusive else 0)
 
     def state_event(self,event):
         """Keep the existing explicit state-event entry point."""

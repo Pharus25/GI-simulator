@@ -16,7 +16,7 @@ def sample_cast(ctx, execution):
 def observe_hit(ctx, execution, skill):
     if skill.damage_type in ('normal', 'charged', 'plunge') and execution.actor == ctx.active_id:
         if ctx.state.c6_remaining and ctx.ready('c6'):
-            ctx.gate('c6', C6_INTERVAL * 60)
+            ctx.gate('c6', C6_INTERVAL * 60, inclusive=True)
             def launch():
                 if ctx.state.c6_remaining:
                     ctx.state.c6_ready = True
@@ -32,7 +32,7 @@ def schedule_arkhe(ctx, execution):
     def summon():
         if not ctx.ready('arkhe'):
             return
-        ctx.gate('arkhe', parameter('arkhe_interval', level) * 60)
+        ctx.gate('arkhe', parameter('arkhe_interval', level) * 60, inclusive=True)
         ctx.start_action('arkhe')
     ctx.schedule(execution.start + ARKHE_HITMARK_FRAMES, summon)
 

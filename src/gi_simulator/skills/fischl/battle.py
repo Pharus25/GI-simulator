@@ -28,7 +28,8 @@ def battle_adapter():
         oz['first'], oz['end'] = first, end
         ctx.start_period(PeriodicEffect(
             effect_id=PERIOD, source_id=ctx.owner, name=OZ_NAME, target='enemy',
-            # 攻击在 end 帧前结束（到期当帧仍算在内的周期规则下，取 end - 1；减半帧避免浮点进位）。
+            # gcsim internal/characters/fischl/skill.go:137-139,174-200：奥兹存在 600/720 帧，在 end 帧由 removeOz 清除；
+            # 本项目周期规则含到期当帧，故取 end - 1（减 1.5 避免浮点进位），确保攻击停在 end 帧前。
             duration=(end - ctx.frame - 1.5) / 60,
             action=DEFINITION.action('oz_tick', 10, 'final'), interval=OZ_INTERVAL / 60, snapshot=True))
 
@@ -36,7 +37,7 @@ def battle_adapter():
         if summon:
             ctx.start_action('oz_summon')
         else:
-            ctx.gate('recast', RECAST_GATE)  # 只有战技召唤的奥兹设置再次召唤的间隔（gcsim）
+            ctx.gate('recast', RECAST_GATE, inclusive=True)  # 只有战技召唤的奥兹设置再次召唤的间隔（gcsim）
         start_ticks(ctx, first, ctx.frame + oz_frames(ctx.member))
 
     def burst_spawn(ctx, version, first):
@@ -55,7 +56,7 @@ def battle_adapter():
         elif key == 'skill_recast':
             if not ctx.ready('recast'):
                 raise ValueError('fischl.skill_recast: Oz cannot be recalled yet')
-            ctx.gate('recast', RECAST_GATE)
+            ctx.gate('recast', RECAST_GATE, inclusive=True)
 
             def recast():
                 if ctx.state.oz and ctx.frame < oz['end']:
@@ -92,7 +93,7 @@ def battle_adapter():
         if source is None or source.character_id != ctx.owner or source.key != 'oz_tick':
             return
         if ctx.ready('particles'):
-            ctx.gate('particles', PARTICLE_GATE_FRAMES)
+            ctx.gate('particles', PARTICLE_GATE_FRAMES, inclusive=True)
             if ctx.random() < PARTICLE_CHANCE:
                 ctx.particles(1, 'electro')
 
@@ -103,7 +104,7 @@ def battle_adapter():
         gate = f'a4.{ctx.active_id}'
         if not ctx.ready(gate):
             return
-        ctx.gate(gate, A4_GATE_FRAMES)
+        ctx.gate(gate, A4_GATE_FRAMES, inclusive=True)
         record_rule('a4', True, '奥兹在场：触发雷元素相关反应，降下圣裁之雷', reaction=event.reaction.value)
         frozen = snapshot(ctx)
         ctx.schedule(ctx.frame + A4_DELAY, lambda: ctx.start_action('a4', snapshot=frozen))
@@ -114,7 +115,7 @@ def battle_adapter():
             return
         watch_normal_attacks(ctx, execution, 'c6', C6_GATE_FRAMES, lambda: bool(ctx.state and ctx.state.oz),
                              lambda: ctx.schedule(ctx.frame, lambda: ctx.start_action('c6', snapshot=snapshot(ctx))),
-                             delay_key='yelan')
+                             delay_key='yelan', inclusive=False)
 
     def expire_state(ctx, key, target):
         if key != 'fischl.oz':

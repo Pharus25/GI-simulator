@@ -10,7 +10,8 @@ from .definition import (A1_NAME, A1_OBSERVE_SECONDS, C2_NAME, C2_TICK_FRAMES, P
                          AFTER_CHARGED_WINDUP, IDLE_CHARGED_SAVING)
 from .mechanics import EXPIRY_KEYS, c2_effect, expire_in_place, observe, on_switch
 
-# gcsim 的冷却状态在到期当帧仍有效（Expiry() < f 才失效），奥迹造影 / 合一 / 四命的触发间隔到期后再过 1 帧才能再次触发。
+# gcsim internal/characters/nicole/burst.go:145,149、cons.go:38,42,190,193（AddStatus + StatusIsActive）：
+# 冷却状态在到期当帧仍有效，与显式模式共用 StateEvent，故在到期帧 +1 帧（priority=0）清除。
 ICD_KEYS = ('nicole.projection_icd', 'nicole.c1_icd', 'nicole.c4_icd')
 
 
@@ -39,7 +40,7 @@ def resolved(ctx, execution, skill):
     if source is None or source.character_id != ctx.owner or source.key != 'skill' or execution.actor != ctx.owner:
         return
     if ctx.ready('particles'):
-        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES)
+        ctx.gate('particles', SKILL_PARTICLE_GATE_FRAMES, inclusive=True)
         ctx.particles(SKILL_PARTICLES, 'pyro')
 
 
