@@ -114,6 +114,14 @@ def battle_adapter():
             leave(ctx)
             ctx.invalidate_state('tartaglia.melee')
 
+    def on_enemy_defeat(ctx, killer):
+        """二命：击败处于断流的敌人时，达达利亚回复 4 点元素能量。"""
+        from gi_simulator.models.constellations import constellation_level
+        state = ctx.state
+        if (killer == ctx.owner and state is not None and state.riptide
+                and constellation_level(ctx.member.character, ctx.member.constellation) >= 2):
+            ctx.grant_energy(4, 'tartaglia_c2')
+
     def resolved(ctx, execution, skill):
         """断流·闪 / 斩每次命中产 1 个水元素微粒，3 秒一次（gcsim）。"""
         source = skill.source
@@ -130,5 +138,6 @@ def battle_adapter():
     return BattleAdapter(normal_count=6, resolve_action=resolve_action, coordinated_variant=coordinated_variant,
                          adjust_timing=adjust_timing, sample_cast=sample_cast, state_event=state_event,
                          expire_state=expire_state, before_switch=before_switch, resolved=resolved,
+                         on_enemy_defeat=on_enemy_defeat,
                          followup_delay=followup_delay, cooldown_keys={'skill_exit': 'skill'},
                          talent_categories=TALENT_CATEGORIES)

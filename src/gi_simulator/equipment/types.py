@@ -103,6 +103,10 @@ class EquipmentEffect:
     def on_hit(self, context, request, skill, result, hit_context) -> EquipmentEffects:
         return EquipmentEffects()
 
+    def on_enemy_defeat(self, context, request) -> EquipmentEffects:
+        """The holder defeated an enemy whose HP just reached 0. Explicit ``enemy_defeated`` inputs still work when HP is unset."""
+        return EquipmentEffects()
+
     def on_transition(self, context, request, next_active_index) -> EquipmentEffects:
         return EquipmentEffects()
 

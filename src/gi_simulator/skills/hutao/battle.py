@@ -66,6 +66,21 @@ def expire_state(ctx, key, target):
     return True
 
 
+def on_enemy_defeat(ctx, killer):
+    """四命：附近敌人被击败时，除胡桃外的队友暴击率 +12%，持续 15 秒。"""
+    from gi_simulator.models.actions import AppliedEffect
+    from gi_simulator.models.buffs import Buff
+    from gi_simulator.models.constellations import constellation_level
+    if constellation_level(ctx.member.character, ctx.member.constellation) < 4:
+        return
+    for index, member in enumerate(ctx.world.party):
+        if member.character.id == ctx.owner:
+            continue
+        ctx.add_effect(AppliedEffect(effect_id='hutao.c4', source_id=ctx.owner, target='member',
+                                     target_index=index, duration=15,
+                                     buff=Buff(name='胡桃·安神秘法', crit_rate=12)))
+
+
 def battle_adapter():
     return BattleAdapter(normal_count=6, timing_key=timing_key, resolved=resolved, before_switch=before_switch,
-                         expire_state=expire_state)
+                         expire_state=expire_state, on_enemy_defeat=on_enemy_defeat)

@@ -92,5 +92,10 @@ class ToukabouShigure(EquipmentEffect):
     def on_hit(self, context, request, skill, result, hit_context):
         return trigger_parasol(context, request, skill, result, hit_context)
 
+    def on_enemy_defeat(self, context, request):
+        from types import SimpleNamespace
+        request.equipment_inputs.setdefault(context.character.id, {})[SOURCE] = ToukabouShigureInputs(enemy_defeated=True)
+        return trigger_parasol(context, request, None, None, SimpleNamespace(hit=True))
+
     def on_reaction_damage(self, context, request, event):
         return trigger_parasol_reaction(context, request, event)

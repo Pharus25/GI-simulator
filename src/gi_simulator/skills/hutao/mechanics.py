@@ -1,7 +1,7 @@
 """胡桃：彼岸蝶舞、血梅香、安神秘法、突破与二命；不推进时钟、不抽随机数。
 
 规则来源：genshin-db ChineseSimplified/talents/hutao.json、constellations/hutao.json。
-未提供生命状态时不扣血，生命值按满血计算。四命（击败敌人）与六命（免死）不模拟。
+未提供生命状态时不扣血，生命值按满血计算。四命在敌人生命值被打到 0 时给队友加暴击；六命（免死）不模拟。
 """
 from enka.enums.gi import Element, FightPropType
 from gi_simulator.engine.action_log import emit_trace, register_buff_source

@@ -258,6 +258,8 @@ class ReactionEffects:
         else:
             element = occurrence.aura_element if reaction == R.SWIRL else REACTIONS[reaction].element
             self.damage(reaction, element, owner, cast_frame)
+            if reaction == R.SWIRL:
+                self.battle.elements.spread(element, occurrence.consumed, owner, cast_frame)
             if reaction == R.SUPERCONDUCT:
                 self.physical_shred(owner, 12)
 

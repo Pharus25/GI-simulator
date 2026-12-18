@@ -3,7 +3,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from gi_simulator.models.enums import Reaction
 from gi_simulator.models.events import ReactionEvent
-from gi_simulator.data.reaction_rules import GAUGE_RULES, HIT_REACTIONS, event_elements, RULES_VERSION
+from gi_simulator.data.reaction_rules import AURA_ELEMENTS, GAUGE_RULES, HIT_REACTIONS, event_elements, RULES_VERSION
 from .timing import merge_timings
 from .gauges import Aura, Occurrence, EPSILON
 
@@ -26,6 +26,7 @@ class ReactionResolution:
     damage_type: str | None = None
     skill_key: str | None = None
     committed: bool = False
+    deferred: bool = False
 
     @property
     def reaction(self):
@@ -84,6 +85,8 @@ class SelfAuras:
 
 SELF_SWIRL_AOE_DELAY = 5    # gcsim queueSwirl：自身一次（1 帧）之后 4 帧的范围攻击
 SELF_SWIRL_GCD = 6          # 同元素的扩散攻击 0.1 秒一次
+# 晚于同帧的命中（默认优先级 1）和周期到期（优先级 2）。只在 gcsim_frame_order 下使用。
+DEFERRED_AURA_PRIORITY = 3
 
 
 def swirl_attack_units(consumed, source):
@@ -97,6 +100,7 @@ class ElementalSystem:
     def __init__(self, battle):
         self.battle = battle
         self.gauge = Aura()
+        self.extra_gauges = [Aura() for _ in battle.config.extra_enemies]
         self.self_auras = SelfAuras(battle)
         self.icd = {}
         from .reaction_effects import ReactionEffects
@@ -187,6 +191,11 @@ class ElementalSystem:
         if gauge.burning: names.append('burning')
         return names
 
+    def defers_attachment(self, result):
+        """gcsim ``AttachOrRefill``：没有发生反应的附着不在命中当时写入，改到同帧其余事件之后。"""
+        return (self.battle.config.gcsim_frame_order and result.gauge is not None and not result.reactions
+                and not result.core_hits and result.units > EPSILON and result.element in AURA_ELEMENTS)
+
     def commit(self, execution, result):
         """命中在伤害计算之前的一半（gcsim ``enemy.attack`` 先 ``React`` 再 ``calc``）：提交附着冷却、资源与附着，
         转化草原核，并发布本次命中触发的反应事件，使订阅者施加的减抗、减防作用于这一击本身。重复调用无效。"""
@@ -198,7 +207,22 @@ class ElementalSystem:
         self.icd.update(result.core_updates)
         if result.resource_cost:
             self.effects.consume_resource(result.resource_cost, owner=execution.actor)
-        if result.gauge is not None:
+        if result.gauge is not None and self.defers_attachment(result):
+            result.deferred = True
+            element, units, owner, hit = result.element, result.units, execution.actor, result.hit
+            frame = self.battle.frame
+
+            def apply():
+                before = self.gauge.snapshot()
+                self.gauge.attach(element, units, owner)
+                self.effects.record_application(element, units, owner)
+                self.effects.reconcile()
+                self.battle.log('aura', owner, hit=hit, element=element, aura_units=units, consumed=0,
+                                aura_element=None, reaction_multiplier=1, before=before, deferred=True,
+                                **self.gauge.snapshot(), rules_version=RULES_VERSION)
+
+            self.battle.schedule(frame, apply, priority=DEFERRED_AURA_PRIORITY)
+        elif result.gauge is not None:
             self.gauge = result.gauge
             self.effects.record_application(result.element, result.units, execution.actor)
         self.effects.transform_cores(result.core_hits, result.element, execution.actor, execution.start,
@@ -213,7 +237,7 @@ class ElementalSystem:
         self.commit(execution, result)
         for occurrence in result.reactions:
             self.record(occurrence, execution.actor, execution.start, result.hit, reaction_multiplier, result.element)
-        if result.gauge is not None:
+        if result.gauge is not None and not result.deferred:
             self.effects.reconcile()
             if result.element not in ('none', 'physical'):
                 b.log('aura', execution.actor, hit=result.hit, element=result.element,
@@ -275,6 +299,33 @@ class ElementalSystem:
                 self.apply_secondary(element, attack_units, owner, cast, deal_damage=damage)
             b.schedule(b.frame + SELF_SWIRL_AOE_DELAY, aoe)
         return swirled
+
+    def spread(self, element, consumed, owner, cast_frame):
+        """Swirl on the primary enemy also hits each extra enemy and applies the absorbed element there."""
+        if not self.extra_gauges:
+            return
+        if element == 'frozen':
+            element = 'cryo'
+        units = swirl_attack_units(max(consumed, 0), 1)
+        if units <= EPSILON or element not in ('pyro', 'hydro', 'electro', 'cryo'):
+            return
+        battle = self.battle
+        for index in range(len(self.extra_gauges)):
+            battle.hit_target = index + 1
+            try:
+                self.effects.damage(Reaction.SWIRL, element, owner, cast_frame)
+                gauge = deepcopy(self.extra_gauges[index])
+                gauge.advance(battle.frame)
+                occurrences = gauge.resolve(element, units, battle.config.freeze_immune, owner=owner,
+                    enabled=self.effects.context.enabled_variants,
+                    crystallize_ready=battle.ready(0, 'crystallize'))
+                self.extra_gauges[index] = gauge
+                for occurrence in occurrences:
+                    self.publish(occurrence, owner, cast_frame)
+                battle.log('aura', owner, element=element, aura_units=units, secondary=True,
+                           target=index + 1, **gauge.snapshot())
+            finally:
+                battle.hit_target = 0
 
     def apply_secondary(self, element, units, owner, cast_frame, *, deal_damage=None):
         """Reaction-generated applications use the same resolver and commit order."""

@@ -112,6 +112,12 @@ class BattleContext:
     def self_aura_elements(self):
         """Elements currently self-applied to the active character (gcsim Player.AuraCount)."""
         return tuple(self.__battle.elements.self_auras.elements())
+    def grant_energy(self, amount, reason):
+        self.__battle.energy(self.owner, amount, reason)
+
+    def add_effect(self, effect):
+        self.__battle.apply_effect(effect)
+
     def apply_self_aura(self, element, frames, units=1):
         """Apply ``units`` of ``element`` to the active character (gcsim ApplySelfInfusion: a fresh aura decays
         over ``frames``; refilling an existing one keeps its decay rate). Only absorption checks centred on the

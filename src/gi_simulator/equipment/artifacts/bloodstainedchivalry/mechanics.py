@@ -4,7 +4,7 @@
 显式声明。gcsim 以伤害加成作用于重击（AttackTagExtra）。
 """
 from gi_simulator.models import Buff
-from ...types import EquipmentEffect
+from ...types import EquipmentEffect, EquipmentEffects, StateChange
 from ...explanation import collected, observe
 from .definition import SOURCE, CHARGED_BONUS
 
@@ -22,3 +22,9 @@ class Bloodstainedchivalry(EquipmentEffect):
 
     def collect_buffs(self, context):
         return collect_passive_buffs(context)
+
+    def on_enemy_defeat(self, context, request):
+        if context.off_field:
+            return EquipmentEffects()
+        state = context.state.effect(SOURCE).model_copy(update={'enemy_defeated': True})
+        return EquipmentEffects(state_changes=[StateChange(context.character.id, SOURCE, state)])

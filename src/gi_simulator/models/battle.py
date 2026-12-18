@@ -208,6 +208,8 @@ class BattleRequest(StrictModel):
     attack_speed: dict[CharacterId, Annotated[float, Field(ge=0, le=.6, allow_inf_nan=False)]] = Field(default_factory=dict)
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
+    # 额外敌人。普通攻击仍打在 ``enemy`` 上；扩散会把元素传到这些目标。空列表保持单目标。
+    extra_enemies: list[Enemy] = Field(default_factory=list)
     freeze_immune: bool = False
     # Emit NightsoulBurstEvent when party members deal elemental damage, if the party has Natlan
     # members (cooldown 18/12/9 s for 1/2/3+). False keeps only user-scheduled events.
@@ -233,6 +235,13 @@ class BattleRequest(StrictModel):
     # Bursts only check their cooldown (gcsim option of the same name): a burst short of energy spends what is left.
     # ``BattleResult.burst_energy`` then lists how much each burst had and how much it was short.
     ignore_burst_energy: bool = False
+    # Comparison-only. Off by default, so existing results stay the same.
+    # Reactions commit immediately; an application that does not react (empty aura or a same-element refresh)
+    # is written after the other events already queued on that frame.
+    gcsim_frame_order: bool = False
+    # ``wait`` counts from the previous action's earliest cancel frame (gcsim ``CanQueueAfter``),
+    # not from the end of its full animation.
+    gcsim_wait: bool = False
     health_states: dict[CharacterId, HealthState] = Field(default_factory=dict)
     character_states: CharacterStates = Field(default_factory=dict)
     equipment_states: dict[CharacterId, EquipmentState] = Field(default_factory=dict)

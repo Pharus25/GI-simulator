@@ -90,6 +90,6 @@ def test_battle_json_round_trips_in_input_units():
     request = BattleRequest(party=[dict(character='skirk')], rotations=[Rotation(steps=[Wait(frames=1)])],
                             enemy=enemy)
     dumped = request.model_dump(mode='json')['enemy']
-    assert dumped == {'level': 95, 'resistance': pytest.approx(10),
+    assert dumped == {'level': 95, 'hp': None, 'slime': False, 'resistance': pytest.approx(10),
                       'element_resistance': {Element.CRYO.value: 50, Element.NONE.value: 30}}
     assert Enemy.model_validate(dumped) == enemy

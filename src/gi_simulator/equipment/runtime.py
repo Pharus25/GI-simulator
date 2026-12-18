@@ -123,6 +123,19 @@ def on_cast(request):
     return effects
 
 
+def on_enemy_defeat(request, owner_id):
+    """Equipment of the character who reduced an enemy with HP to 0."""
+    effects = EquipmentEffects()
+    for index, member in enumerate(request.party):
+        if member.character.id != owner_id:
+            continue
+        context = _member_context(request, index)
+        for handler in _handlers(context):
+            with trace_scope(phase='enemy_defeat'):
+                effects.extend(handler.on_enemy_defeat(context, request))
+    return effects
+
+
 def after_damage(request, skill, result, hit_context=None):
     effects = _dispatch(request, 'after_damage', skill, result)
     if hit_context is not None:

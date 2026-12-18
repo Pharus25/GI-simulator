@@ -65,6 +65,8 @@ class BattleAdapter:
     roll_hit: Callable[[BattleContext, Execution, Skill, HitContext], None] | None = None
     resolved: Callable[[BattleContext, Execution, Skill], None] | None = None
     observe_hit: Callable[[BattleContext, Execution, Skill], None] | None = None
+    # (ctx, killer id) after an enemy with HP reaches 0. The killer's equipment already ran ``on_enemy_defeat``.
+    on_enemy_defeat: Callable[[BattleContext, int], None] | None = None
     after_hit: Callable[[BattleContext, Execution], None] | None = None
     finish: Callable[[BattleContext, Execution], None] | None = None
     state_event: Callable[[BattleContext, StateEvent], bool] | None = None

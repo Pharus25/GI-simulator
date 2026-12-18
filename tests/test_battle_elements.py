@@ -149,6 +149,69 @@ def test_same_frame_final_elements_and_per_hit_overrides(install_hooks):
     assert battle.world.reaction is None
 
 
+def test_gcsim_frame_order_hides_unreacted_aura_from_the_same_frame(install_hooks):
+    def infuse(request, resolution, context, effects):
+        element = Element.PYRO if infuse.seen == 0 else Element.ANEMO
+        infuse.seen += 1
+        resolution.skill = resolution.skill.model_copy(update={'element': element})
+    infuse.seen = 0
+    install_hooks(before_hit=infuse)
+    steps = [ActionCommand(action='normal_attack_3', timing=ActionTiming(
+        duration_frames=0, hit_frames=[0, 0], icd_frames=0))]
+
+    def reactions(order):
+        infuse.seen = 0
+        out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)],
+                                             gcsim_frame_order=order))
+        assert out.completed, out.error
+        return out, [e.details['reaction'] for e in out.logs if e.kind == 'reaction']
+
+    immediate, immediate_reactions = reactions(False)
+    assert immediate_reactions == ['swirl']
+    ordered, ordered_reactions = reactions(True)
+    assert ordered_reactions == []
+    assert set(ordered.final_state['aura']) == {'pyro'}
+    assert immediate.final_state['aura']
+
+
+def test_gcsim_frame_order_still_reacts_immediately(install_hooks):
+    def infuse(request, resolution, context, effects):
+        if resolution.skill.source is None:
+            return
+        element = Element.PYRO if infuse.seen == 0 else Element.ANEMO
+        infuse.seen += 1
+        resolution.skill = resolution.skill.model_copy(update={'element': element})
+    infuse.seen = 0
+    install_hooks(before_hit=infuse)
+    steps = [elemental_hit('hydro'), ActionCommand(action='normal_attack_3', timing=ActionTiming(
+        duration_frames=0, hit_frames=[0, 0], icd_frames=0))]
+    def reactions(order):
+        infuse.seen = 0
+        out = simulate_battle(BattleRequest(party=[dict(character='escoffier')], rotations=[Rotation(steps=steps)],
+                                             gcsim_frame_order=order))
+        assert out.completed, out.error
+        return [e.details['reaction'] for e in out.logs if e.kind == 'reaction']
+
+    # Hydro is already on the enemy. Pyro vaporizes it on contact, in both modes.
+    assert reactions(False)[0] == 'vaporize'
+    assert reactions(True)[0] == 'vaporize'
+
+
+def test_gcsim_wait_counts_from_the_earliest_cancel_frame():
+    action = ActionCommand(action=Skill(name='swing', multiplier=100, element='none'),
+                           timing=ActionTiming(duration_frames=30, hit_frames=[12], transition_frames={'normal': 10}))
+
+    def run(wait, **flags):
+        out = simulate_battle(BattleRequest(party=[dict(character='escoffier')],
+                                             rotations=[Rotation(steps=[action, Wait(frames=wait)])], **flags))
+        assert out.completed, out.error
+        return out.duration_frames
+
+    assert run(5) == 35
+    assert run(5, gcsim_wait=True) == 30
+    assert run(25, gcsim_wait=True) == 35
+
+
 def test_same_frame_hits_consume_sequentially(install_hooks):
     def infuse(request, resolution, context, effects):
         if resolution.skill.source is not None:

@@ -9,7 +9,7 @@ from .definition import PASSIVE_NAME, SOURCE
 def hit_damage_bonus(context, request, skill, hit_context):
     owner = context.character.id
     inputs = request.equipment_inputs.get(owner, {}).get(SOURCE)
-    if not (inputs and inputs.slime_enemy):
+    if not ((inputs and inputs.slime_enemy) or request.enemy.slime):
         observe(SOURCE, 'damage_bonus', owner_id=owner, reason='not_slime_enemy')
         return []
     meta, _, _, (bonus,) = resolve_weapon_properties(context.weapon)

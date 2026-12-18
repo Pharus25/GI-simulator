@@ -1,149 +1,166 @@
 {
   "character": "vodyanitsa",
+  "coordinated_delays": {
+    "xingqiu": 5,
+    "yelan": 5
+  },
   "actions": {
     "normal_attack_1": {
-      "duration_frames": 60.0,
+      "duration_frames": 26.0,
       "transition_frames": {
-        "skill": 30.0,
-        "burst": 30.0
+        "normal": 20.0,
+        "charged": 26.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "walk": 24.0,
+        "swap": 13.0
       },
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [23.0],
+      "snapshot_frame": 13.0,
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "normal_attack_2": {
-      "duration_frames": 60.0,
+      "duration_frames": 34.0,
       "transition_frames": {
-        "skill": 30.0,
-        "burst": 30.0
+        "normal": 30.0,
+        "charged": 28.0,
+        "skill": 13.0,
+        "burst": 13.0,
+        "dash": 13.0,
+        "jump": 13.0,
+        "swap": 13.0
       },
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [23.0],
+      "snapshot_frame": 13.0,
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "normal_attack_3": {
-      "duration_frames": 60.0,
+      "duration_frames": 48.0,
       "transition_frames": {
-        "skill": 30.0,
-        "burst": 30.0
+        "normal": 37.0,
+        "charged": 36.0,
+        "skill": 23.0,
+        "burst": 23.0,
+        "dash": 23.0,
+        "jump": 23.0,
+        "swap": 23.0
       },
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [33.0],
+      "snapshot_frame": 23.0,
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "normal_attack_4": {
-      "duration_frames": 60.0,
+      "duration_frames": 105.0,
       "transition_frames": {
-        "skill": 30.0,
-        "burst": 30.0
+        "normal": 67.0,
+        "charged": 105.0,
+        "skill": 34.0,
+        "burst": 34.0,
+        "dash": 34.0,
+        "jump": 34.0,
+        "walk": 99.0,
+        "swap": 34.0
       },
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [44.0],
+      "snapshot_frame": 34.0,
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
-      "provisional": true
+      "provisional": false
     },
     "charged_attack": {
       "duration_frames": 60.0,
-      "transition_frames": {},
-      "hit_frames": [
-        30.0
-      ],
+      "transition_frames": {
+        "normal": 60.0,
+        "charged": 46.0,
+        "skill": 41.0,
+        "burst": 39.0,
+        "dash": 37.0,
+        "jump": 37.0,
+        "walk": 53.0,
+        "swap": 45.0
+      },
+      "hit_frames": [47.0],
+      "snapshot_frame": 37.0,
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
       "icd_frames": 0.0,
-      "provisional": true
+      "provisional": false
     },
     "plunge_collision": {
       "duration_frames": 0.0,
       "transition_frames": {},
-      "hit_frames": [
-        24.0
-      ],
+      "hit_frames": [24.0],
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
       "provisional": true
     },
     "low_plunge": {
       "duration_frames": 60.0,
       "transition_frames": {},
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [30.0],
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
       "provisional": true
     },
     "high_plunge": {
       "duration_frames": 60.0,
       "transition_frames": {},
-      "hit_frames": [
-        30.0
-      ],
+      "hit_frames": [30.0],
       "effect_frame": 0.0,
-      "cooldown_frames": 0.0,
-      "energy_cost": 0.0,
       "persist_hits": true,
       "provisional": true
     },
     "skill": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
-      "hit_frames": [
-        30.0
-      ],
+      "duration_frames": 59.0,
+      "transition_frames": {
+        "normal": 57.0,
+        "charged": 57.0,
+        "skill": 58.0,
+        "burst": 58.0,
+        "dash": 57.0,
+        "jump": 59.0,
+        "walk": 57.0,
+        "swap": 57.0
+      },
+      "hit_frames": [34.0],
       "effect_frame": 0.0,
       "cooldown_frames": 960.0,
-      "energy_cost": 0.0,
-      "particle_count": 0.0,
       "persist_hits": true,
-      "provisional": true,
+      "provisional": false,
       "icd_group": "vodyanitsa.skill"
     },
     "burst": {
-      "duration_frames": 60.0,
-      "transition_frames": {},
-      "hit_frames": [
-        30.0
-      ],
+      "duration_frames": 102.0,
+      "transition_frames": {
+        "normal": 101.0,
+        "charged": 99.0,
+        "dash": 101.0,
+        "jump": 101.0,
+        "walk": 100.0,
+        "swap": 99.0
+      },
+      "hit_frames": [95.0],
       "effect_frame": 0.0,
       "cooldown_frames": 900.0,
       "energy_cost": 60.0,
+      "energy_frame": 8.0,
       "persist_hits": true,
       "icd_frames": 0.0,
-      "provisional": true,
+      "provisional": false,
       "aura_units": 2.0
     },
     "horn_tick": {
       "duration_frames": 0.0,
       "transition_frames": {},
-      "hit_frames": [
-        0.0
-      ],
+      "hit_frames": [0.0],
       "effect_frame": 0.0,
       "persist_hits": true,
       "provisional": false,

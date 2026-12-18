@@ -30,6 +30,7 @@ class TeamConfig(StrictModel):
     party: list[TeamMember] = Field(min_length=1, max_length=4)
     active_index: int = Field(default=0, ge=0, strict=True)
     enemy: Enemy = Field(default_factory=Enemy)
+    extra_enemies: list[Enemy] = Field(default_factory=list)
     freeze_immune: bool = False
     auto_crystallize_pickup: bool = False
     elemental_resonance: bool = True
@@ -83,6 +84,9 @@ class RunConfig(StrictModel):
     seed: int = Field(default=0, strict=True)
     damage_mode: Literal['sampled', 'expected'] = 'sampled'
     ignore_burst_energy: bool = False
+    # 对照用，默认关闭。同帧反应立即结算，未反应的附着延到该帧其余事件之后；wait 从最早可取消帧起算。
+    gcsim_frame_order: bool = False
+    gcsim_wait: bool = False
     detailed_log: bool = True
     log_mode: Literal['full', 'attacks', 'none'] | None = None
     validate_only: bool = False

@@ -76,3 +76,9 @@ class Blackcliff(EquipmentEffect):
 
     def on_hit(self, context, request, skill, result, hit_context):
         return trigger_defeat_stack(context, request, skill, result, hit_context)
+
+    def on_enemy_defeat(self, context, request):
+        source = f'weapon:{context.weapon.key}'
+        request.equipment_inputs.setdefault(context.character.id, {})[source] = BlackcliffInputs(enemy_defeated=True)
+        from types import SimpleNamespace
+        return trigger_defeat_stack(context, request, None, None, SimpleNamespace(hit=True))

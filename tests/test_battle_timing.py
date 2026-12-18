@@ -39,7 +39,8 @@ def test_packaged_timings_load_outside_repository(tmp_path, monkeypatch):
     assert Swap(actor='furina').frames == data.default_swap_frames == 12
     assert data.periods['escoffier.cold_storage'] == (148, 58.5)
     assert data.actions['skirk.burst_ruin'].hit_frames == [109, 111, 114, 125, 135, 158]
-    assert data.actions['vodyanitsa.skill'].provisional
+    assert data.actions['vodyanitsa.skill'].provisional is False
+    assert data.actions['vodyanitsa.low_plunge'].provisional
     # 目录名与角色键不同（ayaka → kamisatoayaka）；周期键是完整效果 ID。
     assert data.sources['kamisatoayaka'] == 'gi_simulator/skills/ayaka/timings.json'
     assert 'kamisatoayaka.skill' in data.actions and 'kazuha.field' in data.periods

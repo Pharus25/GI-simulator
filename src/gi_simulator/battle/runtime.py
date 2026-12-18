@@ -8,7 +8,7 @@ from gi_simulator.models.battle import (BattleRequest, BattleResult, BattleLog, 
                                        PickUpCrystallize, AttachmentConfig, BurstEnergy)
 from .timing import DEFAULT_PARTICLE_DELAY_FRAMES
 from .rotation import expand, InstructionError
-from .timing import resolve_timing, category, PLAIN_WALK, split_action, attack_speed_adjust
+from .timing import resolve_timing, category, PLAIN_WALK, split_action, attack_speed_adjust, can_queue_after
 from gi_simulator.skills.plunge import PARAM as PLUNGE_PARAM, collision_enabled, collision_key
 from gi_simulator.models.actions import ActionRequest, ActionEffects, SkillAction, HitContext, AppliedEffect
 from gi_simulator.models.skill import Skill
@@ -71,11 +71,18 @@ class Battle:
         self.frame=0; self.sequence=0; self.queue=[]; self.processed=0; self.path=''; self.round=0
         self.stack_windows={}; self.versions={}; self.deadlines={}; self.cooldowns={}; self.recharges={}; self.gates={}; self.periods={}
         self.elements=ElementalSystem(self)
+        self.hit_target=0
+        self.enemy_hp=request.enemy.hp
+        self.enemy_max_hp=request.enemy.hp
+        self.extra_hp=[enemy.hp for enemy in request.extra_enemies]
+        self.extra_max=list(self.extra_hp)
         self.constructs=ConstructRegistry(self)
         self.normal={}
         self.last_action_path='rotation'; self.last_kind={}
         # 全队最近一次前台动作的指令键（切人记为 swap），按 gcsim 的 Player.LastAction 判断冲刺后的跳跃。
         self.last_command=''
+        # gcsim_wait：上一动作最早可取消的绝对帧；None 表示下一次 wait 从当前帧往后加。
+        self.can_queue_frame=None
         self.pending=None; self.starting_params={}; self.starting_next=''; self.round_start=0; self.round_damage=0
         self.ids=[m.character.id for m in self.config.party]
         self.world=ActionRequest(party=self.config.party,action=Skill(name='initialize',multiplier=0,element='none'),
@@ -111,7 +118,18 @@ class Battle:
             self.schedule(event.frame,lambda e=event.event:self.external(e),path='external_events')
         if request.external_events:
             self.assume('External combat events are user-supplied inputs; their occurrence is not inferred.')
-        self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
+        if request.enemy.hp is None and not request.extra_enemies:
+            self.assume('Single target, no death, no enemy particles, no stamina, displacement or hitlag; 60 fps.')
+        else:
+            self.assume('No enemy particles, no stamina, displacement or hitlag; 60 fps.')
+        if request.gcsim_frame_order:
+            self.assume('gcsim_frame_order: reactions commit immediately; unreacted auras apply after other events on that frame.')
+        if request.gcsim_wait:
+            self.assume('gcsim_wait: wait counts from the previous action\'s earliest cancel frame.')
+        if request.enemy.hp is not None:
+            self.assume('Primary enemy HP is tracked; damage that reduces it to 0 defeats that enemy.')
+        if request.extra_enemies:
+            self.assume('Extra enemies take Swirl hits and the absorbed element; direct hits stay on the primary enemy.')
         from .nightsoul import NightsoulBurst
         from .attack_energy import AttackEnergy
         if request.ignore_burst_energy:
@@ -430,6 +448,7 @@ class Battle:
 
     def hit(self,execution,index):
         if execution.cancelled: return
+        self.sync_braveheart()
         self.activate(execution,execution.hit_snapshots.get(index))
         # 命中反应前的敌人附着：角色的命中前钩子就要读取，因此在准备反应之前填写。
         auras=self.elements.aura_names()
@@ -440,7 +459,9 @@ class Battle:
             nonlocal prepared
             from gi_simulator.data.reaction_rules import HIT_REACTIONS
             prepared=self.elements.prepare(execution,i,resolution.skill)
-            context.enemy_auras_after=self.elements.aura_names(prepared.gauge)
+            # 延后的空附着在伤害结算时还没写上，同一次命中看不到它。
+            shown=None if self.elements.defers_attachment(prepared) else prepared.gauge
+            context.enemy_auras_after=self.elements.aura_names(shown)
             resolution.reaction=prepared.reaction if prepared.reaction in HIT_REACTIONS else None
             if resolution.skill.reaction_damage is not None:
                 resolution.reaction_coefficient=self.elements.effects.direct_coefficient(resolution.skill.reaction_damage)
@@ -497,6 +518,7 @@ class Battle:
                         amount=-amount,reason='damage')],effects):
                     self.log('health',event.source_id,**event.model_dump(exclude={'source_id'}))
             self.drain(execution)
+            self.apply_enemy_aura(execution.actor, element)
         execution.finished=True
         self.log('action_resolved',execution.actor,action=getattr(execution.action,'key',execution.action.name if isinstance(execution.action,Skill) else ''))
 
@@ -530,6 +552,77 @@ class Battle:
         for owner,report in effects.character_reports.items():
             self.bindings.call(owner,'report',execution,report)
 
+    def sync_braveheart(self):
+        if self.enemy_hp is None:
+            return
+        above = self.enemy_hp > self.enemy_max_hp * 0.5
+        from gi_simulator.equipment.models import EquipmentState
+        source = 'artifact:braveheart'
+        for member in self.world.party:
+            sets = getattr(member.artifacts, 'sets', None) or {}
+            if sets.get('braveheart', 0) < 4:
+                continue
+            equip = self.world.equipment_states.setdefault(member.character.id, EquipmentState())
+            current = equip.effect(source)
+            if current.enemy_above_half_hp != above:
+                equip.effects[source] = current.model_copy(update={'enemy_above_half_hp': above})
+
+    def hurt_enemy(self, owner, amount, target):
+        if amount <= 0:
+            return
+        if target == 0:
+            hp, maximum = self.enemy_hp, self.enemy_max_hp
+        elif target - 1 < len(self.extra_hp):
+            hp, maximum = self.extra_hp[target - 1], self.extra_max[target - 1]
+        else:
+            return
+        if hp is None or hp <= 0:
+            return
+        remaining = max(0.0, hp - amount)
+        if target == 0:
+            self.enemy_hp = remaining
+        else:
+            self.extra_hp[target - 1] = remaining
+        self.log('enemy_hp', owner, target=target, before=hp, after=remaining, maximum=maximum)
+        self.sync_braveheart()
+        if remaining <= 0:
+            self.log('enemy_defeat', owner, target=target)
+            self.defeat_enemy(owner)
+
+    def defeat_enemy(self, owner):
+        from gi_simulator.models.actions import ActionEffects
+        from gi_simulator.equipment.runtime import on_enemy_defeat
+        from gi_simulator.engine.effects import apply_equipment_changes
+        action_effects = ActionEffects()
+        apply_equipment_changes(self.world, on_enemy_defeat(self.world, owner), action_effects)
+        execution = Execution(ActionCommand(actor=owner, action=Skill(name='defeat', multiplier=0, element='none')),
+                              Skill(name='defeat', multiplier=0, element='none'), owner, ActionTiming(),
+                              self.frame, self.path, background=True)
+        execution.effects = action_effects
+        self.drain(execution)
+        self.gambler_reset(owner)
+        self.bindings.party('on_enemy_defeat', owner)
+
+    def gambler_reset(self, owner):
+        member = next((m for m in self.world.party if m.character.id == owner), None)
+        artifacts = getattr(member, 'artifacts', None) if member is not None else None
+        sets = getattr(artifacts, 'sets', None) or {}
+        if sets.get('gambler', 0) < 4 or not self.ready(owner, 'gambler_defeat'):
+            return
+        self.gate(owner, 'gambler_defeat', 15 * 60, inclusive=True)
+        self.cooldowns[owner, 'skill'] = self.frame
+        self.recharges.pop((owner, 'skill'), None)
+        self.log('cooldown', owner, action='skill', ready_frame=self.frame, reset=True, reason='gambler')
+
+    def apply_enemy_aura(self, target, element):
+        if element not in ('pyro', 'hydro', 'electro', 'cryo', 'dendro'):
+            return
+        frames = 10 * 60
+        end = self.elements.self_auras.apply(element, 1, frames, self.frame)
+        self.log('self_aura', target, element=element, end_frame=end, source='enemy')
+        from gi_simulator.models.events import SelfAuraEvent
+        self.external(SelfAuraEvent(source_id=target, target_id=target, element=element), assumed=False)
+
     def add_damage(self,owner,skill,amount,*,attribution=None,expected_attribution=None,**details):
         # amount/attribution are the rolled outcome; expected mode books details['expected'] instead.
         if self.config.damage_mode=='expected':
@@ -545,6 +638,7 @@ class Battle:
         self.result.damage_by_skill[skill]=self.result.damage_by_skill.get(skill,0)+amount
         self.log('damage',owner,skill=skill,amount=amount,attribution={str(k):v for k,v in shares.items()},**details)
         self.nightsoul.observe(owner,details.get('element'))
+        self.hurt_enemy(owner, amount, self.hit_target)
 
     def energy_max(self,owner):
         registration=character_registration(owner)
@@ -664,7 +758,14 @@ class Battle:
                     groups.append((self.frame,command));self.log('combo_start',name=getattr(command,'name','repeat'));continue
                 if isinstance(command,Wait):
                     self.last_action_path=self.path
-                    self.log('wait',frames=command.frames);self.advance(self.frame+command.frames);continue
+                    if self.config.gcsim_wait and self.can_queue_frame is not None:
+                        target=self.can_queue_frame+command.frames
+                        self.log('wait',frames=command.frames,until=max(self.frame,target))
+                        if target>self.frame: self.advance(target)
+                        self.can_queue_frame=self.frame
+                    else:
+                        self.log('wait',frames=command.frames);self.advance(self.frame+command.frames)
+                    continue
                 if isinstance(command,PickUpCrystallize):
                     self.last_action_path=self.path
                     self.elements.effects.pick_up_shard(element=command.element);continue
@@ -677,7 +778,9 @@ class Battle:
                     self.last_command='swap'
                     # gcsim 在切人结束帧先完成换人，再执行同一帧的任务（产球拾取、领域刷新等按切入的角色在场计算）。
                     self.advance(self.frame+command.frames,inclusive=False);self.timeline.swap(command.actor)
-                    self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES;continue
+                    self.swap_ready_frame=self.frame+SWAP_COOLDOWN_FRAMES
+                    if self.config.gcsim_wait: self.can_queue_frame=self.frame
+                    continue
                 next_category=''
                 for following in instructions[index+1:]:
                     # 拾取晶片不耗时，衔接按其后的动作计算。
@@ -686,6 +789,8 @@ class Battle:
                         next_category='swap' if isinstance(c,Swap) else category(c.action if isinstance(c.action,str) else getattr(c.action,'key','')) if isinstance(c,ActionCommand) else ''
                         break
                 execution=self.start_action(command,instruction.template,next_category=next_category)
+                if self.config.gcsim_wait:
+                    self.can_queue_frame=execution.start+can_queue_after(execution.timing)
                 self.last_action_path=self.path
                 timing=execution.timing
                 actionkey=getattr(execution.action,'key','')

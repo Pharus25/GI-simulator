@@ -67,3 +67,9 @@ def trigger_defeat_heal(context, request, skill, result, hit_context):
 class WhiteIronGreatsword(EquipmentEffect):
     def on_hit(self, context, request, skill, result, hit_context):
         return trigger_defeat_heal(context, request, skill, result, hit_context)
+
+    def on_enemy_defeat(self, context, request):
+        from types import SimpleNamespace
+        source = f'weapon:{context.weapon.key}'
+        request.equipment_inputs.setdefault(context.character.id, {})[source] = WhiteIronGreatswordInputs(enemy_defeated=True)
+        return trigger_defeat_heal(context, request, None, None, SimpleNamespace(hit=True))

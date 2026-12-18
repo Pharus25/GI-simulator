@@ -22,6 +22,10 @@ def parse_resistance_element(value):
 
 class Enemy(StrictModel):
     level: int = Field(default=110, ge=1)  # 敌人等级，用于防御区计算
+    # 不填则没有生命值模型（不会被击败）。填写后伤害会扣血，降到 0 时记为击败。
+    hp: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    # 黑缨枪等「对史莱姆」效果。默认不是史莱姆。
+    slime: bool = False
     # 默认抗性（百分数输入）；未在 element_resistance 中单独设置的元素都使用它。
     resistance: Resistance = Field(default=10, validate_default=True)
     # 按元素覆盖的抗性（百分数输入），物理使用 none 或 physical。

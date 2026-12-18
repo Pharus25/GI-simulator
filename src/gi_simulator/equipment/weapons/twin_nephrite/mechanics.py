@@ -61,3 +61,10 @@ class TwinNephrite(EquipmentEffect):
 
     def on_hit(self, context, request, skill, result, hit_context):
         return trigger_defeat_atk(context, request, skill, result, hit_context)
+
+    def on_enemy_defeat(self, context, request):
+        from types import SimpleNamespace
+        from .models import TwinNephriteInputs
+        source = f'weapon:{context.weapon.key}'
+        request.equipment_inputs.setdefault(context.character.id, {})[source] = TwinNephriteInputs(enemy_defeated=True)
+        return trigger_defeat_atk(context, request, None, None, SimpleNamespace(hit=True))

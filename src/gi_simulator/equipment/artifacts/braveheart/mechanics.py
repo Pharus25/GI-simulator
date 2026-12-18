@@ -1,6 +1,6 @@
 """勇士之心：对生命值高于 50% 的敌人增伤；二件套由 ARTIFACT_RULES 收集。
 
-引擎没有敌人生命值模型，由 ``BraveheartState.enemy_above_half_hp`` 显式声明（gcsim 只在按血量模式下生效，默认不生效）。
+没填敌人 ``hp`` 时由 ``BraveheartState.enemy_above_half_hp`` 显式声明（默认关闭）。填写 ``hp`` 后按剩余生命是否高于一半自动更新。
 """
 from gi_simulator.models import Buff
 from ...types import EquipmentEffect

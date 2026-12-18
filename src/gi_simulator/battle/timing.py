@@ -125,6 +125,16 @@ def shift_snapshot(timing, frames):
     timing.hit_snapshot_frames = {i: max(0.0, f + frames) for i, f in timing.hit_snapshot_frames.items()}
 
 
+def can_queue_after(timing):
+    """gcsim ``CanQueueAfter``：该段最后一次命中与各衔接帧里最早的一个；都没有时用完整动作时长。"""
+    points = list(timing.transition_frames.values())
+    if timing.hit_frames:
+        points.append(timing.hit_frames[-1])
+    if not points:
+        return timing.duration_frames or 0
+    return min(points)
+
+
 def attack_speed_adjust(timing, origins, speed):
     """按 gcsim ``AtkSpdAdjust(f, s) = f - int(min(s, .1 + (s - .1) / 2) * f)`` 缩短内置的普攻后摇与衔接帧，命中帧不变。
 
